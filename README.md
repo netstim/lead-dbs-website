@@ -115,6 +115,9 @@ Give it a `title`, a `description` (at most 155 characters) and, if it belongs i
 | Colours, fonts, page styles | `assets/css/site.css` (palette, fonts); tokens, buttons, grid: `assets/css/base.css`; one file per component or page family, phone rules included (see [Design](docs/design.md)) |
 | Templates | `layouts/` |
 
+News posts, events, releases, gallery figures, journal covers and quotes can also be edited in a browser with
+Pages CMS (`.pages.yml`; see [Editing with Pages CMS](docs/editing.md#editing-with-pages-cms)).
+
 ## Checks
 
 Every pull request runs `.github/workflows/checks.yml` (and `backend.yml` for the server side), and every deploy runs the same scripts

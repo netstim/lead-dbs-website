@@ -97,7 +97,7 @@
       "mainEntityOfPage" .Permalink
       "author" (dict "@type" "Organization" "name" "The Lead-DBS team" "url" site.Home.Permalink)
       "publisher" (merge $org (dict "logo" (dict "@type" "ImageObject" "url" $logo))) -}}
-  {{- with .Params.image }}{{ with $.Resources.GetMatch . }}{{ if and (eq .ResourceType "image") (in (slice "jpeg" "png" "webp") .MediaType.SubType) }}{{ $a = merge $a (dict "image" (.Resize "1200x jpg q82").Permalink) }}{{ end }}{{ end }}{{ end -}}
+  {{- with partial "page-image.html" . }}{{ if and (eq .ResourceType "image") (in (slice "jpeg" "png" "webp") .MediaType.SubType) }}{{ $a = merge $a (dict "image" (.Resize "1200x jpg q82").Permalink) }}{{ end }}{{ end -}}
   {{- $out = $out | append $a -}}
 {{- end -}}
 

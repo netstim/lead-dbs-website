@@ -1,0 +1,6 @@
+{{- /* A page's front matter `image` (a news post's teaser) as a resource, or false: a file next to the page
+       (image: "teaser.png"), else one under assets/ (Pages CMS uploads to assets/media/ and writes
+       image: "/media/teaser.png"). */ -}}
+{{- $r := false -}}
+{{- with .Params.image }}{{ with or ($.Resources.GetMatch .) (resources.Get (strings.TrimPrefix "/" .)) }}{{ $r = . }}{{ end }}{{ end -}}
+{{- return $r -}}

@@ -291,7 +291,7 @@
   {{ end }}
   {{ $posts := slice }}{{ range (where site.RegularPages "Section" "news").ByDate.Reverse }}{{ if not (in $flyers (.Params.image | default "")) }}{{ $posts = $posts | append . }}{{ end }}{{ end }}
   {{ range first (sub 8 (len $cards)) $posts }}
-    {{ $cards = $cards | append (dict "kind" "News" "title" .Title "url" .RelPermalink "img" (.Resources.GetMatch (.Params.image | default "__none__")) "date" (.Date.Format "2 Jan 2006") "version" (index (findRE `\d+\.\d+(\.\d+)?` .Title 1) 0)) }}
+    {{ $cards = $cards | append (dict "kind" "News" "title" .Title "url" .RelPermalink "img" (partial "page-image.html" .) "date" (.Date.Format "2 Jan 2006") "version" (index (findRE `\d+\.\d+(\.\d+)?` .Title 1) 0)) }}
   {{ end }}
   {{ $up := partial "updates.html" . }}
   <section class="section home-sec pulse" id="events" aria-labelledby="events-h">

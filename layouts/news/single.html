@@ -7,7 +7,7 @@
       {{ if $toc }}{{ partial "toc.html" (dict "page" . "variant" "top") }}{{ end }}
       {{- /* the teaser on top of the post (front matter image, with image_alt), as resized WebP copies;
              left out when the post's text shows the same picture already, or with image_in_post: false */}}
-      {{ with and (ne .Params.image_in_post false) (.Resources.GetMatch (.Params.image | default "__none__")) }}
+      {{ with and (ne .Params.image_in_post false) (partial "page-image.html" .) }}
         {{ $src := . }}
         {{ if not (strings.Contains $.RawContent $src.Name) }}
         {{ $set := slice }}

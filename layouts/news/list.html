@@ -27,7 +27,7 @@
       {{- $text := .Description -}}
       {{- if not $text }}{{ $text = .Summary | replaceRE ` ?\(open the full-size image\)` "" | plainify | htmlUnescape | truncate 200 }}{{ end }}
       {{ if and (eq $i 0) (eq $paginator.PageNumber 1) }}
-      {{ $image := .Resources.GetMatch (.Params.image | default "__none__") }}
+      {{ $image := partial "page-image.html" . }}
       <article class="news-lead{{ if $image }} news-lead--illustrated{{ end }}">
         <div class="news-lead__body">
           <time class="news-lead__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>

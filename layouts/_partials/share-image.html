@@ -2,7 +2,7 @@
 {{- $p := . -}}
 {{- $own := false -}}
 {{- with .Params.share }}{{ $own = or ($p.Resources.GetMatch .) (resources.Get .) }}{{ if not $own }}{{ errorf "%s: share picture %q is neither next to the page nor under assets/" $p.File.Path . }}{{ end }}
-{{- else }}{{ with .Params.image }}{{ $own = $p.Resources.GetMatch . }}{{ end }}{{ end -}}
+{{- else }}{{ $own = partial "page-image.html" $p }}{{ end -}}
 {{- if $own }}{{ if not (and (eq $own.ResourceType "image") (in (slice "jpeg" "png" "webp") $own.MediaType.SubType)) }}{{ $own = false }}{{ end }}{{ end -}}
 {{- $alt := .Params.shareAlt | default (and .Params.flyer .Params.flyer.alt) | default .Title -}}
 {{- $manual := eq .Section "manual" -}}
