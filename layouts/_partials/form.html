@@ -1,7 +1,8 @@
 {{- /* One form of data/forms.yaml. Arguments: dict "id" (the form's key), "n" (a number that keeps field ids
        unique on the page), "anchor" (optional id of the form). A form is live when params.formsEnabled is true
-       and it has an action. Until then the production site shows the form's `offline` line instead; the GitHub
-       preview shows the form disabled, with a note. A live form is sent by assets/js/main/forms.js (and without
+       and it has an action. Until then the production site shows the form's `offline` line instead; a preview
+       shows the form with its button disabled (so it cannot be sent, and needs no inline script that a Content
+       Security Policy would block), with a note. A live form is sent by assets/js/main/forms.js (and without
        script as a normal POST); its `offline` line is what the page offers when sending fails. */ -}}
 {{ $id := .id }}{{ $n := .n | default 0 }}
 {{ with index hugo.Data.forms $id }}
@@ -14,7 +15,7 @@
 {{- /* the rarer kind is marked: "(optional)" where most fields are required, "(required)" where most are optional */ -}}
 {{ $req := len (where .fields "required" true) }}{{ $markReq := lt (mul $req 2) (len .fields) }}
 {{ $note := printf "f-%s-%d-note" $id $n }}
-<form class="form"{{ with $.anchor }} id="{{ . }}"{{ end }}{{ if $live }} action="{{ .action | relURL }}" data-form-live{{ end }} method="post"{{ if not $live }} onsubmit="return false" aria-describedby="{{ $note }}"{{ end }}>
+<form class="form"{{ with $.anchor }} id="{{ . }}"{{ end }}{{ if $live }} action="{{ .action | relURL }}" data-form-live{{ end }} method="post"{{ if not $live }} aria-describedby="{{ $note }}"{{ end }}>
   <input type="hidden" name="form" value="{{ $id }}">
   {{- /* a field people never see or reach: a bot that fills it is answered as if sent, and nothing is sent */}}
   <div class="form__trap" aria-hidden="true"><label for="f-{{ $id }}-{{ $n }}-website">Leave this empty</label><input id="f-{{ $id }}-{{ $n }}-website" type="text" name="website" tabindex="-1" autocomplete="off"></div>

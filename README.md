@@ -180,6 +180,22 @@ hugo --gc -d /tmp/site && python3 .github/scripts/check-site.py /tmp/site https:
 
 A production build is `hugo --gc --minify` with the default `baseURL` (`https://www.lead-dbs.org/`).
 
+**The preview on the server** (`https://www.lead-dbs.org/dev/`, password-protected): `.github/workflows/deploy-dev.yml`
+builds the same preview for `/dev/` on every push to `main`, nightly and on "Run workflow", checks it, writes its
+`.htaccess` with `tools/dev_htaccess.py` (Basic Auth, `X-Robots-Tag: noindex`, Apache's own 401 page and the build's
+404 page instead of WordPress's, and the Content Security Policy of `server/apache/htaccess` enforced) and syncs it
+with `rsync --delete` over SSH into the `dev/` folder of the web root. The live site beside it is not touched. The
+repository's secrets say where:
+
+- `HETZNER_HOST`, `HETZNER_USER`, `HETZNER_SSH_KEY` (the deploy key's private half), `HETZNER_KNOWN_HOSTS`
+  (`ssh-keyscan -p 222 -H <host>`) and `HETZNER_PORT` (default `222`);
+- `HETZNER_DEV_PATH`, the folder relative to the SSH home (default `public_html/sites/leaddbs/dev`);
+- `HETZNER_HTPASSWD_PATH`, the absolute path of the password file outside the web root (required: without it
+  the run fails rather than publish an open preview);
+- optional repository variable `HETZNER_DEV_URL` (default `https://www.lead-dbs.org/dev/`).
+
+Without the first three the workflow builds and checks, and skips the sync with a notice.
+
 **Before the domain moves:** every download button calls `https://www.lead-dbs.org/release/download.php?id=…`
 on the current WordPress server, and several pages link PDFs under `/docs/` and newsletters under `/?na=view&id=…`
 there. A static host serves none of these. So either deploy the new site **onto that same server**, leaving
