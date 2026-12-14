@@ -28,8 +28,8 @@
   /* dates, times and versions that stand as values: the same face, figures of equal width (below); code
      keeps the system monospace (--font-mono) */
   --font-meta: var(--font-text);
-  --display-weight: 600;
-  --title-weight: 600;
+  --display-weight: 500;
+  --title-weight: 500;
   --display-tracking: -0.025em;
   --display-tracking-xl: -0.032em;
   --render: #000;           /* the black of the BrainDeer renders */

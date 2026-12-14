@@ -155,7 +155,7 @@
 /* {{< tools >}}: four surface cards matching the home page's card language */
 .prose .tool-cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin: 0; padding: 0; list-style: none; max-width: none; }
 .prose .tool {
-  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-4);
+  display: flex; flex-direction: column; gap: var(--s-4);
   margin: 0; padding: var(--s-5); max-width: none; border-radius: var(--r-lg);
   background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
   scroll-margin-top: calc(var(--nav) + var(--s-5));

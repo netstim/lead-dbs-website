@@ -94,10 +94,19 @@ catalogue also loads `atlas-filter.js`.
 - **The menu band is as tall as its content**: a group of one section spreads its entries over the band's
   width; an entry shows the line under its name (`params.card`) unless `params.bandLine = false` in
   `hugo.toml`, for names that explain themselves (Contact, Events, Publications).
-- **Lists of pages are rows, not cards**: a hairline row per page with its title, one short line and an
-  arrow (`link-rows`, `resource-index`, "Related", "More in …", the atlas catalogues, Contribute's three ways).
-  Boxes are kept for pictures (`atlas-hub`, `video-card`, the gallery) and for facts (`cells`, the summary
-  box). One arrow everywhere: the chevron that grows a stem on hover.
+- **Lists of pages are cards on the pages one comes to choose from, rows in running text**: the hubs (Docs,
+  About, Community) and the Methods chapters show their pages as a grid of rounded surface cards
+  (`link-card.html`, `.link-cards`): the title, one short line, an arrow, and a picture where the section has
+  them. "Related" and "More in …" at the end of a page are the same cards in small (the title and the arrow),
+  and hairline rows on a phone. Hairline rows stay for lists inside a text (`link-rows` without
+  `style="cards"`, the atlas catalogues, Contribute's three ways) and for News by year. Boxes with a hairline
+  and no fill are kept for facts (`cells`, the summary box). One arrow everywhere: the chevron that grows a
+  stem on hover.
+- **One weight for titles**: every heading is medium (500, `--display-weight` and `--title-weight` in
+  `site.css`); size and tracking carry the hierarchy, not weight. 600 stays for buttons and small pills.
+- **News** opens like every inner page (the shared `.page-head`), with one line under the title (front matter
+  `lead`). Its three newest posts are cards: a landscape picture fills its frame, a portrait one (a flyer)
+  stands whole on the surface colour; a post without a picture shows a render.
 - **The header switches to its menu sheet below 1200 px**, so the words, search and the button never
   collide. On a desktop the words sit beside the logo with short names (`params.short` in `hugo.toml`:
   "Docs", "Atlases"; breadcrumbs, the band and the sheet keep the full names), and the main action is a
@@ -118,7 +127,7 @@ catalogue also loads `atlas-filter.js`.
 - Main website font: Inter, one variable file per script (`@fontsource-variable/inter` 5.2.5, licence in
   `static/fonts/OFL-inter.txt`) with the weight and optical-size axes, self-hosted in `static/fonts/`, with a
   fallback `@font-face` sized to its metrics so nothing moves when it arrives. The main website uses one face:
-  400 text, 500 the menu, labels and values, 600 buttons and headings, large headings tracked tighter.
+  400 text, 500 the menu, labels, values and headings, 600 buttons, large headings tracked tighter.
 - Type scale at 1440 (tokens in `base.css`): 80 the hero, 48 home sections and page titles, 32 a page's
   sections, the Features chapters and the smaller home sections ("Upcoming events", "Latest news"), 23
   subsections and Features cards, 20 cards and the lead, 18 documentation text, 16 text elsewhere, 14 small

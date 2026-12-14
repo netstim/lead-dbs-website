@@ -35,7 +35,7 @@ Electrode localization, stimulation modeling, connectivity and group analysis ac
 
 </div></div>
 
-{{< jumps "Single-patient analysis|#single-patients|Localize electrodes, model stimulation, map connectivity.|images/renders/hero-lead-stn-poster.jpg; Group analysis|#groups-of-patients|Relate placement and stimulation to outcomes across a cohort.|images/renders/cohort-hero.jpg; In the operating room|#operating-theatre|Recordings and test stimulation on patient images, live.|images/renders/insertion-final.png; Tools|#tools|Lead Group, Lead Connectome, OSS-DBS and Lead Tutor.|images/renders/fiber-filtering-wide.jpg" >}}
+{{< jumps "Single-patient analysis|#single-patients|Localize electrodes, model stimulation, map connectivity.|images/renders/hero-lead-stn-poster.jpg; Group analysis|#groups-of-patients|Relate placement and stimulation to outcomes across a cohort.|images/renders/cohort-hero.jpg; In the operating room|#operating-theatre|Recordings and test stimulation on patient images, live.|images/renders/pathway-activation.jpg; Tools|#tools|Lead Group, Lead Connectome, OSS-DBS and Lead Tutor.|images/renders/fiber-filtering-wide.jpg" >}}
 {{< /jumps >}}
 
 {{% chapter n="1" %}}
