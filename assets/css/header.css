@@ -106,7 +106,7 @@
    the bar. Open, the surface fades in and the list settles 8px down; switching sheets crossfades the list;
    closing fades the whole sheet out. */
 .desktop-nav .nav-panel { position: absolute; top: 100%; left: 0; right: 0; z-index: 1; visibility: hidden; }
-.desktop-nav .nav-panel--wide { right: -140px; }
+.desktop-nav .nav-panel--wide { right: -220px; }
 .desktop-nav .nav-panel::before {
   content: ""; position: absolute; inset: 0 -100vw; background: var(--bg); border-bottom: 1px solid var(--line);
   box-shadow: 0 0 0 100vmax var(--scrim); clip-path: inset(0 -100vmax -100vmax);
@@ -133,14 +133,12 @@
 }
 
 .desktop-nav .nav-sub { position: relative; display: grid; padding: var(--s-3) 0 var(--s-7); }
-.desktop-nav .nav-sub--cols { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); align-items: start; }
-.nav-sub__link { display: grid; gap: var(--s-1); color: var(--ink); text-decoration: none; }
+.desktop-nav .nav-sub--cols { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: var(--s-5); align-items: start; }
+.nav-sub__link { display: grid; color: var(--ink); text-decoration: none; }
 .desktop-nav .nav-sub__link { padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); transition: opacity 160ms ease; }
 .nav-sub__link:focus-visible { outline-offset: -2px; border-radius: var(--r-sm); }
 .nav-sub__title { display: flex; align-items: center; gap: var(--s-2); }
 .desktop-nav .nav-sub__title { font-size: var(--t-sub); font-weight: 500; line-height: 1.25; letter-spacing: var(--display-tracking); }
-.desktop-nav .nav-sub--cols .nav-sub__title { font-size: var(--t-lead); }
-.nav-sub__text { color: var(--muted); font-size: var(--t-small); }
 .desktop-nav .nav-sub__link[aria-current="page"] .nav-sub__title { color: var(--action); }
 .site-header.is-dark .desktop-nav .nav-sub__link[aria-current="page"] .nav-sub__title { color: var(--on-render); text-decoration: underline; text-underline-offset: 4px; }
 .mobile-toggle { display: none; }
@@ -178,7 +176,6 @@
 .phone-menu .nav-sub__link { display: flex; align-items: center; min-height: 44px; padding: 0; border-radius: 0; color: var(--muted); }
 .phone-menu .nav-sub__link:active { opacity: .7; }
 .phone-menu .nav-sub__title { font-size: var(--t-doc); font-weight: 400; }
-.phone-menu .nav-sub__text { display: none; }
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
 .phone-menu__foot { margin-top: var(--s-6); padding-bottom: env(safe-area-inset-bottom); }
 .phone-menu__download { width: 100%; height: var(--btn-h); border-radius: var(--r-pill); }
@@ -190,7 +187,7 @@
 @media (max-width: 1149px) and (min-width: 1024px) {
   .desktop-nav .nav-link { padding: 0 10px; font-size: var(--t-note); }
   .desktop-nav .is-current > .nav-row > .nav-link::after { inset: auto 10px 7px; }
-  .desktop-nav .nav-panel--wide { right: -110px; }
+  .desktop-nav .nav-sub--cols .nav-sub__title { font-size: var(--t-lead); }
 }
 @media (max-width: 1023px) {
   .desktop-nav { display: none; }

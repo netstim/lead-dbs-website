@@ -32,7 +32,7 @@
           {{- end }}
         </div>
         {{- if $hasSub }}
-          {{- $wide := gt (len $children) 5 }}
+          {{- $wide := gt (len $children) 6 }}
           <div class="nav-panel{{ if $wide }} nav-panel--wide{{ end }}" id="{{ $sub }}"{{ if and $phone (not $current) }} hidden{{ end }}>
             <ul class="nav-sub{{ if $wide }} nav-sub--cols{{ end }}">
               {{- range $children }}
@@ -41,7 +41,6 @@
                 <li>
                   <a class="nav-sub__link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
                     <span class="nav-sub__title">{{ partial "menu-label.html" . }}</span>
-                    {{- if ne .Params.bandLine false }}{{ with .Params.card }}<span class="nav-sub__text">{{ partial "nobreak-html.html" (. | htmlEscape) }}</span>{{ end }}{{ end }}
                   </a>
                 </li>
                 {{- end }}

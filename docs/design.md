@@ -91,9 +91,12 @@ catalogue also loads `atlas-filter.js`.
 - **One short footer** (`layouts/_partials/footer.html`): the logo, Contact, the source code, News and its
   RSS feed, then the legal line (the institute, the research-use statement, Imprint, Privacy). It does not
   repeat the header's menu. The manual has its own one-line footer in the same 13 px muted type.
-- **The menu band is as tall as its content**: a group of one section spreads its entries over the band's
-  width; an entry shows the line under its name (`params.card`) unless `params.bandLine = false` in
-  `hugo.toml`, for names that explain themselves (Contact, Events, Publications).
+- **The desktop menu panel follows NetStim's sheet**: a full-width band under the header bar with a dimmed
+  scrim (`--scrim`) over the page below in light, dark and `.is-dark` states, and plain large titles
+  (`--t-sub`) with no description lines (`params.card` stays in `hugo.toml` for hub and community cards).
+  Entries sit in one column aligned under the desktop menu; a group with more than six entries (Methods)
+  uses two title-only columns. The band fades in (~200 ms) while the list settles down, crossfades the list
+  without re-animating the band when switching between words, and fades out on close.
 - **Lists of pages are cards on the pages one comes to choose from, rows in running text**: the hubs (Docs,
   About, Community) and the Methods chapters show their pages as a grid of rounded surface cards
   (`link-card.html`, `.link-cards`): the title, one short line, an arrow, and a picture where the section has
@@ -107,12 +110,13 @@ catalogue also loads `atlas-filter.js`.
 - **News** opens like every inner page (the shared `.page-head`), with one line under the title (front matter
   `lead`). Its three newest posts are cards: a landscape picture fills its frame, a portrait one (a flyer)
   stands whole on the surface colour; a post without a picture shows a render.
-- **The header switches to its menu sheet below 1200 px**, so the words, search and the button never
-  collide. On a desktop the words sit beside the logo with short names (`params.short` in `hugo.toml`:
-  "Docs", "Atlases"; breadcrumbs, the band and the sheet keep the full names), and the main action is a
-  short "Download" pill (white on the black bar, dark grey on the light one). GitHub is linked from the
-  menu sheet and the footer, not from the bar. A word's panel opens after the pointer rests on
-  it for a moment (about 180 ms; switching between words is quicker), at once on keyboard focus.
+- **The header switches to its menu sheet below 1024 px**, so the words, search and the button never
+  collide. On a desktop the words sit right-aligned beside search, the theme toggle and the short
+  "Download" pill (white on the black bar, dark grey on the light one), using short names (`params.short`
+  in `hugo.toml`: "Docs", "Atlases"; breadcrumbs and the phone sheet keep the full names). GitHub is linked
+  from the menu sheet and the footer, not from the bar. A word's panel opens after a short hover delay
+  (switching between open panels is immediate), or at once from keyboard focus via its chevron toggle or
+  Down arrow, and closes with Escape.
 - **The hero's entrance**: the title's words rise out of their lines in under 400 ms while the clip settles;
   the lead and the buttons stand from the first paint, so the main action never looks unavailable. The page
   head hides the title until `main/home.js` starts it, and fades it in anyway after 700 ms; under reduced
