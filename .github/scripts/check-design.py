@@ -38,7 +38,7 @@ import pathlib
 import re
 import sys
 
-BUDGET = {"colour": 108, "important": 15, "spacing": 138, "line-height": 124, "letter-spacing": 39}
+BUDGET = {"colour": 107, "important": 15, "spacing": 130, "line-height": 116, "letter-spacing": 36}
 EXEMPT_MAX = 6
 # hard-rule violations the stylesheets already had when this script began to read whole declarations (the
 # line-by-line reading missed them): "file: selector property". Each is allowed until it is fixed, and then

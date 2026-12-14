@@ -1,7 +1,8 @@
-{{- /* The contents of a long page (Features): its sections, as a row of pills under the intro. Each
-       item is "label|#anchor"; the build stops when the page has no heading with that anchor. The text
-       between the tags (Markdown) is the page's intro, set above them:
-         {{< jumps "Single patients|#single-patients; Groups of patients|#groups-of-patients; Tools and modules|#tools" >}}
+{{- /* The contents of a long page (Methods): its chapters as a row of cards under the intro (link-card.html), each with a render, its number, its name and one line. Each item is
+       "label|#anchor|one line|render" (the last two optional; the render is a file under assets/); the build
+       stops when the page has no heading with that anchor. The text between the tags (Markdown) is the page's
+       intro, set above them:
+         {{< jumps "Single-patient analysis|#single-patients|Reconstruct, model, connect.|images/renders/lead-closeup.jpg; Tools|#tools" >}}
          What Lead-DBS does: …
          {{< /jumps >}} */ -}}
 {{- $page := .Page -}}
@@ -9,11 +10,14 @@
 {{- $intro := strings.TrimSpace .Inner -}}
 {{ if $intro }}<div class="page-intro"><div class="page-intro__text">{{ $intro | $page.RenderString (dict "display" "block") }}</div>{{ end }}
 <nav class="jumps" aria-label="On this page">
-  <ul>
-  {{- range split (.Get 0) ";" }}{{ $parts := split (strings.TrimSpace .) "|" }}{{ $label := strings.TrimSpace (index $parts 0) }}{{ $href := strings.TrimSpace (index $parts 1) -}}
+  {{- $items := split (.Get 0) ";" }}
+  <ol class="link-cards link-cards--{{ partial "link-cards-cols.html" (len $items) }}">
+  {{- range $i, $item := $items }}{{ $parts := split (strings.TrimSpace $item) "|" }}{{ $label := strings.TrimSpace (index $parts 0) }}{{ $href := strings.TrimSpace (index $parts 1) -}}
     {{- if not (in $ids (strings.TrimPrefix "#" $href)) }}{{ errorf "jumps: %s: no heading with the anchor %q" $page.File.Path $href }}{{ end }}
-    <li><a href="{{ $href }}">{{ partial "nobreak-html.html" ($label | htmlEscape) }}</a></li>
+    {{- $text := "" }}{{ if gt (len $parts) 2 }}{{ $text = strings.TrimSpace (index $parts 2) }}{{ end -}}
+    {{- $img := false }}{{ if gt (len $parts) 3 }}{{ $src := strings.TrimSpace (index $parts 3) }}{{ $img = resources.Get $src }}{{ if not $img }}{{ errorf "jumps: %s: no file assets/%s" $page.File.Path $src }}{{ end }}{{ end }}
+    {{ partial "link-card.html" (dict "href" $href "title" $label "text" $text "img" $img "n" (add $i 1)) }}
   {{- end }}
-  </ul>
+  </ol>
 </nav>
 {{- if $intro }}</div>{{ end }}

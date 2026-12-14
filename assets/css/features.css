@@ -1,185 +1,211 @@
-/* The showcase modules of the methods page (shortcodes jumps, chapter, capabilities, capability, tools;
-   assets/js/main/features.js), loaded where a page uses them. Big words, big pictures, little text, after
-   vercel.com and x.ai. On a phone each chapter is one module, repeated, after vercel.com's feature module:
-   a small numbered label (the chapter's heading, set small), the chapter's two-tone sentence as the large
-   statement, one square black stage that scrolls sideways (one picture per name), a row of thin segments
-   that counts, then the names in type only: the chosen one in ink with its sentence and its links, the
-   others grey. Swiping the stage chooses a name, a tap on a name turns the stage (features.js). Tools is the
-   same module on a black band. Without script every name stands open under the stage. */
-/* {{< jumps >}}: the page's chapters as a row of pills; on a phone one line that scrolls sideways, running out to the screen's edge so it reads as more to swipe */
-.prose .jumps { margin: var(--s-6) 0 0; max-width: none; }
-.prose .jumps ul { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
-.prose .jumps li { margin: 0; }
-.prose .jumps a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--s-4); border-radius: var(--r-pill); background: var(--surface);
-  color: var(--ink); font-size: var(--t-small); font-weight: 500; text-decoration: none; transition: background-color var(--t-out) var(--ease); }
-@media (hover: hover) { .prose .jumps a:hover { background: color-mix(in oklab, var(--p-tint-1) 45%, var(--p-bg)); transition-duration: var(--t-in); } }
-@media (max-width: 639px) {
-  .prose .jumps ul { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-    margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); }
-  .prose .jumps ul::-webkit-scrollbar { display: none; }
-  .prose .jumps li { flex: none; }
+/* The showcase modules of the Methods page (shortcodes jumps, chapter, capabilities, capability, tools;
+   assets/js/main/features.js), loaded where a page uses them.
+   On desktop (1024px up) each chapter is one 12-column band: the chapter heading, lede and interactive
+   capability list sit together in a 5-column rail while the 7-column sticky image stage starts dead-level
+   with the top of the chapter heading. Even chapters (.chapter--flip) put the image on the left and the
+   heading/list rail on the right. Below 1024px the stage gives way to inline figures (tablet) or a
+   swipeable square carousel above the names (phone). */
+
+/* {{< jumps >}}: the page's chapters as cards (content.css: .link-cards) */
+.prose .jumps { margin: 0; max-width: none; }
+
+/* {{< chapter >}}: each chapter holds its heading, lede and capabilities/tools */
+.prose .chapter {
+  margin: var(--s-9) 0 0; padding-top: var(--s-8); border-top: 1px solid var(--line);
+  max-width: none; scroll-margin-top: calc(var(--nav) + var(--s-4));
 }
-@media (max-width: 639px) {
-  /* the page's intro: its statement is the lead in the page head (page.css), and the jump
-     chips are left out (the numbered group labels orient on a phone) */
-  .prose:has(> .cap-show) > .page-intro { display: none; }
-  /* so the first chapter's label stands 96px (its own padding) under the page head */
-  .doc-layout:has(> .prose > .cap-show) { padding-top: 0; }
+.prose .jumps + .chapter { margin-top: var(--s-7); }
+.prose .chapter > h2 {
+  margin: 0; font-size: var(--t-h3); font-weight: 500; line-height: var(--lh-statement);
+  letter-spacing: var(--display-tracking);
 }
-/* {{< chapter >}}: the heading large on the left, the lede (two-tone) on the right, level with its
-   foot; under them, with a render, the render across the page. A phone leaves the render out. */
-.prose .chapter { margin: clamp(80px, 8vw, 128px) 0 var(--s-6); max-width: none; scroll-margin-top: calc(var(--nav) + var(--s-4)); }
-.prose .chapter__head { display: grid; gap: var(--s-3); }
-.prose .chapter__head h2 { margin: 0; font-size: var(--t-h2); font-weight: 600; line-height: 1.02; letter-spacing: -.035em; }
-.prose .chapter__head > p { margin: 0; max-width: var(--measure); font-size: var(--t-lead); line-height: 1.45; color: var(--muted); }
-.prose .chapter__head > p strong { font-weight: 500; color: var(--ink); }
+.prose .chapter > p {
+  margin: var(--s-3) 0 var(--s-6); max-width: var(--measure);
+  font-size: var(--t-body); line-height: var(--lh-lead); color: var(--muted);
+}
+.prose .chapter > p strong { font-weight: 500; color: var(--ink); }
+.prose .chapter > h2 + .tool-cells { margin-top: var(--s-6); }
 .prose .chapter__fig { margin: var(--s-6) 0 0; max-width: none; }
-.prose .chapter__fig img { display: block; width: 100%; height: auto; aspect-ratio: 21 / 8; object-fit: cover; object-position: var(--focus, 50% 50%); border-radius: var(--r-lg); background: var(--render); }
-.prose .chapter + :is(.cap-show, .tool-cells) { margin-top: var(--s-6); }
-@media (max-width: 639px) { .prose .chapter__fig { display: none; } }
-@media (max-width: 639px) {
-  /* -------------------------------------------------------------- a chapter's head
-     the number and the heading as a small label (14/20, medium), the lede under it as the statement
-     (32/36, medium, tight): its bold clause in ink, the rest muted */
-  .prose .chapter { margin: 0; padding-top: var(--s-9); }
-  .prose .chapter__head { grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--s-1) * 2.5); row-gap: var(--s-4); }
-  .prose .chapter__n { color: var(--muted); font-size: var(--t-small); font-weight: 500; line-height: calc(var(--s-4) + var(--s-1)); font-variant-numeric: tabular-nums; }
-  .prose .chapter__head h2 { font-family: var(--font-text); font-size: var(--t-small); font-weight: 500; line-height: calc(var(--s-4) + var(--s-1)); letter-spacing: normal; text-wrap: wrap; }
-  .prose .chapter__head > p { grid-column: 1 / -1; max-width: none; font-family: var(--font-display); font-size: var(--t-h2); font-weight: 500;
-    line-height: calc(var(--t-h2) + var(--s-1)); letter-spacing: var(--display-tracking-xl); }
-  .prose .chapter + :is(.cap-show, .tool-cells) { margin-top: calc(var(--s-6) + var(--s-2)); }
+.prose .chapter__fig img {
+  display: block; width: 100%; height: auto; aspect-ratio: 21 / 8; object-fit: cover;
+  object-position: var(--focus, 50% 50%); border-radius: var(--r-lg); background: var(--render);
 }
-/* {{< capabilities >}}: a chapter's capabilities as a showcase, after the feature lists of vercel.com and
-   x.ai. On the left the names, one under the other, large: the chosen one (.is-active, set by
-   assets/js/main/features.js) in ink with its sentence and its links right under it, the others grey. From
-   1024px one black stage on the right shows the chosen one's picture: a render filling it, a figure from
-   a paper whole as a sheet (a click opens it at full size, its credit a small line in the corner). Below
-   1024px the chosen one holds its own picture. Without script every one is open with its picture. */
+@media (max-width: 639px) {
+  .prose .chapter {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); row-gap: var(--s-3);
+    margin: var(--s-8) 0 0; padding-top: var(--s-6);
+  }
+  .prose .chapter > :not(.chapter__n, h2) { grid-column: 1 / -1; }
+  .prose .chapter__n { color: var(--muted); font-size: var(--t-small); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .prose .chapter > h2 { font-family: var(--font-text); font-size: var(--t-small); font-weight: 500; letter-spacing: normal; text-wrap: wrap; }
+  .prose .chapter > p {
+    margin: 0 0 var(--s-4); max-width: none; font-family: var(--font-display);
+    font-size: var(--t-h2); font-weight: 500; line-height: var(--lh-statement); letter-spacing: var(--display-tracking-xl);
+  }
+  .prose .chapter__fig { display: none; }
+}
+
+/* {{< capabilities >}}: interactive capability list + sticky stage */
 .prose .cap-show { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; max-width: none; scroll-margin-top: calc(var(--nav) + var(--s-5)); }
 .prose .capability { margin: 0; max-width: none; scroll-margin-top: calc(var(--nav) + var(--s-4)); }
-.prose .capability h3 { margin: 0; font-size: var(--t-sub); font-weight: 600; line-height: 1.2; letter-spacing: -.025em; }
-.prose .capability h3 > button { display: block; width: 100%; margin: 0; padding: 9px 0; border: 0; border-radius: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left;
-  color: var(--muted); cursor: pointer; transition: color var(--t-out) var(--ease); }
+.prose .capability h3 { margin: 0; font-size: var(--t-card); font-weight: 500; line-height: var(--lh-statement); letter-spacing: var(--display-tracking); }
+.prose .capability h3 > button {
+  display: block; width: 100%; margin: 0; padding: var(--s-2) 0; border: 0; border-radius: 0; background: none;
+  font: inherit; letter-spacing: inherit; text-align: left; color: var(--muted); cursor: pointer;
+  transition: color var(--t-out) var(--ease);
+}
 @media (hover: hover) { .prose .capability h3 > button:hover { color: var(--ink); transition-duration: var(--t-in); } }
 .prose .capability.is-active h3 > button { color: var(--ink); cursor: default; }
-/* a small chevron after a name says it can be chosen; it stays with the last word when the name wraps */
 .prose .capability__last { white-space: nowrap; }
-.prose .capability__mark { display: inline-block; width: .3em; height: .3em; margin-left: .45em; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; translate: 0 -.16em; opacity: .75; transition: translate 200ms var(--ease-out); }
+.prose .capability__mark {
+  display: inline-block; width: .3em; height: .3em; margin-left: .45em;
+  border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; translate: 0 -.16em;
+  opacity: .75; transition: translate 200ms var(--ease-out);
+}
 @media (hover: hover) { .prose .capability h3 > button:hover .capability__mark { translate: 3px -.16em; } }
 .prose .capability.is-active .capability__mark { opacity: 1; translate: 0 -.16em; }
 @media (scripting: none) { .prose .capability__mark { display: none; } }
 .prose .capability__body { padding: var(--s-1) 0 var(--s-5); }
-.prose .capability__body > p:not(.capability__links) { margin: 0; max-width: 36ch; font-size: var(--t-body); line-height: 1.55; color: var(--muted); }
-.prose .capability__body > p:not(.capability__links) a { color: inherit; text-decoration-color: var(--line-strong); }
-/* the links of a capability or a tool: small outlined pills, each with its mark (another site, or a page
-   of this one), so that they read as links at a glance */
-.prose :is(.capability__links, .tool__links) { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-4) 0 0; max-width: none; }
-.prose :is(.capability__links, .tool__links) a { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-pill); background: var(--bg);
-  font-size: var(--t-label); font-weight: 500; line-height: 1; white-space: nowrap; color: var(--ink); text-decoration: none;
-  transition: border-color var(--t-out) var(--ease), background-color var(--t-out) var(--ease), color var(--t-out) var(--ease); }
-@media (hover: hover) { .prose :is(.capability__links, .tool__links) a:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); transition-duration: var(--t-in); } }
-.prose :is(.capability__links, .tool__links) :is(.ext-mark, .m-arrow) { margin: 0; font-size: var(--t-small); color: currentColor; opacity: .55; }
+.prose .capability__body > p:not(.capability__links) { margin: 0; max-width: 38ch; font-size: var(--t-note); line-height: var(--lh-lead); color: var(--muted); }
+.prose .capability__body > p:not(.capability__links) a { color: var(--ink); text-decoration-color: var(--line-strong); }
+
+/* links of a capability or a tool: quiet surface pills */
+.prose :is(.capability__links, .tool__links) { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-3) 0 0; max-width: none; }
+.prose :is(.capability__links, .tool__links) a {
+  display: inline-flex; align-items: center; gap: var(--s-1); min-height: 32px; padding: 0 var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface);
+  font-size: var(--t-label); font-weight: 500; white-space: nowrap; color: var(--ink); text-decoration: none;
+  transition: border-color var(--t-out) var(--ease), background-color var(--t-out) var(--ease), color var(--t-out) var(--ease);
+}
+@media (hover: hover) {
+  .prose :is(.capability__links, .tool__links) a:hover {
+    border-color: var(--ink); background: var(--ink); color: var(--bg); transition-duration: var(--t-in);
+  }
+}
+.prose :is(.capability__links, .tool__links) :is(.ext-mark, .m-arrow) { margin: 0; font-size: var(--t-small); color: currentColor; opacity: .6; }
 .prose :is(.capability__links, .tool__links) .m-arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
-/* a picture: the black box; a render fills it, a figure from a paper lies on it as a sheet of its own
-   shape (--ar, width over height), as large as the box allows, the credit's line kept free under it */
-.prose .cap-fig { position: relative; display: grid; place-items: center; margin: 0; max-width: none; aspect-ratio: 4 / 3; container-type: size; overflow: hidden; border-radius: var(--r-lg); background: var(--render); }
+
+/* the figure stage: renders fill their black box; paper figures sit on a subtle surface mat */
+.prose .cap-fig {
+  position: relative; display: grid; place-items: center; margin: 0; max-width: none;
+  aspect-ratio: 4 / 3; container-type: size; overflow: hidden; border-radius: var(--r-lg); background: var(--render);
+}
 .prose .cap-fig--inline { margin: var(--s-2) 0 var(--s-4); }
 .prose .cap-fig--render > img { display: block; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: cover; }
-.prose .cap-fig__sheet { --pad: clamp(16px, 5cqw, 44px); --foot: 0px; display: block; width: min(100cqw - 2 * var(--pad), (100cqh - 2 * var(--pad) - var(--foot)) * var(--ar)); aspect-ratio: var(--ar);
-  margin-bottom: var(--foot); overflow: hidden; border-radius: var(--r-xs); background: var(--on-render); cursor: zoom-in; }
-.prose .cap-fig:has(.cap-fig__credit) .cap-fig__sheet { --foot: 16px; }
+.prose .cap-fig__sheet {
+  --pad: clamp(16px, 4cqw, 36px); --foot: 0px; display: block;
+  width: min(100cqw - 2 * var(--pad), (100cqh - 2 * var(--pad) - var(--foot)) * var(--ar));
+  aspect-ratio: var(--ar); margin-bottom: var(--foot); overflow: hidden;
+  border-radius: var(--r-sm); background: var(--on-render); cursor: zoom-in;
+}
+.prose .cap-fig:has(.cap-fig__credit) .cap-fig__sheet { --foot: 20px; }
 .prose .cap-fig__sheet img { display: block; width: 100%; height: 100%; max-width: none; border-radius: 0; object-fit: contain; }
-.prose .cap-fig__credit { position: absolute; left: var(--s-5); bottom: 12px; margin: 0; font-size: var(--t-xs); line-height: 1.5; color: rgb(255 255 255 / .62); }
+.prose .cap-fig__credit { position: absolute; left: var(--s-5); bottom: var(--s-3); margin: 0; font-size: var(--t-xs); color: var(--p-inv-muted); }
 .prose .cap-fig__credit a { color: inherit; text-decoration: none; transition: color var(--t-out) var(--ease); }
 @media (hover: hover) { .prose .cap-fig__credit a:hover { color: var(--on-render); } }
+.prose .cap-fig:has(.cap-fig__sheet) { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.prose .cap-fig:has(.cap-fig__sheet) .cap-fig__credit { color: var(--muted); }
+@media (hover: hover) { .prose .cap-fig:has(.cap-fig__sheet) .cap-fig__credit a:hover { color: var(--ink); } }
+.prose .cap-fig:has(.cap-fig__sheet) .cap-fig__sheet { --pad: clamp(12px, 3cqw, 28px); }
 .prose .cap-show__stage { display: none; }
-/* one that is not chosen folds its sentence, links and picture away (with script only); the clip is the
-   box that folds, so the body keeps its padding */
+
 @media (scripting: enabled) {
   .prose .cap-show:not(.cap-show--one) .capability__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-out); }
   .prose .cap-show:not(.cap-show--one) .capability__clip { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 320ms; }
   .prose .cap-show:not(.cap-show--one) .capability.is-active .capability__panel { grid-template-rows: 1fr; }
   .prose .cap-show:not(.cap-show--one) .capability.is-active .capability__clip { visibility: visible; transition-delay: 0s; }
 }
-.prose .cap-show--one .capability h3 { padding: 9px 0; }
+.prose .cap-show--one .capability h3 { padding: var(--s-2) 0; }
+
+/* desktop (1024px up): the chapter heading, lede and interactive list share a 5-column rail while the
+   7-column sticky image stage starts dead-level with the chapter heading; even chapters flip left/right */
 @media (min-width: 1024px) {
   @media (scripting: enabled) {
-    .prose .cap-show { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
-    .prose .cap-show__list { grid-column: 1 / span 4; padding-right: var(--s-4); }
+    .prose .chapter:has(> .cap-show) {
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto 1fr;
+      column-gap: var(--gutter); align-items: start;
+    }
+    .prose .chapter:has(> .cap-show) > h2 { grid-column: 1 / span 5; grid-row: 1; padding-right: var(--s-5); }
+    .prose .chapter:has(> .cap-show) > p { grid-column: 1 / span 5; grid-row: 2; margin: var(--s-3) 0 var(--s-5); padding-right: var(--s-5); max-width: 40ch; }
+    .prose .chapter:has(> .cap-show) > .cap-show { display: contents; }
+    .prose .chapter:has(> .cap-show) .cap-show__list { grid-column: 1 / span 5; grid-row: 3; padding-right: var(--s-5); }
     .prose .cap-fig--inline { display: none; }
-    .prose .cap-show__stage { display: block; position: sticky; top: calc(var(--nav) + var(--s-5)); grid-column: 5 / span 8; aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-lg); background: var(--render); }
-    /* the stage's pictures lie on each other; the chosen one fades in, a render settling from a touch larger */
-    .prose .cap-show__stage .cap-fig { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; opacity: 0; visibility: hidden; transition: opacity 380ms var(--ease-out), visibility 0s 380ms; }
+    .prose .chapter:has(> .cap-show) .cap-show__stage {
+      display: block; position: sticky; top: calc(var(--nav) + var(--s-5));
+      grid-column: 6 / span 7; grid-row: 1 / span 3; align-self: start;
+      aspect-ratio: 3 / 2; overflow: hidden; border-radius: var(--r-lg); background: var(--render);
+    }
+    /* even chapters: image left (cols 1-7), heading + lede + capability list right (cols 8-12) */
+    .prose .chapter--flip:has(> .cap-show) > h2,
+    .prose .chapter--flip:has(> .cap-show) > p,
+    .prose .chapter--flip:has(> .cap-show) .cap-show__list { grid-column: 8 / span 5; padding-right: 0; padding-left: var(--s-5); }
+    .prose .chapter--flip:has(> .cap-show) .cap-show__stage { grid-column: 1 / span 7; }
+
+    .prose .cap-show__stage .cap-fig {
+      position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; opacity: 0; visibility: hidden;
+      transition: opacity 380ms var(--ease-out), visibility 0s 380ms;
+    }
+    .prose .cap-show__stage .cap-fig:has(.cap-fig__sheet) { border-radius: var(--r-lg); }
     .prose .cap-show__stage .cap-fig.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
     .prose .cap-show__stage .cap-fig--render > img { transform: scale(1.04); transition: transform 1100ms var(--ease-out); }
     .prose .cap-show__stage .cap-fig--render.is-active > img { transform: none; }
   }
 }
-/* {{< tools >}}: the named tools in one compact row, four across (two below 1024px): each its name and a
-   quiet line of links; what each does is said in the capabilities above. */
-.prose .tool-cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5) var(--gutter); margin: 0; padding: 0; list-style: none; max-width: none; }
-.prose .tool { display: flex; flex-direction: column; margin: 0; max-width: none; scroll-margin-top: calc(var(--nav) + var(--s-5)); }
-.prose .tool h3 { margin: 0; font-size: var(--t-card); font-weight: 600; line-height: 1.25; letter-spacing: -.015em; }
-.prose .tool__links { margin-top: var(--s-2); }
+
+/* {{< tools >}}: four surface cards matching the home page's card language */
+.prose .tool-cells { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin: 0; padding: 0; list-style: none; max-width: none; }
+.prose .tool {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-4);
+  margin: 0; padding: var(--s-5); max-width: none; border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  scroll-margin-top: calc(var(--nav) + var(--s-5));
+}
+.prose .tool h3 { margin: 0; font-size: var(--t-card); font-weight: 500; letter-spacing: var(--display-tracking); }
+.prose .tool__links { margin-top: 0; }
+.prose .tool__links a { background: var(--bg); }
+.prose .tool:target { box-shadow: inset 0 0 0 1px var(--action); }
 .prose .tool:target h3 { color: var(--action); }
-@media (min-width: 480px) { .prose .tool-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .prose .tool-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .prose .tool-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-/* a figure from a paper is a sheet: it sits on the page's surface, close to the edges, not letterboxed on black */
-.prose .cap-fig:has(.cap-fig__sheet) { background: var(--surface); }
-/* on that light surface the credit is muted ink, not the white it has on a render's black */
-.prose .cap-fig:has(.cap-fig__sheet) .cap-fig__credit { color: var(--muted); }
-@media (hover: hover) { .prose .cap-fig:has(.cap-fig__sheet) .cap-fig__credit a:hover { color: var(--ink); } }
-.prose .cap-fig:has(.cap-fig__sheet) .cap-fig__sheet { --pad: clamp(8px, 2cqw, 16px); }
+
+/* phone: square swipeable carousel above the names */
 @media (max-width: 639px) {
-  /* -------------------------------------------------------------- the module: stage, segments, names */
   .prose .cap-show { display: flex; flex-direction: column; padding-bottom: var(--s-4); overflow-anchor: none; }
   .prose .cap-show__list { order: 1; margin-top: var(--s-5); }
-  .prose .cap-show--one .cap-show__list { margin-top: calc(var(--s-5) + var(--s-1)); }
+  .prose .cap-show--one .cap-show__list { margin-top: var(--s-6); }
   .prose .cap-fig--inline { display: none; }
-
-  /* the stage: square black pictures in one row that scrolls sideways and stops at each; 20px of the
-     next one shows at the right edge (the row's right padding is 10px wider than its left, so the last
-     picture also comes to rest at the left margin). A render covers its square, a figure from a paper lies on it as a
-     sheet with its credit under it. */
-  .prose .cap-show__stage { display: flex; gap: calc(var(--s-1) * 2.5); margin-inline: calc(-1 * var(--gut));
-    padding: 0 calc(var(--gut) + var(--s-1) * 2.5) 0 var(--gut); scroll-padding-inline: var(--gut);
-    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .prose .cap-show__stage {
+    display: flex; gap: var(--s-2); margin-inline: calc(-1 * var(--gut));
+    padding: 0 calc(var(--gut) + var(--s-2)) 0 var(--gut); scroll-padding-inline: var(--gut);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
   .prose .cap-show__stage::-webkit-scrollbar { display: none; }
   .prose .cap-show__stage:focus-visible { outline: 2px solid var(--ink); outline-offset: var(--s-1); }
   .prose .cap-show--one .cap-show__stage { padding-right: var(--gut); }
-  .prose .cap-show__stage > .cap-fig { flex: 0 0 100%; aspect-ratio: 1; scroll-snap-align: start; scroll-snap-stop: always;
-    border-radius: var(--r-lg); background: var(--render); }
-  .prose .cap-show__stage > .cap-fig:has(.cap-fig__sheet) { flex-direction: column; display: flex; align-items: center; justify-content: center;
-    gap: calc(var(--s-1) * 2.5); background: var(--render); }
-  .prose .cap-show__stage .cap-fig__sheet { --pad: var(--s-4); --foot: calc(var(--s-5) + var(--s-1)); flex: none; margin: 0; border-radius: var(--r-sm); }
-  .prose .cap-show__stage .cap-fig__credit,
-  .prose .cap-show__stage .cap-fig:has(.cap-fig__sheet) .cap-fig__credit { position: static; text-align: center; color: color-mix(in srgb, var(--on-render) 50%, transparent); }
-@media (hover: hover) { .prose .cap-show__stage .cap-fig__credit a:hover { color: var(--on-render); } }
-
-  /* the segments: one per name, the chosen one in ink (decoration; the names say which is chosen) */
-  .prose .cap-show__segs { display: flex; gap: calc(var(--s-1) * 1.5); margin-top: var(--s-4); }
-  .prose .cap-show__segs > span { flex: 1; height: 3px; border-radius: var(--r-pill); background: color-mix(in oklab, var(--ink) 12%, transparent); }
+  .prose .cap-show__stage > .cap-fig {
+    flex: 0 0 100%; aspect-ratio: 1; scroll-snap-align: start; scroll-snap-stop: always;
+    border-radius: var(--r-lg); background: var(--render);
+  }
+  .prose .cap-show__stage > .cap-fig:has(.cap-fig__sheet) {
+    flex-direction: column; display: flex; align-items: center; justify-content: center;
+    gap: var(--s-2); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .prose .cap-show__stage .cap-fig__sheet { --pad: var(--s-4); --foot: var(--s-6); flex: none; margin: 0; border-radius: var(--r-sm); }
+  .prose .cap-show__stage .cap-fig__credit { position: static; text-align: center; }
+  .prose .cap-show__segs { display: flex; gap: var(--s-1); margin-top: var(--s-4); }
+  .prose .cap-show__segs > span { flex: 1; height: 3px; border-radius: var(--r-pill); background: var(--line); }
   .prose .cap-show__segs > .is-on { background: var(--ink); }
   @media (scripting: none) { .prose .cap-show__segs { display: none; } }
 
-  /* the names: 22/28 medium; the others grey, each a 44px button; the chosen one in ink with its sentence
-     (16/24, muted, its links in ink) and its links in one wrapping row, without frames */
-  .prose :is(.capability, .tool) h3 { display: flex; align-items: center; min-height: 44px; font-family: var(--font-display); font-size: var(--t-sub); font-weight: 500;
-    line-height: calc(var(--s-6) - var(--s-1)); letter-spacing: var(--display-tracking); }
-  .prose :is(.capability, .tool) h3 > button { padding: var(--s-2) 0; font-weight: inherit; }
+  .prose .capability h3 { display: flex; align-items: center; min-height: 44px; font-family: var(--font-display); font-size: var(--t-sub); font-weight: 500; letter-spacing: var(--display-tracking); }
+  .prose .capability h3 > button { padding: var(--s-2) 0; font-weight: inherit; }
   .prose .capability__mark { display: none; }
   .prose .cap-show--one .capability h3 { padding: 0; }
   .prose .cap-show:not(.cap-show--one) .capability__panel { transition: none; }
   .prose .cap-show:not(.cap-show--one) .capability__clip { transition: none; }
   .prose .capability__body { padding: 0 0 var(--s-4); }
-  .prose .capability__body > p:not(.capability__links) { max-width: none; margin: 0; font-size: var(--t-body); line-height: var(--s-5); color: var(--muted); }
-  .prose .capability__body > p:not(.capability__links) a { --rest: color-mix(in oklab, var(--ink) 25%, transparent); color: var(--ink); }
-  .prose :is(.capability__links, .tool__links) { gap: 0 calc(var(--s-4) + var(--s-1)); margin: var(--s-2) 0 0; }
-@media (hover: hover) { .prose :is(.capability__links, .tool__links) a,
-  .prose :is(.capability__links, .tool__links) a:hover { gap: var(--s-1); min-height: 36px; padding: 0; border: 0; border-radius: 0; background: none;
-    font-size: var(--t-small); color: var(--ink); } }
-  .prose :is(.capability__links, .tool__links) :is(.ext-mark, .m-arrow) { color: var(--muted); opacity: 1; }
+  .prose .capability__body > p:not(.capability__links) { max-width: none; margin: 0; font-size: var(--t-body); line-height: var(--lh-lead); color: var(--muted); }
+  .prose .capability__links { gap: var(--s-2) var(--s-4); margin: var(--s-2) 0 0; }
   @media (scripting: none) { .prose .capability h3 > button { color: var(--ink); } }
   .prose .capability h3 > button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .prose .tool:target h3 { color: inherit; }
 }

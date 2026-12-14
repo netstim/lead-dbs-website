@@ -25,8 +25,7 @@ Checked:
   content, which happens when a Markdown file's front matter is broken;
 - no page has an empty sidebar, the production build has no form that cannot be sent, and no page shows
   escaped HTML as text (a Markdown indent turned a template line into a code block once);
-- a page has one name: its browser title is its h1, or its h1 followed by " – Lead-DBS" (a later page of
-  the news list adds ", page 2" and so on).
+- a page has one name: its browser title is its h1, or its h1 followed by " – Lead-DBS".
 
 Only the Python standard library is used.
 """
@@ -230,7 +229,7 @@ for fp, p in sorted(pages.items()):
             err(f"{url}: {key} is {v!r}, not the page's address on the live site, {own}")
     if p.title is not None and p.h1 is not None:
         name = lambda t: re.sub(r"\s+", " ", re.sub("[\u00ad\u200b\u2060]", "", t)).strip()
-        title, h1 = re.sub(r", page \d+(?= – |$)", "", name(p.title)), name(p.h1).rstrip("#").strip()
+        title, h1 = name(p.title), name(p.h1).rstrip("#").strip()
         if title not in (h1, f"{h1} – Lead-DBS"):
             err(f"{url}: the browser title {name(p.title)!r} is not the h1 {h1!r}")
     raw = open(fp, encoding="utf-8", errors="ignore").read()

@@ -31,7 +31,7 @@ Lead-DBS is a free, open-source MATLAB toolbox for deep brain stimulation (DBS) 
 
 </div></div>
 
-{{< resource-index menu="about" >}}
+{{< resource-index menu="about" style="cards" >}}
 
 ## Deep brain stimulation {#deep-brain-stimulation}
 
@@ -51,11 +51,15 @@ networks relate to stimulation effects.
 
 <span id="recognition-and-funding"></span>
 
+{{% row %}}
+{{% col "1/2" %}}
 Lead-DBS was first developed at the [Movement Disorders Unit of Andrea Kühn](https://neurologie.charite.de/forschung/arbeitsgruppen/bewegungsstoerungen_andrea_kuehn), Department of Neurology, Charité – University Medicine, Berlin. Since 2019, the [Network Stimulation Laboratory of Andreas Horn](https://www.netstim.org) has coordinated development.
-
-{{< milestones key="history" >}}
 
 Lead-DBS has been funded by a [six-year grant of the German Research Foundation (DFG)](https://gepris.dfg.de/gepris/projekt/410169619?context=projekt&task=showDetail&id=410169619&)
 and supported by the Berlin Institute of Health, KFO 247, Stiftung Charité and the Prof. Dr. Klaus
 Thiemann Foundation.
-
+{{% /col %}}
+{{% col "1/2" %}}
+{{< milestones key="history" >}}
+{{% /col %}}
+{{% /row %}}

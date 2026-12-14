@@ -12,13 +12,11 @@
 {{- if eq .Kind "404" }}{{ $title = "Page not found" }}{{ end -}}
 {{- if .IsHome }}{{ $title = .Params.hero.title | default site.Params.description -}}
 {{- end -}}
-{{- /* the pages of the news list after the first: "News, page 2" (layouts/news/list.html uses the same paginator) */ -}}
 {{- $rel := .RelPermalink -}}
-{{- if and (eq .Kind "section") (eq .Section "news") }}{{ with .Paginator }}{{ if gt .PageNumber 1 }}{{ $title = printf "%s, page %d" $title .PageNumber }}{{ $desc = printf "%s Page %d of %d." $desc .PageNumber .TotalPages }}{{ $rel = .URL }}{{ end }}{{ end }}{{ end -}}
 {{- if not (strings.Contains $title site.Title) }}{{ $title = printf "%s – %s" $title site.Title }}{{ end }}
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
-{{- /* the canonical address: the page's own (a later page of the news list is its own page, not page 1);
+{{- /* the canonical address: the page's own;
        a preview deployment points it at the live site */ -}}
 {{- $base := urls.Parse site.BaseURL -}}
 {{- $canonical := $rel -}}{{- with $base.Host }}{{ $canonical = printf "%s://%s%s" $base.Scheme . $rel }}{{ end -}}
@@ -27,9 +25,6 @@
 <meta name="robots" content="noindex, nofollow">
 {{ else if or (eq .Params.search false) (eq .Params.robots "noindex") (eq .Kind "404") }}
 <meta name="robots" content="noindex">
-{{- /* the news list's later pages: followed to the posts (which are in the sitemap), not listed themselves */}}
-{{ else if and (eq .Kind "section") (eq .Section "news") (gt .Paginator.PageNumber 1) }}
-<meta name="robots" content="noindex, follow">
 {{ end }}
 <link rel="canonical" href="{{ $canonical }}">
 {{- with site.GetPage "/news" }}{{ with .OutputFormats.Get "rss" }}

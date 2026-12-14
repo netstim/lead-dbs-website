@@ -1,44 +1,41 @@
 {{ define "main" }}
-{{- /* /community/ (front matter layout: "community"), a showcase page in the manner of x.ai and vercel.com:
-     the page head; then a large workshop photo (cut from its top, so a banner printed at its foot falls
-     away), with an optional line (front matter lead:) on its left; then two sections in the layout of the hub pages: the
-     ways to take part (front matter tiles:, each a page and its title) and where to follow Lead-DBS
-     (front matter follow:, each a name and an address). */ -}}
+{{- /* /community/ (front matter layout: "community"): the page head; then the opening, a line (front matter
+     lead:) with where to follow Lead-DBS under it as small links (front matter follow:, each a name and an
+     address) on the left, a large workshop photo (cut from its top, so a banner printed at its foot falls away)
+     on the right; then the ways to take part as cards (front matter tiles:, each a page and its title; the
+     line under it is the menu's card copy). */ -}}
 {{ $p := .Params }}
 <main id="top" class="page">
   {{ partial "page-head.html" . }}
   <div class="wrap cm">
-    <section class="cm-hero{{ if not $p.lead }} cm-hero--photo{{ end }}">
-      {{ with $p.lead }}<div class="cm-hero__text">
-        <p class="cm-hero__lead">{{ . }}</p>
-      </div>{{ end }}
+    <section class="cm-hero">
+      <div class="cm-hero__text">
+        {{ with $p.lead }}<p class="cm-hero__lead">{{ . }}</p>{{ end }}
+        {{ with $p.follow }}
+        <div class="cm-follow" id="follow-lead-dbs">
+          <h2 class="cm-follow__label" id="follow-h">Follow</h2>
+          <ul class="cm-follow__list" aria-labelledby="follow-h">
+            {{ range . }}<li><a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span><span class="ext-mark" aria-hidden="true">↗</span></a></li>{{ end }}
+          </ul>
+        </div>
+        {{ end }}
+      </div>
       {{ with $p.photo }}{{ $pg := site.GetPage .page }}{{ $img := $pg.Resources.Get .file }}{{ if not $img }}{{ errorf "community: no photo %q on %s" .file .page }}{{ end }}{{ $t := $img.Fill "1000x620 webp q82 Top" }}
       <figure class="cm-hero__photo"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}" fetchpriority="high"><figcaption>{{ .caption }}</figcaption></figure>
       {{ end }}
     </section>
 
     <div class="prose cm-sections">
-      <section class="hub-section" aria-labelledby="take-part">
+      <section class="hub-section hub-section--cards" aria-labelledby="take-part">
         <h2 id="take-part">Take part</h2>
         {{ with $p.partLead }}<p>{{ . | markdownify }}</p>{{ end }}
-        <ul class="resource-index">
+        <ul class="link-cards link-cards--{{ partial "link-cards-cols.html" (len $p.tiles) }}">
           {{ range $p.tiles }}{{ $pg := site.GetPage .page }}{{ if not $pg }}{{ errorf "community: no page %q" .page }}{{ end }}
-          {{ partial "link-row.html" (dict "href" $pg.RelPermalink "title" .title) }}
+          {{ $card := "" }}{{ range site.Menus.main }}{{ range .Children }}{{ if eq .Page $pg }}{{ $card = .Params.card }}{{ end }}{{ end }}{{ end }}
+          {{ partial "link-card.html" (dict "href" $pg.RelPermalink "title" .title "text" ($card | default $pg.Description)) }}
           {{ end }}
         </ul>
       </section>
-
-      {{ with $p.follow }}
-      <section class="hub-section" id="follow-lead-dbs" aria-labelledby="follow-h">
-        <h2 id="follow-h">Follow</h2>
-        {{ with $p.followLead }}<p>{{ . | markdownify }}</p>{{ end }}
-        <ul class="resource-index">
-          {{ range . }}
-          {{ partial "link-row.html" (dict "href" .url "title" .name "ext" true) }}
-          {{ end }}
-        </ul>
-      </section>
-      {{ end }}
     </div>
   </div>
   <div class="wrap page-related">{{ partial "next-steps.html" . }}</div>
