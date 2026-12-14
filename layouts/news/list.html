@@ -3,6 +3,7 @@
   <header class="newsroom__head page-head wrap">
     {{ partial "breadcrumb.html" . }}
     <h1>{{ .Title }}</h1>
+    {{ with .Params.lead }}<p class="newsroom__lead">{{ . }}</p>{{ end }}
   </header>
   {{- /* netstim.org's News grammar (one company, two sites): the three newest posts as cards with their pictures
          (one large, two beside it), then every other post by year: a large year numeral that stays in view, and
@@ -30,7 +31,7 @@
         {{- /* a post without any picture of its own shows the close-up render, so no card is an empty box */}}
         {{ $img := $it.img }}{{ $render := $it.render }}
         {{ if not $img }}{{ $img = resources.Get "images/renders/lead-closeup.jpg" }}{{ $render = true }}{{ end }}
-        <div class="news-card__image{{ if $render }} news-card__image--render{{ end }}">
+        <div class="news-card__image{{ if $render }} news-card__image--render{{ else if ge $img.Width $img.Height }} news-card__image--fill{{ end }}">
           {{ $t := $img.Resize (cond (eq $i 0) "1200x webp q82" "720x webp q82") }}
           <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt=""{{ if eq $i 0 }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async">
         </div>

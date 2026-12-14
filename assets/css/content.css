@@ -11,8 +11,10 @@
   background: var(--surface); color: var(--ink); font-size: var(--t-label); font-weight: 600; line-height: 1.5; letter-spacing: 0; }
 /* News (layouts/news/list.html), as on netstim.org: three featured cards, then the posts as rows by year */
 .newsroom { background: var(--bg); }
-.newsroom__head { padding-top: var(--s-8); padding-bottom: var(--s-7); }
-.newsroom h1 { margin: 0; font: var(--title-weight) var(--t-h1)/var(--lh-h1) var(--font-display); letter-spacing: var(--display-tracking); }
+/* the head is the shared .page-head (page.css): the same breadcrumb, title and spacing as every inner page */
+.newsroom__head { padding-bottom: var(--s-7); }
+.newsroom h1 { font: var(--title-weight) var(--t-h1)/var(--lh-h1) var(--font-display); letter-spacing: var(--display-tracking); }
+.newsroom__lead { max-width: 30ch; margin: var(--s-5) 0 0; font: 500 var(--t-statement)/var(--lh-statement) var(--font-display); letter-spacing: var(--display-tracking); color: var(--muted); text-wrap: balance; }
 .newsroom__content { padding-bottom: var(--s-9); }
 .news-featured { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--s-7) var(--s-6); padding-bottom: var(--s-9); }
 .news-card { position: relative; display: grid; align-content: start; gap: var(--s-2); }
@@ -21,7 +23,7 @@
 .news-card--lead .news-card__image { border-radius: var(--r-lg); }
 .news-card__image img { position: absolute; inset: 5%; display: block; width: 90%; height: 90%; object-fit: contain; border-radius: var(--r-xs); transition: transform 500ms var(--ease); }
 .news-card__image--render { background: var(--p-inv-bg); }
-.news-card__image--render img { inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.news-card__image--fill img, .news-card__image--render img { inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .news-card time, .news-row__date { color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
 .news-card h2 { margin: 0; font: 500 var(--t-card)/1.3 var(--font-display); letter-spacing: -.015em; text-wrap: balance; }
 .news-card--lead h2 { max-width: 22ch; font-size: var(--t-h2); line-height: 1.12; letter-spacing: var(--display-tracking); }
@@ -61,7 +63,7 @@
   .news-row__body p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
 @media (max-width: 639px) {
-  .newsroom__head { padding-top: var(--s-7); padding-bottom: var(--s-6); }
+  .newsroom__head { padding-bottom: var(--s-6); }
   .newsroom h1 { font-weight: 500; }
 }
 /* .link-cards (link-card.html; the Methods chapters, the Docs, Community and About hubs): one grid of rounded
@@ -270,6 +272,8 @@
   .prose .paper-refs a { padding-block: 13px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 }
 .page-related { padding: var(--s-5) 0 var(--s-9); }
+/* a page without "Related" (Community) ends with its own bottom space, not twice */
+.page-related:not(:has(.next-steps)) { padding: 0; }
 /* {{< chapters >}}: a video's chapters: the time in a small pill on the left (figures of equal width),
    the title beside it; no rules between the rows, two columns from 900px */
 .chapters { margin: var(--s-4) 0 1.4em; max-width: none; }
@@ -622,7 +626,6 @@ html .prose .cells a { color: var(--ink); text-decoration-color: var(--line-stro
 .prose .atlas-index + h2 { margin-top: var(--s-5); }
 
 @media (max-width: 639px) {
-  .newsroom__head { padding-top: var(--s-4); }
   .prose .page-intro__text > p, .cm-hero__lead, .prose p.dataset-intro { line-height: var(--lh-statement); }
 }
 

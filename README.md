@@ -70,7 +70,7 @@ opens with its title and its task. Front matter `headRender: true` or `false` ov
 
 Every page ends with **one** group of links: its **"Related"** (`layouts/_partials/next-steps.html`) when it
 has up to three `next:` links to pages outside its own section, else **"More in …"**, the other pages of
-its menu group (`section-nav.html`); one hairline row each, title only.
+its menu group (`section-nav.html`); one small card each, title only (a hairline row on a phone).
 
 ```yaml
 next:

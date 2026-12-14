@@ -86,8 +86,9 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
 /* the countdown after an event's date (assets/js/main/events.js): on the home page and the events pages */
 .ev-countdown::before { content: " · "; }
 .ev-countdown { color: var(--action); font-weight: 500; }
-/* the end of a page: "Related" or "More in …" (next-steps.html, section-nav.html), a small label over
-   hairline rows, the title and one trailing arrow */
+/* the end of a page: "Related" or "More in …" (next-steps.html, section-nav.html), a small label over its
+   links: from a tablet up small cards in the look of .link-cards (content.css), four to the page's width; on a
+   phone hairline rows, the title and one trailing arrow */
 .next-steps { max-width: none; margin: var(--s-8) 0 0; padding-top: var(--s-5); border-top: 1px solid var(--line); }
 .prose > .next-steps { max-width: none; }
 .next-steps__h, .prose .next-steps__h { margin: 0 0 var(--s-2); color: var(--muted); font-family: var(--font-label); font-size: var(--t-xs); font-weight: 400; line-height: 1.4; }
@@ -103,6 +104,19 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
 .next-step .ext-mark { font-size: var(--t-small); line-height: 1; }
 @media (hover: hover) { .next-step:hover .next-step__title { color: var(--action); } }
 .post .next-steps { margin-top: var(--s-7); }
+@media (min-width: 640px) {
+  .next-steps__h, .prose .next-steps__h { margin-bottom: var(--s-3); }
+  .next-steps__list, .prose .next-steps__list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 232px), 1fr)); gap: var(--s-3); }
+  .next-step, .prose a.next-step {
+    height: 100%; padding: var(--s-4) var(--s-5); border-bottom: 0; border-radius: var(--r-md);
+    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-out) var(--ease);
+  }
+  .next-step .next-step__arrow { transition: transform var(--t-in) var(--ease), color var(--t-out) var(--ease); }
+}
+@media (min-width: 640px) and (hover: hover) {
+  .next-step:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .next-step:hover .next-step__arrow { color: var(--action); transform: translateX(3px); }
+}
 /* a phone: "Related" a small muted label, then rows 58px high, the title 17px medium, a chevron in
    muted, hairlines between */
 @media (max-width: 639px) {
