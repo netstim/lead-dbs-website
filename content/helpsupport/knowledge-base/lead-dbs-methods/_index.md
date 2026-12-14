@@ -26,16 +26,22 @@ tools:
   - {id: "oss-dbs", name: "OSS-DBS", manual: "Calculate VTA and stats|/manual/lead-group/calculate-vta-and-stats/", code: "https://github.com/SFB-ELAINE/OSS-DBSv2", papers: "butenko2020 zimmermann2026"}
   - {id: "lead-tutor", name: "Lead Tutor", link: "/helpsupport/learn-lead-dbs-yourself/", manual: "Practice with Lead Tutor|/manual/lead-dbs/self-tutoring-with-lead-tutor/", papers: "madan2025"}
 layout: "showcase"
+headRender: false
 ---
 
-{{< jumps "Single-patient analysis|#single-patients; Group analysis|#groups-of-patients; In the operating room|#operating-theatre; Tools|#tools" >}}
+<div class="page-intro"><div class="page-intro__text">
+
+Electrode localization, stimulation modeling, connectivity and group analysis across the DBS workflow.
+
+</div></div>
+
+{{< jumps "Single-patient analysis|#single-patients|Localize electrodes, model stimulation, map connectivity.|images/renders/hero-lead-stn-poster.jpg; Group analysis|#groups-of-patients|Relate placement and stimulation to outcomes across a cohort.|images/renders/cohort-hero.jpg; In the operating room|#operating-theatre|Recordings and test stimulation on patient images, live.|images/renders/insertion-final.png; Tools|#tools|Lead Group, Lead Connectome, OSS-DBS and Lead Tutor.|images/renders/fiber-filtering-wide.jpg" >}}
 {{< /jumps >}}
 
 {{% chapter n="1" %}}
 ## Single-patient analysis {#single-patients}
 
-**Electrode reconstruction, stimulation modeling and connectivity** for individual patients.
-{{% /chapter %}}
+Electrode reconstruction, stimulation modeling and connectivity for individual patients.
 
 {{< capabilities >}}
 {{< capability title="Registration and normalization" id="normalization" img="images/renders/cohort-top.jpg"
@@ -76,12 +82,12 @@ A stimulation site's connections, from the patient's own or a [normative connect
 Surgical AC/PC coordinates to MNI space and back.
 {{< /capability >}}
 {{< /capabilities >}}
+{{% /chapter %}}
 
 {{% chapter n="2" %}}
 ## Group analysis {#groups-of-patients}
 
-**Relate electrode placement and stimulation** to clinical outcomes across patients in a common space.
-{{% /chapter %}}
+Relate electrode placement and stimulation to clinical outcomes across patients in a common space.
 
 {{< capabilities >}}
 {{< capability title="Group analysis and sweet spots" id="group" img="gallery/li2020_fig1.png" fit="contain"
@@ -105,12 +111,12 @@ Identify connections associated with clinical outcomes and build models to predi
 Recordings from many patients, pooled into one 3D map.
 {{< /capability >}}
 {{< /capabilities >}}
+{{% /chapter %}}
 
 {{% chapter n="3" %}}
 ## In the operating room {#operating-theatre}
 
-**Map recordings and model test stimulation** on patient images in real time.
-{{% /chapter %}}
+Map recordings and model test stimulation on patient images in real time.
 
 {{< capabilities >}}
 {{< capability title="Lead-OR" id="lead-or" link="/about/lead-or/" img="gallery/oxenford2022_fig1.jpg" fit="contain"
@@ -119,11 +125,10 @@ Recordings from many patients, pooled into one 3D map.
 A sister tool for research during surgery, in [3D Slicer](https://www.slicer.org/) ([SlicerNetstim](https://github.com/netstim/SlicerNetstim)).
 {{< /capability >}}
 {{< /capabilities >}}
+{{% /chapter %}}
 
 {{% chapter n="4" %}}
 ## Tools {#tools}
 
-{{% /chapter %}}
-
 {{< tools >}}
-
+{{% /chapter %}}

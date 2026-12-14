@@ -200,8 +200,6 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
 .section-news .prose > p > :is(.img-zoom, .img-figure, img):only-child,
 .section-news .prose > p > .img-figure > :is(a, img) { display: block; width: 100%; }
 .section-news .prose > p img, .section-news .prose > picture > img.featured { display: block; width: auto; max-width: 100%; height: auto; max-height: 80svh; }
-.pagination { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-7); }
-.pagination__count { font-size: var(--t-small); color: var(--muted); }
 /* ---------------------------------------------------------------- sidebar
    a doc page with "On this page" (sidebar.html): from 1024px the outline sits right of the article, a
    fixed gap from it (not pushed to the window's edge), and stays in view while reading; below 1024px it

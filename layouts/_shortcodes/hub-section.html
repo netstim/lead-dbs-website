@@ -8,9 +8,10 @@
 
          {{< link-rows key="help" >}}
          {{% /hub-section %}}
-       The heading and the one paragraph directly after it stand left; everything else right. A shortcode
+       The heading and the one paragraph directly after it stand left; everything else right. A section whose
+       links are cards (link-rows style="cards") stacks instead: the heading on top, the cards under it. A shortcode
        whose HTML Markdown would mangle (a form) follows the section in <div class="hub-section__more">. */ -}}
-<div class="hub-section">
+<div class="hub-section{{ if strings.Contains (string .Inner) "link-cards" }} hub-section--cards{{ end }}">
 
 {{ .Inner }}
 

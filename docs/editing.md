@@ -296,8 +296,9 @@ Text on the left …
 - `video-grid` and `video-card` lay videos out as a grid of cards (Walkthrough videos): the video, a small tag, a
   heading and a sentence; `lead="true"` makes a card span the grid.
 - `clip` is a short silent animation (see [Pictures in pages](editing.md#pictures-in-pages)).
-- `jumps` is the numbered contents of a long page (Features):
-  `{{< jumps "Single patients|#single-patients; Tools|#tools" >}}`; the build stops on an anchor the page lacks.
+- `jumps` is the numbered contents of a long page (Methods), as cards with a render, a number, a name and one line:
+  `{{< jumps "Single patients|#single-patients|One line.|images/renders/lead-closeup.jpg; Tools|#tools" >}}`
+  (the line and the render, a file under `assets/`, are optional); the build stops on an anchor the page lacks.
   With the page's intro between its tags, the intro and the contents sit side by side on a desktop.
 - `button` labels may be long: they wrap on a phone.
 - A retired address is kept as `aliases:` in the front matter of the page that replaces it; Hugo writes a

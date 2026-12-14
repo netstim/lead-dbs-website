@@ -1,4 +1,4 @@
-// {{< capabilities >}} (Features): a click on a capability's name chooses it: its sentence and links
+// {{< capabilities >}} (Methods): a click on a capability's name chooses it: its sentence and links
 // open under the name and its picture shows on the stage. The address takes its id, so the chosen one can
 // be linked; a link to a capability (from the home page, the search) chooses it too.
 // On a phone (below 640px, assets/css/features.css) the stage is a row of square pictures that
@@ -9,14 +9,11 @@
 const phone = matchMedia('(max-width: 639px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-// One phone module: track (the row of pictures, one per item), its segments, and choose(i), which makes
-// the i-th item the chosen one. Returns turn(i, smooth) (the row to that picture), mark(i) (the segments)
-// and land(i) (the page scrolled so that the stage and the chosen item are in view).
 const carousel = (root, track, items, choose, label) => {
   const slides = [...track.children];
   const segs = [...root.querySelectorAll('.cap-show__segs > span')];
   let current = 0;
-  let pending = null;   // the picture a tap turns to: the pictures it passes on the way choose nothing
+  let pending = null;
   const step = () => (slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : 1);
   const at = () => Math.max(0, Math.min(slides.length - 1, Math.round(track.scrollLeft / step())));
   const mark = (i) => { current = i; segs.forEach((s, k) => s.classList.toggle('is-on', k === i)); };
@@ -34,8 +31,6 @@ const carousel = (root, track, items, choose, label) => {
     follow();
   }, { passive: true });
   track.addEventListener('scrollend', () => { if (phone.matches) { pending = null; follow(); } });
-  // (on a page's first load the browser's own jump to the anchor comes after this script, so it is done
-  // again once the page has loaded)
   const land = (i, again = true) => {
     if (again && document.readyState !== 'complete') addEventListener('load', () => requestAnimationFrame(() => land(i, false)), { once: true });
     turn(i, false);
@@ -45,7 +40,6 @@ const carousel = (root, track, items, choose, label) => {
     const y = item.bottom - top + nav + 16 <= innerHeight ? top - nav - 16 : item.top - nav - 8;
     scrollTo({ top: scrollY + y, behavior: 'instant' });
   };
-  // a phone: the row is reachable by keyboard (arrow keys turn it) and named; wider: as it was
   const setup = () => {
     if (phone.matches) {
       track.tabIndex = 0;
@@ -65,7 +59,7 @@ const carousel = (root, track, items, choose, label) => {
 
 // a chapter's name, for the label of its row of pictures
 const chapterName = (el) => {
-  const h = el.previousElementSibling?.querySelector('h2');
+  const h = el.closest('.chapter')?.querySelector('h2');
   return h ? h.firstChild.textContent.trim() : '';
 };
 
@@ -92,7 +86,7 @@ document.querySelectorAll('[data-cap-show]').forEach((show) => {
     const it = items.find((x) => '#' + x.id === location.hash);
     if (!it) return;
     open(it);
-    if (matchMedia('(min-width: 1024px)').matches) show.scrollIntoView();
+    if (matchMedia('(min-width: 1024px)').matches) (show.closest('.chapter') || show).scrollIntoView();
     else if (phone.matches) ph.land(items.indexOf(it));
   };
   addEventListener('hashchange', fromHash);
