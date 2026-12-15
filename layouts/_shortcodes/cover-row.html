@@ -3,7 +3,7 @@
        hand. The covers come twice, the copy hidden from screen readers, so the row loops without a seam. */ -}}
 {{- $items := partial "covers.html" 0 -}}
 <div class="cover-row" role="region" aria-label="Journal covers">
-  <div class="cover-row__track" style="--dur: {{ mul (len $items) 6 }}s">
+  <div class="cover-row__track" style="--drift: {{ mul (len $items) 6 }}s">
     {{- range $copy := slice 0 1 }}
     <ul class="cover-row__set"{{ if $copy }} aria-hidden="true"{{ end }}>
       {{- range $items }}{{ $t := .small.Resize "x260 webp q80" }}

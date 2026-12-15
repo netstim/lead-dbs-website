@@ -7,7 +7,7 @@
    The Download page's head is the one black band (.page-head--render), its render on the right. */
 main.page { padding-top: var(--nav); }
 .page-head { padding: var(--s-7) 0 0; }
-.page-head h1 { max-width: 20ch; margin-top: var(--s-4); font-size: var(--t-h1); font-weight: 500; line-height: var(--lh-h1); text-wrap: balance; overflow-wrap: break-word; }
+.page-head h1 { max-width: 12.25em; margin-top: var(--s-4); font-size: var(--t-h1); font-weight: 500; line-height: var(--lh-h1); text-wrap: balance; overflow-wrap: break-word; }
 .page-head__meta { margin-top: var(--s-4); color: var(--muted); }
 .page-head__kicker { margin: 0; color: var(--muted); font-size: var(--t-small); font-weight: 500; }
 .page-head__kicker + h1 { margin-top: var(--s-3); }
@@ -60,7 +60,9 @@ main.page { padding-top: var(--nav); }
    Inner pages use the home page's steps (base.css): the title --t-h2 (48), sections --t-h3 (32),
    subsections --t-sub (23), the lead --t-lead (20), the text 18, small print --t-small (14) and
    labels 13; below 1024px each step is a little smaller. */
-.prose { min-width: 0; font-size: var(--t-doc); line-height: 1.7; color: var(--ink); }
+.prose { min-width: 0; font-size: var(--t-doc); line-height: 1.7; color: var(--ink); overflow-wrap: break-word; }
+/* on a phone a long word in a big title hyphenates instead of being cut */
+@media (max-width: 639px) { .page-head h1, .prose :is(h2, h3) { -webkit-hyphens: auto; hyphens: auto; } }
 .prose > :first-child { margin-top: 0; }
 /* the first paragraph under the title is the page's lead: larger, so the eye has a way in */
 .prose:where(:not(.manual-prose)) > p:first-child:not([class]):not(:has(> img, > picture, > .img-zoom, > .btn, > iframe, > video)),
@@ -85,6 +87,7 @@ main.page { padding-top: var(--nav); }
 .prose :is(h4, h5, h6) { font-size: 1em; margin: 1.4em 0 .4em; }
 .prose :is(h1, h2, h3, h4) + :is(h1, h2, h3, h4) { margin-top: .4em; }
 .heading-anchor { margin-left: .35em; padding: 0 .15em; color: var(--muted); font-weight: 400; text-decoration: none; opacity: 0; transition: opacity var(--dur) var(--ease); }
+.heading-anchor:focus-visible, .img-zoom:focus-visible::after { transition: none; }
 @media (hover: hover) { .prose :is(h2, h3, h4, h5, h6):hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; } }
 
 .prose :is(h2, h3, h4, h5, h6):not(*) .heading-anchor, .heading-anchor:focus-visible  { opacity: 1; }
@@ -199,7 +202,7 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
    starts at the picture's left edge. Pictures inside a row of columns keep their column. */
 .section-news .prose > p > :is(.img-zoom, .img-figure, img):only-child,
 .section-news .prose > p > .img-figure > :is(a, img) { display: block; width: 100%; }
-.section-news .prose > p img, .section-news .prose > picture > img.featured { display: block; width: auto; max-width: 100%; height: auto; max-height: 80svh; }
+.section-news .prose > p img, .section-news .prose > picture > img.featured { display: block; max-width: 100%; height: auto; max-height: 80svh; }
 /* ---------------------------------------------------------------- sidebar
    a doc page with "On this page" (sidebar.html): from 1024px the outline sits right of the article, a
    fixed gap from it (not pushed to the window's edge), and stays in view while reading; below 1024px it

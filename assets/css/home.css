@@ -285,7 +285,7 @@ html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: tran
 .pulse__row { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); margin: 0; padding: 0; }
 @media (min-width: 1024px) { .pulse__row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 639px) {
-  .pulse__row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  .pulse__row { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 74%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
     margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scroll-padding-inline: var(--gut); }
   .pulse-card { scroll-snap-align: start; }
 }
@@ -293,7 +293,7 @@ html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: tran
 .pulse-card[hidden] { display: none; }
 .pulse-card__link { display: grid; gap: var(--s-1); color: var(--ink); text-decoration: none; }
 .pulse-card__media { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: var(--s-3); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
-.pulse-card__media > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease); }
+.pulse-card__media > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* an event's flyer, whole, on the palette's blush; a release's number on its periwinkle */
 .pulse-card__media--poster { background: var(--surface); }
 .pulse-card__media--poster > img { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: calc(100% - 2 * var(--s-5)); max-height: calc(100% - 2 * var(--s-4));
@@ -305,8 +305,6 @@ html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: tran
   border-radius: var(--r-md); background: var(--p-bg); color: var(--ink); font: 600 var(--t-card)/1 var(--font-text); letter-spacing: -.02em; font-variant-numeric: tabular-nums;
   box-shadow: var(--shadow-1); }
 .pulse-card__day > span { font-size: var(--t-xs); letter-spacing: 0; color: var(--p-accent-text); }
-@media (hover: hover) { .pulse-card__link:hover .pulse-card__media > img { transform: scale(1.02); } }
-@media (hover: hover) { .pulse-card__link:hover .pulse-card__media--poster > img { transform: translateY(-3px); } }
 .pulse-card__meta { font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; }
 .pulse-card__kind { color: var(--ink); font-weight: 500; }
 .pulse-card__title { font-size: var(--t-card); font-weight: 500; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; }
@@ -475,8 +473,8 @@ html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: tran
   :is(html.story-live .story, .story.is-live) { height: 384vh; height: 384svh; }
   :is(html.story-live .story, .story.is-live) .story__steps { position: sticky; top: 0; height: 100vh; height: 100svh; padding: 0; }
   :is(html.story-live .story, .story.is-live) .story__step { position: absolute; inset: auto 0 0; min-height: 0; display: block; opacity: 0; visibility: hidden;
-    transition: opacity 260ms var(--ease), visibility 0s 260ms; }
-  :is(html.story-live .story, .story.is-live) .story__step.is-current { opacity: 1; visibility: visible; transition-delay: 120ms, 0s; }
+    transition: opacity 120ms var(--ease), visibility 0s 120ms; }
+  :is(html.story-live .story, .story.is-live) .story__step.is-current { opacity: 1; visibility: visible; transition: opacity 260ms var(--ease-out), visibility 0s; }
   :is(html.story-live .story, .story.is-live) .story__wrap { width: 100%; padding: 0; }
   :is(html.story-live .story, .story.is-live) .story__text { width: auto; min-height: 40vh; min-height: 40svh; padding: var(--s-7) var(--gut) var(--s-6);
     background: linear-gradient(to bottom, transparent, var(--bg) var(--s-7)); }
@@ -553,11 +551,11 @@ html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: tran
 .voice__stage { display: grid; align-items: center; }
 .voice__slide {
   grid-area: 1 / 1; display: grid; gap: var(--s-5); margin: 0; opacity: 0; visibility: hidden; transform: translateY(6px); pointer-events: none;
-  transition: opacity 420ms var(--ease), transform 420ms var(--ease), visibility 0s linear 420ms;
+  transition: opacity 150ms var(--ease), transform 150ms var(--ease), visibility 0s linear 150ms;
 }
 .voice__slide.is-active {
   opacity: 1; visibility: visible; transform: none; pointer-events: auto;
-  transition: opacity 420ms var(--ease), transform 420ms var(--ease), visibility 0s;
+  transition: opacity 250ms var(--ease-out) 100ms, transform 250ms var(--ease-out) 100ms, visibility 0s;
 }
 .voice__quote { display: block; margin: 0; max-width: 34ch; font: 400 var(--t-lead)/1.42 var(--font-display); letter-spacing: var(--display-tracking); color: var(--ink); text-wrap: pretty; }
 .voice__meta { display: flex; align-items: center; gap: var(--s-4); padding-right: var(--s-8); }
@@ -622,9 +620,8 @@ html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: tran
   display: block; height: var(--strip-h); border-radius: var(--r-md); overflow: hidden;
   background: var(--bg); box-shadow: 0 0 0 1px var(--line);
 }
-.made-card__frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--ease); }
+.made-card__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (hover: hover) {
-  .made-card__link:hover .made-card__frame img { transform: scale(1.025); }
   .made-card__link:hover b { color: var(--action); }
 }
 .made-card__cap { font-size: var(--t-label); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

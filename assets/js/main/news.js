@@ -11,6 +11,7 @@ if (preview) {
     const left = x + 28 + w > innerWidth - 12 ? x - 28 - w : x + 28;
     const top = Math.min(Math.max(12, y - h / 2), innerHeight - h - 12);
     preview.style.transform = `translate(${left}px, ${top}px)`;
+    preview.style.transformOrigin = left < x ? '100% 50%' : '0 50%'; // it grows out of the side nearest the pointer
   };
   for (const row of document.querySelectorAll('.news-row[data-preview]')) {
     row.addEventListener('pointerenter', event => {

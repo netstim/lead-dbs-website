@@ -7,9 +7,13 @@
    everything: text, headings, labels, and dates and times (with figures of equal width). */
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("{{ "fonts/inter-latin-var.woff2" | relURL }}") format("woff2-variations"), url("{{ "fonts/inter-latin-var.woff2" | relURL }}") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("{{ "fonts/inter-latin-ext-var.woff2" | relURL }}") format("woff2-variations"), url("{{ "fonts/inter-latin-ext-var.woff2" | relURL }}") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* until Inter has loaded, a system sans scaled to Inter's width and line height, so nothing moves */
+/* until Inter has loaded, a system sans scaled to Inter's width and line height, so nothing moves. Two of
+   them, because Inter narrows itself at large sizes (its optical-size axis): text at 16-18px is about 5%
+   wider than Arial, a heading at 32px or more about 0.7% narrower (measured, weight 400 and 500). */
 @font-face { font-family: "Inter Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
-  size-adjust: 107.4%; ascent-override: 90.2%; descent-override: 22.48%; line-gap-override: 0%; }
+  size-adjust: 105%; ascent-override: 92.26%; descent-override: 22.99%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Display Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 99.5%; ascent-override: 97.36%; descent-override: 24.26%; line-gap-override: 0%; }
 
 /* ---------------------------------------------------------------- palette (light theme; dark below) */
 :root {
@@ -22,7 +26,7 @@
   --p-tint-1: #c6cdf7; --p-tint-2: #f4c6cf; --p-tint-ink: #2f3437;
   --p-inv-bg: #000; --p-inv-surface: #171b1d; --p-inv-ink: #f7f9fa; --p-inv-muted: #a3abaf;
   --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
-  --font-display: "Inter", "Inter Fallback", system-ui, sans-serif;
+  --font-display: "Inter", "Inter Display Fallback", system-ui, sans-serif;
   --font-text: "Inter", "Inter Fallback", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   /* dates, times and versions that stand as values: the same face, figures of equal width (below); code
@@ -34,7 +38,7 @@
   --display-tracking-xl: -0.032em;
   --render: #000;           /* the black of the BrainDeer renders */
   --on-render: #fff;        /* text and marks on that black */
-  --measure: 62ch;          /* documentation line length: about 72 characters of Inter at 18px */
+  --measure: 39em;          /* documentation line length: about 72 characters of Inter at 18px (62ch of Inter, in em so the fallback font keeps it) */
   --rhythm: clamp(48px, 4.4vw + 8px, 88px);   /* the space above and below a home section: 71px at 1440 */
   /* the labels: the short words that name a value or a group ("Release", "Input", "Manual", a table's
      head, a chapter's number): small, medium weight and muted, in sentence case */

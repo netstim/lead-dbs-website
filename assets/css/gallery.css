@@ -7,6 +7,7 @@
 .gallery-page { padding: var(--s-7) 0 var(--s-9); }
 .g-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-6); margin-bottom: var(--s-6); }
 .g-pills { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+html:not(.js) .g-pills { display: none; }
 .g-pills[hidden] { display: none; }
 .g-pills button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: rgb(255 255 255 / .1); color: var(--on-render); font: 500 var(--t-label)/1 var(--font-text); cursor: pointer; transition: background-color var(--t-out) var(--ease); }
 .g-pills button span { color: rgb(255 255 255 / .55); font-weight: 400; }
@@ -45,17 +46,16 @@
 .g-item { break-inside: avoid; margin: 0 0 var(--s-3); scroll-margin-top: calc(var(--nav) + var(--s-5)); }
 .g-item[hidden] { display: none; }
 .g-item__img { display: block; border-radius: var(--r-md); overflow: hidden; cursor: zoom-in; }
-.g-item__img img { display: block; width: 100%; height: auto; transition: transform 600ms var(--ease), opacity 300ms var(--ease); }
+.g-item__img img { display: block; width: 100%; height: auto; }
 .g-item__img--light { background: var(--on-render); }
-@media (hover: hover) { .g-item__img:hover img { transform: scale(1.025); } }
 .g-item__info { display: none; }
 html:not(.js) .g-item__info { display: block; padding: var(--s-2) 0 var(--s-3); font-size: var(--t-label); color: rgb(255 255 255 / .7); }
 .gallery-page .next-steps { margin-top: var(--s-7); }
 /* the lightbox */
-.g-box { width: min(1200px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0; border: 0; border-radius: var(--r-lg); background: #0b0b0c; color: var(--on-render); overflow: auto; }
+.g-box { --fit-h: max(45dvh, calc(100dvh - 320px)); width: min(1200px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-lg); background: #0b0b0c; color: var(--on-render); overflow: auto; }
 .g-box::backdrop { background: rgb(0 0 0 / .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .g-box__stage { display: grid; place-items: center; padding: var(--s-6) var(--s-8) var(--s-4); }
-.g-box__img { display: block; max-width: 100%; max-height: calc(100vh - 320px); width: auto; height: auto; border-radius: var(--r-sm); background: var(--on-render); }
+.g-box__img { display: block; max-width: 100%; max-height: var(--fit-h); width: min(100%, var(--fit-h) * var(--ratio, 1.5)); height: auto; aspect-ratio: var(--ratio, auto); border-radius: var(--r-sm); background: var(--on-render); }
 .g-box__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-7); padding: var(--s-2) var(--s-8) var(--s-6); text-align: left; }
 @media (min-width: 768px) { .g-box__info { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
 .g-box__info p { margin: 0; }
@@ -79,9 +79,11 @@ html:not(.js) .g-item__info { display: block; padding: var(--s-2) 0 var(--s-3); 
 .g-box__nav--next { right: var(--s-3); }
 .g-box svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 @media (max-width: 639px) { .g-box__stage { padding: var(--s-7) var(--s-3) var(--s-3); } .g-box__nav { top: auto; bottom: var(--s-3); } .g-box__info { padding: var(--s-2) var(--s-4) var(--s-9); } }
+/* a phone held sideways: the picture keeps most of the height */
+@media (max-height: 500px) { .g-box__stage { padding: var(--s-3) var(--s-8) 0; } .g-box { --fit-h: calc(100dvh - 140px); } .g-box__info { padding-block: var(--s-2); } }
 .g-item__src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .35); }
 
 @media (max-width: 639px) {
-  .g-pills { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scroll-snap-type: x proximity; padding-bottom: var(--s-2); mask-image: linear-gradient(to right, var(--ink) calc(100% - 1rem), transparent); }
+  .g-pills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; scroll-snap-type: x proximity; padding-bottom: var(--s-2); mask-image: linear-gradient(to right, var(--ink) calc(100% - 1rem), transparent); }
   .g-pills button { flex: none; min-height: 2.75rem; scroll-snap-align: start; }
 }

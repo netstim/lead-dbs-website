@@ -40,8 +40,7 @@
 .event.event--listing > *, .prose .event.event--listing > * { margin: 0; }
 .event__poster { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; text-decoration: none !important; }
 .event__poster::after { content: none; }
-.event__poster img { position: absolute; inset: 0; margin: auto; display: block; max-width: calc(100% - 2 * var(--s-5)); max-height: calc(100% - 2 * var(--s-5)); width: auto; height: auto; border-radius: var(--r-xs); box-shadow: var(--shadow-2); transition: transform 400ms var(--ease); }
-@media (hover: hover) { .event__poster:hover img { transform: translateY(-3px); } }
+.event__poster img { position: absolute; inset: 0; margin: auto; display: block; max-width: calc(100% - 2 * var(--s-5)); max-height: calc(100% - 2 * var(--s-5)); width: auto; height: auto; border-radius: var(--r-xs); box-shadow: var(--shadow-2); }
 .event--listing .event__body { display: grid; gap: var(--s-1); }
 .prose .event--listing .event__meta { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); margin: 0; color: var(--muted); font-size: var(--t-small); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .prose .event--listing .event__title { margin: 0 0 var(--s-1); font-size: var(--t-card); line-height: 1.2; letter-spacing: -.02em; }
@@ -143,8 +142,7 @@ html .event--listing .event__poster img { position: static; max-width: none; max
 .prose .ws-tile + .ws-tile { margin: 0; }
 .ws-tile--lead { grid-column: span 2; grid-row: span 2; }
 .prose .ws-tile a { position: absolute; inset: 0; display: block; color: var(--on-render); text-decoration: none; background-image: none; }
-.ws-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
-@media (hover: hover) { .ws-tile a:hover img { transform: scale(1.03); } }
+.ws-tile img { width: 100%; height: 100%; object-fit: cover; }
 .ws-tile a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / .62), transparent 48%); pointer-events: none; }
 .ws-tile__cap { position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-3); z-index: 1; font-size: var(--t-small); color: rgb(255 255 255 / .8); }
 .ws-tile__cap b { display: block; font-size: var(--t-card); font-weight: 600; letter-spacing: -.01em; color: var(--on-render); }

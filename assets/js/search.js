@@ -4,6 +4,8 @@
 // news posts come after other pages with the same score. The header's button (and the "/" key) opens it in a dialog; /search/
 // shows the same box on a page and reads ?q= from the address. Without script the button is a link
 // to /search/.
+import { closeOnBackdrop } from './lib/backdrop.js';
+
 (() => {
   const dialog = document.getElementById('site-search');
   const indexUrl = dialog?.dataset.index;
@@ -117,6 +119,7 @@
       ++generation;
       list.replaceChildren();
       fallback.hidden = true;
+      if (start) start.hidden = !!input.value.trim(); // before "Searching…" shows, so nothing drops
       status.textContent = input.value.trim() ? 'Searching…' : '';
       clearTimeout(timer);
       timer = setTimeout(run, 120);
@@ -150,7 +153,7 @@
     e.preventDefault(); open();
   }));
   dialog.querySelector('[data-search-close]')?.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('click', closeOnBackdrop(dialog));
   document.addEventListener('keydown', (e) => {
     const command = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
     if (!command && (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey)) return;
