@@ -29,19 +29,23 @@ import { wireDialog } from '../lib/dialog.js';
   }
 
   // one sheet is open at a time; `pinned` means a button or key opened it, so the mouse leaving keeps it.
-  // `has-open` dims the other items; `is-closing` fades a sheet out (not when switching directly to another).
+  // `has-open` dims the other items. The sheets move with CSS transitions, so a sheet caught mid-fade turns
+  // around from where it is; `is-instant` (keyboard, or switching away) skips the motion, `is-switch` keeps
+  // the surface and only crossfades the list. `closedAt` lets the pointer coming back reopen at once.
   let current = null;
   let pinned = false;
   let pressed = false;
+  let closedAt = -Infinity;
   let timer;
   const toggleOf = (item) => item.querySelector('.nav-toggle');
+  const fading = () => performance.now() - closedAt < 140;
 
   function hide(fade = true) {
     clearTimeout(timer);
-    for (const item of nav.querySelectorAll('.is-closing')) item.classList.remove('is-closing');
     if (!current) return;
     current.classList.remove('is-open', 'is-switch');
-    current.classList.toggle('is-closing', fade);
+    current.classList.toggle('is-instant', !fade);
+    closedAt = fade ? performance.now() : -Infinity;
     toggleOf(current)?.setAttribute('aria-expanded', 'false');
     nav.classList.remove('has-open');
     header.classList.remove('is-menu-open');
@@ -49,15 +53,16 @@ import { wireDialog } from '../lib/dialog.js';
     pinned = false;
   }
 
-  function show(item, pin) {
+  function show(item, pin, instant = false) {
     clearTimeout(timer);
     if (current === item) { pinned ||= pin; return; }
     const swap = Boolean(current);
     hide(false);
     current = item;
     pinned = pin;
-    item.classList.add('is-open');
+    item.classList.toggle('is-instant', instant);
     item.classList.toggle('is-switch', swap);
+    item.classList.add('is-open');
     toggleOf(item)?.setAttribute('aria-expanded', 'true');
     nav.classList.add('has-open');
     header.classList.add('is-menu-open');
@@ -65,17 +70,18 @@ import { wireDialog } from '../lib/dialog.js';
 
   for (const item of nav.querySelectorAll('.has-sub')) {
     const toggle = toggleOf(item);
-    const panel = item.querySelector('.nav-panel');
-    if (!toggle || !panel) continue;
-    panel.addEventListener('animationend', (event) => {
-      if (event.target === panel && !event.pseudoElement) item.classList.remove('is-closing');
+    if (!toggle || !item.querySelector('.nav-panel')) continue;
+    // a click from Enter or Space (detail 0) opens and closes without motion
+    toggle.addEventListener('click', (event) => {
+      const key = event.detail === 0;
+      if (current === item && pinned) hide(!key);
+      else show(item, true, key);
     });
-    toggle.addEventListener('click', () => (current === item && pinned ? hide() : show(item, true)));
-    // hover: a short wait before the first sheet, none when moving from one open sheet to the next
+    // hover: a short wait before the first sheet, none when moving from one open (or fading) sheet to the next
     item.addEventListener('pointerenter', (event) => {
       if (event.pointerType !== 'mouse') return;
       clearTimeout(timer);
-      if (current) show(item, false);
+      if (current || fading()) show(item, false);
       else timer = setTimeout(() => show(item, false), 100);
     });
     item.addEventListener('pointerleave', (event) => {
@@ -86,7 +92,7 @@ import { wireDialog } from '../lib/dialog.js';
     // Tab walks through the open sheet and closes it on the way out; `pressed` keeps a Safari click alive.
     item.addEventListener('focusout', (event) => {
       if (current !== item || item.contains(event.relatedTarget)) return;
-      if (event.relatedTarget || !pressed) hide();
+      if (event.relatedTarget || !pressed) hide(false);
     });
     item.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -95,7 +101,7 @@ import { wireDialog } from '../lib/dialog.js';
       const next = event.key === 'ArrowDown' ? at + 1 : at - 1;
       if (at === -1 && event.key === 'ArrowUp') return;
       event.preventDefault();
-      show(item, true);
+      show(item, true, true);
       (links[Math.min(next, links.length - 1)] || toggle).focus();
     });
   }
@@ -109,7 +115,7 @@ import { wireDialog } from '../lib/dialog.js';
     if (event.key !== 'Escape' || !current) return;
     const item = current;
     const inside = item.contains(document.activeElement);
-    hide();
+    hide(false);
     if (inside) toggleOf(item)?.focus();
   });
   addEventListener('pageshow', (event) => { if (event.persisted) hide(false); });

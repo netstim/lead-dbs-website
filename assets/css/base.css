@@ -64,7 +64,9 @@
 
 /* ---------------------------------------------------------------- elements */
 *, ::before, ::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+/* a long press on a control doesn't select its label */
+:is(button, .btn, .icon-button, .nav-group) { -webkit-user-select: none; user-select: none; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 400 var(--t-body)/1.55 var(--font-text);
@@ -153,9 +155,7 @@ p { text-wrap: pretty; }
 /* an action that leaves the site ends in the ↗ (.ext-mark) instead: one mark per action, never both */
 :is(.btn, .link):has(> .ext-mark)::after { content: none; }
 :is(.btn, .link):focus-visible::after { -webkit-mask-image: var(--arrow-go); mask-image: var(--arrow-go); }
-@media (hover: hover) and (pointer: fine) {
-@media (hover: hover) { :is(.btn, .link):hover::after { -webkit-mask-image: var(--arrow-go); mask-image: var(--arrow-go); } }
-}
+@media (hover: hover) and (pointer: fine) { :is(.btn, .link):hover::after { -webkit-mask-image: var(--arrow-go); mask-image: var(--arrow-go); } }
 .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
 @media (max-width: 639px) {
   .btn-row { flex-direction: row; align-items: center; width: 100%; }
@@ -172,8 +172,8 @@ p { text-wrap: pretty; }
 @media (max-width: 359px) { .btn:not(.btn--secondary) { padding-inline: var(--s-4); } }
 /* a mouse lifts a button a pixel; a press pushes it in */
 @media (hover: hover) and (pointer: fine) {
-@media (hover: hover) { .btn:hover { transform: translateY(-1px); } }
-@media (hover: hover) { .btn--secondary:hover { transform: none; } }
+  .btn:hover { transform: translateY(-1px); }
+  .btn--secondary:hover { transform: none; }
 }
 .btn:active { transform: translateY(1px) scale(.985); }
 .btn--secondary:active { transform: scale(.985); }
@@ -181,15 +181,7 @@ p { text-wrap: pretty; }
 /* The shared 14px internal action arrow stays complete at rest, hover and focus. */
 .m-arrow { flex: none; width: 14px; height: 14px; margin-right: 0; overflow: visible;
   fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.m-arrow__stem { opacity: 1; transform: none; transform-origin: 1px 50%; transform-box: fill-box;
-  transition: opacity var(--t-out) var(--ease), transform var(--t-out) var(--ease); }
-.m-arrow__head { transform: translateX(3px); transition: transform var(--t-out) var(--ease); }
-:is(a, button):focus-visible > .m-arrow .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--t-in); }
-:is(a, button):focus-visible > .m-arrow .m-arrow__head { transform: translateX(3px); transition-duration: var(--t-in); }
-@media (hover: hover) and (pointer: fine) {
-@media (hover: hover) { :is(a, button):hover > .m-arrow .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--t-in); } }
-@media (hover: hover) { :is(a, button):hover > .m-arrow .m-arrow__head { transform: translateX(3px); transition-duration: var(--t-in); } }
-}
+.m-arrow__head { transform: translateX(3px); }
 
 /* ---------------------------------------------------------------- links
    .link: a word with an arrow after it. It and the links in a paragraph outside a page's text (.prose has
@@ -263,11 +255,18 @@ p:not(:where(.prose *)) a:not([class]) { --rest: color-mix(in oklab, currentColo
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: .001ms !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   @media (hover: hover) { .btn:hover { transform: none; } }
-  .btn:active { transform: none !important; }
-  .m-arrow__stem { opacity: 1; transform: none; }
+  .btn:active { transform: none; }
 }
 
 @media (max-width: 639px) { :is(.btn-row, .page-intro__actions, .co-actions) > .btn--secondary { justify-content: flex-start; } }
+
+/* a finger gets at least 44px: small controls grow, icon buttons get the width too */
+@media (pointer: coarse) {
+  :is(.cite-snip__tab, .cite-snip__copy, .fs-copy), .prose :is(.capability__links, .tool__links) a { min-height: 44px; }
+  :is(.voice__btn, .g-box__close, .g-box__nav, .v-box__close, .search-dialog__close) { min-width: 44px; min-height: 44px; }
+  /* and a press shows */
+  :is(.link-card__link, .next-step, .search__hit, .search__start a, .toc a, .news-card, .news-row):active { opacity: .7; }
+}
 
 /* Landscape phones retain readable gutters outside the sensor housing. */
 @media (orientation: landscape) and (pointer: coarse) and (max-width: 1023px) {

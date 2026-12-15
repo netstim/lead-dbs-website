@@ -11,9 +11,14 @@
   };
   // the browser's chrome (theme-color, head.html) takes the ground of the theme in use
   const chrome = () => document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    m.content = document.querySelector('.nav.is-dark:not(.is-open)') ? '#000000' : root.dataset.theme === 'dark' ? '#161819' : '#ffffff';
+    m.content = document.querySelector('.nav.is-dark') && !document.querySelector('.phone-menu[open]') ? '#000000' : root.dataset.theme === 'dark' ? '#161819' : '#ffffff';
   });
-  const set = (t) => { root.dataset.theme = t; label(); chrome(); };
+  // the header's colour fade (for dark grounds) is skipped so the bar turns with the page
+  const set = (t) => {
+    root.classList.add('theme-snap');
+    root.dataset.theme = t; label(); chrome();
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-snap')));
+  };
   buttons.forEach((b) => {
     b.addEventListener('click', () => {
       const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -29,6 +34,8 @@
   });
   const nav = document.querySelector('.nav');
   if (nav) new MutationObserver(chrome).observe(nav, { attributes: true, attributeFilter: ['class'] });
+  const phone = document.querySelector('.phone-menu');
+  if (phone) new MutationObserver(chrome).observe(phone, { attributes: true, attributeFilter: ['open'] });
   label();
   chrome();
 })();

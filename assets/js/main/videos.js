@@ -5,6 +5,8 @@
 // large on black, the card's tag, title and sentence under it, its chapters beside it as buttons that
 // start the video at that time. In the card the chapters fold to one "n chapters" button. Closing the
 // popup removes the player, which stops the video.
+import { closeOnBackdrop } from '../lib/backdrop.js';
+
 (() => {
 const vbox = (() => {
   const cards = document.querySelectorAll('.video-card');
@@ -30,8 +32,9 @@ const vbox = (() => {
     player.replaceChildren(f);
   };
   d.addEventListener('close', () => { player.replaceChildren(); });
+  const backdrop = closeOnBackdrop(d);
   d.addEventListener('click', (e) => {
-    if (e.target === d) { d.close(); return; }
+    if (backdrop(e)) return;
     const c = e.target.closest('.v-box__chapter');
     if (!c) return;
     side.querySelectorAll('.v-box__chapter').forEach((b) => b.setAttribute('aria-current', String(b === c)));

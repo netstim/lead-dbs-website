@@ -14,14 +14,14 @@
 /* the head is the shared .page-head (page.css): the same breadcrumb, title and spacing as every inner page */
 .newsroom__head { padding-bottom: var(--s-7); }
 .newsroom h1 { font: var(--title-weight) var(--t-h1)/var(--lh-h1) var(--font-display); letter-spacing: var(--display-tracking); }
-.newsroom__lead { max-width: 30ch; margin: var(--s-5) 0 0; font: 500 var(--t-statement)/var(--lh-statement) var(--font-display); letter-spacing: var(--display-tracking); color: var(--muted); text-wrap: balance; }
+.newsroom__lead { max-width: 20em; margin: var(--s-5) 0 0; font: 500 var(--t-statement)/var(--lh-statement) var(--font-display); letter-spacing: var(--display-tracking); color: var(--muted); text-wrap: balance; }
 .newsroom__content { padding-bottom: var(--s-9); }
 .news-featured { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--s-7) var(--s-6); padding-bottom: var(--s-9); }
 .news-card { position: relative; display: grid; align-content: start; gap: var(--s-2); }
 .news-card--lead { grid-row: 1 / span 2; }
 .news-card__image { position: relative; overflow: hidden; margin-bottom: var(--s-2); border-radius: var(--r-md); aspect-ratio: 16 / 10; background: var(--surface); }
 .news-card--lead .news-card__image { border-radius: var(--r-lg); }
-.news-card__image img { position: absolute; inset: 5%; display: block; width: 90%; height: 90%; object-fit: contain; border-radius: var(--r-xs); transition: transform 500ms var(--ease); }
+.news-card__image img { position: absolute; inset: 5%; display: block; width: 90%; height: 90%; object-fit: contain; border-radius: var(--r-xs); }
 .news-card__image--render { background: var(--p-inv-bg); }
 .news-card__image--fill img, .news-card__image--render img { inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .news-card time, .news-row__date { color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
@@ -44,7 +44,6 @@
 .news-preview.is-on { opacity: 1; scale: 1; }
 @media (hover: hover) {
   .news-card:hover h2 a, .news-row:hover .news-row__title a { color: var(--action); }
-  .news-card:hover .news-card__image img { transform: scale(1.03); }
   .news-row:hover > .m-arrow { stroke: var(--action); transform: translateX(3px); }
 }
 @media (max-width: 1023px) {
@@ -83,7 +82,7 @@
 }
 .prose .link-card__link::after { content: none; }
 .prose .link-card__image { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--p-inv-bg); }
-.prose .link-card__image img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; border-radius: 0; transition: transform 500ms var(--ease); }
+.prose .link-card__image img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; border-radius: 0; }
 .prose .link-card__body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); padding: var(--s-5); }
 .prose .link-card__image + .link-card__body { padding-top: var(--s-4); }
 .prose .link-card__n { color: var(--muted); font-size: var(--t-label); font-variant-numeric: tabular-nums; }
@@ -97,7 +96,6 @@
   .prose .link-card__link:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
   .prose .link-card__link:hover .link-card__title { color: var(--action); }
   .prose .link-card__link:hover .link-card__arrow { color: var(--action); transform: translateX(3px); }
-  .prose .link-card__link:hover .link-card__image img { transform: scale(1.03); }
 }
 .prose .link-card__link:focus-visible .link-card__title { color: var(--action); }
 @media (max-width: 1023px) {
@@ -168,7 +166,7 @@
 .cm-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); align-items: start; }
 @media (min-width: 1024px) { .cm-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--gutter); align-items: stretch; } }
 .cm-hero__text { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); }
-.cm-hero__lead { margin: 0; max-width: 22ch; font-size: var(--t-statement); line-height: 1.25; letter-spacing: var(--display-tracking); text-wrap: balance; color: var(--ink); }
+.cm-hero__lead { margin: 0; max-width: 13.5em; font-size: var(--t-statement); line-height: 1.25; letter-spacing: var(--display-tracking); text-wrap: balance; color: var(--ink); }
 /* where to follow Lead-DBS: a small label, the places as pills */
 .cm-follow__label { margin: 0 0 var(--s-3); font: 500 var(--t-small)/var(--lh-lead) var(--font-text); color: var(--muted); }
 .cm-follow__list { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
@@ -417,13 +415,14 @@
 /* {{< cover-row >}}: every cover in one slow drifting row, the page's whole width, edges fading */
 .prose .cover-row { max-width: none; margin: var(--s-6) 0 var(--s-7); overflow: hidden; padding-block: var(--s-3);
   -webkit-mask-image: linear-gradient(90deg, var(--render) 94%, transparent); mask-image: linear-gradient(90deg, var(--render) 94%, transparent); }
-.cover-row__track { display: flex; width: max-content; animation: drift var(--dur, 120s) linear infinite; }
+.cover-row__track { display: flex; width: max-content; animation: drift var(--drift, 120s) linear infinite; }
+@keyframes drift { to { transform: translateX(-50%); } }
+.cover-row:focus-within .cover-row__track { animation-play-state: paused; }
 @media (hover: hover) { .cover-row:hover .cover-row__track { animation-play-state: paused; } }
 .prose .cover-row__set { list-style: none; display: flex; gap: var(--s-5); margin: 0; padding: 0 var(--s-5) 0 0; max-width: none; }
 .prose .cover-row__set li { margin: 0; width: max-content; }
-.prose .cover-row__set a { display: block; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 0 0 1px rgb(47 52 55 / .08), 0 8px 20px -12px rgb(47 52 55 / .45); transition: transform 400ms var(--ease); text-decoration: none !important; background-image: none !important; }
+.prose .cover-row__set a { display: block; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 0 0 1px rgb(47 52 55 / .08), 0 8px 20px -12px rgb(47 52 55 / .45); text-decoration: none !important; background-image: none !important; }
 .prose .cover-row__set a::after { content: none; }
-@media (hover: hover) { .prose .cover-row__set a:hover { transform: translateY(-4px); } }
 .cover-row__set img { display: block; height: clamp(190px, 18vw, 260px); width: auto; }
 .cover-row__set li > span { display: grid; max-width: 160px; margin-top: var(--s-2); font-size: var(--t-xs); line-height: 1.4; color: var(--muted); }
 .cover-row__set li > span b { font-weight: 500; color: var(--ink); }
@@ -478,8 +477,7 @@
 .prose .atlas-tile a::after { content: none !important; }
 .atlas-tile__media { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: var(--s-4); border-radius: var(--r-lg); overflow: hidden; background: var(--render); }
 .atlas-tile--wide .atlas-tile__media { aspect-ratio: 16 / 9; }
-.atlas-tile__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }
-@media (hover: hover) { .atlas-tile a:hover .atlas-tile__media img { transform: scale(1.03); } }
+.atlas-tile__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .atlas-tile__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
 .atlas-tile__title { font-size: var(--t-card); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }.atlas-tile__text { font-size: var(--t-body); color: var(--muted); line-height: 1.5; }
 @media (hover: hover) { .prose .atlas-tile a:hover .atlas-tile__title { color: var(--action) !important; } }
@@ -589,7 +587,7 @@ html .prose .cells a { color: var(--ink); text-decoration-color: var(--line-stro
 
 /* an atlas showcase (DISTAL): the atlas's picture across the page in a hairline frame, the cells under it */
 .prose .atlas-hero, .prose p.atlas-hero { display: grid; place-items: center; max-width: none; margin: var(--s-7) 0 var(--s-5); padding: clamp(16px, 3vw, 40px); border: 1px solid var(--line); border-radius: var(--r-md); background: color-mix(in oklab, var(--surface) 55%, var(--bg)); }
-.prose .atlas-hero :is(figure, a, span) { display: block; margin: 0; max-width: none; }
+.prose .atlas-hero :is(figure, a, span) { display: block; width: 100%; margin: 0; max-width: none; }
 .prose .atlas-hero img { display: block; width: 100%; max-width: 1030px; height: auto; margin: 0 auto; border-radius: var(--r-sm); }
 .prose .atlas-hero figcaption { display: none; }
 .prose .cells + details.more { margin-top: calc(-1 * var(--s-6)); }

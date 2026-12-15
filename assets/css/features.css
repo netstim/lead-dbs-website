@@ -110,8 +110,8 @@
 .prose .cap-show__stage { display: none; }
 
 @media (scripting: enabled) {
-  .prose .cap-show:not(.cap-show--one) .capability__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--ease-out); }
-  .prose .cap-show:not(.cap-show--one) .capability__clip { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 320ms; }
+  .prose .cap-show:not(.cap-show--one) .capability__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms var(--ease-out); }
+  .prose .cap-show:not(.cap-show--one) .capability__clip { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 240ms; }
   .prose .cap-show:not(.cap-show--one) .capability.is-active .capability__panel { grid-template-rows: 1fr; }
   .prose .cap-show:not(.cap-show--one) .capability.is-active .capability__clip { visibility: visible; transition-delay: 0s; }
 }
@@ -143,12 +143,10 @@
 
     .prose .cap-show__stage .cap-fig {
       position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; opacity: 0; visibility: hidden;
-      transition: opacity 380ms var(--ease-out), visibility 0s 380ms;
+      transition: opacity 240ms var(--ease-out), visibility 0s 240ms;
     }
     .prose .cap-show__stage .cap-fig:has(.cap-fig__sheet) { border-radius: var(--r-lg); }
     .prose .cap-show__stage .cap-fig.is-active { opacity: 1; visibility: visible; transition-delay: 0s; }
-    .prose .cap-show__stage .cap-fig--render > img { transform: scale(1.04); transition: transform 1100ms var(--ease-out); }
-    .prose .cap-show__stage .cap-fig--render.is-active > img { transform: none; }
   }
 }
 

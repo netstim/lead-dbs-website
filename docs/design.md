@@ -116,7 +116,9 @@ catalogue also loads `atlas-filter.js`.
   in `hugo.toml`: "Docs", "Atlases"; breadcrumbs and the phone sheet keep the full names). GitHub is linked
   from the menu sheet and the footer, not from the bar. A word's panel opens after a short hover delay
   (switching between open panels is immediate), or at once from keyboard focus via its chevron toggle or
-  Down arrow, and closes with Escape.
+  Down arrow, and closes with Escape. Panels move with CSS transitions, not keyframes, so one caught
+  halfway turns around from where it is (the pointer coming back during the fade reopens it at once);
+  opened or closed from the keyboard they don't move at all.
 - **The hero's entrance**: the title's words rise out of their lines in under 400 ms while the clip settles;
   the lead and the buttons stand from the first paint, so the main action never looks unavailable. The page
   head hides the title until `main/home.js` starts it, and fades it in anyway after 700 ms; under reduced
@@ -130,7 +132,9 @@ catalogue also loads `atlas-filter.js`.
   as the whole head of Download. No glow, grain or gradient is added to a render, on any screen size.
 - Main website font: Inter, one variable file per script (`@fontsource-variable/inter` 5.2.5, licence in
   `static/fonts/OFL-inter.txt`) with the weight and optical-size axes, self-hosted in `static/fonts/`, with a
-  fallback `@font-face` sized to its metrics so nothing moves when it arrives. The main website uses one face:
+  fallback `@font-face` sized to its metrics so nothing moves when it arrives: two, since Inter narrows at
+  large sizes (one for text, one for `--font-display`). Widths that must survive the swap are in `em`, not
+  `ch` (a `ch` is the width of the fallback's "0" until Inter arrives). The main website uses one face:
   400 text, 500 the menu, labels, values and headings, 600 buttons, large headings tracked tighter.
 - Type scale at 1440 (tokens in `base.css`): 80 the hero, 48 home sections and page titles, 32 a page's
   sections, the Features chapters and the smaller home sections ("Upcoming events", "Latest news"), 23
@@ -143,7 +147,9 @@ catalogue also loads `atlas-filter.js`.
 - Motion: the hero's entrance and clip, the electrode insertion in the localization section, and on the home
   page the drifting quotes, the drifting grid of figures, the fan of covers and the globe. Each that moves by
   itself has a pause button (or holds on hover and focus) and stands still under reduced motion; hover and
-  press feedback are short CSS transitions.
+  press feedback are short CSS transitions: colour and the arrow's nudge, no zooming pictures or lifting
+  cards. Anything opened from the keyboard (search, menus, dialogs) appears at once. A dialog closes on a
+  click outside only when the press also started outside.
 - Nothing loads from other servers (no web fonts, analytics or scripts from elsewhere); YouTube and Vimeo
   players load only when a visitor starts a video.
 - The research-use statement is a short line, not a feature: the hero's "Intended use", the
@@ -199,7 +205,10 @@ Below 640px, actions use their intrinsic width and wrap as a pair; only explicit
 controls and the menu's download action fill the width. Opening hub renders use 16:9 so the
 page's introduction is visible sooner. Page heads use 16px top spacing, and introductions
 avoid stacking desktop-sized margins. Download mirrors are plain links, not competing pills.
-Small CTA and playback controls retain at least 44px touch height. The menu locks the root
+Small CTA and playback controls retain at least 44px touch height (with a coarse pointer, also the
+citation tabs, copy buttons, paper/code pills and the dialogs' close and arrow buttons). There is no grey
+tap flash; links that are cards dim while pressed, and long-pressing a control doesn't select its label.
+Big titles hyphenate on a phone instead of breaking a word anywhere. The menu locks the root
 scroller as well as the body and contains overscroll in a dynamic-viewport-height sheet.
 Landscape touch layouts reserve the sensor housing's safe-area inset in their gutters.
 
