@@ -1,7 +1,7 @@
 // The filter at the top of an atlas catalogue (layouts/_shortcodes/atlas-index.html). The entries on the
 // page (shortcode atlas-group) are the index: as you type, the page keeps the entries whose head (name,
-// paper, what it covers, "Not included") holds every word typed, hides groups left empty, and says how
-// many match. ?atlas=word in the address fills the box. Without script the box stays hidden and every
+// paper, what it covers, "Not included") and description together hold every word typed, hides groups left empty,
+// and says how many match. ?atlas=word in the address fills the box. Without script the box stays hidden and every
 // entry shows. Loaded once per page by the atlas-index shortcode.
 document.querySelectorAll('[data-atlas-index]').forEach((box) => {
   const input = box.querySelector('[data-atlas-filter]');
@@ -9,8 +9,8 @@ document.querySelectorAll('[data-atlas-index]').forEach((box) => {
   const count = box.querySelector('[data-atlas-count]');
   const none = box.querySelector('[data-atlas-none]');
   const entries = [...document.querySelectorAll('[data-atlas-entry]')].map((el) => {
-    const head = el.querySelector('.atlas__head');
-    return [el, (head ? head.textContent : el.textContent).toLowerCase()];
+    const text = [...el.querySelectorAll('.atlas__head, .atlas__about')].map((part) => part.textContent).join(' ');
+    return [el, (text || el.textContent).toLowerCase()];
   });
   // a group: its list of entries, and the heading and intro line written before it
   const groups = [...document.querySelectorAll('[data-atlas-group]')].map((list) => {
