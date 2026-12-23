@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Prerequisites",
-  "linkTitle": "Prerequisites",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Check the requirements for estimating directional lead orientation.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/prerequisites",
-  "manual_lead": "Check the requirements for estimating directional lead orientation."
-}
+title: Prerequisites
+linkTitle: Prerequisites
+layout: manual
+manual_group: lead-dbs
+description: Check the requirements for estimating directional lead orientation.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/prerequisites
+manual_lead: Check the requirements for estimating directional lead orientation.
 ---
 
 For a reliable detection of the rotation of directional leads the following prerequisites are needed:

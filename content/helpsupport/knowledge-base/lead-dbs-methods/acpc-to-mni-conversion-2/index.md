@@ -38,8 +38,7 @@ In two DBS cohorts with known coordinates, conversions using age-matched healthy
 
 ![DBS targets for several diseases mapped on MNI template slices](fig_3.png "DBS targets defined in MNI space, each mapped with a healthy cohort age-matched to the cohort in which its AC/PC coordinate was defined. The atlases available in MNI space help to interpret the anatomy.")
 
-<details class="more more--wide">
-<summary>From the 2017 article “DBS targets in MNI space”</summary>
+{{% fold title="From the 2017 article “DBS targets in MNI space”" wide="true" %}}
 
 ![Cover of NeuroImage showing DBS targets in MNI space on a histological section](622925-2.gif)
 
@@ -141,7 +140,6 @@ atlas common in the neurosurgical literature: for example with the
 or [Chakravarty](https://www.ncbi.nlm.nih.gov/pubmed/16406816) atlases, both based on histology and
 available in MNI space.
 
-
 ### One target, many resources: essential tremor
 
 The study combined atlases and connectivity data in MNI space to characterize the DBS target for
@@ -164,5 +162,4 @@ the neurosurgical findings:
 
 ![Synopsis of DBS targets with several MNI atlases and connectivity analysis](fig_4-829x1030.png "Figure 4: One DBS target (for essential tremor) characterized with resources in MNI space: atlases based on histology, functional or diffusion-weighted MRI locate the target, and normative functional and structural connectomes give its connectivity profile.")
 
-</details>
-
+{{% /fold %}}

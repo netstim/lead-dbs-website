@@ -15,7 +15,7 @@ next:
 ---
 Use a normative connectome to estimate connectivity in MNI space when a patient’s own diffusion MRI or resting-state fMRI is unavailable.
 
-<div class="notice" role="note">
+{{% notice %}}
 
 **These estimates are cohort averages.**
 
@@ -23,9 +23,9 @@ Tractography can [include false-positive connections](https://www.nature.com/art
 and [miss small bundles](https://www.sciencedirect.com/science/article/abs/pii/S0896627319308323), and resting-state fMRI connectivity can
 [reflect indirect connections](https://www.ncbi.nlm.nih.gov/pubmed/23583357). Inclusion supports reproducibility and does not imply endorsement. Check the original paper before using a connectome.
 
-</div>
+{{% /notice %}}
 
-<span id="list-of-currently-available-connectomes"></span>
+{{< anchor "list-of-currently-available-connectomes" >}}
 
 {{< atlas-index noun="connectomes" >}}
 
@@ -33,10 +33,9 @@ and [miss small bundles](https://www.sciencedirect.com/science/article/abs/pii/S
 
 {{% atlas-group "functional" %}}
 
-<span id="background"></span>
+{{< anchor "background" >}}
 
-<details class="more">
-<summary>From the first connectome in 2014 to studies of stimulation and lesions</summary>
+{{% fold "From the first connectome in 2014 to studies of stimulation and lesions" %}}
 
 Since 2014, structural and functional connectomes of large cohorts have been warped into standard space
 and averaged across the group.
@@ -51,6 +50,6 @@ for **noninvasive stimulation** such as TMS ([Weigand 2017](https://doi.org/10.1
 after a **stroke**, to estimate the lesion site’s connectivity before the stroke ([Boes 2015](https://doi.org/10.1093/brain/awv228), [Laganiere 2016](https://doi.org/10.1212/WNL.0000000000002741), [Fischer 2016](https://doi.org/10.1212/WNL.0000000000003404), [Darby 2016](https://doi.org/10.1093/brain/aww288) and [2017](https://doi.org/10.1073/pnas.1706587115), [Fasano 2017](https://doi.org/10.1002/ana.24845));
 and in **large retrospective databases** ([Horn 2017a](https://onlinelibrary.wiley.com/doi/10.1002/ana.24974/abstract)).
 
-</details>
+{{% /fold %}}
 
 Is a connectome missing? [Suggest it or submit your own](/contact/).

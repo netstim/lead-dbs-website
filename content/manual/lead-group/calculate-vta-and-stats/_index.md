@@ -1,16 +1,14 @@
 ---
-{
-  "title": "Calculate VTA and stats",
-  "linkTitle": "VTAs & statistics",
-  "layout": "manual",
-  "manual_group": "lead-group",
-  "description": "Calculate stimulation volumes and the statistics used in group analyses.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-group/calculate-vta-and-stats",
-  "manual_lead": "Calculate stimulation volumes and the statistics used in group analyses."
-}
+title: Calculate VTA and stats
+linkTitle: VTAs & statistics
+layout: manual
+manual_group: lead-group
+description: Calculate stimulation volumes and the statistics used in group analyses.
+source_url: https://netstim.gitbook.io/leaddbs/lead-group/calculate-vta-and-stats
+manual_lead: Calculate stimulation volumes and the statistics used in group analyses.
 ---
 
-To calculate stats and VTA, select **Calculate stats & VTA** in the main GUI.
+To calculate stats and VTA, select **Calculate stats &amp; VTA** in the main GUI.
 
 ![Calculate stats & VTA button in the Lead Group main GUI](manual/a1bc5085e9f27d32.png)
 
@@ -26,7 +24,7 @@ After calculating VTA and stats, Lead Group provides statistical tests for group
 
 ### Calculate distance between VTA and an anatomical atlas structure
 
-1. Select **Explore Stats** under the **Calculate Stats & VTA** section in the main GUI.
+1. Select **Explore Stats** under the **Calculate Stats &amp; VTA** section in the main GUI.
 2. From the window that pops up (Fig. 3), choose the subcortical region you're interested in. If the structure you're interested in is not on the list, you can change the subcortical atlas from the main GUI under **General Settings**.
 3. From the **Activated regions** menu, choose VTAs or E-fields.
 4. Select **Generate Target Report**. From the pop-up window, select the threshold you want to use in mm.
@@ -40,7 +38,7 @@ Since the distance to the closest voxel of a target is rendered, **even if the e
 
 ### Correlate variable and VTA intersection
 
-1. Select **Explore Stats** under the **Calculate Stats & VTA** section in the main GUI.
+1. Select **Explore Stats** under the **Calculate Stats &amp; VTA** section in the main GUI.
 2. From the window that pops up (Fig. 3), choose the variable and subcortical region of your interest. If the structure you're interested in is not on the list, you can change the subcortical atlas from the main GUI under **General Settings**.
 3. From the **Activated regions** menu, choose VTAs or E-fields.
 4. Select **Correlate Variable and VTA Intersection**. This will generate correlation plots (Fig. 4), showing the correlation between VTA and target intersection and the clinical variable of choice.

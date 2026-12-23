@@ -1,13 +1,15 @@
 ---
-{
-  "title": "Installing an atlas from an online repository",
-  "linkTitle": "Atlas from a repository",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Install the Melbourne Subcortex Atlas with MATLAB, combine its four scales, and customize labels and selection presets.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools/installing-an-atlas-from-a-repository",
-  "manual_lead": "Install the Melbourne Subcortex Atlas with MATLAB, combine its four scales, and customize labels and selection presets."
-}
+title: Installing an atlas from an online repository
+linkTitle: Atlas from a repository
+layout: manual
+manual_group: appendix
+description: >-
+  Install the Melbourne Subcortex Atlas with MATLAB, combine its four scales,
+  and customize labels and selection presets.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools/installing-an-atlas-from-a-repository
+manual_lead: >-
+  Install the Melbourne Subcortex Atlas with MATLAB, combine its four scales,
+  and customize labels and selection presets.
 ---
 
 Follow the examples below, or [open the complete installation script on GitHub](https://github.com/netstim/leaddbs/blob/develop/support_scripts/ressources/install_melbourne_atlas.m). The script is included in Lead-DBS under {{< manual-path "support_scripts/ressources" >}}.

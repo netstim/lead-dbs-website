@@ -14,7 +14,9 @@ Lead-OR shows microelectrode recordings and local field potentials on patient im
 
 It is an open-source extension for [3D Slicer](https://www.slicer.org/), for research use. Lead-DBS prepares the coregistrations and segmentations it needs.
 
-<div class="btn-row"><a class="btn btn--primary" href="{{< relref "/manual/lead-or/imaging-setup/" >}}">Set up Lead-OR</a><a class="btn btn--secondary" href="https://github.com/netstim/SlicerNetstim">SlicerNetstim on GitHub<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></div>
+{{< buttons >}}
+[Set up Lead-OR](/manual/lead-or/imaging-setup/) [SlicerNetstim on GitHub](https://github.com/netstim/SlicerNetstim)
+{{< /buttons >}}
 
 ![A 3D scene of a patient's skull in the stereotactic frame during surgery, with the planned electrode paths leading to small target structures deep in the brain](gallery/oxenford2022_fig1.jpg "The stereotactic frame, the planned trajectories and their targets. Figure 1 of Oxenford et al., eLife 2022 (CC BY 4.0).")
 

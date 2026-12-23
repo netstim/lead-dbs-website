@@ -1,0 +1,14 @@
+{{- /* The actions under a page's first line, written as plain links; the first is the page's one main action:
+         {{< buttons >}}
+         [Explore in 3D](https://www.focusatlas.org/) [Read the paper](https://doi.org/…)
+         {{< /buttons >}}
+       A link to another site gets the ↗. Site paths start with a slash (/download/). */ -}}
+{{- $links := findRESubmatch `\[([^\]]+)\]\(([^)\s]+)\)` .Inner -}}
+{{- if not $links }}{{ errorf "%s: buttons needs at least one [label](address)" .Position }}{{ end -}}
+<div class="btn-row">
+{{- range $i, $m := $links -}}
+{{- $href := partial "resolve-url.html" (dict "url" (index $m 2) "page" $.Page) -}}
+{{- $out := findRE `^https?://` (index $m 2) -}}
+<a class="btn btn--{{ cond (eq $i 0) "primary" "secondary" }}" href="{{ $href }}">{{ index $m 1 }}{{ if $out }}<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>{{ end }}</a>
+{{- end -}}
+</div>

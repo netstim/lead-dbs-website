@@ -2,7 +2,7 @@
 {{ $p := . }}
 {{ $manual := site.GetPage "/manual" }}
 {{ $home := eq $p $manual }}
-{{ $groups := hugo.Data.manual.groups }}
+{{ $groups := (partialCached "manual-groups.html" "all") }}
 {{ $all := slice }}
 {{ $order := slice }}
 {{ range $groups }}

@@ -53,8 +53,7 @@ Thanks to the colleagues who contributed them:
 - Probabilistic Thalamus Atlas (Iglesias 2018)
 - HCPex (Huang 2021)
 
-<details class="more">
-<summary>Who made version 3</summary>
+{{% fold "Who made version 3" %}}
 
 - Ningfei Li, for overseeing the development and keeping the binaries working on all three operating systems
 - Nanditha Rajamani, for complex features including multitract fibre filtering and advanced stimulation detection
@@ -78,7 +77,7 @@ Thanks to the colleagues who contributed them:
 - Bassam Al-Fatly, Matteo Vissani and the Richardson Lab, Melissa Chua and Jordy Tasserie, for testing, bug reports and support
 - and the many colleagues who contributed data and atlases
 
-</details>
+{{% /fold %}}
 
 {{< button href="/download/" >}}Download Lead-DBS{{< /button >}}
 

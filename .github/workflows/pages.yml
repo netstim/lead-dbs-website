@@ -24,6 +24,8 @@ concurrency:
 
 jobs:
   build:
+    outputs:
+      content: ${{ steps.scope.outputs.content }}
     runs-on: ubuntu-24.04  # Playwright 1.48 installs its WebKit system libraries by Ubuntu 24.04 package names
     env:
       HUGO_VERSION: 0.169.0
@@ -32,6 +34,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - id: scope
+        name: Is this only about words? (.github/scripts/scope.sh)
+        env: {EVENT: "${{ github.event_name }}", BEFORE: "${{ github.event.before }}"}
+        run: |
+          .github/scripts/scope.sh "$EVENT" "${BEFORE:-none}" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+          mkdir -p "$RUNNER_TEMP/report"
       - name: Install Hugo (checked against the release's checksums)
         run: |
           cd "$RUNNER_TEMP"
@@ -42,8 +50,13 @@ jobs:
           sudo dpkg -i "$deb"
       - name: Design tokens
         run: python3 .github/scripts/check-design.py
+      # The checks marked continue-on-error hold back a change to the site's code, but not an edit of its words:
+      # what they find then goes into an issue (the job "report").
       - name: Manual Markdown
-        run: python3 .github/scripts/check-manual.py
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
+        run: |
+          set -o pipefail
+          python3 .github/scripts/check-manual.py | tee "$RUNNER_TEMP/out" || { cat "$RUNNER_TEMP/out" >> "$RUNNER_TEMP/report/report.txt"; exit 1; }
       - id: pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Build
@@ -54,36 +67,91 @@ jobs:
       # og:url that is not the page's live address, a relative og:image or sitemap address, or front matter
       # shown as page text (.github/scripts/check-site.py says what it checks).
       - name: Check the preview build
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: python3 .github/scripts/check-site.py public "${{ steps.pages.outputs.base_url }}/"
-      - name: Check a production build (https://www.lead-dbs.org/)
+      - name: Production build (https://www.lead-dbs.org/)
+        run: hugo --gc --minify --destination "$RUNNER_TEMP/production"
+      - name: Check the production build
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |
-          hugo --gc --minify --destination "$RUNNER_TEMP/production"
-          python3 .github/scripts/check-site.py "$RUNNER_TEMP/production" https://www.lead-dbs.org/
+          set -o pipefail
+          python3 .github/scripts/check-site.py "$RUNNER_TEMP/production" https://www.lead-dbs.org/ | tee "$RUNNER_TEMP/out" || { cat "$RUNNER_TEMP/out" >> "$RUNNER_TEMP/report/report.txt"; exit 1; }
       - name: Copy
-        run: python3 .github/scripts/check-copy.py public
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
+        run: |
+          set -o pipefail
+          python3 .github/scripts/check-copy.py public | tee "$RUNNER_TEMP/out" || { cat "$RUNNER_TEMP/out" >> "$RUNNER_TEMP/report/report.txt"; exit 1; }
       - name: Unused CSS
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: python3 .github/scripts/check-css-used.py public "$RUNNER_TEMP/production"
       # the same browser check as on pull requests (checks.yml), so nothing is deployed that it would fail
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.scope.outputs.content != 'true'
         with:
           node-version: 22
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.scope.outputs.content != 'true'
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright with Chromium and WebKit
+        if: steps.scope.outputs.content != 'true'
         run: npm ci && npx playwright install --with-deps chromium webkit
       - name: Pages in the browser (.github/scripts/check-browser.mjs)
+        if: steps.scope.outputs.content != 'true'
         run: node .github/scripts/check-browser.mjs "$RUNNER_TEMP/production" https://www.lead-dbs.org/
       - name: Interactions (.github/scripts/check-interactions.mjs)
+        if: steps.scope.outputs.content != 'true'
         run: node .github/scripts/check-interactions.mjs "$RUNNER_TEMP/production" https://www.lead-dbs.org/
       - name: Manual interactions on the Pages build
+        if: steps.scope.outputs.content != 'true'
         run: node .github/scripts/check-interactions.mjs public "${{ steps.pages.outputs.base_url }}/" --manual-only
       - name: Content Security Policy (tests/test_csp_browser.mjs)
+        if: steps.scope.outputs.content != 'true'
         run: node tests/test_csp_browser.mjs "$RUNNER_TEMP/production"
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: public
+
+      - name: Keep the report for the job below
+        if: always() && steps.scope.outputs.content == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: report, path: "${{ runner.temp }}/report", if-no-files-found: ignore, retention-days: 7}
+
+  # One issue tells the people who look after the site that an edit needs a hand: the site did not build (the pages
+  # stay as they were), or it is online but breaks a rule of the house. The next clean run closes it.
+  report:
+    needs: build
+    if: always() && needs.build.outputs.content == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: "Website: an edit needs a hand"
+      BUILT: ${{ needs.build.result }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Open, update or close the issue
+        run: |
+          gh run download "$GITHUB_RUN_ID" -n report -D report 2>/dev/null || mkdir -p report
+          open="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title -q ".[] | select(.title == env.TITLE) | .number" | head -1)"
+          if [ "$BUILT" = success ] && [ ! -s report/report.txt ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "Fixed: the latest version passes every check."; fi
+            exit
+          fi
+          {
+            if [ "$BUILT" = success ]; then
+              echo "The latest edit is online, but something in it should be put right:"
+            else
+              echo "**The latest edit is not online.** The site could not be built with it, so the pages stay as they were. The reason is near the end of the [log]($RUN)."
+            fi
+            if [ -s report/report.txt ]; then echo; echo '```'; tail -c 6000 report/report.txt; echo '```'; fi
+            echo; echo "The edit: https://github.com/$GITHUB_REPOSITORY/commit/$GITHUB_SHA · [all checks]($RUN) · how editing works: docs/editors.md"
+          } > body.md
+          if [ -n "$open" ]; then gh issue comment "$open" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
 
   deploy:
     needs: build

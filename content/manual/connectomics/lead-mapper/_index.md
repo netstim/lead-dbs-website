@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Lead Connectome Mapper",
-  "linkTitle": "Lead Connectome Mapper",
-  "layout": "manual",
-  "manual_group": "connectomics",
-  "description": "Map connectivity with the Lead Connectome Mapper.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/lead-mapper",
-  "manual_lead": "Map connectivity with the Lead Connectome Mapper."
-}
+title: Lead Connectome Mapper
+linkTitle: Lead Connectome Mapper
+layout: manual
+manual_group: connectomics
+description: Map connectivity with the Lead Connectome Mapper.
+source_url: https://netstim.gitbook.io/leaddbs/connectomics/lead-mapper
+manual_lead: Map connectivity with the Lead Connectome Mapper.
 ---
 
 ![Lead Connectome Mapper main window](manual/3dd55951b08787cf.png)

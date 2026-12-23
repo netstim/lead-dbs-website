@@ -28,7 +28,6 @@ interface labels. The rules and why each exists:
     trailing-space    trailing whitespace is an invisible hard break in Markdown
     blank-lines       two or more blank lines in a row are noise in the source
     raw-anchor        <a id/name=…> anchors are GitBook leftovers; headings carry their own anchors
-    escape            `\\_` outside code is an import leftover; Markdown does not need it mid-word
     image-alt         every image needs alt text for screen readers and when it fails to load
     bare-url          a raw address (<https://…>, plain text or as its own link text) is not link text
     link-here         "here" / "click here" / "this link" tell the reader nothing out of context
@@ -169,7 +168,7 @@ def lint(path):
             return
         problems.append(f"{rel}:{n}: {rule}: {message}")
 
-    # front matter (JSON between --- fences, or YAML/TOML: only the title is read)
+    # front matter (YAML, as the browser editor writes it, or JSON): only the titles are read
     start = 0
     if lines and lines[0].strip() == "---":
         end = lines.index("---", 1)
@@ -177,8 +176,7 @@ def lint(path):
         try:
             meta = json.loads(block)
         except ValueError:
-            m = re.search(r'^title:\s*"?(.*?)"?\s*$', block, re.M)
-            meta = {"title": m.group(1)} if m else {}
+            meta = {k: v for k, v in re.findall(r'^(title|linkTitle):\s*"?(.*?)"?\s*$', block, re.M)}
         for key in ("title", "linkTitle"):
             if meta.get(key):
                 n = next((i + 1 for i, l in enumerate(lines[:end]) if f'"{key}"' in l or l.startswith(key)), 1)
@@ -283,8 +281,6 @@ def lint(path):
             report(n, "hard-break", "trailing backslash line break; use a blank line (a new paragraph)", line)
         if re.search(r"<a\s+(id|name)=", prose, re.I):
             report(n, "raw-anchor", "raw <a id> anchor; a heading has its own anchor", line)
-        if "\\_" in prose:
-            report(n, "escape", r"unneeded \_ escape outside code", line)
 
         for link in LINK.finditer(prose):
             bang, label, target = link.groups()

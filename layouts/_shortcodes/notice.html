@@ -1,0 +1,7 @@
+{{- /* A boxed remark in a page: {{% notice %}} … {{% /notice %}}, blank lines around the Markdown inside. In the
+       manual use manual-note. */ -}}
+<div class="notice" role="note">
+
+{{ trim .Inner "\n" | safeHTML }}
+
+</div>

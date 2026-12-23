@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Customizing atlas visualization",
-  "linkTitle": "Customizing atlas visualization",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Adjust atlas colors, labels and structure selections for visualization.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/acquiring-and-setting-atlases/customizing-atlas-visualization",
-  "manual_lead": "Adjust atlas colors, labels and structure selections for visualization."
-}
+title: Customizing atlas visualization
+linkTitle: Customizing atlas visualization
+layout: manual
+manual_group: appendix
+description: Adjust atlas colors, labels and structure selections for visualization.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/acquiring-and-setting-atlases/customizing-atlas-visualization
+manual_lead: Adjust atlas colors, labels and structure selections for visualization.
 ---
 
 Atlases need to be installed inside the `lead_dbs/atlases` directory (to do so, see [Acquiring and installing atlases](/manual/appendix/acquiring-and-setting-atlases/)).
@@ -24,9 +22,9 @@ Atlases are visualized by showing an isosurface of the actual atlas files. This 
 
 Several threshold possibilities are available which can be set as a string variable in `atlases.threshold.type` – make sure that you write the string exactly as mentioned below.
 
-* *relative intensity* (default): Here, one value from >0 to 0). A value of 0.5 sets the intensity to half of the maximum value detected.
-* *relative intensity vector*: Here, the same as above applies, but you can set one value for each component of the atlas. See the `atlases.names` field to see how many components Lead-DBS detects and how they are called.
-* *absolute intensity*: Here, the absolute intensity value can be entered and is applied to all components of the atlas set.
-* *absolute intensity vector*: Same as above applies, but you can set one value for each component of the atlas. See the `atlases.names` field to see how many components Lead-DBS detects and how they are called.
-* *percentage*: Here, a percentage of all atlas voxels are shown. Set a value between 0 and 1 (to show no or 100% of the atlas voxels). This can be different to an absolute/relative intensity, depending on the distribution of intensities within the atlas.
-* *percentage vector*: Same as above applies, but you can set one value for each component of the atlas. See the `atlases.names` field to see how many components Lead-DBS detects and how they are called.
+- *relative intensity* (default): Here, one value from &gt;0 to 0). A value of 0.5 sets the intensity to half of the maximum value detected.
+- *relative intensity vector*: Here, the same as above applies, but you can set one value for each component of the atlas. See the `atlases.names` field to see how many components Lead-DBS detects and how they are called.
+- *absolute intensity*: Here, the absolute intensity value can be entered and is applied to all components of the atlas set.
+- *absolute intensity vector*: Same as above applies, but you can set one value for each component of the atlas. See the `atlases.names` field to see how many components Lead-DBS detects and how they are called.
+- *percentage*: Here, a percentage of all atlas voxels are shown. Set a value between 0 and 1 (to show no or 100% of the atlas voxels). This can be different to an absolute/relative intensity, depending on the distribution of intensities within the atlas.
+- *percentage vector*: Same as above applies, but you can set one value for each component of the atlas. See the `atlases.names` field to see how many components Lead-DBS detects and how they are called.

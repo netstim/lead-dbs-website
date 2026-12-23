@@ -19,8 +19,7 @@ If your study is missing from the public Zotero library, [let us know](/contact/
 
 {{< button href="https://www.zotero.org/groups/5193749/lead-dbs-publications/library" >}}Browse studies on Zotero{{< /button >}}
 
-<details class="more" id="lead-connectome-applications">
-<summary>Early studies that used Lead Connectome (2014 to 2017)</summary>
+{{% fold title="Early studies that used Lead Connectome (2014 to 2017)" id="lead-connectome-applications" %}}
 
 - Fox MD, Buckner RL, Liu H, Chakravarty MM, Lozano AM, Pascual-Leone A (2014) Resting-state networks link invasive and noninvasive brain stimulation across diverse psychiatric and neurological diseases. *PNAS*. [Abstract at PNAS](http://www.pnas.org/content/111/41/E4367.abstract)
 - Weigand A\*, Horn A\*, Caballero R, Cooke D, Stern AP, Taylor SF, Press D, Pascual-Leone A, Fox MD (2017) Prospective validation that subgenual connectivity predicts antidepressant efficacy of transcranial magnetic stimulation sites. Biological Psychiatry. [Article at ScienceDirect](http://www.sciencedirect.com/science/article/pii/S0006322317321583)
@@ -28,7 +27,7 @@ If your study is missing from the public Zotero library, [let us know](/contact/
 - Seo S, Mohr J, Li N, Horn A, Obermayer K (2015) Incremental Pairwise Clustering for Large Proximity Matrices. *IJCNN 2015.* [Paper at IEEE Xplore](https://ieeexplore.ieee.org/document/7280637/?reload=true&arnumber=7280637)
 {.paper-refs}
 
-</details>
+{{% /fold %}}
 
 ## Cover art
 

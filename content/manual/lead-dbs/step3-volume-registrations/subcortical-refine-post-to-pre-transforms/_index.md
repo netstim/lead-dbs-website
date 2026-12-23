@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Brainshift correction",
-  "linkTitle": "Brainshift correction",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Refine post-operative to pre-operative alignment to account for brain shift.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registrations/subcortical-refine-post-to-pre-transforms",
-  "manual_lead": "Refine post-operative to pre-operative alignment to account for brain shift."
-}
+title: Brainshift correction
+linkTitle: Brainshift correction
+layout: manual
+manual_group: lead-dbs
+description: Refine post-operative to pre-operative alignment to account for brain shift.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registrations/subcortical-refine-post-to-pre-transforms
+manual_lead: Refine post-operative to pre-operative alignment to account for brain shift.
 ---
 
 ## Why brainshift correction is needed {#context}
@@ -24,21 +22,19 @@ A solution that may drastically reduce the bias introduced by brainshift is to u
 
 ![Image 2. The solution to reduce bias by brainshift as implemented in Lead-DBS. Top row: Standard approach which may lead to significant error if pneumocephalus is present. To account for this, you can refine the linear transform of the top row by using a bounding box (mid row) or by further applying masks of interest published by Schönecker 2008 (and graciously shared for use in Lead-DBS by Thomas).](manual/9484df5c0e74a16b.png)
 
-<details>
-
-<summary>Technical background information</summary>
+{{% fold "Technical background information" %}}
 
 In theory, subcortical refines can be applied together with coarse refines "in one go". We used this strategy in earlier versions of Lead-DBS. However, the process was not robust enough and could not be implemented using all software available in Lead-DBS, in the same way. Furthermore and especially when dealing with postoperative CTs or significant electrode artifacts on MRI, many users sometimes manually apply a whole-brain coregistration in different software (such as [3D Slicer](https://slicer.org) if the options in Lead-DBS do not generate satisfactory results). That's why we chose to include this refine step at the very end of our pipeline. First ensure an as good as possible whole-brain coregistration and normalization then apply this subcortical refine step to the data.
 
 We estimate the refine transform on interpolated and resliced data which is usually not the best approach. The process is *much* more robust and universal this way. This practice allows us to support all the linear transform methods implemented in Lead-DBS (SPM, FSL, ANTs, BRAINSFit or hybrid solutions) in the same way. To account for the disadvantages of using coregistered and resliced data to estimate transforms, we apply the transform to non-discretized points in float format and use high resolution data throughout the whole pipeline.
 
-The subcortical refine step uses ANTs and you don't have the option to choose from a multitude of software. This is due to the fact that any software would probably get these transforms right since images should already be pretty much aligned at this point. We use a layered transform composed of rigid, affine \[and mask1, mask2 if masks are used] stages in this final ANTs registration step.
+The subcortical refine step uses ANTs and you don't have the option to choose from a multitude of software. This is due to the fact that any software would probably get these transforms right since images should already be pretty much aligned at this point. We use a layered transform composed of rigid, affine \[and mask1, mask2 if masks are used\] stages in this final ANTs registration step.
 
 Lead-DBS added brain shift correction at the [2017 Brainhack Global event in Boston](https://brainhack-boston.github.io).
 
 [![Brainhack logo](manual/518f8cabd07856c8.png)](https://www.brainhack.org)
 
-</details>
+{{% /fold %}}
 
 ## Run brainshift correction {#how-to}
 
@@ -51,7 +47,7 @@ Lead-DBS added brain shift correction at the [2017 Brainhack Global event in Bos
 
 3. As highlighted by the yellow arrows, some regions better overlap in this refined transform. The estimated transformation matrix is printed in the top right corner of the figure.
 4. You can use a slice viewer (such as [3D Slicer](https://slicer.org)) to further examine results in detail. The relevant files will be in `derivatives/leaddbs/patient folder/brainshift/anat`.
-5. If you think the approach improved results, select **Approve & Close** to apply the transform to your DBS electrode reconstructions. If not, select **Disapprove & Close**. Alternatively, you can change the settings to **No Mask** or **Coarse + Fine Mask** and select **(Re-)compute coregistration using...**.
+5. If you think the approach improved results, select **Approve &amp; Close** to apply the transform to your DBS electrode reconstructions. If not, select **Disapprove &amp; Close**. Alternatively, you can change the settings to **No Mask** or **Coarse + Fine Mask** and select **(Re-)compute coregistration using...**.
 
 ### Output
 

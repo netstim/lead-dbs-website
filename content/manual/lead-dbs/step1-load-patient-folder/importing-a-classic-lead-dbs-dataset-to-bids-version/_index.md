@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Importing a classic Lead-DBS dataset to BIDS version",
-  "linkTitle": "Classic datasets to BIDS",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Migrate an existing classic Lead-DBS dataset to the BIDS directory structure.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step1-load-patient-folder/importing-a-classic-lead-dbs-dataset-to-bids-version",
-  "manual_lead": "Migrate an existing classic Lead-DBS dataset to the BIDS directory structure."
-}
+title: Importing a classic Lead-DBS dataset to BIDS version
+linkTitle: Classic datasets to BIDS
+layout: manual
+manual_group: lead-dbs
+description: Migrate an existing classic Lead-DBS dataset to the BIDS directory structure.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step1-load-patient-folder/importing-a-classic-lead-dbs-dataset-to-bids-version
+manual_lead: Migrate an existing classic Lead-DBS dataset to the BIDS directory structure.
 ---
 
 For data processed in Lead-DBS v2.6 or earlier, select **Add patient to dataset** and choose the classic patient folder. Lead-DBS starts the import automatically.
@@ -16,16 +14,16 @@ The sections below show how each file moves into the BIDS dataset. For migration
 
 ## Raw images and preprocessing files
 
-* `raw_anat*.nii` -> These are the raw images. These will be stored under "derivatives/rawimages/sub-patientID" in BIDS structure.
-* `tp_*` images are the tone mapped images, that is, copies of the images with tone mapping applied for better contrast.
-* `ea_precoregtransformation`: in Lead-DBS, preprocessing aligns the anchor image (the T1w image) to the template; this is the transformation for that.
+- `raw_anat*.nii` -&gt; These are the raw images. These will be stored under "derivatives/rawimages/sub-patientID" in BIDS structure.
+- `tp_*` images are the tone mapped images, that is, copies of the images with tone mapping applied for better contrast.
+- `ea_precoregtransformation`: in Lead-DBS, preprocessing aligns the anchor image (the T1w image) to the template; this is the transformation for that.
 
 ## Coregistration files
 
-* `anat_*.nii` -> preprocessed, coregistered images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/anat" folder.
-* `postop_tra` -> coregistered post-op MRI images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/anat" folder.
-* `rpostop_ct` -> co-registered postoperative CT images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/anat" folder.
-* `anat_t12postop_ct_ants1.mat` and `postop_ct2anat_t1_ants.mat` -> These are the inverse and forward transformations between CT and T1w images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/transformations" folder.
+- `anat_*.nii` -&gt; preprocessed, coregistered images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/anat" folder.
+- `postop_tra` -&gt; coregistered post-op MRI images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/anat" folder.
+- `rpostop_ct` -&gt; co-registered postoperative CT images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/anat" folder.
+- `anat_t12postop_ct_ants1.mat` and `postop_ct2anat_t1_ants.mat` -&gt; These are the inverse and forward transformations between CT and T1w images. These will be stored under "derivatives/leaddbs/sub-patientID/coregistration/transformations" folder.
 
 {{% manual-note "info" %}}
 In case patient has **post-op CT** and multiple coregistration attempts were made in the classic patient folder, there might be more than one transformations named `anat_t12postop_ct_ants2`, `anat_t12postop_ct_ants3` and so on. In this case, Lead-DBS will only migrate the last one (the one in use).
@@ -37,9 +35,9 @@ In case patient has **post-op MRI**, there are **no transformations stored for t
 
 ## Normalization files
 
-* `glpostop_ct` -> normalized post-op CT image. These will be stored under "derivatives/leaddbs/sub-patientID/normalization/anat" folder.
-* `glanatComposite` and `glanatInverseComposite` -> transfomation files for normalization if **ANTs** was used as method of normalization. They can be either `*.h5` or `*.nii.gz` files depending on when the normalization was done. In recent versions of Lead-DBS, we store the transformations in `*.nii.gz` format. These will be stored under "derivatives/leaddbs/sub-patientID/normalization/transformations"
-* `y_ea_(inv_)normparams` -> transformation files for normalization if SPM was used as method of normalization. These will be stored under "derivatives/leaddbs/sub-patientID/normalization/transformations"
+- `glpostop_ct` -&gt; normalized post-op CT image. These will be stored under "derivatives/leaddbs/sub-patientID/normalization/anat" folder.
+- `glanatComposite` and `glanatInverseComposite` -&gt; transfomation files for normalization if **ANTs** was used as method of normalization. They can be either `*.h5` or `*.nii.gz` files depending on when the normalization was done. In recent versions of Lead-DBS, we store the transformations in `*.nii.gz` format. These will be stored under "derivatives/leaddbs/sub-patientID/normalization/transformations"
+- `y_ea_(inv_)normparams` -&gt; transformation files for normalization if SPM was used as method of normalization. These will be stored under "derivatives/leaddbs/sub-patientID/normalization/transformations"
 
 {{% manual-note "info" %}}
 You can check `ea_normmethod_applied` in the legacy patient folder to know which method was used for normalization.
@@ -47,29 +45,29 @@ You can check `ea_normmethod_applied` in the legacy patient folder to know which
 
 ## Log files
 
-* `ea_coreg_approved` -> stores approval status of coregistration, brainshift correction and normalization. It will automatically be transfered to BIDS format. **If this file is not present, everything will be set to approved by default when importing. In this case we recommend you to double check your coregistration, normalization and brainshift correction results.**
-* `ea_coregmrmethod_applied` and `ea_normmethod_applied` -> stores info about which methods were used. The contents will be moved under "derivatives/leaddbs/sub-patientID/coregistration/logs/" and "derivatives/leaddbs/sub-patientID/normalization/logs/" respectively.
-* `ea_ui` -> stores the options set in the GUI. This will be moved under "derivatives/leaddbs/sub-patientID/prefs" folder
+- `ea_coreg_approved` -&gt; stores approval status of coregistration, brainshift correction and normalization. It will automatically be transfered to BIDS format. **If this file is not present, everything will be set to approved by default when importing. In this case we recommend you to double check your coregistration, normalization and brainshift correction results.**
+- `ea_coregmrmethod_applied` and `ea_normmethod_applied` -&gt; stores info about which methods were used. The contents will be moved under "derivatives/leaddbs/sub-patientID/coregistration/logs/" and "derivatives/leaddbs/sub-patientID/normalization/logs/" respectively.
+- `ea_ui` -&gt; stores the options set in the GUI. This will be moved under "derivatives/leaddbs/sub-patientID/prefs" folder
 
 ## Reconstruction files
 
-* `ea_reconstruction`: stores the electrode reconstructions. This will be stored under "derivatives/leaddbs/sub-patientID/reconstruction" folder.
-* `ct_mask`: CT mask for localization when using PaCER as reconstruction method; `rct_mask` is the same but based on co-registered CT
+- `ea_reconstruction`: stores the electrode reconstructions. This will be stored under "derivatives/leaddbs/sub-patientID/reconstruction" folder.
+- `ct_mask`: CT mask for localization when using PaCER as reconstruction method; `rct_mask` is the same but based on co-registered CT
 
 ## Brainshift correction files
 
-* `scrf` folder -> scrf stands for subcortical refine. The contents of this folder will be moved under "derivatives/leaddbs/sub-patientID/brainshift" folder.
+- `scrf` folder -&gt; scrf stands for subcortical refine. The contents of this folder will be moved under "derivatives/leaddbs/sub-patientID/brainshift" folder.
 
 ## Stimulation volume files
 
-* `headmodel` folder -> stores the head model for VTA calculation
-* `stimulations` folder -> contains the files for VTA and e-field models. These will be moved under "derivatives/leaddbs/sub-patientID/stimulations"
-  * In very old patient folders, stimulations were stored directly under `stimulations` (no `native` or `MNI*` subfolder is present). This is because stimulation calculation was done before native space VTA calculation was introduced. Therefore, BIDS import will move these old folders under the "derivatives/leaddbs/sub-patientID/stimulations/MNI\*" subfolder.
-* Subfolders under the `stimulations` folder with the connectome name (for example, PPMI74 or HCP1000…) contain results from Lead Mapper. If you want to reuse previously calculated fingerprint maps, the legacy folders should be renamed to the correct connectome name before migration (since all connectomes were renamed). Otherwise, they will be skipped and you will see warnings in MATLAB Command Window.
+- `headmodel` folder -&gt; stores the head model for VTA calculation
+- `stimulations` folder -&gt; contains the files for VTA and e-field models. These will be moved under "derivatives/leaddbs/sub-patientID/stimulations"
+  - In very old patient folders, stimulations were stored directly under `stimulations` (no `native` or `MNI*` subfolder is present). This is because stimulation calculation was done before native space VTA calculation was introduced. Therefore, BIDS import will move these old folders under the "derivatives/leaddbs/sub-patientID/stimulations/MNI\*" subfolder.
+- Subfolders under the `stimulations` folder with the connectome name (for example, PPMI74 or HCP1000…) contain results from Lead Mapper. If you want to reuse previously calculated fingerprint maps, the legacy folders should be renamed to the correct connectome name before migration (since all connectomes were renamed). Otherwise, they will be skipped and you will see warnings in MATLAB Command Window.
 
 ## Miscellaneous files
 
-* Other relevant files that might be present in the legacy folder will be moved to "derivatives/leaddbs/sub-patientID/miscellaneous" folder.
+- Other relevant files that might be present in the legacy folder will be moved to "derivatives/leaddbs/sub-patientID/miscellaneous" folder.
 
 ## Essential files in a legacy folder of a patient with post-op CT
 

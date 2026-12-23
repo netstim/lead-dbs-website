@@ -33,8 +33,7 @@ The method was first applied to beta power recorded in the subthalamic nucleus:
 The main findings were reproduced and extended by two other labs, and the method was applied to the
 pallidum and to recordings during movement.
 
-<details class="more">
-<summary>Show the studies</summary>
+{{% fold "Show the studies" %}}
 
 > van Wijk BCM, Pogosyan A, Hariz MI, Akram H, Foltynie T, Limousin P, Horn A, Ewert S, Brown P, Litvak V (2017). Localization of beta and high-frequency oscillations within the subthalamic nucleus region. NeuroImage: Clinical. [PubMed](https://www.ncbi.nlm.nih.gov/pubmed/28794978)
 
@@ -48,7 +47,7 @@ Lofredi and colleagues mapped signals recorded during movement.
 
 > Lofredi, R., Neumann, W.-J., Bock, A., Horn, A., Huebl, J., Siegert, S., et al. (2018). Dopamine-dependent scaling of subthalamic gamma bursts with movement velocity in patients with Parkinson’s disease. eLife, 7, e31895. [eLife](https://elifesciences.org/articles/31895)
 
-</details>
+{{% /fold %}}
 
 ## Mapping other measures
 
@@ -56,8 +55,7 @@ The same mapping works for any measure known per patient, electrode or contact: 
 scores, task signals, demographics or the treating center. Studies have mapped clinical outcome this way,
 some of them with modeled stimulation volumes.
 
-<details class="more">
-<summary>Show the studies that mapped clinical outcome</summary>
+{{% fold "Show the studies that mapped clinical outcome" %}}
 
 > Butson, C. R., Cooper, S. E., Henderson, J. M., Wolgamuth, B., & McIntyre, C. C. (2011). Probabilistic analysis of activation volumes generated during deep brain stimulation. *NeuroImage*, *54*(3), 2096–2104. [doi:10.1016/j.neuroimage.2010.10.059](https://doi.org/10.1016/j.neuroimage.2010.10.059)
 >
@@ -73,14 +71,13 @@ some of them with modeled stimulation volumes.
 >
 > Eisenstein, S. A., Koller, J. M., Black, K. D., Campbell, M. C., Lugar, H. M., Ushe, M., et al. (2014). Functional anatomy of subthalamic nucleus stimulation in Parkinson disease. *Annals of Neurology*, *76*(2), 279–295. [doi:10.1002/ana.24204](https://doi.org/10.1002/ana.24204)
 
-</details>
+{{% /fold %}}
 
 ## A worked example: beta and alpha power in the STN {#worked-example}
 
 From the study [Toward an electrophysiological “sweet spot” for deep brain stimulation in the subthalamic nucleus](https://doi.org/10.1002/hbm.23594) (*Human Brain Mapping*, 2017): in recordings from 54 patients with Parkinson’s disease, beta power was highest in the dorsolateral (motor) part of the STN, alpha power in a more ventromedial part. The resulting beta atlas comes with Lead-DBS.
 
-<details class="more more--wide">
-<summary>Read the worked example: question, methods, results</summary>
+{{% fold title="Read the worked example: question, methods, results" wide="true" %}}
 
 In Parkinson’s disease, beta activity correlates with motor symptoms such as bradykinesia. Elevated beta activity falls with levodopa [[Geng et al., 2017](https://www.sciencedirect.com/science/article/pii/S096999611630287X); [Kühn et al., 2006a](https://www.ncbi.nlm.nih.gov/pubmed/16364953), [2006b](https://www.ncbi.nlm.nih.gov/pubmed/16623853), [2009](https://www.ncbi.nlm.nih.gov/pubmed/19070616)] and during DBS [[Eusebio et al., 2011](https://www.ncbi.nlm.nih.gov/pubmed/20935326); [Kühn et al., 2008](https://www.ncbi.nlm.nih.gov/pubmed/18550758)] in parallel with improvement of motor symptoms.
 
@@ -132,4 +129,4 @@ Given the importance of the beta rhythm in Parkinson’s disease, the study prop
 
 ![DBS electrode in the STN with the beta peak and a volume of tissue activated](fig_7.png "Fig. 6: The beta-power peak (yellow) relative to a hypothetical electrode and modeled stimulation volume.")
 
-</details>
+{{% /fold %}}

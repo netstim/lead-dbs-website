@@ -2,6 +2,20 @@
 
 **Not posted anywhere.** For whoever sets up the forum (docs/community.md); change them as you like.
 
+## To Discourse: unlock the forum
+
+To team@discourse.org, from the address the forum was created with:
+
+> Hello,
+>
+> our new free community https://leaddbs.discourse.group asks for a user name and password (401) before the site
+> opens, so we cannot use it. Could you please lift the lock?
+>
+> It will be the user forum of Lead-DBS (https://www.lead-dbs.org), an open-source toolbox for research on deep brain
+> stimulation, run by the Institute for Network Stimulation at the University Hospital Cologne.
+>
+> Thank you!
+
 ## Forum: pinned welcome topic
 
 **Title:** Welcome: read this before you post
@@ -34,6 +48,15 @@ If a reply solved your question, mark it as the solution.
 | Questions | Installation, errors and how to do something. New topics land here. |
 | Methods and results | Which analysis fits, and how to read the results. |
 | Announcements | Releases, workshops and meetings. Only the team can post. |
+
+## Forum: first topics
+
+An empty forum gets no questions. Three topics that many people have asked about, each posted by someone from the
+team together with the answer:
+
+1. **Which stimulation model should I use?** The table is in [the manual](https://www.lead-dbs.org/manual/lead-dbs/step7-visualization/#stimulation-models); add what you recommend.
+2. **What does the permutation p value mean?** Short answer and link: [Read the results](https://www.lead-dbs.org/manual/lead-group/sweetspot-explorer/#cross-validation-results).
+3. **A download fails. What can I do?** [Common questions](https://www.lead-dbs.org/manual/common-questions/#a-download-fails).
 
 ## Slack: announcement
 

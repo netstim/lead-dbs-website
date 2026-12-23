@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Group visualization",
-  "linkTitle": "Group visualization",
-  "layout": "manual",
-  "manual_group": "lead-group",
-  "description": "Display electrode reconstructions and stimulation volumes across your cohort.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-group/group-visualization",
-  "manual_lead": "Display electrode reconstructions and stimulation volumes across your cohort."
-}
+title: Group visualization
+linkTitle: Group visualization
+layout: manual
+manual_group: lead-group
+description: Display electrode reconstructions and stimulation volumes across your cohort.
+source_url: https://netstim.gitbook.io/leaddbs/lead-group/group-visualization
+manual_lead: Display electrode reconstructions and stimulation volumes across your cohort.
 ---
 
 Adapted from the walkthrough tutorial by Svenja Treu. See the [original tutorial (PDF)](https://ars.els-cdn.com/content/image/1-s2.0-S1053811920305048-mmc1.pdf).
@@ -20,20 +18,20 @@ Adapted from the walkthrough tutorial by Svenja Treu. See the [original tutorial
 
 1. In the main Lead Group GUI, select all the patients you want to visualize.
 2. In the visualization options, select **show active contacts** (additionally **show passive contacts**, if preferred).
-3. Under **2D options** > **Settings**, you can adjust the backdrop from the dropdown menu (Figure 1b). Try 7T Ex vivo 100um Brain Atlas (Edlow et al., 2019). Select **Save and close**.
+3. Under **2D options** &gt; **Settings**, you can adjust the backdrop from the dropdown menu (Figure 1b). Try 7T Ex vivo 100um Brain Atlas (Edlow et al., 2019). Select **Save and close**.
 
-   ![Figure 1b](manual/645db61c4f418cbe.png "Figure 1b")
+![Figure 1b](manual/645db61c4f418cbe.png "Figure 1b")
 
 4. Select **Visualize 2D**. The results will also be saved under the {{< manual-path "leadgroup/groupanalysisname/export/2D" >}} folder.
 
-   ![2D visualization output](manual/891c12586a75b410.png)
+![2D visualization output](manual/891c12586a75b410.png)
 
 ## 3D visualization {#2-3d-visualization}
 
 1. Select all the patients you want to visualize.
 2. Under **3D Options**, select **Settings**. Choose point clouds, solid electrodes or transparent electrodes, then select **Save**. See [3D visualization examples](#3d-visualization-examples).
 
-   ![3D Options settings window](manual/2d8a066ffcca1e15.png)
+![3D Options settings window](manual/2d8a066ffcca1e15.png)
 
 3. Select **Visualize 3D**. In the anatomy slices window, choose a backdrop and adjust the slice position. In atlas settings, select the structures to display. In the electrode scene, adjust the camera angle, lighting and colors of individual structures.
 
@@ -51,11 +49,11 @@ Adapted from the walkthrough tutorial by Svenja Treu. See the [original tutorial
 
 ![3.1. Active contacts colored by regressor intensity.](manual/2f180ee22f1f9140.png "3.1. Active contacts colored by regressor intensity.")
 
-* From **3D Settings**, select point clouds and check the box **color by regressor**. This box can only be checked if point clouds are selected.
+- From **3D Settings**, select point clouds and check the box **color by regressor**. This box can only be checked if point clouds are selected.
 
-  ![Color by regressor option in 3D Settings](manual/58549cad13a4e648.png)
+![Color by regressor option in 3D Settings](manual/58549cad13a4e648.png)
 
-* Preferences for the colormaps can be edited by selecting **Colormap** in **3D Settings**.
+- Preferences for the colormaps can be edited by selecting **Colormap** in **3D Settings**.
 
 ![Colormap preferences](manual/dd8d5f85b7cb736c.png)
 
@@ -63,9 +61,9 @@ Adapted from the walkthrough tutorial by Svenja Treu. See the [original tutorial
 
 ![Fig. 3.2. The regressor mapped to an equidistant point grid after solving a scattered interpolant based on the original values and active coordinates.](manual/b0473dc604baf4d0.png "Fig. 3.2. The regressor mapped to an equidistant point grid after solving a scattered interpolant based on the original values and active coordinates.")
 
-* Under **3D Visualization Settings**, check the box **Map regressor to Coords**.
-* Uncheck the box **Show Active Contacts**.
-* In **3D options**, select **Visualize regressor as: Interpolated point mesh**.
+- Under **3D Visualization Settings**, check the box **Map regressor to Coords**.
+- Uncheck the box **Show Active Contacts**.
+- In **3D options**, select **Visualize regressor as: Interpolated point mesh**.
 
 ![Interpolated point mesh settings](manual/488492e9906f9dc3.png)
 
@@ -73,13 +71,13 @@ Adapted from the walkthrough tutorial by Svenja Treu. See the [original tutorial
 
 ![Fig. 3.3. The equidistant grid in the previous step can be thresholded and visualized as a 3D surface.](manual/4d03be92259ea37b.png "Fig. 3.3. The equidistant grid in the previous step can be thresholded and visualized as a 3D surface.")
 
-* From **3D settings**, select **Visualize regressor as: isosurface**.
-* In the group folder you can then find the resulting surfaces as NIfTI files, named after the regressor and one for each hemisphere.
+- From **3D settings**, select **Visualize regressor as: isosurface**.
+- In the group folder you can then find the resulting surfaces as NIfTI files, named after the regressor and one for each hemisphere.
 
 ## References
 
 {{< manual-references >}}
 
-* Treu, Svenja, Bryan Strange, Simon Oxenford, Wolf-Julian Neumann, Andrea Kühn, Ningfei Li, and Andreas Horn. “Deep Brain Stimulation: Imaging on a Group Level.” NeuroImage 219 (October 1, 2020): 117018. [doi:10.1016/j.neuroimage.2020.117018](https://doi.org/10.1016/j.neuroimage.2020.117018).
+- Treu, Svenja, Bryan Strange, Simon Oxenford, Wolf-Julian Neumann, Andrea Kühn, Ningfei Li, and Andreas Horn. “Deep Brain Stimulation: Imaging on a Group Level.” NeuroImage 219 (October 1, 2020): 117018. [doi:10.1016/j.neuroimage.2020.117018](https://doi.org/10.1016/j.neuroimage.2020.117018).
 
 {{< /manual-references >}}

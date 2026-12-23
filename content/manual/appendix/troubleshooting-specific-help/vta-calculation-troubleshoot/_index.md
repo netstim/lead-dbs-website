@@ -1,13 +1,15 @@
 ---
-{
-  "title": "VTA calculation troubleshooting",
-  "linkTitle": "VTA calculation problems",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Diagnose mesh-building and electric-field calculation problems in the FieldTrip/SimBio workflow.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/troubleshooting-specific-help/vta-calculation-troubleshoot",
-  "manual_lead": "Diagnose mesh-building and electric-field calculation problems in the FieldTrip/SimBio workflow."
-}
+title: VTA calculation troubleshooting
+linkTitle: VTA calculation problems
+layout: manual
+manual_group: appendix
+description: >-
+  Diagnose mesh-building and electric-field calculation problems in the
+  FieldTrip/SimBio workflow.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/troubleshooting-specific-help/vta-calculation-troubleshoot
+manual_lead: >-
+  Diagnose mesh-building and electric-field calculation problems in the
+  FieldTrip/SimBio workflow.
 ---
 
 ## Use OSS-DBS v2
@@ -38,11 +40,11 @@ If triangles in the electrode and tissue surfaces intersect, the voltage or elec
 3. If all fails, slightly reposition the electrodes (by sub-millimeters that still make the reconstruction accurate) using the **Reconstruction of electrode trajectories (optional)** module.
 4. If none of that solves the issue, set a breakpoint on line 135 in the file `ea_genvat_horn.m`. Select the **Calculate** button again to calculate a VTA. The code will stop at that line. Select the following line, right-click it and choose **Evaluate Selection in Command Window**:
 
-   ```matlab
-   [mesh.tet,mesh.pnt,activeidx,wmboundary,centroids,tissuetype]=ea_mesh_electrode(fv,elfv,ntissuetype,electrode,options,S,side,electrode.numel,Ymod,elspec);
-   ```
+```matlab
+[mesh.tet,mesh.pnt,activeidx,wmboundary,centroids,tissuetype]=ea_mesh_electrode(fv,elfv,ntissuetype,electrode,options,S,side,electrode.numel,Ymod,elspec);
+```
 
-   If MATLAB returns an error, [ask for help](/helpsupport/ask/) with the full error message. Remove patient identifiers and local paths before posting.
+If MATLAB returns an error, [ask for help](/helpsupport/ask/) with the full error message. Remove patient identifiers and local paths before posting.
 
 ## References
 

@@ -31,11 +31,11 @@ pictures:
 An overview of Lead-DBS and its research applications, with hands-on sessions on electrode localization,
 multispectral normalization and brain shift correction.
 
-<details class="more"><summary>Flyer</summary>
+{{% fold "Flyer" %}}
 
 ![Lead-DBS Workshop Brisbane 2020, 22–23 February: banner over the Brisbane skyline](flyer-2-1030x728.png)
 
-</details>
+{{% /fold %}}
 
 ## Berlin, September 2019 {#berlin-2019}
 
@@ -43,15 +43,15 @@ multispectral normalization and brain shift correction.
 
 Hands-on sessions covered electrode localization, multispectral normalization and brain shift correction.
 
-<span id="deep-learning-2019"></span>**Deep learning workshop** · 16–17 September 2019 · Berlin · [Program (PDF)](https://www.lead-dbs.org/docs/workshops/Applied_Deep_Learning_in_Intracranial_Neurophysiology_Workshop.pdf)
+{{< anchor "deep-learning-2019" >}}**Deep learning workshop** · 16–17 September 2019 · Berlin · [Program (PDF)](https://www.lead-dbs.org/docs/workshops/Applied_Deep_Learning_in_Intracranial_Neurophysiology_Workshop.pdf)
 
 Chadwick Boulay from Ottawa taught deep learning with intracranial recordings of spikes and local field potentials.
 
-<details class="more"><summary>Flyer</summary>
+{{% fold "Flyer" %}}
 
 ![Lead-DBS Workshop Berlin 2019, 13–15 September: banner over a building](Logo-1030x798.png)
 
-</details>
+{{% /fold %}}
 
 ## Hamburg, February 2019 {#hamburg-2019}
 
@@ -67,11 +67,11 @@ Neurosurgery Society (DGNC).
 Over 45 participants from around the world attended sessions on preprocessing, electrode localization, VTA
 modeling and connectomic DBS. A satellite symposium of the TRDBS meeting, hosted by Prof. Shouyan Wang.
 
-<details class="more"><summary>Group photo</summary>
+{{% fold "Group photo" %}}
 
 ![Group photo of the 2nd International Lead-DBS Workshop, Shanghai 2018](foto_postcard-1030x728.png)
 
-</details>
+{{% /fold %}}
 
 ## Berlin, November 2016 {#berlin-2016}
 
@@ -80,7 +80,7 @@ modeling and connectomic DBS. A satellite symposium of the TRDBS meeting, hosted
 A hands-on satellite event of the International DBS Symposium of the Clinical Research Group KFO 247;
 participants could bring their own data.
 
-<details class="more"><summary>Flyer and photos</summary>
+{{% fold "Flyer and photos" %}}
 
 ![Flyer of the 1st Lead-DBS Workshop, Berlin, 27–28 November 2016](one.png)
 
@@ -88,4 +88,4 @@ participants could bring their own data.
 
 ![Sign reading Lead-DBS Workshop](three.png)
 
-</details>
+{{% /fold %}}

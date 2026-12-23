@@ -16,7 +16,7 @@
       {{- with $t.manual }}{{ $kv := split . "|" }}<a href="{{ partial "resolve-url.html" (dict "url" (index $kv 1) "page" $page) }}" title="{{ index $kv 0 }}">Manual</a>{{ end -}}
       {{- with $t.code }}<a href="{{ . }}">Code<span class="ext-mark" aria-hidden="true">↗</span></a>{{ end -}}
       {{- with $more }}<a href="{{ .RelPermalink }}">In depth<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5"/></svg></a>{{ end -}}
-      {{- with $t.papers }}<details class="method-papers"><summary>References</summary>{{ range split . " " }}{{ $p := index hugo.Data.papers.papers . }}{{ if not $p }}{{ errorf "tools: %q: no paper %q in data/papers.yaml" $t.name . }}{{ end }}<a class="tool__paper" href="https://doi.org/{{ $p.doi }}" title="The paper">{{ $p.short }}<span class="ext-mark" aria-hidden="true">↗</span></a>{{ end }}</details>{{ end -}}
+      {{- with $t.papers }}<details class="method-papers"><summary>References</summary>{{ range split . " " }}{{ $p := index (partialCached "paper/data.html" "papers").papers . }}{{ if not $p }}{{ errorf "tools: %q: no paper %q in data/papers.yaml" $t.name . }}{{ end }}<a class="tool__paper" href="https://doi.org/{{ $p.doi }}" title="The paper">{{ $p.short }}<span class="ext-mark" aria-hidden="true">↗</span></a>{{ end }}</details>{{ end -}}
     </div>
   </li>
 {{- end }}

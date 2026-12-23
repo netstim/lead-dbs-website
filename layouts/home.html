@@ -357,7 +357,7 @@
         </h2>
         {{ partial "cite-box.html" (dict "id" .paper "uid" "home") }}
         <ul class="closing__shortcuts phone-only">
-          {{ with index hugo.Data.papers.papers .paper }}<li><a href="https://doi.org/{{ .doi }}">{{ .short }}</a></li>{{ end }}
+          {{ with index (partialCached "paper/data.html" "papers").papers .paper }}<li><a href="https://doi.org/{{ .doi }}">{{ .short }}</a></li>{{ end }}
           <li><a href="{{ $cite }}#methods-snippet">Methods template</a></li>
         </ul>
         <div class="closing__actions"><a class="link" href="{{ $cite }}">{{ .link.label }}{{ $arrow }}</a></div>

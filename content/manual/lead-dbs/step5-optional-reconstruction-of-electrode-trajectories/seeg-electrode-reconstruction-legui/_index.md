@@ -1,13 +1,11 @@
 ---
-{
-  "title": "SEEG electrode reconstruction (LeGUI)",
-  "linkTitle": "SEEG reconstruction",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Reconstruct SEEG electrodes using LeGUI within Lead-DBS.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/seeg-electrode-reconstruction-legui",
-  "manual_lead": "Reconstruct SEEG electrodes using LeGUI within Lead-DBS."
-}
+title: SEEG electrode reconstruction (LeGUI)
+linkTitle: SEEG reconstruction
+layout: manual
+manual_group: lead-dbs
+description: Reconstruct SEEG electrodes using LeGUI within Lead-DBS.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/seeg-electrode-reconstruction-legui
+manual_lead: Reconstruct SEEG electrodes using LeGUI within Lead-DBS.
 ---
 
 Lead-DBS supports SEEG electrode reconstruction, labeling, and visualization through integration of the LeGUI software by Davis et al. Read the [paper describing the legacy version of LeGUI](https://pubmed.ncbi.nlm.nih.gov/34955721/).
@@ -28,22 +26,22 @@ The LeGUI main window consists of a left panel showing the preoperative MRI and 
 
 To adjust the view in the left panel:
 
-* Move the slider at the bottom to adjust the CT-MRI overlay (that is, show the CT or MRI) **(1)**.
-* Under the **Image Display** toolbar **(2)**, use the **View** dropdown menu to select the axial, coronal, or sagittal view.
-* The **CLim** values control the color contrast in the CT and MRI.
-* The **Inline** option allows you to rotate the MRI and CT images so that the selected lead is effectively brought into the viewing plane, meaning that all contacts along the entire lead are displayed together on one 2D slice. This requires assigning electrodes first.
-* The **Label** option will show the assigned contact labels. This requires assigning electrodes first.
+- Move the slider at the bottom to adjust the CT-MRI overlay (that is, show the CT or MRI) **(1)**.
+- Under the **Image Display** toolbar **(2)**, use the **View** dropdown menu to select the axial, coronal, or sagittal view.
+- The **CLim** values control the color contrast in the CT and MRI.
+- The **Inline** option allows you to rotate the MRI and CT images so that the selected lead is effectively brought into the viewing plane, meaning that all contacts along the entire lead are displayed together on one 2D slice. This requires assigning electrodes first.
+- The **Label** option will show the assigned contact labels. This requires assigning electrodes first.
 
 The view in the right panel is controlled by the button range above **(3)**.
 
-* Select the **Rotate 3D** button to activate 3D rotation of the surface model.
-* Set the **Brain Vis** option below this panel **(4)** to lower opacity values (for example, 0.1) to visualize electrode contacts within the brain.
+- Select the **Rotate 3D** button to activate 3D rotation of the surface model.
+- Set the **Brain Vis** option below this panel **(4)** to lower opacity values (for example, 0.1) to visualize electrode contacts within the brain.
 
 Contacts can be selected in two ways:
 
-* Use left click to select a contact in the 2D or 3D view.
-* Select the **Polygon selection** tool above the 3D panel to select a group of contacts by circling them with the mouse in the 3D panel.
-* Selected contacts are displayed in red.
+- Use left click to select a contact in the 2D or 3D view.
+- Select the **Polygon selection** tool above the 3D panel to select a group of contacts by circling them with the mouse in the 3D panel.
+- Selected contacts are displayed in red.
 
 ## Electrode contact detection
 

@@ -48,10 +48,12 @@ running until unsubscribe links in old emails no longer matter.
 The choice is our own forum, hosted by Discourse. On the [free plan](https://www.discourse.org/pricing)
 (as of December 2026) it has two staff seats and unlimited members, and there is no server to look after.
 
-1. **Get the address.** `leaddbs.discourse.group` is already registered, but on 23 December 2026 it answered
-   with a password prompt (401) that comes from Discourse's hosting, not from a forum. Ask in the lab who
-   created it, then write to team@discourse.org to have it opened. If it is not ours, create a forum under
-   another name and change both addresses in `data/forums.yaml`.
+1. **Get the address.** `leaddbs.discourse.group` is registered, but answers with a password prompt (401). That is a
+   lock Discourse puts on new free sites it wants to look at; its staff
+   [lift it when the owner writes](https://meta.discourse.org/t/created-a-new-free-community-and-cant-login/416233).
+   So whoever created it writes to team@discourse.org from the address they signed up with (text in
+   `docs/launch/community-texts.md`). If nobody in the lab did, create a forum under another name at
+   [discourse.org/free](https://www.discourse.org/free) and change both addresses in `data/forums.yaml`.
 2. **Set it up** (admin of the forum; the texts are in `docs/launch/community-texts.md`):
    - Everyone can read without an account (`login required` off) and can sign up.
    - A category "Questions", set as the `default composer category`, so new questions land there.

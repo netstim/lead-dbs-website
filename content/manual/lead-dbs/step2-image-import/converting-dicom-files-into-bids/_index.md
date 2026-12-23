@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Convert DICOM files to BIDS",
-  "linkTitle": "DICOM to BIDS",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Convert DICOM imaging data into the BIDS layout used by Lead-DBS.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step2-image-import/converting-dicom-files-into-bids",
-  "manual_lead": "Convert DICOM imaging data into the BIDS layout used by Lead-DBS."
-}
+title: Convert DICOM files to BIDS
+linkTitle: DICOM to BIDS
+layout: manual
+manual_group: lead-dbs
+description: Convert DICOM imaging data into the BIDS layout used by Lead-DBS.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step2-image-import/converting-dicom-files-into-bids
+manual_lead: Convert DICOM imaging data into the BIDS layout used by Lead-DBS.
 ---
 
 ## Prepare DICOM images {#toc96000786}
@@ -15,6 +13,7 @@
 Lead-DBS converts DICOM files to NIfTI before organizing them in a [BIDS dataset](/manual/lead-dbs/step0-overview/#bids-structure).
 
 {{% manual-note "info" %}}
+
 - Make sure that one folder stores all of your patient data, and the file names do not contain any spaces or special characters.
 - Your patient’s folder should contain all the images in DICOM format (pre-operative structural T1-weighted and T2-weighted MRI and post-operative CT or MRI) (Screenshot 23).
 {{% /manual-note %}}

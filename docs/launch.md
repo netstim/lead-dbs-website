@@ -186,6 +186,9 @@ every answer, and two headers that are rolled out in steps:
   WordPress and copy it over by hand; don't rerun the importer, which overwrites edits. Other things to check:
   - The release data (`data/release.yaml`: 3.3) should still be current on the day.
   - The workshop's registration form (`data/events.yaml`) should open without a Google account.
+- **Edits must reach the live site by themselves** (Philip, Andreas). Edits made in the browser (docs/editors.md) go to the
+  two previews within minutes, but the live site only changes with a deploy. Automate it at the rehearsal: a workflow like
+  `deploy-dev.yml` that runs `tools/deploy.py package`, copies the package and runs `deploy.py deploy` over SSH.
 - **Rebuilds** (Philip, Andreas). The site's dates (the next event, countdowns) are fixed at build time. The
   preview rebuilds nightly; Hetzner doesn't. Deploy again after every merge and at least weekly, or agree
   on a scheduled job that runs `package` and `deploy`.

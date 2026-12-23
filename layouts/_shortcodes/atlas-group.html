@@ -53,7 +53,7 @@
   {{- $citeHTML := "" }}{{ with $a.cite_note }}{{ $citeHTML = printf `<p class="atlas__cite-note">%s</p>` ($p.RenderString .) }}{{ end -}}
   {{- range $i, $c := $a.cite -}}
     {{- $c = cond (reflect.IsMap $c) $c (dict "paper" $c) -}}
-    {{- if not (index hugo.Data.papers.papers $c.paper) }}{{ errorf "atlas-group: %s: atlas %q cites %q, which is not in data/papers.yaml" $p.File.Path $a.id $c.paper }}{{ end -}}
+    {{- if not (index (partialCached "paper/data.html" "papers").papers $c.paper) }}{{ errorf "atlas-group: %s: atlas %q cites %q, which is not in data/papers.yaml" $p.File.Path $a.id $c.paper }}{{ end -}}
     {{- $label := $c.label | default "" -}}
     {{- if $a.cite_numbered }}{{ $label = printf "[%d]%s" (add $i 1) (cond (eq $label "") "" (printf " %s" $label)) }}{{ end -}}
     {{- $citeHTML = printf "%s%s" $citeHTML (partial "cite-box.html" (dict "id" $c.paper "uid" $a.id "label" $label "compact" true)) -}}

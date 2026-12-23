@@ -1,17 +1,19 @@
 ---
-{
-  "title": "Command line options",
-  "linkTitle": "Command line options",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Look up the flags used to select processing steps and methods from the command line.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/command-line-interface/command-line-options",
-  "manual_lead": "Look up the flags used to select processing steps and methods from the command line."
-}
+title: Command line options
+linkTitle: Command line options
+layout: manual
+manual_group: appendix
+description: >-
+  Look up the flags used to select processing steps and methods from the command
+  line.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/command-line-interface/command-line-options
+manual_lead: >-
+  Look up the flags used to select processing steps and methods from the command
+  line.
 ---
 
 | Option | Description |
-| --- | --- |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `-dicomcheck` | Import DICOM series |
 | `-coreg_checkbox` | Run coregistration |
 | `-coregctmethod` | CT to MRI coregistration method |

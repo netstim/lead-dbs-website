@@ -10,7 +10,7 @@
   </ul>
   <h2 id="workflows">Workflows</h2>
   <ul class="manual-workflows">
-  {{ range hugo.Data.manual.groups }}
+  {{ range (partialCached "manual-groups.html" "all") }}
     {{ $group := . }}
     {{ with site.GetPage (printf "/manual/%s" .id) }}
     <li><a href="{{ .RelPermalink }}">{{ $group.title }}{{ $arrow }}</a></li>

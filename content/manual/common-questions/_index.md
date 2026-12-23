@@ -1,22 +1,22 @@
 ---
-{
-  "title": "Common questions",
-  "linkTitle": "Common questions",
-  "layout": "manual",
-  "manual_group": "getting-started",
-  "description": "Short answers to the questions Lead-DBS users ask most, from installation to group analysis.",
-  "manual_lead": "Short answers to the questions users ask most, with links to the full chapters.",
-  "aliases": [
-    "/faq/"
-  ],
-  "keywords": [
-    "faq",
-    "frequently asked questions",
-    "help",
-    "error",
-    "problem"
-  ]
-}
+title: Common questions
+linkTitle: Common questions
+layout: manual
+manual_group: getting-started
+description: >-
+  Short answers to the questions Lead-DBS users ask most, from installation to
+  group analysis.
+manual_lead: >-
+  Short answers to the questions users ask most, with links to the full
+  chapters.
+aliases:
+  - /faq/
+keywords:
+  - faq
+  - frequently asked questions
+  - help
+  - error
+  - problem
 ---
 
 ## Installation
@@ -27,7 +27,7 @@ Check that SPM12 and Lead-DBS are on the MATLAB path, then run `ea_setpath`. Aft
 
 ### macOS says “permission denied”
 
-Choose **Install** > **Fix permission issue on macOS**. If Lead-DBS does not open, run `ea_clear_xattr` in the MATLAB Command Window.
+Choose **Install** &gt; **Fix permission issue on macOS**. If Lead-DBS does not open, run `ea_clear_xattr` in the MATLAB Command Window.
 
 ### A download fails
 
@@ -135,7 +135,7 @@ Export the leads as STL or PLY files. VTAs are NIfTI files and open directly. Se
 
 ### How do I convert between AC/PC and MNI coordinates?
 
-In Lead-DBS, choose **Tools** > **Convert ACPC/MNI coordinates (Horn 2017)**. See [AC/PC to MNI conversion](/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/).
+In Lead-DBS, choose **Tools** &gt; **Convert ACPC/MNI coordinates (Horn 2017)**. See [AC/PC to MNI conversion](/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/).
 
 ### Can I run Lead-DBS from a script?
 

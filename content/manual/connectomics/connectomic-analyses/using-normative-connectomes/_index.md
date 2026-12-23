@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Using normative connectomes",
-  "linkTitle": "Normative connectomes",
-  "layout": "manual",
-  "manual_group": "connectomics",
-  "description": "Use reference connectivity datasets in Lead-DBS analyses.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/using-normative-connectomes",
-  "manual_lead": "Use reference connectivity datasets in Lead-DBS analyses."
-}
+title: Using normative connectomes
+linkTitle: Normative connectomes
+layout: manual
+manual_group: connectomics
+description: Use reference connectivity datasets in Lead-DBS analyses.
+source_url: https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/using-normative-connectomes
+manual_lead: Use reference connectivity datasets in Lead-DBS analyses.
 ---
 
 ## Choosing a normative connectome {#context}
@@ -20,11 +18,11 @@ Large reference datasets such as HCP1064 and HCP1200 use common preprocessing pi
 
 Connectomes can be structural (tract based) or functional (fMRI based). For structural connectomes, the basic building block is a "tract file", whose data structure is specific to Lead-DBS. These tract files can be in `.trk` format and then converted to Lead-DBS specific `.mat` format using the function `ea_trk2ftr`. Briefly, a Lead-DBS specific tract file is a struct which contains the variables:
 
-* `fibers` - n x 4 array, where column 1,2 and 3 represents the x,y,z coordinates of each point in a streamline and column 4 represents which fiber bundle the streamline belongs to.
-* `idx` - number of streamlines in one fiber bundle, used to index the fiber.
-* `voxmm` - `'mm'`
-* `mirrored` - whether the fiber is mirrored or not
-* `ea_fibformat` - string, version of the fiber format
+- `fibers` - n x 4 array, where column 1,2 and 3 represents the x,y,z coordinates of each point in a streamline and column 4 represents which fiber bundle the streamline belongs to.
+- `idx` - number of streamlines in one fiber bundle, used to index the fiber.
+- `voxmm` - `'mm'`
+- `mirrored` - whether the fiber is mirrored or not
+- `ea_fibformat` - string, version of the fiber format
 
 For functional connectomes, the basic building block is a "time series" file, in `.mat` format.
 
@@ -46,11 +44,11 @@ The atlas2conn function aggregates the tracts in the input atlas starting from t
 
 To construct a dMRI multitract connectome, follow these steps:
 
-* Perform whatever actions you need on your tracts, for example flipping. You can use `ea_connectome_filter_downsample_flip.m` to perform operations such as filtering per ROI, downsampling, or flipping on your tracts.
-* Both the left and right files can be placed inside one main subfolder, but each tract name should contain a suffix `_left` or `_right`, and should be contained within one folder.
-* Name your tracts with the same name except the suffix `_left` or `_right`. Do not use special characters for naming tracts, including `-`. Further analysis requires that this is correctly indexed across hemispheres and therefore, they need to be matched correctly.
-* Your connectome should finally have this format: `leaddbs/connectomes/dMRI_multitract<connectome_name>/{*_left.mat, *_right.mat}`
-* Additional note on mirroring: fiber filtering and many further tools require the presence of boolean flag 'mirrored' for enabling mirroring functions. This flag can be added manually to each tract or can be added automatically by the script `ea_connectome_filter_downsample_flip.m` when flipping is performed.
+- Perform whatever actions you need on your tracts, for example flipping. You can use `ea_connectome_filter_downsample_flip.m` to perform operations such as filtering per ROI, downsampling, or flipping on your tracts.
+- Both the left and right files can be placed inside one main subfolder, but each tract name should contain a suffix `_left` or `_right`, and should be contained within one folder.
+- Name your tracts with the same name except the suffix `_left` or `_right`. Do not use special characters for naming tracts, including `-`. Further analysis requires that this is correctly indexed across hemispheres and therefore, they need to be matched correctly.
+- Your connectome should finally have this format: `leaddbs/connectomes/dMRI_multitract<connectome_name>/{*_left.mat, *_right.mat}`
+- Additional note on mirroring: fiber filtering and many further tools require the presence of boolean flag 'mirrored' for enabling mirroring functions. This flag can be added manually to each tract or can be added automatically by the script `ea_connectome_filter_downsample_flip.m` when flipping is performed.
 
 ## References
 

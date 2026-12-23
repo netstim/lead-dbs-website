@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Convert NIfTI images to BIDS",
-  "linkTitle": "NIfTI to BIDS",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Organize existing NIfTI images in a Lead-DBS BIDS dataset.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step2-image-import/converting-nifti-images-into-bids",
-  "manual_lead": "Organize existing NIfTI images in a Lead-DBS BIDS dataset."
-}
+title: Convert NIfTI images to BIDS
+linkTitle: NIfTI to BIDS
+layout: manual
+manual_group: lead-dbs
+description: Organize existing NIfTI images in a Lead-DBS BIDS dataset.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step2-image-import/converting-nifti-images-into-bids
+manual_lead: Organize existing NIfTI images in a Lead-DBS BIDS dataset.
 ---
 
 ## Prepare NIfTI images {#toc95749082}
@@ -15,6 +13,7 @@
 Lead-DBS organizes existing NIfTI images in a [BIDS dataset](/manual/lead-dbs/step0-overview/#bids-structure).
 
 {{% manual-note "info" %}}
+
 - **Make sure that one folder stores all of your patient data, that data are in NIfTI format, and the file names do not contain any spaces or special characters.**
 - The folder should contain **pre-operative anat files and post-operative postop files**.
 - CT files cannot be used as pre-operative data, MRI files are used instead.
@@ -36,8 +35,8 @@ Here is another example with postoperative CT scans.
 
 ### Output
 
-* After Lead-DBS migrated all NIfTI files into BIDS format, you can find them in the selected output folder (dataset directory). In our case, the folder’s name was “Directory”.
-* The folder contains three main subfolders: “derivatives”, “rawdata” and "sourcedata". Each of these contains data about our patients. The raw images that we have just converted will be stored under the **"rawdata/sub-\[PATIENTNAME]”** folder. Lead-DBS will use these data for further analysis.
-* The `dataset_description` file contains information about your dataset.
+- After Lead-DBS migrated all NIfTI files into BIDS format, you can find them in the selected output folder (dataset directory). In our case, the folder’s name was “Directory”.
+- The folder contains three main subfolders: “derivatives”, “rawdata” and "sourcedata". Each of these contains data about our patients. The raw images that we have just converted will be stored under the **"rawdata/sub-\[PATIENTNAME\]”** folder. Lead-DBS will use these data for further analysis.
+- The `dataset_description` file contains information about your dataset.
 
 ![Dataset directory after the conversion, with derivatives, rawdata and sourcedata folders](manual/538ba67202e47acd.png)

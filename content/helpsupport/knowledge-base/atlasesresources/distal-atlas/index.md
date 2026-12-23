@@ -11,7 +11,9 @@ share: "images/renders/lead-closeup.jpg"
 
 DISTAL is the default subcortical atlas of Lead-DBS. It combines multimodal MRI, histology and structural connectivity in MNI space.
 
-<div class="btn-row"><a class="btn btn--primary" href="{{< relref `/download/` >}}">Download Lead-DBS</a><a class="btn btn--secondary" href="https://doi.org/10.1016/j.neuroimage.2017.05.015">Read the paper<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></div>
+{{< buttons >}}
+[Download Lead-DBS](/download/) [Read the paper](https://doi.org/10.1016/j.neuroimage.2017.05.015)
+{{< /buttons >}}
 
 ![The final DISTAL atlas in 3D with labeled structures and a DBS electrode](distal_fig_9-1030x501.png "Red labels: drawn on the MNI template. Black: from histology. Blue: functional zones of the STN and GPi, from connectivity.")
 
@@ -29,8 +31,7 @@ The published atlases the team compared did not align precisely with the STN on 
 2. A histological atlas was warped to the template, with these nuclei as anchor points, to add the other structures.
 3. The STN and GPi were divided into functional zones by their structural connectivity.
 
-<details class="more">
-<summary>Why atlas alignment matters</summary>
+{{% fold "Why atlas alignment matters" %}}
 
 In 2012, the Lead-DBS team began [collecting subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/) including ATAG, which [was made freely available](https://www.nitrc.org/projects/atag) by the Forstmann group in Amsterdam.
 
@@ -50,10 +51,9 @@ When scan quality permits, part of the STN appears as a hypointense region on th
 
 ![Diagram of how a misregistered atlas leads to a wrong electrode placement model, in four steps](misplacement-1030x366.png)
 
-</details>
+{{% /fold %}}
 
-<details class="more">
-<summary>Three construction stages, with figures from the paper</summary>
+{{% fold "Three construction stages, with figures from the paper" %}}
 
 ### Stage 1: A multimodal region-growing algorithm applied to MNI templates
 A region-growing algorithm combined T1, T2, PD and T2rlx contrasts to generate probability maps. These maps guided manual segmentation of the STN, red nucleus and internal and external pallidum on the template.
@@ -129,10 +129,9 @@ Structural connectivity defines sensorimotor, associative and limbic regions of 
 {{% /col %}}
 {{% /row %}}
 
-</details>
+{{% /fold %}}
 
-<details class="more">
-<summary>DISTAL in the 3D viewer (video, 2017)</summary>
+{{% fold "DISTAL in the 3D viewer (video, 2017)" %}}
 
 {{% row %}}
 {{% col "1/3" %}}
@@ -157,7 +156,7 @@ Structural connectivity defines sensorimotor, associative and limbic regions of 
 {{% /col %}}
 {{% /row %}}
 
-</details>
+{{% /fold %}}
 
 ## What to cite
 
@@ -168,8 +167,7 @@ Structural connectivity defines sensorimotor, associative and limbic regions of 
 - **1.1**, 5 February 2018: improved registration of left-hemispheric histology, symmetrized functional parcellations of the STN and GPi subregions.
 - **1.0**, 9 September 2017: first release.
 
-<details class="more">
-<summary>How the atlas in Lead-DBS differs from the paper</summary>
+{{% fold "How the atlas in Lead-DBS differs from the paper" %}}
 
 - The first author repeated the core segmentations and connectivity-based parcellations with similar results.
 - Histology was registered to the templates iteratively, generating new pseudo-MRIs from each warp until it
@@ -177,6 +175,6 @@ Structural connectivity defines sensorimotor, associative and limbic regions of 
 - This was done for the left hemisphere; the right one was warped from it with the nonlinear left-to-right
   warp that Lead-DBS provides.
 
-</details>
+{{% /fold %}}
 
 [Request the version described in the paper](/contact/).

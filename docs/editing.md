@@ -2,33 +2,29 @@
 
 Pictures, shortcodes, events, news posts and releases. Start with the [README](../README.md).
 
-## Editing with Pages CMS
+## Editing in the browser
 
-[Pages CMS](https://pagescms.org) edits the parts that change most often in a browser, as forms, and saves each
-change as a commit to `main` (which rebuilds the previews). A repository admin installs the Pages CMS GitHub app
-once and gives it access to `netstim/lead-dbs-website` ([quick start](https://pagescms.org/docs/quick-start/)).
-Then sign in at [app.pagescms.org](https://app.pagescms.org) with GitHub and choose the repository and `main`.
+[editors.md](editors.md) is the guide for people who edit in the browser (Pages CMS), and says who may edit and how to
+invite someone. This section is for whoever looks after the setup, `.pages.yml`.
 
-| In Pages CMS | File | Pictures go to |
-|---|---|---|
-| News posts | `content/news/<address>/index.md` | `assets/media/` (teaser and pictures in the text) |
-| Events | `data/events.yaml` | |
-| Current release, Release history | `data/release.yaml`, `data/releases.yaml` | |
-| Gallery figures | `data/gallery.yaml` | `static/gallery/` |
-| Journal covers | `data/covers.yaml` | `content/about/publications/` |
-| Quotes | `data/quotes.yaml` | `assets/images/logos/` |
-
-- **A news post**: News posts → New entry. Fill in the title, date, web address (lowercase words joined by
-  hyphens, e.g. `lead-dbs-3-3-released`; never change it once published) and the one-sentence summary, then
-  write the text. Leave `{{< … >}}` blocks in older posts as they are.
+- **What a save does.** Every save is a commit to `main`. `.github/scripts/scope.sh` sees that only words changed; the
+  workflows then publish as soon as the site builds, skip the browser tests, and put what the other checks find (house
+  style, a link that leads nowhere) into one GitHub issue, "Website: an edit needs a hand", instead of holding the edit
+  back. If the site does not build, nothing is published and the same issue says so. The next clean run closes it.
+- **What the editor can hold.** It rewrites a page's whole text when someone saves. It keeps Markdown, tables and shortcodes
+  (`{{< … >}}`, `{{% … %}}`), but not raw HTML around Markdown, and it moves a picture or a code block *inside* a
+  list item a little further with every save. So pages use shortcodes: `fold` for a `<details>`, `buttons` for a row of
+  actions, `notice`, `manual-note`, `anchor`. Pictures and code stand between numbered steps; the next step goes
+  on with its number (`4.`). On 24 December 2026 every page in `.pages.yml` was put through the editor's own code
+  twice (version 3.8.0) and came back unchanged. About, Methods, Atlases and data and the MNI spaces page did not, so
+  they are left out.
+- **Fields.** A key without a field is kept, except inside a list (an event, a paper, a quote): there it would be lost, so
+  every key of a list entry needs a field in `.pages.yml`. Comments in a file are dropped when it is saved.
+- **Manual chapters.** A new chapter appears at the end of its part (`manual_group`) by itself; `data/manual.json` only
+  sets the place (`layouts/_partials/manual-groups.html`).
+- **Old addresses** of merged news posts are in `content/moved/`, so the editor lists only real posts.
 - **A release** changes three things that must agree: Current release, a new first row in Release history (same
   version, date and announcement) and the news post; see [Cut a release](#cut-a-release).
-- The rules in the sections below still hold (an event's short name never changes, a gallery figure needs its
-  full citation and license); the forms say them in each field's description. The build stops on a broken entry,
-  so check the Actions tab after saving.
-- Saving a data file through Pages CMS rewrites it and drops the comments at its top (values are kept). The
-  fields are explained here and in the forms; restore a file from Git if its comments are needed.
-- Everything else (pages, the manual, papers, downloads, forms, menus, templates) is edited in the files, as below.
 
 ## Pictures in pages
 
@@ -77,7 +73,7 @@ drawn as `h2`).
 
 - **Short and scannable**: a sentence or two on what the page is for, then `##` headings and lists. Put a
   long list that only some readers need (old fees, early papers) in a fold:
-  `<details class="more"><summary>What is inside</summary>` … `</details>` (blank lines around the
+  `{{% fold "What is inside" %}}` … `{{% /fold %}}` (blank lines around the
   Markdown inside). Every fold is as wide as the text column, and folds that follow each other share one line.
 - **Contribute** (`/develop/`) has its own template, `layouts/contribute.html` (front matter `layout: contribute`):
   the ways to contribute and the set-up steps are lists in the page's front matter.

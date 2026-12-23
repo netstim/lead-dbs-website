@@ -1,13 +1,11 @@
 ---
-{
-  "title": "MER analysis",
-  "linkTitle": "MER analysis",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Work with microelectrode recording information during visualization.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step7-visualization/mer-analysis",
-  "manual_lead": "Work with microelectrode recording information during visualization."
-}
+title: MER analysis
+linkTitle: MER analysis
+layout: manual
+manual_group: lead-dbs
+description: Work with microelectrode recording information during visualization.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step7-visualization/mer-analysis
+manual_lead: Work with microelectrode recording information during visualization.
 ---
 
 Start the **MER Control Figure** inside the 3D viewer.
@@ -20,9 +18,9 @@ Start the **MER Control Figure** inside the 3D viewer.
 2. Toggle the implanted tracks on and off: **Central**, **Anterior**, **Posterior**, **Lateral**, **Medial**.
 3. Change the location of the MER site by entering the position in the edit box or by using the arrow keys to change the position along the track. Hold Shift to increase step size. Hold Option to decrease step size. Choose a toggle button for the electrode of interest.
 4. Mark a recording site using keyboard shortcuts. Reserved keys are:
-   * `spacebar = "generic"`
-   * `m = "MER"`
-   * `l = "LFP"`
-   * `t = "Top"`
-   * `b = "Bottom"`
+   - `spacebar = "generic"`
+   - `m = "MER"`
+   - `l = "LFP"`
+   - `t = "Top"`
+   - `b = "Bottom"`
 5. Use the **export markers** button {{< manual-toolbar-icon src="manual/aa87f81d889af325.png" width="16" alt="Export markers icon" >}} in the MER Control GUI to save markers as a `.mat` file.

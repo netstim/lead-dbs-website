@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Acquiring and installing atlases",
-  "linkTitle": "Install atlases",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Install anatomical atlases and understand the formats used by Lead-DBS.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/acquiring-and-setting-atlases",
-  "manual_lead": "Install anatomical atlases and understand the formats used by Lead-DBS."
-}
+title: Acquiring and installing atlases
+linkTitle: Install atlases
+layout: manual
+manual_group: appendix
+description: Install anatomical atlases and understand the formats used by Lead-DBS.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/acquiring-and-setting-atlases
+manual_lead: Install anatomical atlases and understand the formats used by Lead-DBS.
 ---
 
 The [atlas catalog](/helpsupport/knowledge-base/atlasesresources/atlases-2/) lists the atlases included in Lead-DBS and where to obtain others. You can install subcortical atlases in MNI space in NIfTI format (`.nii` or `.nii.gz`). If your atlas uses another space, read [About the MNI spaces](/about-the-mni-spaces/) or [ask the community](/helpsupport/ask/).

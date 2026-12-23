@@ -1,13 +1,11 @@
 ---
-{
-  "title": "User-assisted algorithm (manual refine)",
-  "linkTitle": "Manual refinement",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Review the marker direction, CT slices and artifact centers in Manual Refine.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/user-assisted-algorithm-manual-refine",
-  "manual_lead": "Review the marker direction, CT slices and artifact centers in Manual Refine."
-}
+title: User-assisted algorithm (manual refine)
+linkTitle: Manual refinement
+layout: manual
+manual_group: lead-dbs
+description: Review the marker direction, CT slices and artifact centers in Manual Refine.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/user-assisted-algorithm-manual-refine
+manual_lead: Review the marker direction, CT slices and artifact centers in Manual Refine.
 ---
 
 After running the [automatic algorithm](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/automatic-algorithm/), compare the estimated orientation with the CT artifacts and any independent orientation information. Select **Manual Refine** to review the following sources of error.

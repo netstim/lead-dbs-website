@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Orientation of directional leads",
-  "linkTitle": "Directional leads",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Estimate and review the orientation of directional DBS leads.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads",
-  "manual_lead": "Estimate and review the orientation of directional DBS leads."
-}
+title: Orientation of directional leads
+linkTitle: Directional leads
+layout: manual
+manual_group: lead-dbs
+description: Estimate and review the orientation of directional DBS leads.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads
+manual_lead: Estimate and review the orientation of directional DBS leads.
 ---
 
 {{% manual-note "warning" %}}

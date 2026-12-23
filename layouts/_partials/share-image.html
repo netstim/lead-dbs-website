@@ -17,7 +17,7 @@
   {{- $kicker := "Lead-DBS" -}}
   {{- if $manual -}}
     {{- $kicker = "Lead-DBS manual" -}}
-    {{- range hugo.Data.manual.groups }}{{ if eq .id $p.Params.manual_group }}{{ $kicker = printf "Lead-DBS manual · %s" .title }}{{ end }}{{ end -}}
+    {{- range (partialCached "manual-groups.html" "all") }}{{ if eq .id $p.Params.manual_group }}{{ $kicker = printf "Lead-DBS manual · %s" .title }}{{ end }}{{ end -}}
   {{- end -}}
   {{- $title := .Title | plainify | htmlUnescape -}}
   {{- $w := cond $own 600 1008 -}}

@@ -2,6 +2,8 @@ baseURL = "https://www.lead-dbs.org/"
 title = "Lead-DBS"
 locale = "en"
 enableRobotsTXT = true
+# A date without a time is a day in Cologne: a post dated today is online today.
+timeZone = "Europe/Berlin"
 # Old WordPress URLs end in a slash; keep them identical so links in papers keep working.
 uglyURLs = false
 disableKinds = ["taxonomy", "term"]

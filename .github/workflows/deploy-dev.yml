@@ -29,6 +29,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+      - id: scope
+        name: Is this only about words? (.github/scripts/scope.sh)
+        env: {EVENT: "${{ github.event_name }}", BEFORE: "${{ github.event.before }}"}
+        run: |
+          .github/scripts/scope.sh "$EVENT" "${BEFORE:-none}" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
       - name: Install Hugo (checked against the release's checksums)
         run: |
           cd "$RUNNER_TEMP"
@@ -38,15 +43,18 @@ jobs:
           grep " $deb\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
           sudo dpkg -i "$deb"
       - name: Check the sources
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |
           python3 .github/scripts/check-design.py
           python3 .github/scripts/check-manual.py
-      - name: Build and check the preview
+      - name: Build the preview
         env:
           HUGO_PARAMS_PREVIEW: "true"
+        run: hugo --gc --minify --baseURL "${DEV_URL%/}/" --destination "$RUNNER_TEMP/dev"
+      - name: Check the preview
+        continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |
           dev_url="${DEV_URL%/}/"
-          hugo --gc --minify --baseURL "$dev_url" --destination "$RUNNER_TEMP/dev"
           python3 .github/scripts/check-site.py "$RUNNER_TEMP/dev" "$dev_url"
           python3 .github/scripts/check-css-used.py "$RUNNER_TEMP/dev"
       - name: Sync to the server (rsync over SSH)

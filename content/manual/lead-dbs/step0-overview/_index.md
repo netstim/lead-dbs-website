@@ -1,13 +1,15 @@
 ---
-{
-  "title": "Data and interface",
-  "linkTitle": "Data and interface",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Find the source images, processing outputs and controls for each step of the analysis.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step0-overview",
-  "manual_lead": "Find the source images, processing outputs and controls for each step of the analysis."
-}
+title: Data and interface
+linkTitle: Data and interface
+layout: manual
+manual_group: lead-dbs
+description: >-
+  Find the source images, processing outputs and controls for each step of the
+  analysis.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step0-overview
+manual_lead: >-
+  Find the source images, processing outputs and controls for each step of the
+  analysis.
 ---
 
 ## BIDS structure

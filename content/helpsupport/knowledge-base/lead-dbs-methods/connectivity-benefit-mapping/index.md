@@ -28,8 +28,7 @@ See the *Nature Reviews Neurology* editorial by [Ridler 2017, “Parkinson disea
 
 The resulting map identifies connections associated with clinical improvement. Researchers can test how well it predicts outcomes in a separate cohort.
 
-<details class="more more--wide">
-<summary>The method step by step, from the 2017 paper</summary>
+{{% fold title="The method step by step, from the 2017 paper" wide="true" %}}
 
 ![Functional connectivity profiles of the DBS sites of 12 patients on cortical surfaces](cbm1-1030x676.png "Fig. 2. Functional connectivity profiles in 12 patients with Parkinson’s disease. All electrodes were implanted in the STN, but the profiles vary slightly.")
 
@@ -49,15 +48,14 @@ To predict outcomes in a separate cohort, the authors measured the similarity be
 
 Patient-specific connectomes can also supply connectivity estimates. The authors proposed studying whether these maps might inform DBS programming and surgery, pending prospective validation. Connectivity profiles may also help identify targets for noninvasive stimulation (see [Fox et al. 2014, PNAS](https://doi.org/10.1073/pnas.1405003111)).
 
-</details>
+{{% /fold %}}
 
 ## Related approaches
 
 Related methods identify networks associated with symptoms caused by brain lesions, including stroke. They
 have also been applied to transcranial magnetic stimulation (TMS).
 
-<details class="more">
-<summary>Show the studies</summary>
+{{% fold "Show the studies" %}}
 
 > - Darby, R. R., Horn, A., Cushman, F., & Fox, M. D. (2018). Lesion network localization of criminal behavior. *Proceedings of the National Academy of Sciences of the United States of America*, *115*(3), 601–606. [doi:10.1073/pnas.1706587115](https://doi.org/10.1073/pnas.1706587115)
 > - Boes, A. D., Prasad, S., Liu, H., Liu, Q., Pascual-Leone, A., Caviness, V. S., Jr, & Fox, M. D. (2015). Network localization of neurological symptoms from focal brain lesions. *Brain : a Journal of Neurology*, *138*(10), 3061–3075. [doi:10.1093/brain/awv228](https://doi.org/10.1093/brain/awv228)
@@ -70,4 +68,4 @@ Applied to TMS:
 
 > - Weigand, A., Horn, A., Caballero, R., Cooke, D., Stern, A. P., Taylor, S. F., et al. (2017). Prospective validation that subgenual connectivity predicts antidepressant efficacy of transcranial magnetic stimulation sites. *Biological Psychiatry*. [doi:10.1016/j.biopsych.2017.10.028](https://doi.org/10.1016/j.biopsych.2017.10.028)
 
-</details>
+{{% /fold %}}

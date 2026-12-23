@@ -1,31 +1,31 @@
 ---
-{
-  "title": "Practice with Lead Tutor",
-  "linkTitle": "Practice with Lead Tutor",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Localize DBS electrodes on scans from ten patients and compare your results with those of two experts.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/self-tutoring-with-lead-tutor",
-  "manual_lead": "Localize DBS electrodes on scans from ten patients and compare your results with those of two experts.",
-  "aliases": [
-    "/helpsupport/learn-lead-dbs-yourself/"
-  ],
-  "keywords": [
-    "Lead Tutor",
-    "Lead-Tutor",
-    "tutorial",
-    "training",
-    "training dataset",
-    "practise",
-    "practice",
-    "dataset",
-    "exercise",
-    "OSF",
-    "ground truth",
-    "expert localizations",
-    "learn"
-  ]
-}
+title: Practice with Lead Tutor
+linkTitle: Practice with Lead Tutor
+layout: manual
+manual_group: lead-dbs
+description: >-
+  Localize DBS electrodes on scans from ten patients and compare your results
+  with those of two experts.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/self-tutoring-with-lead-tutor
+manual_lead: >-
+  Localize DBS electrodes on scans from ten patients and compare your results
+  with those of two experts.
+aliases:
+  - /helpsupport/learn-lead-dbs-yourself/
+keywords:
+  - Lead Tutor
+  - Lead-Tutor
+  - tutorial
+  - training
+  - training dataset
+  - practise
+  - practice
+  - dataset
+  - exercise
+  - OSF
+  - ground truth
+  - expert localizations
+  - learn
 ---
 
 Lead Tutor is a set of scans from ten patients with bilateral electrodes. Two experts localized the electrodes. Localize them yourself, then see how close you got.

@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Plotting atlas structures onto 3D slices",
-  "linkTitle": "Atlas structures on slices",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Display anatomical atlas structures alongside three-dimensional image slices.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools/plotting-atlas-structures-onto-3d-slices",
-  "manual_lead": "Display anatomical atlas structures alongside three-dimensional image slices."
-}
+title: Plotting atlas structures onto 3D slices
+linkTitle: Atlas structures on slices
+layout: manual
+manual_group: appendix
+description: Display anatomical atlas structures alongside three-dimensional image slices.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools/plotting-atlas-structures-onto-3d-slices
+manual_lead: Display anatomical atlas structures alongside three-dimensional image slices.
 ---
 
 Use `ea_plot2datlasstruct` from the `support_scripts` folder of your Lead-DBS installation to plot atlas structures on slices in the 3D viewer (ElVis).

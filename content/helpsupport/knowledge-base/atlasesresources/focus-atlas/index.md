@@ -14,7 +14,9 @@ keywords: ["FOCUS", "atlas", "subcortex", "100 micron", "7T", "ex vivo", "tracts
 
 FOCUS maps 180 structures and 77 fiber pathways of the human subcortex at 100 µm resolution.
 
-<div class="btn-row"><a class="btn btn--primary" href="https://www.focusatlas.org/">Explore in 3D<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a><a class="btn btn--secondary" href="https://doi.org/10.1016/j.neuron.2026.11.003">Read the paper<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></div>
+{{< buttons >}}
+[Explore in 3D](https://www.focusatlas.org/) [Read the paper](https://doi.org/10.1016/j.neuron.2026.11.003)
+{{< /buttons >}}
 
 ![The subthalamic nucleus, fields of Forel and zona incerta with their fiber tracts, close up in 3D](focus-stn-closeup.jpg)
 

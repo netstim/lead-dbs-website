@@ -1,7 +1,9 @@
-# Pages CMS (https://pagescms.org): forms for the parts of the site the team updates often.
-# Everything else (the manual, papers, downloads, forms, templates) stays in Git; docs/editing.md says how.
-# Saving rewrites a data file from its fields: values are kept (settings.content.merge), but the
-# explanatory comments at the top of a data file are dropped. The field descriptions below carry them.
+# Pages CMS (https://pagescms.org): the browser editor of this website. People sign in at app.pagescms.org and edit
+# with forms; every save is a commit. Who may edit, and how: docs/editors.md (for editors) and docs/editing.md.
+#
+# What is not here stays in Git: the home page, the hubs (Methods, Atlases and data, About), Download, templates.
+# Before adding a page here, check that the editor gives it back unchanged (docs/editing.md, "What the editor can hold").
+# Saving rewrites a file from its fields: keys without a field are kept (settings.content.merge), comments are dropped.
 
 media:
   # Pictures for news posts, in the text and as the teaser. Saved as "/media/<file>"; Hugo finds them in
@@ -10,6 +12,13 @@ media:
     label: News pictures
     input: assets/media
     output: /media
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+  # Screenshots of the manual: "manual/<file>" in the text, kept in assets/manual/.
+  - name: manual
+    label: Manual pictures
+    input: assets/manual
+    output: manual
     extensions: [jpg, jpeg, png, webp]
     rename: safe
   # Paper figures: data/gallery.yaml names the bare file in static/gallery/.
@@ -35,219 +44,539 @@ media:
     rename: safe
 
 settings:
-  hide: true
   content:
     merge: true
+  commit:
+    templates:
+      create: "content: add {path} ({userName}, via Pages CMS)"
+      update: "content: update {path} ({userName}, via Pages CMS)"
+      delete: "content: delete {path} ({userName}, via Pages CMS)"
+      rename: "content: rename {oldPath} to {newPath} ({userName}, via Pages CMS)"
 
 content:
-  - name: news
-    label: News posts
-    type: collection
-    path: content/news
-    # One folder per post (a Hugo page bundle), as in docs/editing.md, "Add a news post".
-    filename: "{primary}/index.md"
-    exclude: [_index.md]
-    operations:
-      rename: false
-      delete: false
-    view:
-      layout: tree
-      node: {filename: index.md, hideDirs: nodes}
-      fields: [title, date]
-      sort: [date, title]
-      default:
-        sort: date
-        order: desc
-    fields:
-      - {name: title, label: Title, type: string, required: true}
-      - name: date
-        label: Publication date
-        type: date
-        required: true
-        description: A post with a future date appears on that day (the site is rebuilt every night).
-        options: {format: yyyy-MM-dd}
-      - name: slug
-        label: Web address
-        type: string
-        pattern: {regex: "^[a-z0-9]+(-[a-z0-9]+)*$", message: "Lowercase letters, digits and single hyphens only."}
-        description: "The post's address, www.lead-dbs.org/<this>/ (e.g. lead-dbs-3-3-released). Never change it on a published post."
-      - name: description
-        label: Summary
-        type: text
-        options: {maxlength: 155}
-        description: One sentence on what the post says (at most 155 characters). The news list and search engines show it.
-      - name: image
-        label: Teaser picture
-        type: image
-        options: {media: media}
-        description: Optional. Shown on the news list, the home page and at the top of the post.
-      - {name: image_alt, label: Teaser description, type: string, description: What the teaser picture shows (for screen readers).}
-      - name: body
-        label: Text
-        type: rich-text
-        description: Use the title field for the main heading. Leave {{< … >}} blocks as they are.
-        options:
-          format: markdown
-          media: media
-          preserve: [hugo-shortcodes]
+  - name: g_news
+    label: News and events
+    type: group
+    items:
+      - name: news
+        label: News posts
+        type: collection
+        path: content/news
+        # One folder per post (a Hugo page bundle), as in docs/editing.md, "Add a news post".
+        filename: "{primary}/index.md"
+        exclude: [_index.md]
+        create: {label: New post}
+        operations:
+          rename: false
+          delete: false
+        view:
+          layout: tree
+          node: {filename: index.md, hideDirs: nodes}
+          fields: [title, date]
+          sort: [date, title]
+          default:
+            sort: date
+            order: desc
+        fields:
+          - {name: title, label: Title, type: string, required: true}
+          - name: date
+            label: Publication date
+            type: date
+            required: true
+            description: A post with a future date appears on that day (the site is rebuilt every night).
+            options: {format: yyyy-MM-dd}
+          - name: slug
+            label: Web address
+            type: string
+            pattern: {regex: "^[a-z0-9]+(-[a-z0-9]+)*$", message: "Lowercase letters, digits and single hyphens only."}
+            description: "The post's address, www.lead-dbs.org/<this>/ (e.g. lead-dbs-3-3-released). Never change it on a published post."
+          - name: description
+            label: Summary
+            type: text
+            options: {maxlength: 155}
+            description: One sentence on what the post says (at most 155 characters). The news list and search engines show it.
+          - name: image
+            label: Teaser picture
+            type: image
+            options: {media: media}
+            description: Optional. Shown on the news list, the home page and at the top of the post.
+          - {name: image_alt, label: Teaser description, type: string, description: What the teaser picture shows (for screen readers).}
+          - name: body
+            label: Text
+            type: rich-text
+            description: "Use the title field for the main heading. Leave {{< … >}} blocks as they are. Type / to insert a picture, a table or a button."
+            options:
+              format: markdown
+              media: media
+              preserve: [hugo-shortcodes]
+              snippets:
+                - label: Button
+                  source: '{{< button href="/download/" >}}Button text{{< /button >}}'
 
-  - name: events
-    label: Events
-    type: file
-    path: data/events.yaml
-    fields:
       - name: events
         label: Events
-        type: object
-        description: Events that are over move to "Past events" by themselves; entries can stay. Details in docs/editing.md, "Events".
-        list:
-          collapsible: {collapsed: true, summary: "{title} · {start}"}
+        type: file
+        path: data/events.yaml
         fields:
-          - name: id
-            label: Short name
-            type: string
-            required: true
-            pattern: {regex: "^[a-z0-9]+(-[a-z0-9]+)*$", message: "Lowercase letters, digits and single hyphens only."}
-            description: Never changes once published (e.g. developer-meeting). A new event gets a new one.
-          - {name: title, label: Title, type: string, required: true}
-          - name: start
-            label: Start
-            type: string
-            required: true
-            pattern: {regex: "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$", message: "A day (2027-02-11) or a day and time (2027-02-11T09:00)."}
-            description: A day (2027-02-11) or a day and time in the event's own time zone (2027-02-11T09:00).
-          - name: end
-            label: End
-            type: string
-            pattern: {regex: "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$", message: "A day (2027-02-12) or a day and time (2027-02-11T16:30)."}
-            description: Optional. The last day, or the end time. Without it the event is over at the end of its start day.
-          - name: timezone
-            label: Time zone
-            type: string
-            required: true
-            default: Europe/Berlin
-            description: The time zone of start and end, e.g. Europe/Berlin.
-          - {name: also_in, label: Second time zone, type: string, description: "Optional, printed in brackets, e.g. America/New_York."}
-          - {name: where, label: Place, type: string, required: true, description: "A city, or Online (Zoom)."}
-          - {name: online, label: Online meeting, type: boolean, description: On for an online meeting whose link people get by registering.}
-          - {name: host, label: Host, type: string}
-          - {name: text, label: Description, type: text, required: true, description: One or two sentences.}
-          - name: register_url
-            label: Registration link
-            type: string
-            description: Optional. The page where people sign up (e.g. Zoom's /meeting/register/ page). Never a meeting's own join link.
-          - name: links
-            label: More links
+          - name: events
+            label: Events
             type: object
+            description: Events that are over move to "Past events" by themselves; entries can stay. Details in docs/editing.md, "Events".
             list:
-              collapsible: {collapsed: true, summary: "{label}"}
+              collapsible: {collapsed: true, summary: "{title} · {start}"}
             fields:
-              - {name: label, label: Link text, type: string, required: true}
-              - {name: url, label: Link address, type: string, required: true, description: "A site path (/events/…) or a full address."}
+              - name: id
+                label: Short name
+                type: string
+                required: true
+                pattern: {regex: "^[a-z0-9]+(-[a-z0-9]+)*$", message: "Lowercase letters, digits and single hyphens only."}
+                description: Never changes once published (e.g. developer-meeting). A new event gets a new one.
+              - {name: title, label: Title, type: string, required: true}
+              - name: start
+                label: Start
+                type: string
+                required: true
+                pattern: {regex: "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$", message: "A day (2027-02-11) or a day and time (2027-02-11T09:00)."}
+                description: A day (2027-02-11) or a day and time in the event's own time zone (2027-02-11T09:00).
+              - name: end
+                label: End
+                type: string
+                pattern: {regex: "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2})?$", message: "A day (2027-02-12) or a day and time (2027-02-11T16:30)."}
+                description: Optional. The last day, or the end time. Without it the event is over at the end of its start day.
+              - name: timezone
+                label: Time zone
+                type: string
+                required: true
+                default: Europe/Berlin
+                description: The time zone of start and end, e.g. Europe/Berlin.
+              - {name: also_in, label: Second time zone, type: string, description: "Optional, printed in brackets, e.g. America/New_York."}
+              - {name: where, label: Place, type: string, required: true, description: "A city, or Online (Zoom)."}
+              - {name: online, label: Online meeting, type: boolean, description: On for an online meeting whose link people get by registering.}
+              - {name: host, label: Host, type: string}
+              - {name: text, label: Description, type: text, required: true, description: One or two sentences.}
+              - name: register_url
+                label: Registration link
+                type: string
+                description: Optional. The page where people sign up (e.g. Zoom's /meeting/register/ page). Never a meeting's own join link.
+              - name: links
+                label: More links
+                type: object
+                list:
+                  collapsible: {collapsed: true, summary: "{label}"}
+                fields:
+                  - {name: label, label: Link text, type: string, required: true}
+                  - {name: url, label: Link address, type: string, required: true, description: "A site path (/events/…) or a full address."}
 
-  - name: release
-    label: Current release
-    type: file
-    path: data/release.yaml
-    fields:
-      - {name: version, label: Version, type: string, required: true, description: "Also add it as the first row of Release history, with the same date and announcement."}
-      - {name: date, label: Release date, type: date, required: true, options: {format: yyyy-MM-dd}}
-      - {name: notes, label: Announcement, type: string, description: The news post about the release (/its-address/) or a full address.}
-      - {name: summary, label: Summary, type: text, required: true, description: One or two sentences for the home page.}
-      - {name: matlab, label: Oldest MATLAB release, type: string, required: true}
-      - {name: toolboxes, label: Required MATLAB toolboxes, type: string, required: true}
-      - {name: toolboxes_optional, label: Optional MATLAB toolboxes, type: string}
-      - {name: needs, label: Other software needed, type: string}
-      - {name: needs_url, label: Where to get it, type: string}
-      - {name: memory, label: Recommended memory, type: string}
-      - {name: standalone, label: Standalone build version, type: string}
-      - {name: licence, label: License, type: string, required: true}
-      - {name: licence_url, label: License file, type: string, required: true}
-
-  - name: releases
-    label: Release history
-    type: file
-    path: data/releases.yaml
-    list:
-      collapsible: {collapsed: true, summary: "{version} · {date}"}
-    fields:
-      - {name: version, label: Version, type: string, required: true, description: Newest first. The first row must match Current release.}
-      - {name: tag, label: GitHub tag, type: string, description: "Only when the tag is not v<version> (e.g. v2.1.0)."}
-      - {name: date, label: Date, type: date, required: true, options: {format: yyyy-MM-dd}}
-      - {name: notes, label: Announcement, type: string}
-      - {name: summary, label: What it brought, type: string}
-
-  - name: gallery
-    label: Gallery figures
-    type: file
-    path: data/gallery.yaml
-    fields:
-      - name: figures
-        label: Figures from papers
-        type: object
-        description: Shown on /gallery/ in this order. CC BY requires the citation, DOI, license and any changes.
-        list:
-          collapsible: {collapsed: true, summary: "{authors} {year} · {figure}"}
+      - name: event_pages
+        label: Event pages
+        icon: Calendar03
+        type: collection
+        path: content/events
+        filename: "{primary}/index.md"
+        exclude: [_index.md]
+        create: {label: New event page}
+        operations:
+          rename: false
+          delete: false
+        view:
+          fields: [title]
         fields:
-          - {name: file, label: Figure, type: image, required: true, options: {media: gallery}}
-          - {name: authors, label: Authors, type: string, required: true, description: "e.g. Li N et al."}
-          - {name: title, label: Paper title, type: string, required: true}
-          - {name: journal, label: Journal, type: string, required: true}
-          - {name: year, label: Year, type: number, required: true}
-          - {name: figure, label: Figure number, type: string, required: true, description: "e.g. Figure 2"}
-          - {name: doi, label: DOI, type: string, required: true, description: "e.g. 10.1038/s41467-020-16734-3"}
-          - {name: license, label: License, type: string, required: true, default: CC BY 4.0}
-          - {name: license_url, label: License link, type: string, required: true, default: "https://creativecommons.org/licenses/by/4.0/"}
-          - {name: modification, label: Changes made, type: string, required: true, default: none, description: How the figure was changed (e.g. cropped to panel a), or none.}
-          - {name: tool, label: Made with, type: string, description: Only when made with a sister tool such as Lead-OR.}
-          - {name: shows, label: What it shows, type: text, required: true, description: One plain sentence. Printed under the figure and used as its alt text.}
+          - {name: title, label: Title, type: string, required: true}
+          - {name: event, label: Event, type: string, required: true, description: "The event's short name in Events (e.g. hands-on-workshop-2027). Date, place and registration come from there."}
+          - {name: description, label: Description for search engines, type: text, required: true, options: {maxlength: 160}}
+          - {name: layout, type: string, hidden: true, default: event}
+          - name: body
+            label: Text
+            type: rich-text
+            description: One or two sentences first. What follows the line <!--more--> (program, fees) stands below the facts.
+            options: {format: markdown, media: media, preserve: [hugo-shortcodes, {start: "<!--", end: "-->"}]}
 
-  - name: covers
-    label: Journal covers
-    type: file
-    path: data/covers.yaml
-    fields:
-      - name: covers
-        label: Covers
-        type: object
-        description: Newest first. Shown on the home page, Publications and the gallery.
-        list:
-          collapsible: {collapsed: true, summary: "{journal} · {date}"}
+  - name: g_manual
+    label: Manual
+    type: group
+    items:
+      - name: manual
+        label: Manual chapters
+        icon: BookOpen01
+        type: collection
+        path: content/manual
+        filename: "{primary}/_index.md"
+        create: {label: New chapter}
+        # An address in a paper or an answer must keep working: a chapter is not renamed or deleted here.
+        operations:
+          rename: false
+          delete: false
+        view:
+          layout: tree
+          node: {filename: _index.md, hideDirs: all}
+          fields: [title]
+          search: [title, description]
         fields:
-          - {name: journal, label: Journal, type: string, required: true}
-          - {name: issue, label: Issue, type: string, required: true, description: "e.g. volume 100, issue 5"}
-          - {name: date, label: Date, type: string, description: "As printed, e.g. November 2026"}
-          - {name: alt, label: Description, type: string, required: true, description: "e.g. Cover of Annals of Neurology, volume 100, issue 5, November 2026"}
-          - {name: small, label: Thumbnail, type: image, required: true, options: {media: covers}, description: About 230 × 300 px.}
-          - {name: large, label: Full size, type: image, required: true, options: {media: covers}}
-
-  - name: quotes
-    label: Quotes
-    type: file
-    path: data/quotes.yaml
-    fields:
-      - name: quotes
-        label: Quotes
-        type: object
-        description: Each quote is shown whole; never cut a phrase out of one. Papers keep their printed wording.
-        list:
-          collapsible: {collapsed: true, summary: "{name} · {kind}"}
-        fields:
-          - name: kind
-            label: Kind
+          - {name: title, label: Title, type: string, required: true, description: "The heading of the page, in sentence case (Set up an analysis)."}
+          - {name: linkTitle, label: Name in the sidebar, type: string, description: Only when it should be shorter than the title.}
+          - name: manual_group
+            label: Part of the manual
             type: select
             required: true
+            description: A new chapter appears at the end of this part in the sidebar. "Order of chapters" changes its place.
             options:
               values:
-                - {value: researcher, label: Researcher}
-                - {value: paper, label: Paper}
-          - {name: name, label: Name, type: string, required: true, description: "A person, or for a paper e.g. Husch et al."}
-          - {name: role, label: Role, type: string, required: true, description: "A person's position, or for a paper its journal and year."}
-          - {name: text, label: Quote, type: text, required: true}
-          - {name: logo, label: Institution logo, type: image, options: {media: logos}}
-          - {name: logoHeight, label: Logo height (px), type: number, description: Only when the usual 34 is too small.}
-          - {name: source, label: Full reference, type: text, description: Papers only.}
-          - {name: doi, label: DOI, type: string, description: Papers only.}
-          - {name: url, label: Link, type: string, description: Papers without a DOI.}
-          - {name: row, label: Home page row, type: number, options: {min: 1, max: 2}, description: 1 or 2. Leave empty to keep it off the home page.}
-          - {name: wall, label: Place on Publications, type: number, required: true, description: "1 first; 1, 5 and 9 open the three columns."}
+                - {value: getting-started, label: Getting started}
+                - {value: lead-dbs, label: Single-patient analysis}
+                - {value: lead-group, label: Group analysis}
+                - {value: connectomics, label: Connectomics}
+                - {value: lead-or, label: Lead-OR}
+                - {value: appendix, label: Reference}
+          - name: manual_lead
+            label: Summary
+            type: text
+            description: One sentence. Shown under the chapter's name in overviews.
+          - name: description
+            label: Description for search engines
+            type: text
+            required: true
+            options: {maxlength: 160}
+            description: One sentence, at most 160 characters. It can be the same as the summary.
+          - {name: keywords, label: Search words, type: string, list: true, description: Words people might search for that are not in the text.}
+          - {name: layout, type: string, hidden: true, default: manual}
+          - name: body
+            label: Text
+            type: rich-text
+            description: "Start sections with Heading 2. Type / to insert a picture, a table, a note, a warning or a fold. Leave {{% … %}} lines as they are. Put pictures and code between numbered steps, not inside one; the numbers carry on."
+            options:
+              format: markdown
+              media: manual
+              preserve: [hugo-shortcodes]
+              snippets:
+                - label: Note
+                  source: |
+                    {{% manual-note "info" %}}
+                    Write the note here.
+                    {{% /manual-note %}}
+                - label: Warning
+                  source: |
+                    {{% manual-note "warning" %}}
+                    Write the warning here.
+                    {{% /manual-note %}}
+                - label: Fold (opens on demand)
+                  source: |
+                    {{% fold "What is inside" %}}
+
+                    Write the text here.
+
+                    {{% /fold %}}
+
+      - name: manual_order
+        label: Order of chapters
+        icon: Sorting05
+        type: file
+        path: data/manual.json
+        fields:
+          - name: groups
+            label: Parts of the manual
+            type: object
+            description: The sidebar, top to bottom. Drag to reorder. Chapters that are not listed appear at the end of their part.
+            list:
+              collapsible: {collapsed: true, summary: "{title}"}
+            fields:
+              - {name: id, label: Short name, type: string, required: true, readonly: true}
+              - {name: title, label: Title, type: string, required: true}
+              - name: chapters
+                label: Chapters
+                type: object
+                list:
+                  collapsible: {collapsed: true, summary: "{page}"}
+                fields:
+                  - &page {name: page, label: Address, type: string, required: true, pattern: {regex: "^/manual/.*$", message: "The chapter's address, such as /manual/installation/"}}
+                  - name: children
+                    label: Sub-chapters
+                    type: object
+                    list:
+                      collapsible: {collapsed: true, summary: "{page}"}
+                    fields:
+                      - *page
+                      - name: children
+                        label: Sub-chapters
+                        type: object
+                        list:
+                          collapsible: {collapsed: true, summary: "{page}"}
+                        fields:
+                          - *page
+
+  - name: g_publications
+    label: Publications and figures
+    type: group
+    items:
+      - name: papers
+        label: Publications
+        icon: Books01
+        type: file
+        path: data/papers.yaml
+        fields:
+          - name: papers
+            label: Papers
+            type: object
+            description: Every paper the site lists or cites. Publications shows them by group, newest first.
+            list:
+              collapsible: {collapsed: true, summary: "{short} · {title}"}
+            fields:
+              - name: id
+                label: Short name
+                type: string
+                required: true
+                pattern: {regex: "^[a-z0-9]+$", message: "Lowercase letters and digits only, such as horn2017."}
+                description: "First author and year (horn2017; add a letter or word if it is taken). Pages cite the paper by it: never change it."
+              - {name: short, label: Short form, type: string, required: true, description: "e.g. Horn 2017"}
+              - name: group
+                label: Group
+                type: select
+                required: true
+                options:
+                  values:
+                    - {value: toolbox, label: Lead-DBS}
+                    - {value: methods, label: Methods in Lead-DBS}
+                    - {value: mapping, label: Mapping stimulation effects}
+                    - {value: tools, label: Tools and connectomes}
+                    - {value: origins, label: Earlier work Lead-DBS builds on}
+                    - {value: cited, label: "Only cited on a page, not on Publications"}
+              - {name: authors, label: Authors, type: text, required: true, description: "Horn, A., Li, N., Dembek, T. A., & Kühn, A. (up to six, then: et al.)"}
+              - {name: year, label: Year, type: number}
+              - {name: title, label: Title, type: text, required: true}
+              - {name: journal, label: Journal, type: string}
+              - {name: volume, label: Volume, type: string}
+              - {name: issue, label: Issue, type: string}
+              - {name: pages, label: Pages, type: string}
+              - {name: doi, label: DOI, type: string, pattern: {regex: "^10\\.\\d{4,9}/\\S+$", message: "Only the DOI, such as 10.1016/j.neuroimage.2023.119862."}}
+              - {name: note, label: Note, type: string, description: "e.g. preprint"}
+              - {name: type, label: Type, type: select, description: Leave empty for an article., options: {values: [article, inproceedings, book, misc]}}
+              - {name: edition, label: Edition, type: string}
+              - {name: publisher, label: Publisher, type: string}
+              - {name: address, label: Place, type: string}
+              - {name: url, label: Link, type: string, description: Only for a paper without a DOI.}
+              - {name: site, label: Name of the link, type: string, description: "With a link: what it leads to, such as PubMed."}
+              - name: links
+                label: More links
+                type: object
+                list: {collapsible: {collapsed: true, summary: "{label}"}}
+                fields:
+                  - {name: label, label: Link text, type: string, required: true}
+                  - {name: url, label: Address, type: string, required: true}
+
+      - name: gallery
+        label: Gallery figures
+        type: file
+        path: data/gallery.yaml
+        fields:
+          - name: figures
+            label: Figures from papers
+            type: object
+            description: Shown on /gallery/ in this order. CC BY requires the citation, DOI, license and any changes.
+            list:
+              collapsible: {collapsed: true, summary: "{authors} {year} · {figure}"}
+            fields:
+              - {name: file, label: Figure, type: image, required: true, options: {media: gallery}}
+              - {name: authors, label: Authors, type: string, required: true, description: "e.g. Li N et al."}
+              - {name: title, label: Paper title, type: string, required: true}
+              - {name: journal, label: Journal, type: string, required: true}
+              - {name: year, label: Year, type: number, required: true}
+              - {name: figure, label: Figure number, type: string, required: true, description: "e.g. Figure 2"}
+              - {name: doi, label: DOI, type: string, required: true, description: "e.g. 10.1038/s41467-020-16734-3"}
+              - {name: license, label: License, type: string, required: true, default: CC BY 4.0}
+              - {name: license_url, label: License link, type: string, required: true, default: "https://creativecommons.org/licenses/by/4.0/"}
+              - {name: modification, label: Changes made, type: string, required: true, default: none, description: "How the figure was changed (e.g. cropped to panel a), or none."}
+              - {name: tool, label: Made with, type: string, description: Only when made with a sister tool such as Lead-OR.}
+              - {name: shows, label: What it shows, type: text, required: true, description: One plain sentence. Printed under the figure and used as its alt text.}
+
+      - name: covers
+        label: Journal covers
+        type: file
+        path: data/covers.yaml
+        fields:
+          - name: covers
+            label: Covers
+            type: object
+            description: Newest first. Shown on the home page, Publications and the gallery.
+            list:
+              collapsible: {collapsed: true, summary: "{journal} · {date}"}
+            fields:
+              - {name: journal, label: Journal, type: string, required: true}
+              - {name: issue, label: Issue, type: string, required: true, description: "e.g. volume 100, issue 5"}
+              - {name: date, label: Date, type: string, description: "As printed, e.g. November 2026"}
+              - {name: alt, label: Description, type: string, required: true, description: "e.g. Cover of Annals of Neurology, volume 100, issue 5, November 2026"}
+              - {name: small, label: Thumbnail, type: image, required: true, options: {media: covers}, description: About 230 × 300 px.}
+              - {name: large, label: Full size, type: image, required: true, options: {media: covers}}
+
+      - name: quotes
+        label: Quotes
+        type: file
+        path: data/quotes.yaml
+        fields:
+          - name: quotes
+            label: Quotes
+            type: object
+            description: Each quote is shown whole; never cut a phrase out of one. Papers keep their printed wording.
+            list:
+              collapsible: {collapsed: true, summary: "{name} · {kind}"}
+            fields:
+              - name: kind
+                label: Kind
+                type: select
+                required: true
+                options:
+                  values:
+                    - {value: researcher, label: Researcher}
+                    - {value: paper, label: Paper}
+              - {name: name, label: Name, type: string, required: true, description: "A person, or for a paper e.g. Husch et al."}
+              - {name: role, label: Role, type: string, required: true, description: "A person's position, or for a paper its journal and year."}
+              - {name: affiliation, label: Affiliation, type: string}
+              - {name: text, label: Quote, type: text, required: true}
+              - {name: logo, label: Institution logo, type: image, options: {media: logos}}
+              - {name: logoHeight, label: Logo height (px), type: number, description: Only when the usual 34 is too small.}
+              - {name: source, label: Full reference, type: text, description: Papers only.}
+              - {name: doi, label: DOI, type: string, description: Papers only.}
+              - {name: url, label: Link, type: string, description: Papers without a DOI.}
+              - {name: row, label: Home page row, type: number, options: {min: 1, max: 2}, description: 1 or 2. Leave empty to keep it off the home page.}
+              - {name: wall, label: Place on Publications, type: number, required: true, description: "1 first; 1, 5 and 9 open the three columns."}
+
+  - name: g_release
+    label: Releases
+    type: group
+    items:
+      - name: release
+        label: Current release
+        type: file
+        path: data/release.yaml
+        fields:
+          - {name: version, label: Version, type: string, required: true, description: "Also add it as the first row of Release history, with the same date and announcement."}
+          - {name: date, label: Release date, type: date, required: true, options: {format: yyyy-MM-dd}}
+          - {name: notes, label: Announcement, type: string, description: The news post about the release (/its-address/) or a full address.}
+          - {name: summary, label: Summary, type: text, required: true, description: One or two sentences for the home page.}
+          - {name: matlab, label: Oldest MATLAB release, type: string, required: true}
+          - {name: toolboxes, label: Required MATLAB toolboxes, type: string, required: true}
+          - {name: toolboxes_optional, label: Optional MATLAB toolboxes, type: string}
+          - {name: needs, label: Other software needed, type: string}
+          - {name: needs_url, label: Where to get it, type: string}
+          - {name: memory, label: Recommended memory, type: string}
+          - {name: standalone, label: Standalone build version, type: string}
+          - {name: licence, label: License, type: string, required: true}
+          - {name: licence_url, label: License file, type: string, required: true}
+
+      - name: releases
+        label: Release history
+        type: file
+        path: data/releases.yaml
+        list:
+          collapsible: {collapsed: true, summary: "{version} · {date}"}
+        fields:
+          - {name: version, label: Version, type: string, required: true, description: Newest first. The first row must match Current release.}
+          - {name: tag, label: GitHub tag, type: string, description: "Only when the tag is not v<version> (e.g. v2.1.0)."}
+          - {name: date, label: Date, type: date, required: true, options: {format: yyyy-MM-dd}}
+          - {name: notes, label: Announcement, type: string}
+          - {name: summary, label: What it brought, type: string}
+
+  - name: g_pages
+    label: Website pages
+    type: group
+    items:
+      - name: page_ask
+        label: Ask a question
+        type: file
+        path: content/helpsupport/ask/index.md
+        fields: &pagefields
+          - {name: title, label: Title, type: string, required: true}
+          - {name: description, label: Description for search engines, type: text, options: {maxlength: 160}}
+          - name: body
+            label: Text
+            type: rich-text
+            description: "Leave {{< … >}} and {{% … %}} lines as they are: they draw buttons, videos, citations and folds."
+            options: {format: markdown, media: media, preserve: [hugo-shortcodes]}
+
+      - name: page_contact
+        label: Contact
+        type: file
+        path: content/contact/index.md
+        fields: *pagefields
+
+      - name: page_newsletter
+        label: Newsletter
+        type: file
+        path: content/subscribe-to-our-newsletter/index.md
+        fields: *pagefields
+
+      - name: page_workshops
+        label: Past workshops
+        type: file
+        path: content/helpsupport/workshops/_index.md
+        fields: *pagefields
+
+      - name: page_videos
+        label: Walkthrough videos
+        type: file
+        path: content/helpsupport/knowledge-base/walkthrough-videos/index.md
+        fields: *pagefields
+
+      - name: page_cite
+        label: Cite Lead-DBS
+        type: file
+        path: content/about/citing_leaddbs/index.md
+        fields: *pagefields
+
+      - name: page_leador
+        label: Lead-OR
+        type: file
+        path: content/about/lead-or/index.md
+        fields: *pagefields
+
+      - name: page_commercial
+        label: Commercial and academic software
+        type: file
+        path: content/about/commercial-vs-academic-software/index.md
+        fields: *pagefields
+
+      - name: page_focus
+        label: FOCUS atlas
+        type: file
+        path: content/helpsupport/knowledge-base/atlasesresources/focus-atlas/index.md
+        fields: *pagefields
+
+      - name: page_distal
+        label: DISTAL atlas
+        type: file
+        path: content/helpsupport/knowledge-base/atlasesresources/distal-atlas/index.md
+        fields: *pagefields
+
+      - name: page_connectomes
+        label: Normative connectomes
+        type: file
+        path: content/helpsupport/knowledge-base/atlasesresources/normative-connectomes/index.md
+        fields: *pagefields
+
+      - name: page_acpc
+        label: AC/PC to MNI conversion
+        type: file
+        path: content/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/index.md
+        fields: *pagefields
+
+      - name: page_cbm
+        label: Connectivity benefit mapping
+        type: file
+        path: content/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/index.md
+        fields: *pagefields
+
+      - name: page_sem
+        label: Electrophysiology mapping
+        type: file
+        path: content/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/index.md
+        fields: *pagefields
+
+      - name: page_privacy
+        label: Privacy policy
+        type: file
+        path: content/privacy-policy/index.md
+        fields: *pagefields
+
+      - name: page_imprint
+        label: Imprint
+        type: file
+        path: content/impressum-datenschutzerklarung/index.md
+        fields: *pagefields

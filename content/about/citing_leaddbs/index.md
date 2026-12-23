@@ -30,7 +30,7 @@ Start with `ea_methods.txt` in each patient folder. Check the software version, 
 DBS electrodes were localized with Lead-DBS [version] ([*Neudorfer et al. 2023*](https://doi.org/10.1016/j.neuroimage.2023.119862); RRID:SCR_002915). Postoperative [CT/MRI] was coregistered to preoperative MRI using [method and settings]. [Describe brain shift correction, normalization and manual checks used in this study.] Electrodes were reconstructed using [method] and checked manually. [Add the stimulation model, atlas, connectivity and group-analysis methods used, with their citations.]
 {{% /copybox %}}
 
-<details class="more"><summary>Papers for common methods</summary>
+{{% fold "Papers for common methods" %}}
 
 - Processing pipeline: [Horn & Li et al. 2019](https://doi.org/10.1016/j.neuroimage.2018.08.068); Lead-DBS v1: [Horn & Kühn 2015](https://doi.org/10.1016/j.neuroimage.2014.12.002)
 - Coregistration with ANTs: [Avants et al. 2011](https://doi.org/10.1016/j.neuroimage.2010.09.025); SyN normalization: [Avants et al. 2008](https://doi.org/10.1016/j.media.2007.06.004)
@@ -42,4 +42,4 @@ DBS electrodes were localized with Lead-DBS [version] ([*Neudorfer et al. 2023*]
 - DISTAL atlas: [Ewert et al. 2018](https://doi.org/10.1016/j.neuroimage.2017.05.015)
 - Lead Group: [Treu et al. 2020](https://doi.org/10.1016/j.neuroimage.2020.117018)
 
-</details>
+{{% /fold %}}

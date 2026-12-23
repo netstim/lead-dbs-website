@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Diffusion MRI: patient-specific processing",
-  "linkTitle": "Diffusion MRI",
-  "layout": "manual",
-  "manual_group": "connectomics",
-  "description": "Use diffusion MRI and gradient files to track fibers in Lead Connectome.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/dmri",
-  "manual_lead": "Use diffusion MRI and gradient files to track fibers in Lead Connectome."
-}
+title: "Diffusion MRI: patient-specific processing"
+linkTitle: Diffusion MRI
+layout: manual
+manual_group: connectomics
+description: Use diffusion MRI and gradient files to track fibers in Lead Connectome.
+source_url: https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/dmri
+manual_lead: Use diffusion MRI and gradient files to track fibers in Lead Connectome.
 ---
 
 ## Patient data

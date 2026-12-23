@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Lead Group",
-  "linkTitle": "Lead Group",
-  "layout": "manual",
-  "manual_group": "lead-group",
-  "description": "Load reconstructed electrodes from multiple patients in Lead Group.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-group/group-analyses-with-lead-dbs",
-  "manual_lead": "Load reconstructed electrodes from multiple patients in Lead Group."
-}
+title: Lead Group
+linkTitle: Lead Group
+layout: manual
+manual_group: lead-group
+description: Load reconstructed electrodes from multiple patients in Lead Group.
+source_url: https://netstim.gitbook.io/leaddbs/lead-group/group-analyses-with-lead-dbs
+manual_lead: Load reconstructed electrodes from multiple patients in Lead Group.
 ---
 
 Complete coregistration, normalization and electrode reconstruction for every patient. Check the accuracy of each normalization and reconstruction before combining the data.

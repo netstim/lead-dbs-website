@@ -1,22 +1,20 @@
 ---
-{
-  "title": "Fiber Filtering Explorer",
-  "linkTitle": "Fiber Filtering Explorer",
-  "layout": "manual",
-  "manual_group": "connectomics",
-  "description": "Explore and filter fiber pathways in relation to stimulation and outcomes.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/fiber-filtering-explorer",
-  "manual_lead": "Explore and filter fiber pathways in relation to stimulation and outcomes."
-}
+title: Fiber Filtering Explorer
+linkTitle: Fiber Filtering Explorer
+layout: manual
+manual_group: connectomics
+description: Explore and filter fiber pathways in relation to stimulation and outcomes.
+source_url: https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/fiber-filtering-explorer
+manual_lead: Explore and filter fiber pathways in relation to stimulation and outcomes.
 ---
 
 ## How fiber filtering works {#context}
 
-* Fiber Filtering Explorer serves to identify tracts associated with observed changes in clinical outcomes. Currently, the tool derives tracts from a structural connectome or using a pathway model.
-* The tool currently allows for three model setups: Stimulation volume based calculations, Electrical field based calculations and, the OSS-DBS approach for obtaining a pathway activation model.
-  * The first one uses a combination of binary stimulation volumes and two-sample t-tests. Essentially, the investigated cohort is divided into two groups - one, which induces action potentials to streamline and the other, which has no effect at all.
-  * The second strategy uses E-fields and correlation coefficients. The weight assigned to a streamline is a correlation coefficient of E-field vector magnitude and clinical improvement.
-  * The OSS-DBS strategy also applies two-sample t-tests by calculating binary tract activation using OSS-DBS. Then, the streamlines are weighted by the clinical outcome of patients touching and not touching the streamline.
+- Fiber Filtering Explorer serves to identify tracts associated with observed changes in clinical outcomes. Currently, the tool derives tracts from a structural connectome or using a pathway model.
+- The tool currently allows for three model setups: Stimulation volume based calculations, Electrical field based calculations and, the OSS-DBS approach for obtaining a pathway activation model.
+  - The first one uses a combination of binary stimulation volumes and two-sample t-tests. Essentially, the investigated cohort is divided into two groups - one, which induces action potentials to streamline and the other, which has no effect at all.
+  - The second strategy uses E-fields and correlation coefficients. The weight assigned to a streamline is a correlation coefficient of E-field vector magnitude and clinical improvement.
+  - The OSS-DBS strategy also applies two-sample t-tests by calculating binary tract activation using OSS-DBS. Then, the streamlines are weighted by the clinical outcome of patients touching and not touching the streamline.
 
 ## Set up a fiber-filtering analysis {#how-to}
 
@@ -46,65 +44,49 @@ The time it takes to calculate connected fiber tracts depends on your sample siz
 
 #### Model setup options {#21-model-setup-options}
 
-<details>
-
-<summary>Two-Sample T-Test / VTAs (Baldermann 2019) / PAM (OSS-DBS)</summary>
+{{% fold "Two-Sample T-Test / VTAs (Baldermann 2019) / PAM (OSS-DBS)" %}}
 
 ![Figure 2.1 T-Test / VTA method](manual/8122b75e9b7c88d3.png "Figure 2.1 T-Test / VTA method")
 
-* In this method, the same is done for binary VTAs (which in the case of Lead-DBS are thresholded E-Fields).
-* Fig. 2.1 A: Each tract can either be connected or not connected to any VTA. Thus, each single tract splits the group of VTAs (in template space) into two sets.
-* Fig. 2.1 B: When calculating Two-sample T-tests between a clinical/behavioral variable (for example, %-UPDRS-III improvement) observed in the group of connected vs. unconnected VTAs, we will get a T-value for each tract.
-* Fig. 2.1 C: Use the T-scores to color-code and select tracts for visualization.
+- In this method, the same is done for binary VTAs (which in the case of Lead-DBS are thresholded E-Fields).
+- Fig. 2.1 A: Each tract can either be connected or not connected to any VTA. Thus, each single tract splits the group of VTAs (in template space) into two sets.
+- Fig. 2.1 B: When calculating Two-sample T-tests between a clinical/behavioral variable (for example, %-UPDRS-III improvement) observed in the group of connected vs. unconnected VTAs, we will get a T-value for each tract.
+- Fig. 2.1 C: Use the T-scores to color-code and select tracts for visualization.
 
-</details>
+{{% /fold %}}
 
-<details>
+{{% fold "One-Sample Tests / VTAs / PAM (OSS-DBS)" %}}
 
-<summary>One-Sample Tests / VTAs / PAM (OSS-DBS)</summary>
+For each tract, this test takes the outcomes of the patients whose VTA touches it and compares them with a reference value, such as zero or the average of the cohort. Patients whose VTA does not touch the tract are left out.
 
-</details>
+{{% /fold %}}
 
-<details>
-
-<summary>Correlations / E-Fields (Irmen 2020)</summary>
+{{% fold "Correlations / E-Fields (Irmen 2020)" %}}
 
 ![Figure 2.2 Spearman's Correlations / E-Fields method](manual/c46612ee05533c0d.png "Figure 2.2 Spearman's Correlations / E-Fields method")
 
-* Each tract in the normative connectome is analyzed separately. Panel A shows one example tract. Parts of this tract pass through some of the E-fields shown in yellow. They traverse less closely to the ones shown in blue but will still traverse through areas of those E-Fields that have a lower magnitude sum (remember that the E-Field is the estimated vector field denoting changes in voltage induced by the stimulation; its magnitude would be the absolute difference of voltage between two points).
-* Fig. 2.2 A: Each tract is represented as discrete points in space (N x 3 vector if N is the length of the tract; red dots in (A)). For each E-field, sample its values at the points along the tract, whether the field is shown in yellow or blue in panel A. Depending on the analysis, average or sum these values. Alternatively, you can simply use the peak value (more conforming to the "all or nothing" principle of action potentials) or the 5% peak values. This strategy will lead to one value for each pair of tract and E-Field (N x M if N is number of tracts and M is number of E-Fields; represented as `fibsval` for each hemisphere in the code).
-* Fig. 2.2 B: When calculating Spearman's correlations between this structure and a clinical/behavioral variable (for example, %-UPDRS-III improvement), we will get one Spearman's correlation coefficient for each tract.
-* Fig. 2.2 C: Use the coefficients (R) to color-code and select tracts for visualization.
+- Each tract in the normative connectome is analyzed separately. Panel A shows one example tract. Parts of this tract pass through some of the E-fields shown in yellow. They traverse less closely to the ones shown in blue but will still traverse through areas of those E-Fields that have a lower magnitude sum (remember that the E-Field is the estimated vector field denoting changes in voltage induced by the stimulation; its magnitude would be the absolute difference of voltage between two points).
+- Fig. 2.2 A: Each tract is represented as discrete points in space (N x 3 vector if N is the length of the tract; red dots in (A)). For each E-field, sample its values at the points along the tract, whether the field is shown in yellow or blue in panel A. Depending on the analysis, average or sum these values. Alternatively, you can simply use the peak value (more conforming to the "all or nothing" principle of action potentials) or the 5% peak values. This strategy will lead to one value for each pair of tract and E-Field (N x M if N is number of tracts and M is number of E-Fields; represented as `fibsval` for each hemisphere in the code).
+- Fig. 2.2 B: When calculating Spearman's correlations between this structure and a clinical/behavioral variable (for example, %-UPDRS-III improvement), we will get one Spearman's correlation coefficient for each tract.
+- Fig. 2.2 C: Use the coefficients (R) to color-code and select tracts for visualization.
 
-</details>
+{{% /fold %}}
 
-<details>
+{{% fold "Proportion Test (Chi-Square) / VTAs (binary vars)" %}}
 
-<summary>Proportion Test (Chi-Square) / VTAs (binary vars)</summary>
+For yes/no outcomes. For each tract, it compares how often the tract is stimulated in patients with the effect and in patients without it.
 
-</details>
+{{% /fold %}}
 
-<details>
+{{% fold "Reverse T-Test / E-Fields (binary vars)" %}}
 
-<summary>Binomial Tests / VTAs (binary vars)</summary>
+For yes/no outcomes. For each tract, it compares the strength of the electric field along the tract between patients with the effect and patients without it.
 
-</details>
+{{% /fold %}}
 
-<details>
+**Tracts connected if peak E-Field Magnitude they traverse is &gt; … V/mm** ...
 
-<summary>Reverse T-Test / E-Fields (binary vars)</summary>
-
-</details>
-
-<details>
-
-<summary>Plain Connections</summary>
-
-</details>
-
-**Tracts connected if peak E-Field Magnitude they traverse is > … V/mm** ...
-
-**Tracts connected to > … % of E-Fields** …
+**Tracts connected to &gt; … % of E-Fields** …
 
 **Variable of interest** (VOI) is the dependent variable, such as clinical score (Image 2, arrow 2). This variable can also be cleaned from covariates (Image 2, arrow 8).
 
@@ -130,35 +112,15 @@ After you select all the settings, select **Refresh View** or alternatively, tic
 
 ![Image 4. Fiber Filtering Explorer Crossvalidation & Prediction window.](manual/627562c0dec25797.png "Image 4. Fiber Filtering Explorer Crossvalidation & Prediction window.")
 
-The final step across frameworks is **Crossvalidation & Prediction** (Image 1, red arrow 3). Use this step to assess model validity within cohorts and generalization across cohorts. Current validation strategies include permutation (Leave-Nothing-Out) based approaches, as well as Leave-One-Patient-Out, Leave-One-Cohort-Out, and k-fold (randomized) cross-validations (Image 4, arrow 1). You can also generate predictions for individual patients, predefined subcohorts, cohorts and sets (Image 4, arrow 2). For what each strategy and the permutation *p* value mean, see [Read the results](/manual/lead-group/sweetspot-explorer/#cross-validation-results).
+The final step across frameworks is **Crossvalidation &amp; Prediction** (Image 1, red arrow 3). Use this step to assess model validity within cohorts and generalization across cohorts. Current validation strategies include permutation (Leave-Nothing-Out) based approaches, as well as Leave-One-Patient-Out, Leave-One-Cohort-Out, and k-fold (randomized) cross-validations (Image 4, arrow 1). You can also generate predictions for individual patients, predefined subcohorts, cohorts and sets (Image 4, arrow 2). For what each strategy and the permutation *p* value mean, see [Read the results](/manual/lead-group/sweetspot-explorer/#cross-validation-results).
 
 **Model Normalization** allows you to select a z-score method or von Albada 2007 method (Figure 4, arrow 3).
 
-**Base Prediction on** (Figure 4, arrow 4):
+**Base Prediction on** (Figure 4, arrow 4) sets how the scores of all tracts that a stimulation reaches become one value per patient:
 
-<details>
-
-<summary>Mean of Scores</summary>
-
-</details>
-
-<details>
-
-<summary>Sum of Scores</summary>
-
-</details>
-
-<details>
-
-<summary>Peak of Scores/Peak 5% of Scores</summary>
-
-</details>
-
-<details>
-
-<summary>Histogram/Z-scored Histogram</summary>
-
-</details>
+- **Mean of Scores** and **Sum of Scores** use every tract.
+- **Peak of Scores** uses only the highest score, and **Peak 5% of Scores** adds up the highest 5%.
+- **Histogram** and **Z-scored Histogram** are also available for some models.
 
 At last, data can be fit to scores and post-hoc corrected for groups (Figure 4, arrow 5).
 
@@ -183,6 +145,6 @@ At last, data can be fit to scores and post-hoc corrected for groups (Figure 4, 
 
 > Information on this page was taken from the book "Connectomic Deep Brain Stimulation" by Horn, 2022 and the following research publication:
 >
-> * Neudorfer C, Butenko K, Oxenford S, Rajamani N, Achtzehn J, Goede L, Hollunder B, Ríos AS, Hart L, Tasserie J, Fernando KB, Nguyen TAK, Al-Fatly B, Vissani M, Fox M, Richardson RM, van Rienen U, Kühn AA, Husch AD, Opri E, Dembek T, Li N, Horn A. Lead-DBS v3.0: Mapping deep brain stimulation effects to local anatomy and global networks. Neuroimage. 2023 Mar;268:119862. doi: 10.1016/j.neuroimage.2023.119862. Epub 2023 Jan 5. PMID: 36610682; PMCID: PMC10144063.
+> - Neudorfer C, Butenko K, Oxenford S, Rajamani N, Achtzehn J, Goede L, Hollunder B, Ríos AS, Hart L, Tasserie J, Fernando KB, Nguyen TAK, Al-Fatly B, Vissani M, Fox M, Richardson RM, van Rienen U, Kühn AA, Husch AD, Opri E, Dembek T, Li N, Horn A. Lead-DBS v3.0: Mapping deep brain stimulation effects to local anatomy and global networks. Neuroimage. 2023 Mar;268:119862. doi: 10.1016/j.neuroimage.2023.119862. Epub 2023 Jan 5. PMID: 36610682; PMCID: PMC10144063.
 
 {{< /manual-references >}}

@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Possible problems with the automatic algorithm",
-  "linkTitle": "Common problems",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Recognize and investigate problems in automatic lead orientation estimates.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/possible-problems-with-the-automatic-algorithm",
-  "manual_lead": "Recognize and investigate problems in automatic lead orientation estimates."
-}
+title: Possible problems with the automatic algorithm
+linkTitle: Common problems
+layout: manual
+manual_group: lead-dbs
+description: Recognize and investigate problems in automatic lead orientation estimates.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/possible-problems-with-the-automatic-algorithm
+manual_lead: Recognize and investigate problems in automatic lead orientation estimates.
 ---
 
 ## Wrong direction of the marker artifact {#1-wrong-direction-of-the-marker-artifact}

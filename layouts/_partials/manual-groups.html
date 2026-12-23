@@ -1,0 +1,14 @@
+{{- /* The manual's groups and chapters in sidebar order: data/manual.json, and after the listed chapters of each
+       group every page of content/manual that is not listed there yet. So a chapter added in the browser editor
+       shows up by itself; listing it only sets its place. Call it with partialCached "manual-groups.html" "all". */ -}}
+{{- $groups := hugo.Data.manual.groups -}}
+{{- $listed := slice "/manual" -}}
+{{- range $groups }}{{ $listed = $listed | append (printf "/manual/%s" .id) }}{{ range partial "manual-order.html" .chapters }}{{ $listed = $listed | append (strings.TrimSuffix "/" .) }}{{ end }}{{ end -}}
+{{- $new := slice }}{{ range where site.Pages "Section" "manual" }}{{ if not (in $listed .Path) }}{{ $new = $new | append . }}{{ end }}{{ end -}}
+{{- $out := slice -}}
+{{- range $groups }}{{ $g := . }}{{ $chapters := .chapters -}}
+  {{- range $new }}{{ if eq .Params.manual_group $g.id }}{{ $chapters = $chapters | append (dict "page" (printf "%s/" .Path)) }}{{ end }}{{ end -}}
+  {{- $out = $out | append (merge . (dict "chapters" $chapters)) -}}
+{{- end -}}
+{{- range $new }}{{ $p := . }}{{ $ok := false }}{{ range $groups }}{{ if eq .id $p.Params.manual_group }}{{ $ok = true }}{{ end }}{{ end }}{{ if not $ok }}{{ errorf "%s: choose the part of the manual it belongs to (manual_group: %v)" $p.File.Path $p.Params.manual_group }}{{ end }}{{ end -}}
+{{- return $out -}}

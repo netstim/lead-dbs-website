@@ -51,7 +51,7 @@ One patient, from raw files to group analysis.
 
 {{< chapters >}}
 Organizing Patient Raw Files: 00:00:37
-Starting Lead-DBS & Overview: 00:01:28
+Starting Lead-DBS and overview: 00:01:28
 Renaming converted NIfTI files: 00:02:26
 General Processing Strategies in Lead-DBS: 00:03:51
 Linking Lead-DBS with 3DSlicer: 00:04:20
@@ -64,7 +64,7 @@ Checking Coregistration Results: 00:13:58
 Normalizing Patient Results to Template Space: 00:19:41
 Checking Normalization Results: 00:23:54
 Brainshift Correction: 00:30:27
-Working in Batch with Multiple Patients: Approving & Disapproving Results: 00:34:41
+Working in Batch with Multiple Patients: Approving and disapproving Results: 00:34:41
 Pre-Reconstruction of DBS Electrodes: PaCER: 00:39:30
 Localization of DBS Electrodes: CT: 00:40:14
 Pre-Reconstruction of DBS Electrodes: TRAC/CORE: 00:48:26

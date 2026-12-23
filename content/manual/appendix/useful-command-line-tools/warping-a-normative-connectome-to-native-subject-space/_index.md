@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Warping a normative connectome to native subject space",
-  "linkTitle": "Connectome to native space",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Transform a reference connectome into an individual subject’s native space.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools/warping-a-normative-connectome-to-native-subject-space",
-  "manual_lead": "Transform a reference connectome into an individual subject’s native space."
-}
+title: Warping a normative connectome to native subject space
+linkTitle: Connectome to native space
+layout: manual
+manual_group: appendix
+description: Transform a reference connectome into an individual subject’s native space.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools/warping-a-normative-connectome-to-native-subject-space
+manual_lead: Transform a reference connectome into an individual subject’s native space.
 ---
 
 This example shows how to warp the fibertracts represented in a normative connectome to the space of the `anat_t1.nii` (anchor space) of a subject and to convert the result to a `.trk` file.

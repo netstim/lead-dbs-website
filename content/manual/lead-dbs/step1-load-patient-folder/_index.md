@@ -1,16 +1,13 @@
 ---
-{
-  "title": "Load a patient",
-  "linkTitle": "Load a patient",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Load your dataset, select patients and configure electrode information.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step1-load-patient-folder",
-  "manual_lead": "Load your dataset, select patients and configure electrode information.",
-  "keywords": [
-    "1. Load Patient Folder"
-  ]
-}
+title: Load a patient
+linkTitle: Load a patient
+layout: manual
+manual_group: lead-dbs
+description: Load your dataset, select patients and configure electrode information.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step1-load-patient-folder
+manual_lead: Load your dataset, select patients and configure electrode information.
+keywords:
+  - 1. Load Patient Folder
 ---
 
 ![1. Load Patient Folder — screenshot](manual/629516e0e009eed7.png)

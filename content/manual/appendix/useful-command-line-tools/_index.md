@@ -1,13 +1,15 @@
 ---
-{
-  "title": "MATLAB scripting examples",
-  "linkTitle": "MATLAB scripting",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "MATLAB examples for atlas installation, visualization and connectome transformations.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools",
-  "manual_lead": "MATLAB examples for atlas installation, visualization and connectome transformations."
-}
+title: MATLAB scripting examples
+linkTitle: MATLAB scripting
+layout: manual
+manual_group: appendix
+description: >-
+  MATLAB examples for atlas installation, visualization and connectome
+  transformations.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/useful-command-line-tools
+manual_lead: >-
+  MATLAB examples for atlas installation, visualization and connectome
+  transformations.
 ---
 
 {{% manual-note "warning" %}}

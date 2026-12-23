@@ -1,16 +1,17 @@
 ---
-{
-  "title": "Electrode reconstruction",
-  "linkTitle": "Electrode reconstruction",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Optionally reconstruct electrode trajectories and refine their locations in patient images.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories",
-  "manual_lead": "Optionally reconstruct electrode trajectories and refine their locations in patient images.",
-  "keywords": [
-    "5. (optional) Reconstruction of Electrode Trajectories"
-  ]
-}
+title: Electrode reconstruction
+linkTitle: Electrode reconstruction
+layout: manual
+manual_group: lead-dbs
+description: >-
+  Optionally reconstruct electrode trajectories and refine their locations in
+  patient images.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories
+manual_lead: >-
+  Optionally reconstruct electrode trajectories and refine their locations in
+  patient images.
+keywords:
+  - 5. (optional) Reconstruction of Electrode Trajectories
 ---
 
 ## Reconstruction methods {#context}
@@ -26,9 +27,9 @@ After coregistration and optional normalization, run **Pre-reconstruct**, then i
 1. For the automatic pre-reconstruction step to take place, check the **Pre-reconstruct** box (arrow 1). Choose the preferred parameters for obtaining the images, and select **Run**. Depending on the postop images, Lead-DBS selects a method automatically: Refined TRAC/CORE for postop MR and PaCER for postop CT.
 2. For more information on PaCER, read [Andreas Husch's site](https://adhusch.github.io/PaCER/stable/index.html).
 3. For TRAC/CORE, Lead-DBS performs an automatic search of the artifacts caused by the electrode leads. This can be modified using the following parameters:
-   * *Entry point:* set **STN, GPi, or ViM**, **Cg25** or **Manual**. If set to **Manual**, you are prompted to select the starting point of the artifact for each side. The latter is important for troubleshooting but also if you try to reconstruct electrodes at uncommon DBS targets.
-   * *Mask window size:* either set a concrete value (the range of 5 to 20 might improve results) or set the value to “auto”. This option is only important for MR images, in CT imaging, a large mask size (for example, 20) can be used but “auto” should work as well. If performing reconstructions based on MR images, use a larger mask value if there is a lot of oedema around the electrode and a smaller value if the images are rather noisy. Smaller values will prevent the algorithm from “losing track” but might stop too soon if the artifacts are rather large.
-   * For more information on TRAC/CORE, consult [TRAC/CORE details](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/trac-core-details/).
+   - *Entry point:* set **STN, GPi, or ViM**, **Cg25** or **Manual**. If set to **Manual**, you are prompted to select the starting point of the artifact for each side. The latter is important for troubleshooting but also if you try to reconstruct electrodes at uncommon DBS targets.
+   - *Mask window size:* either set a concrete value (the range of 5 to 20 might improve results) or set the value to “auto”. This option is only important for MR images, in CT imaging, a large mask size (for example, 20) can be used but “auto” should work as well. If performing reconstructions based on MR images, use a larger mask value if there is a lot of oedema around the electrode and a smaller value if the images are rather noisy. Smaller values will prevent the algorithm from “losing track” but might stop too soon if the artifacts are rather large.
+   - For more information on TRAC/CORE, consult [TRAC/CORE details](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/trac-core-details/).
 4. If the pre-reconstruction algorithms fail, it is possible to continue with [manual reconstruction](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/manual-reconstruction/).
 
 ### Localize DBS electrodes {#2-localize-dbs-electrodes}
@@ -36,7 +37,7 @@ After coregistration and optional normalization, run **Pre-reconstruct**, then i
 1. The goal of this step is to **refine** the localization of the electrode and contact templates within the artifact, to place it as accurately as possible.
 2. Select **Localize DBS electrodes**. Always review the position and orientation of the electrodes in the reconstruction window and adjust them as needed. This step requires familiarity with the anatomy and postoperative images. The [Lead-DBS v2 walkthrough](/helpsupport/knowledge-base/walkthrough-videos/#general-walkthrough-video) shows localization with CT at 40:14 and MRI at 51:17.
 3. In this window, the user visualizes the position of the electrode trajectory with respect to the artifacts of the MR or CT images. On the left side, the illustration of the used electrode is shown (Image 2, arrow 1). Lead-DBS places within these artifacts the built-in templates for the electrodes, represented as straight lines that run along the artifacts (Image 2, arrow 2). The contacts are represented as a set of circles on the electrode lead lines (4 or 8 circles, depending on the electrode model chosen).
-   * First, the user adjusts the position of the right electrode, then the left electrode for a bilaterally implanted patient.
+   - First, the user adjusts the position of the right electrode, then the left electrode for a bilaterally implanted patient.
 
 ![Image 2. Manual refinement window to localize the electrode on a postop CT image.](manual/fbd8b53cbd494d6e.png)
 
@@ -44,8 +45,8 @@ After coregistration and optional normalization, run **Pre-reconstruct**, then i
 
 1. If no contact is selected, the up and down **arrow keys** move the *whole* electrode up or down in the axial plane. Pressing `Shift` together with the arrow keys moves the electrode in bigger steps.
 2. For easier adjustment, specific contacts can be selected and their changes checked in their respective transversal views. Contacts are selected by clicking the little **0** or **3** icon in the menu bar or by pressing `0` or `3` on the keyboard.
-   * Pressing `0` selects the lower contact (Image 2, arrow 5).
-   * Pressing `3` selects the upper contact (Image 2, arrow 4).
+   - Pressing `0` selects the lower contact (Image 2, arrow 5).
+   - Pressing `3` selects the upper contact (Image 2, arrow 4).
 3. With a specific contact selected, the arrow keys up, down, left and right adjust the position within the axial and coronal planes. The goal is to center the trajectory on the artifact (white in the CT image above).
 4. In the upper left corner, you can see the buttons which work the same way as the arrows and the keyboard commands with some additional functions (Image 2, arrow 5). If you move the cursor around and point at one of them, a short text explaining their function will appear.
 5. To detect the orientation of directional leads such as Boston Vercise Directional, see [Orientation of directional leads](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/) by Till Dembek.

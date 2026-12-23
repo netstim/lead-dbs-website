@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Command line interface",
-  "linkTitle": "Command line",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Run Lead-DBS workflows from the command line.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/command-line-interface",
-  "manual_lead": "Run Lead-DBS workflows from the command line."
-}
+title: Command line interface
+linkTitle: Command line
+layout: manual
+manual_group: appendix
+description: Run Lead-DBS workflows from the command line.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/command-line-interface
+manual_lead: Run Lead-DBS workflows from the command line.
 ---
 
 Open a terminal in the standalone application folder. Run `run_lead.sh` with the path to the [MATLAB Runtime](https://www.mathworks.com/products/compiler/matlab-runtime.html) installed for your release. The macOS examples use `v97`. Replace that path with your local installation.

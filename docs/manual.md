@@ -13,7 +13,8 @@ This is a local copy, not a live synchronization with GitBook.
   makes responsive versions. Large images open in a viewer, with access to the full original.
   Tall screenshots are displayed at no more than 512px high. Small toolbar icons use the
   `manual-toolbar-icon` shortcode with the source display width.
-- `data/manual.json` is the only place that orders the manual: groups, and in each group the chapters
+- People without Git edit chapters in the browser: [editors.md](editors.md).
+- `data/manual.json` is the only place that orders the manual (a page it does not list comes last in its group): groups, and in each group the chapters
   with their nested `children`. The sidebar, the previous/next links (the sidebar read top to bottom) and
   each section's overview links all come from it. A chapter's sidebar label is its `linkTitle`; its page
   heading is `title`. Keep sidebar labels unique.
@@ -23,7 +24,7 @@ This is a local copy, not a live synchronization with GitBook.
 - In the sidebar, a chapter with sub-pages has a link and a separate chevron. Only the branch holding the
   current page starts open; the chevron opens others without leaving the page.
 - Notes use `{{% manual-note "info" %}}` or `"warning"`, closed by `{{% /manual-note %}}`. They
-  carry an icon and no "Note" heading, so do not start them with "Note that". Existing expandable explanations remain native HTML details.
+  carry an icon and no "Note" heading, so do not start them with "Note that". Expandable explanations use `{{% fold "Title" %}}` … `{{% /fold %}}`.
 - `source_url` preserves provenance and links to the original chapter. The edit link
   goes to this repository. Use American spelling in manual prose. Preserve the spelling of
   published titles and software labels. Put interface labels in **bold** so the copy check

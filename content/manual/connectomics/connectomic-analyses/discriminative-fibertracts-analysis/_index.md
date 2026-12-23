@@ -1,18 +1,16 @@
 ---
-{
-  "title": "Discriminative fibertracts analysis",
-  "linkTitle": "Discriminative fibertracts",
-  "layout": "manual",
-  "manual_group": "connectomics",
-  "description": "Investigate fiber tracts associated with differences in stimulation outcomes.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/discriminative-fibertracts-analysis",
-  "manual_lead": "Investigate fiber tracts associated with differences in stimulation outcomes."
-}
+title: Discriminative fibertracts analysis
+linkTitle: Discriminative fibertracts
+layout: manual
+manual_group: connectomics
+description: Investigate fiber tracts associated with differences in stimulation outcomes.
+source_url: https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/discriminative-fibertracts-analysis
+manual_lead: Investigate fiber tracts associated with differences in stimulation outcomes.
 ---
 
 The concept of discriminative fibertracts is to isolate bundles that are associated with an effect upon neuromodulation. This effect could be clinical (for example, %-UPDRS-III improvement following STN-DBS) or behavioral (for example, change in risk-taking behavior or movement speed in a motor task).
 
-This analysis builds upon [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/). It is important to have all VTAs/E-Fields calculated for this (select the **Calculate stats & VTA** button).
+This analysis builds upon [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/). It is important to have all VTAs/E-Fields calculated for this (select the **Calculate stats &amp; VTA** button).
 
 Select the **Visualize 3D** button inside Lead Group.
 

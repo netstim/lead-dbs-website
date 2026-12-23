@@ -1,16 +1,13 @@
 ---
-{
-  "title": "Registration",
-  "linkTitle": "Registration",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Align patient images, normalize them to a template and inspect the results.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registrations",
-  "manual_lead": "Align patient images, normalize them to a template and inspect the results.",
-  "keywords": [
-    "3. Volume Registrations"
-  ]
-}
+title: Registration
+linkTitle: Registration
+layout: manual
+manual_group: lead-dbs
+description: Align patient images, normalize them to a template and inspect the results.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registrations
+manual_lead: Align patient images, normalize them to a template and inspect the results.
+keywords:
+  - 3. Volume Registrations
 ---
 
 ![3. Volume Registrations — screenshot](manual/105ed15df60fdffd.png)
@@ -21,6 +18,6 @@ Second, you can choose to normalize the volumes to the MNI nonlinear 2009b space
 
 Third, brainshift correction is recommended to improve lead localization (red arrow 3). Due to the lead implantation, brain shift is highly likely, that is, the brain moves with respect to the skull. Find more information about the correction in [Brainshift correction](/manual/lead-dbs/step3-volume-registrations/subcortical-refine-post-to-pre-transforms/).
 
-Finally, you can approve, recalculate or reject the registration and normalization results visually by ticking **Check Results**. **WarpDrive** allows for fine manual adjustments to better match, for instance, an atlas fit of the subthalamic nucleus with the patient-specific nucleus (red arrows 4 & 5). See the [WarpDrive documentation](https://github.com/netstim/SlicerNetstim/tree/master/WarpDrive) for more information.
+Finally, you can approve, recalculate or reject the registration and normalization results visually by ticking **Check Results**. **WarpDrive** allows for fine manual adjustments to better match, for instance, an atlas fit of the subthalamic nucleus with the patient-specific nucleus (red arrows 4 &amp; 5). See the [WarpDrive documentation](https://github.com/netstim/SlicerNetstim/tree/master/WarpDrive) for more information.
 
 The following subpages provide more technical detail.

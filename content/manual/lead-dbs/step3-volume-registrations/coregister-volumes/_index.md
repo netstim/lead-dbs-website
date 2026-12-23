@@ -1,13 +1,15 @@
 ---
-{
-  "title": "Coregister volumes",
-  "linkTitle": "Coregistration",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Align pre-operative and post-operative images in the same space, then inspect the registration.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registrations/coregister-volumes",
-  "manual_lead": "Align pre-operative and post-operative images in the same space, then inspect the registration."
-}
+title: Coregister volumes
+linkTitle: Coregistration
+layout: manual
+manual_group: lead-dbs
+description: >-
+  Align pre-operative and post-operative images in the same space, then inspect
+  the registration.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registrations/coregister-volumes
+manual_lead: >-
+  Align pre-operative and post-operative images in the same space, then inspect
+  the registration.
 ---
 
 ## Coregister the images
@@ -21,12 +23,11 @@
 
 ![Annotated coregistration interface: arrow 1 selects the patient, arrows 2 and 3 enable Coregister Volumes and Check Results, and arrow 4 marks Retouch/overwrite approved results.](manual/16d44d8d6ed46fdd.png "Coregistration controls: patient selection (1), registration (2), result checking (3) and overwrite (4).")
 
-<details>
-<summary>View the full interface</summary>
+{{% fold "View the full interface" %}}
 
 ![Lead-DBS interface with the patient list on the left, Coregister Volumes and Check Results under Registration, and the Run button below.](manual/afd466e6511205b8.png "Lead-DBS registration controls in the main window.")
 
-</details>
+{{% /fold %}}
 
 ### Output
 
@@ -65,5 +66,5 @@ This option allows you to realign the anchor image (the preoperative T1w MRI) to
 ![AC-PC realignment window with the AC, PC and midsagittal landmarks marked](manual/7ce82ec22dc004fc.png)
 
 {{% manual-note "info" %}}
-The realign to AC-PC step overwrites the corresponding image in the preprocessing > anat folder. For this reason, if used, it should be run before the image registration steps (coregistration, normalization).
+The realign to AC-PC step overwrites the corresponding image in the preprocessing &gt; anat folder. For this reason, if used, it should be run before the image registration steps (coregistration, normalization).
 {{% /manual-note %}}

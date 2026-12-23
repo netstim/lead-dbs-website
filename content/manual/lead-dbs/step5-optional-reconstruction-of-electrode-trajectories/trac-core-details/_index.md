@@ -1,13 +1,11 @@
 ---
-{
-  "title": "TRAC/CORE details",
-  "linkTitle": "TRAC/CORE details",
-  "layout": "manual",
-  "manual_group": "lead-dbs",
-  "description": "Understand the TRAC/CORE electrode reconstruction methods.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/trac-core-details",
-  "manual_lead": "Understand the TRAC/CORE electrode reconstruction methods."
-}
+title: TRAC/CORE details
+linkTitle: TRAC/CORE details
+layout: manual
+manual_group: lead-dbs
+description: Understand the TRAC/CORE electrode reconstruction methods.
+source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/trac-core-details
+manual_lead: Understand the TRAC/CORE electrode reconstruction methods.
 ---
 
 To reconstruct as precisely as possible, Lead-DBS uses different MR-acquisitions (if available) to pinpoint the artifacts caused by the electrodes. Several options are available to help with this process.
@@ -16,9 +14,9 @@ To reconstruct as precisely as possible, Lead-DBS uses different MR-acquisitions
 
 The parameter **Entry point for electrodes** presents these options:
 
-* STN, GPi or Vim
-* Cg25
-* Manual
+- STN, GPi or Vim
+- Cg25
+- Manual
 
 An **automatic** reconstruction will be performed if any of the first two options are chosen. The option **STN, GPi, or ViM** targets electrodes that have been implanted in patients with movement disorders. The option **Cg25** targets those in patients with depression.
 
@@ -28,9 +26,9 @@ The option **Manual** will require you to pinpoint the entry points of the artif
 
 The parameter **Axis** determines the images and possible small preprocessing steps that Lead-DBS uses to locate the electrode. The following options should be preferred:
 
-* Use transversal image only
-* Use transversal but smoothed
-* Use average of coronal and transversal, smoothed
+- Use transversal image only
+- Use transversal but smoothed
+- Use average of coronal and transversal, smoothed
 
 ## Mask window size
 

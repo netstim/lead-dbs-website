@@ -1,21 +1,19 @@
 ---
-{
-  "title": "fMRI analysis: patient-specific processing",
-  "linkTitle": "Functional MRI",
-  "layout": "manual",
-  "manual_group": "connectomics",
-  "description": "Prepare patient-specific functional MRI data for connectivity analysis.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/fmri",
-  "manual_lead": "Prepare patient-specific functional MRI data for connectivity analysis."
-}
+title: "fMRI analysis: patient-specific processing"
+linkTitle: Functional MRI
+layout: manual
+manual_group: connectomics
+description: Prepare patient-specific functional MRI data for connectivity analysis.
+source_url: https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/fmri
+manual_lead: Prepare patient-specific functional MRI data for connectivity analysis.
 ---
 
 ## Data preparation
 
 Lead-DBS looks for files named `res*.nii` inside your patient folders. You can for instance put these files into the patient's folder:
 
-* `rest_on.nii` (for example, a rs-fMRI acquisition acquired during stimulation)
-* `rest_off.nii` (for example, one acquired in DBS off state)
+- `rest_on.nii` (for example, a rs-fMRI acquisition acquired during stimulation)
+- `rest_off.nii` (for example, one acquired in DBS off state)
 
 All files need to begin with `res*` and need to end with `.nii`.
 
@@ -25,8 +23,8 @@ These files should be 4D NIfTI files containing fMRI data acquired at rest. As w
 
 If your data is composed of multiple sessions, a session vector called `res*_sessvec.mat` needs to be put into the patient folder as well. If your files are named as in the example given above, name the session vectors
 
-* `rest_on_sessvec.mat` (specifying sessions of the `rest_on.nii` file)
-* `rest_off_sessvec.mat` (specifying sessions of the `rest_off.nii` file).
+- `rest_on_sessvec.mat` (specifying sessions of the `rest_on.nii` file)
+- `rest_off_sessvec.mat` (specifying sessions of the `rest_off.nii` file).
 
 If you simply put one file (for example, `rest.nii`) inside the folder, place only one session vector file (`rest_sessvec.mat`) inside the folder. If you acquired the whole scan in a single session, you don't have to provide any sessvec file at all. The `res*_sessvec.mat` files should contain one *n* x 1 sized variable named `sessvec`, *n* being the number of volumes acquired in the session. A hypothetical rs-fMRI scan consisting of three sessions, each consisting of 5 volumes should be modeled by a sessvec-vector of:
 
@@ -38,14 +36,14 @@ sessvec=[1 1 1 1 1 2 2 2 2 2 3 3 3 3 3];
 
 To begin the analysis, open the Lead Connectome settings by selecting the **Settings** button next to the **Lead-Connectome** checkbox. A new window pops up.
 
-* Choose a parcellation scheme from the popup menu on the top.
+- Choose a parcellation scheme from the popup menu on the top.
 
   Then check **Compute connectivity matrix** under the panel **Functional connectivity**. Additionally check **Compute graph-metrics** if you wish to write out graph-theory files. If the latter is the case, check which graph-metrics you wish to calculate and export in the **Graph theory metrics (node-wise)** panel. The **Structure-Function similarity index** may only be calculated if a structural connectivity matrix is present or being calculated, too.
-* Enter the correct TR (repetition time) of the rs-fMRI acquisition.
-* Select **Save and close**.
-* Check the **Lead Connectome** checkbox and uncheck all other checkboxes.
-* Check the **Normalize** checkbox if you haven't performed normalization on this subject before.
-* Select **Run**.
+- Enter the correct TR (repetition time) of the rs-fMRI acquisition.
+- Select **Save and close**.
+- Check the **Lead Connectome** checkbox and uncheck all other checkboxes.
+- Check the **Normalize** checkbox if you haven't performed normalization on this subject before.
+- Select **Run**.
 
 ![Lead Connectome settings for whole-brain fMRI assessment and graph-theory metrics](manual/dd07d0dd18658595.png "Lead Connectome settings for whole-brain fMRI assessment and graph-theory metrics.")
 

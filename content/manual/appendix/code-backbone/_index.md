@@ -1,13 +1,11 @@
 ---
-{
-  "title": "Code backbone",
-  "linkTitle": "Code structure",
-  "layout": "manual",
-  "manual_group": "appendix",
-  "description": "Find the main functions and data structures in the Lead-DBS codebase.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/appendix/code-backbone",
-  "manual_lead": "Find the main functions and data structures in the Lead-DBS codebase."
-}
+title: Code backbone
+linkTitle: Code structure
+layout: manual
+manual_group: appendix
+description: Find the main functions and data structures in the Lead-DBS codebase.
+source_url: https://netstim.gitbook.io/leaddbs/appendix/code-backbone
+manual_lead: Find the main functions and data structures in the Lead-DBS codebase.
 ---
 
 ```matlab

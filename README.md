@@ -38,6 +38,7 @@ pictures a screen-reader user cannot see. Write the alt text and the warning goe
 |---|---|
 | This file | running the site, page types, where to edit, the checks, deployment |
 | [docs/manual.md](docs/manual.md) | the integrated user guide, chapter navigation, imported figures and migration boundaries |
+| [docs/editors.md](docs/editors.md) | **editing in the browser**, for everyone; who may edit |
 | [docs/editing.md](docs/editing.md) | pictures and videos, writing, shortcodes, atlas catalogues, events, news posts, releases |
 | [docs/structure.md](docs/structure.md) | the menu and the footer, search, metadata, old addresses |
 | [docs/design.md](docs/design.md) | the design tokens, the palette and type, motion, the CSS and JS files |
@@ -116,7 +117,7 @@ Give it a `title`, a `description` (at most 155 characters) and, if it belongs i
 | Templates | `layouts/` |
 
 News posts, events, releases, gallery figures, journal covers and quotes can also be edited in a browser with
-Pages CMS (`.pages.yml`; see [Editing with Pages CMS](docs/editing.md#editing-with-pages-cms)).
+Pages CMS (`.pages.yml`): people without Git edit news, events, the manual, papers and most pages there, by [docs/editors.md](docs/editors.md).
 
 ## Checks
 

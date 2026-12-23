@@ -6,7 +6,7 @@
 # Every paper is shown with the same citation box (partial cite-box.html): the reference, its BibTeX
 # (the id is the key) and a Copy button.
 #
-# Fields: short (link text), group (one of the groups below), type (article, the default;
+# Fields: id (the paper's short name, e.g. horn2017: pages cite it by this, so never change it), short (link text), group (one of the groups below), type (article, the default;
 # inproceedings, book, or misc for datasets, software and pages: the BibTeX entry type), authors
 # ("Last, F. M., Last, F., & Last, F."; for Publications up to six, then "et al."), year, title,
 # journal (for inproceedings the proceedings), edition, publisher, address, volume, issue, pages,
@@ -34,7 +34,7 @@ groups:
     listed: false
 
 papers:
-  neudorfer2023:
+  - id: neudorfer2023
     short: "Neudorfer 2023"
     group: toolbox
     authors: "Neudorfer, C., Butenko, K., Oxenford, S., Rajamani, N., Achtzehn, J., Goede, L., et al."
@@ -45,7 +45,7 @@ papers:
     pages: "119862"
     doi: "10.1016/j.neuroimage.2023.119862"
 
-  horn2019:
+  - id: horn2019
     short: "Horn 2019"
     group: toolbox
     authors: "Horn, A., Li, N., Dembek, T. A., Kappel, A., Boulay, C., Ewert, S., et al."
@@ -56,7 +56,7 @@ papers:
     pages: "293–316"
     doi: "10.1016/j.neuroimage.2018.08.068"
 
-  horn2015:
+  - id: horn2015
     short: "Horn & Kühn 2015"
     group: toolbox
     authors: "Horn, A., & Kühn, A. A."
@@ -67,7 +67,7 @@ papers:
     pages: "127–135"
     doi: "10.1016/j.neuroimage.2014.12.002"
 
-  oxenford2024:
+  - id: oxenford2024
     short: "Oxenford 2024"
     group: methods
     authors: "Oxenford, S., Ríos, A. S., Hollunder, B., Neudorfer, C., Boutet, A., Elias, G. J. B., et al."
@@ -78,7 +78,7 @@ papers:
     pages: "103041"
     doi: "10.1016/j.media.2023.103041"
 
-  pijar2025:
+  - id: pijar2025
     short: "Pijar 2025"
     group: methods
     authors: "Pijar, J., Goede, L. L., Butenko, K., Hart, L. A., Madan, S., Dembek, T. A., et al."
@@ -90,7 +90,7 @@ papers:
     pages: "1113–1115"
     doi: "10.1016/j.brs.2025.05.004"
 
-  lofredi2022:
+  - id: lofredi2022
     short: "Lofredi 2022"
     group: methods
     authors: "Lofredi, R., Auernig, C. G., Ewert, S., Irmen, F., Steiner, L. A., Scheller, U., et al."
@@ -101,7 +101,7 @@ papers:
     pages: "119552"
     doi: "10.1016/j.neuroimage.2022.119552"
 
-  treu2020:
+  - id: treu2020
     short: "Treu 2020"
     group: methods
     authors: "Treu, S., Strange, B., Oxenford, S., Neumann, W.-J., Kühn, A., Li, N., et al."
@@ -112,7 +112,7 @@ papers:
     pages: "117018"
     doi: "10.1016/j.neuroimage.2020.117018"
 
-  ewert2019:
+  - id: ewert2019
     short: "Ewert 2019"
     group: methods
     authors: "Ewert, S., Horn, A., Finkel, F., Li, N., Kühn, A. A., & Herrington, T. M."
@@ -123,7 +123,7 @@ papers:
     pages: "586–598"
     doi: "10.1016/j.neuroimage.2018.09.061"
 
-  dembek2019:
+  - id: dembek2019
     short: "Dembek 2019"
     group: methods
     authors: "Dembek, T. A., Hoevels, M., Hellerbach, A., Horn, A., Petry-Schmelzer, J. N., Borggrefe, J., et al."
@@ -134,7 +134,7 @@ papers:
     pages: "117–121"
     doi: "10.1016/j.parkreldis.2019.08.017"
 
-  husch2018:
+  - id: husch2018
     short: "Husch 2018"
     group: methods
     authors: "Husch, A., Petersen, M. V., Gemmar, P., Goncalves, J., & Hertel, F."
@@ -145,7 +145,7 @@ papers:
     pages: "80–89"
     doi: "10.1016/j.nicl.2017.10.004"
 
-  ewert2018:
+  - id: ewert2018
     short: "Ewert 2018"
     group: methods
     authors: "Ewert, S., Plettig, P., Li, N., Chakravarty, M. M., Collins, D. L., Herrington, T. M., et al."
@@ -156,7 +156,7 @@ papers:
     pages: "271–282"
     doi: "10.1016/j.neuroimage.2017.05.015"
 
-  horn2017acpc:
+  - id: horn2017acpc
     short: "Horn 2017"
     group: methods
     authors: "Horn, A., Kühn, A. A., Merkl, A., Shih, L., Alterman, R., & Fox, M."
@@ -167,7 +167,7 @@ papers:
     pages: "395–404"
     doi: "10.1016/j.neuroimage.2017.02.004"
 
-  horn2017ana:
+  - id: horn2017ana
     short: "Horn 2017"
     group: mapping
     authors: "Horn, A., Reich, M., Vorwerk, J., Li, N., Wenzel, G., Fang, Q., et al."
@@ -179,7 +179,7 @@ papers:
     pages: "67–78"
     doi: "10.1002/ana.24974"
 
-  horn2017hbm:
+  - id: horn2017hbm
     short: "Horn 2017"
     group: mapping
     authors: "Horn, A., Neumann, W.-J., Degen, K., Schneider, G.-H., & Kühn, A. A."
@@ -191,7 +191,7 @@ papers:
     pages: "3377–3390"
     doi: "10.1002/hbm.23594"
 
-  zimmermann2026:
+  - id: zimmermann2026
     short: "Zimmermann 2026"
     group: tools
     authors: "Zimmermann, J., Payonk, J. P., Che, L. V., Schöberl, J., Dembek, T. A., Horn, A., et al."
@@ -201,7 +201,7 @@ papers:
     note: "preprint"
     doi: "10.64898/2026.10.10.26365197"
 
-  madan2025:
+  - id: madan2025
     short: "Madan 2025"
     group: tools
     authors: "Madan, S., Hart, L. A., Li, N., Dembek, T. A., Butenko, K., Meyer, G. M., et al."
@@ -211,7 +211,7 @@ papers:
     volume: "5"
     doi: "10.52294/001c.129658"
 
-  oxenford2022:
+  - id: oxenford2022
     short: "Oxenford 2022"
     group: tools
     authors: "Oxenford, S., Roediger, J., Neudorfer, C., Milosevic, L., Güttler, C., Spindler, P., et al."
@@ -222,7 +222,7 @@ papers:
     pages: "e72929"
     doi: "10.7554/eLife.72929"
 
-  butenko2020:
+  - id: butenko2020
     short: "Butenko 2020"
     group: tools
     authors: "Butenko, K., Bahls, C., Schröder, M., Köhling, R., & van Rienen, U."
@@ -234,7 +234,7 @@ papers:
     pages: "e1008023"
     doi: "10.1371/journal.pcbi.1008023"
 
-  horn2016:
+  - id: horn2016
     short: "Horn & Blankenburg 2016"
     group: tools
     authors: "Horn, A., & Blankenburg, F."
@@ -245,7 +245,7 @@ papers:
     pages: "310–322"
     doi: "10.1016/j.neuroimage.2015.08.048"
 
-  horn2015dib:
+  - id: horn2015dib
     short: "Horn 2015"
     group: tools
     authors: "Horn, A."
@@ -256,7 +256,7 @@ papers:
     pages: "292–296"
     doi: "10.1016/j.dib.2015.08.035"
 
-  horn2014:
+  - id: horn2014
     short: "Horn 2014"
     group: tools
     authors: "Horn, A., Ostwald, D., Reisert, M., & Blankenburg, F."
@@ -267,7 +267,7 @@ papers:
     pages: "142–151"
     doi: "10.1016/j.neuroimage.2013.09.069"
 
-  schonecker2015:
+  - id: schonecker2015
     short: "Schönecker 2015"
     group: origins
     authors: "Schönecker, T., Gruber, D., Kivi, A., Müller, B., Lobsien, E., Schneider, G.-H., et al."
@@ -279,7 +279,7 @@ papers:
     pages: "833–839"
     doi: "10.1136/jnnp-2014-308159"
 
-  schonecker2009:
+  - id: schonecker2009
     short: "Schönecker 2009"
     group: origins
     authors: "Schönecker, T., Kupsch, A., Kühn, A. A., Schneider, G.-H., & Hoffmann, K.-T."
@@ -294,7 +294,7 @@ papers:
   # References cited on the atlas, connectome and dependency pages (group "cited": not listed on
   # Publications). Facts as the pages printed them; a field the page did not give is left out.
 
-  ashburner2007:
+  - id: ashburner2007
     short: "Ashburner 2007"
     group: "cited"
     authors: "Ashburner, J."
@@ -305,14 +305,14 @@ papers:
     pages: "95–113"
     doi: "10.1016/j.neuroimage.2007.07.007"
 
-  ashburner2012:
+  - id: ashburner2012
     short: "Ashburner 2012"
     group: "cited"
     authors: "Ashburner, J."
     year: 2012
     title: "SPM: a history"
 
-  avants2008:
+  - id: avants2008
     short: "Avants 2008"
     group: "cited"
     authors: "Avants, B. B., Epstein, C. L., Grossman, M., & Gee, J. C."
@@ -324,7 +324,7 @@ papers:
     pages: "26–41"
     doi: "10.1016/j.media.2007.06.004"
 
-  avants2011:
+  - id: avants2011
     short: "Avants 2011"
     group: "cited"
     authors: "Avants, B. B., Tustison, N. J., Song, G., Cook, P. A., Klein, A., & Gee, J. C."
@@ -336,7 +336,7 @@ papers:
     pages: "2033–2044"
     doi: "10.1016/j.neuroimage.2010.09.025"
 
-  zhang2007:
+  - id: zhang2007
     short: "Zhang 2007"
     group: "cited"
     authors: "Zhang, H., Avants, B. B., Yushkevich, P. A., Woo, J. H., Wang, S., McCluskey, L. F., et al."
@@ -348,7 +348,7 @@ papers:
     pages: "1585–1597"
     doi: "10.1109/TMI.2007.906784"
 
-  oostenveld2010:
+  - id: oostenveld2010
     short: "Oostenveld 2010"
     group: "cited"
     authors: "Oostenveld, R., Fries, P., Maris, E., & Schoffelen, J.-M."
@@ -360,14 +360,14 @@ papers:
     pages: "1–9"
     doi: "10.1155/2011/156869"
 
-  wolters2005:
+  - id: wolters2005
     short: "Wolters 2005"
     group: "cited"
     authors: "Wolters, C. H., Anwander, A., & Tricoche, X."
     year: 2005
     title: "Influence of local and remote white matter conductivity anisotropy for a thalamic source on EEG/MEG field and return current computation"
 
-  kellner2016:
+  - id: kellner2016
     short: "Kellner 2016"
     group: "cited"
     authors: "Kellner, E., Dhital, B., Kiselev, V. G., & Reisert, M."
@@ -379,7 +379,7 @@ papers:
     pages: "1574–1581"
     doi: "10.1002/mrm.26054"
 
-  reisert2011:
+  - id: reisert2011
     short: "Reisert 2011"
     group: "cited"
     authors: "Reisert, M., Mader, I., Anastasopoulos, C., Weigel, M., Schnell, S., & Kiselev, V."
@@ -390,7 +390,7 @@ papers:
     pages: "955–962"
     doi: "10.1016/j.neuroimage.2010.09.016"
 
-  reisert2014:
+  - id: reisert2014
     short: "Reisert 2014"
     group: "cited"
     type: "inproceedings"
@@ -404,7 +404,7 @@ papers:
     pages: "201–208"
     doi: "10.1007/978-3-319-10443-0_26"
 
-  yeh2010:
+  - id: yeh2010
     short: "Yeh 2010"
     group: "cited"
     authors: "Yeh, F.-C., Wedeen, V. J., & Tseng, W.-Y. I."
@@ -416,7 +416,7 @@ papers:
     pages: "1626–1635"
     doi: "10.1109/TMI.2010.2045126"
 
-  song2011:
+  - id: song2011
     short: "Song 2011"
     group: "cited"
     authors: "Song, X.-W., Dong, Z.-Y., Long, X.-Y., Li, S.-F., Zuo, X.-N., Zhu, C.-Z., et al."
@@ -428,7 +428,7 @@ papers:
     pages: "e25031"
     doi: "10.1371/journal.pone.0025031"
 
-  zalesky2010:
+  - id: zalesky2010
     short: "Zalesky 2010"
     group: "cited"
     authors: "Zalesky, A., Fornito, A., & Bullmore, E. T."
@@ -439,7 +439,7 @@ papers:
     pages: "1197–1207"
     doi: "10.1016/j.neuroimage.2010.06.041"
 
-  vanalbada2007:
+  - id: vanalbada2007
     short: "van Albada & Robinson 2007"
     group: "cited"
     authors: "van Albada, S. J., & Robinson, P. A."
@@ -451,7 +451,7 @@ papers:
     pages: "205–211"
     doi: "10.1016/j.jneumeth.2006.11.004"
 
-  xiao2013:
+  - id: xiao2013
     short: "Xiao 2013"
     group: "cited"
     type: "misc"
@@ -461,7 +461,7 @@ papers:
     url: "https://web.archive.org/web/20160421072147/http://robots.princeton.edu/code.html"
     site: "robots.princeton.edu (archived)"
 
-  chakravarty2006:
+  - id: chakravarty2006
     short: "Chakravarty 2006"
     group: "cited"
     authors: "Chakravarty, M. M., Bertrand, G., Hodge, C. P., Sadikot, A. F., & Collins, D. L."
@@ -473,7 +473,7 @@ papers:
     pages: "359–376"
     doi: "10.1016/j.neuroimage.2005.09.041"
 
-  friedrich2026:
+  - id: friedrich2026
     short: "Friedrich 2026"
     group: "cited"
     authors: "Friedrich, H., Sahin, I. A., Alho, E. J. L., Rajamani, N., Milanese Holanda, V., Oxenford, S., et al."
@@ -482,7 +482,7 @@ papers:
     journal: "Neuron"
     doi: "10.1016/j.neuron.2026.11.003"
 
-  ding2020:
+  - id: ding2020
     short: "Ding 2020"
     group: "cited"
     type: "misc"
@@ -491,7 +491,7 @@ papers:
     title: "Allen Human Reference Atlas – 3D, 2020"
     note: "RRID:SCR_017764, version 1.0.0"
 
-  ding2016:
+  - id: ding2016
     short: "Ding 2016"
     group: "cited"
     authors: "Ding, S.-L., Royall, J. J., …, Lein, E. S."
@@ -504,7 +504,7 @@ papers:
     url: "https://community.brain-map.org/t/allen-human-reference-atlas-3d-2020-new/405"
     site: "Allen Institute"
 
-  alkemade2020:
+  - id: alkemade2020
     short: "Alkemade 2020"
     group: "cited"
     authors: "Alkemade, A., Mulder, M. J., Groot, J. M., Isaacs, B. R., van Berendonk, N., Lute, N., Isherwood, S. J., Bazin, P. L., & Forstmann, B. U."
@@ -515,7 +515,7 @@ papers:
     pages: "117200"
     doi: "10.1016/j.neuroimage.2020.117200"
 
-  pauli2018:
+  - id: pauli2018
     short: "Pauli 2018"
     group: "cited"
     authors: "Pauli, W. M., Nili, A. N., & Tyszka, J. M."
@@ -526,7 +526,7 @@ papers:
     pages: "180063"
     doi: "10.1038/sdata.2018.63"
 
-  xiao2017:
+  - id: xiao2017
     short: "Xiao 2017"
     group: "cited"
     authors: "Xiao, Y., Fonov, V., Chakravarty, M. M., Bériault, S., Al-Subaie, F., Sadikot, A., et al."
@@ -537,7 +537,7 @@ papers:
     pages: "370–379"
     doi: "10.1016/j.dib.2017.04.013"
 
-  xiao2012:
+  - id: xiao2012
     short: "Xiao 2012"
     group: "cited"
     authors: "Xiao, Y., Bériault, S., Pike, G. B., & Collins, D. L."
@@ -549,7 +549,7 @@ papers:
     pages: "627–640"
     doi: "10.1016/j.mri.2012.02.006"
 
-  xiao2014:
+  - id: xiao2014
     short: "Xiao 2014"
     group: "cited"
     authors: "Xiao, Y., Fonov, V., Bériault, S., Subaie, F. A., Chakravarty, M. M., Sadikot, A. F., et al."
@@ -561,7 +561,7 @@ papers:
     pages: "329–341"
     doi: "10.1007/s11548-014-1068-y"
 
-  pipitone2014:
+  - id: pipitone2014
     short: "Pipitone 2014"
     group: "cited"
     authors: "Pipitone, J., Park, M. T. M., Winterburn, J., Lett, T. A., Lerch, J. P., Pruessner, J. C., Lepage, M., Voineskos, A. N., & Chakravarty, M. M."
@@ -572,7 +572,7 @@ papers:
     pages: "494–512"
     doi: "10.1016/j.neuroimage.2014.04.054"
 
-  chakravarty2012:
+  - id: chakravarty2012
     short: "Chakravarty 2012"
     group: "cited"
     authors: "Chakravarty, M. M., Steadman, P., van Eede, M. C., Calcott, R. D., Gu, V., Shaw, P., et al."
@@ -584,7 +584,7 @@ papers:
     pages: "2635–2654"
     doi: "10.1002/hbm.22092"
 
-  entis2012:
+  - id: entis2012
     short: "Entis 2012"
     group: "cited"
     authors: "Entis, J. J., Doerga, P., Barrett, L. F., & Dickerson, B. C."
@@ -598,7 +598,7 @@ papers:
     links:
       - {label: "CoBrALab amygdala atlas on GitHub", url: "https://github.com/CobraLab/atlases/tree/master/amygdala"}
 
-  tullo2018:
+  - id: tullo2018
     short: "Tullo 2018"
     group: "cited"
     authors: "Tullo, S., Devenyi, G. A., Patel, R., Park, M. T. M., Collins, D. L., & Chakravarty, M. M."
@@ -611,7 +611,7 @@ papers:
     links:
       - {label: "CoBrALab 5-atlas subcortical on GitHub", url: "https://github.com/CobraLab/atlases/tree/master/5-atlas-subcortical"}
 
-  winterburn2013:
+  - id: winterburn2013
     short: "Winterburn 2013"
     group: "cited"
     authors: "Winterburn, J. L., Pruessner, J. C., Chavez, S., Schira, M. M., Lobaugh, N. J., Voineskos, A. N., & Chakravarty, M. M."
@@ -624,7 +624,7 @@ papers:
     links:
       - {label: "CoBrALab hippocampus subfields on GitHub", url: "https://github.com/CobraLab/atlases/tree/master/hippocampus-subfields"}
 
-  amaral2018:
+  - id: amaral2018
     short: "Amaral 2018"
     group: "cited"
     authors: "Amaral, R. S. C., Park, M. T. M., Devenyi, G. A., Lynn, V., Pipitone, J., Winterburn, J., Chavez, S., Schira, M., Lobaugh, N. J., Voineskos, A. N., Pruessner, J. C., & Chakravarty, M. M."
@@ -637,7 +637,7 @@ papers:
     links:
       - {label: "CoBrALab hippocampus subfields on GitHub", url: "https://github.com/CobraLab/atlases/tree/master/hippocampus-subfields"}
 
-  lorio2016:
+  - id: lorio2016
     short: "Lorio 2016"
     group: "cited"
     authors: "Lorio, S., Fresard, S., Adaszewski, S., Kherif, F., Chowdhury, R., Frackowiak, R. S., et al."
@@ -648,7 +648,7 @@ papers:
     pages: "157–166"
     doi: "10.1016/j.neuroimage.2016.01.062"
 
-  wang2016:
+  - id: wang2016
     short: "Wang 2016"
     group: "cited"
     type: "inproceedings"
@@ -660,7 +660,7 @@ papers:
     pages: "97840H–97840H–10"
     doi: "10.1117/12.2217126"
 
-  he2020:
+  - id: he2020
     short: "He 2020"
     group: "cited"
     authors: "He, X., Chaitanya, G., Asma, B., Caciagli, L., Bassett, D. S., Tracy, J. I., & Sperling, M. R."
@@ -672,7 +672,7 @@ papers:
     pages: "175–190"
     doi: "10.1093/brain/awz361"
 
-  jakab2012:
+  - id: jakab2012
     short: "Jakab 2012"
     group: "cited"
     authors: "Jakab, A., Blanc, R., Berenyi, E. L., & Szekely, G."
@@ -687,7 +687,7 @@ papers:
     links:
       - {label: "PubMed", url: "http://www.ncbi.nlm.nih.gov/pubmed/22700756"}
 
-  krauth2010:
+  - id: krauth2010
     short: "Krauth 2010"
     group: "cited"
     authors: "Krauth, A., Blanc, R., Poveda, A., Jeanmonod, D., Morel, A., & Székely, G."
@@ -702,7 +702,7 @@ papers:
     links:
       - {label: "PubMed", url: "http://www.ncbi.nlm.nih.gov/pubmed/19853042"}
 
-  morel2013:
+  - id: morel2013
     short: "Morel 2013"
     group: "cited"
     type: "book"
@@ -711,7 +711,7 @@ papers:
     title: "Stereotactic Atlas of the Human Thalamus and Basal Ganglia"
     publisher: "CRC Press"
 
-  keuken2014:
+  - id: keuken2014
     short: "Keuken 2014"
     group: "cited"
     authors: "Keuken, M. C., Bazin, P. L., Crown, L., Hootsmans, J., Laufer, A., Müller-Axt, C., et al."
@@ -722,7 +722,7 @@ papers:
     pages: "40–46"
     doi: "10.1016/j.neuroimage.2014.03.032"
 
-  amunts2013:
+  - id: amunts2013
     short: "Amunts 2013"
     group: "cited"
     authors: "Amunts, K., Lepage, C., Borgeat, L., Mohlberg, H., Dickscheid, T., Rousseau, M.-É., et al."
@@ -734,7 +734,7 @@ papers:
     pages: "1472–1475"
     doi: "10.1126/science.1235381"
 
-  xiao2019:
+  - id: xiao2019
     short: "Xiao 2019"
     group: "cited"
     authors: "Xiao, Y., Lau, J. C., Anderson, T., DeKraker, J., Collins, D. L., Peters, T., & Khan, A. R."
@@ -745,7 +745,7 @@ papers:
     pages: "561118"
     doi: "10.1101/561118"
 
-  ahsan2007:
+  - id: ahsan2007
     short: "Ahsan 2007"
     group: "cited"
     authors: "Ahsan, R. L., Allom, R., Gousias, I. S., Habib, H., Turkheimer, F. E., Free, S., et al."
@@ -757,7 +757,7 @@ papers:
     pages: "261–270"
     doi: "10.1016/j.neuroimage.2007.06.004"
 
-  prodoehl2008:
+  - id: prodoehl2008
     short: "Prodoehl 2008"
     group: "cited"
     authors: "Prodoehl, J., Yu, H., Little, D. M., Abraham, I., & Vaillancourt, D. E."
@@ -772,7 +772,7 @@ papers:
     links:
       - {label: "PubMed", url: "http://www.ncbi.nlm.nih.gov/pubmed/17988895"}
 
-  makris2006:
+  - id: makris2006
     short: "Makris 2006"
     group: "cited"
     authors: "Makris, N., Goldstein, J. M., Kennedy, D., Hodge, S. M., Caviness, V. S., Faraone, S. V., Tsuang, M. T., & Seidman, L. J."
@@ -785,7 +785,7 @@ papers:
     url: "http://www.ncbi.nlm.nih.gov/pubmed/16448806"
     site: "PubMed"
 
-  frazier2005:
+  - id: frazier2005
     short: "Frazier 2005"
     group: "cited"
     authors: "Frazier, J. A., Chiu, S., Breeze, J. L., Makris, N., Lange, N., Kennedy, D. N., Herbert, M. R., Bent, E. K., Koneru, V. K., Dieterich, M. E., Hodge, S. M., Rauch, S. L., Grant, P. E., Cohen, B. M., Seidman, L. J., Caviness, V. S., & Biederman, J."
@@ -798,7 +798,7 @@ papers:
     url: "http://www.ncbi.nlm.nih.gov/pubmed/15994707"
     site: "PubMed"
 
-  desikan2006:
+  - id: desikan2006
     short: "Desikan 2006"
     group: "cited"
     authors: "Desikan, R. S., Ségonne, F., Fischl, B., Quinn, B. T., Dickerson, B. C., Blacker, D., Buckner, R. L., Dale, A. M., Maguire, R. P., Hyman, B. T., Albert, M. S., & Killiany, R. J."
@@ -810,7 +810,7 @@ papers:
     pages: "968–980"
     doi: "10.1016/j.neuroimage.2006.01.021"
 
-  goldstein2007:
+  - id: goldstein2007
     short: "Goldstein 2007"
     group: "cited"
     authors: "Goldstein, J. M., Seidman, L. J., Makris, N., Ahern, T., O’Brien, L. M., Caviness Jr., V. S., Kennedy, D. N., Faraone, S. V., & Tsuang, M. T."
@@ -823,7 +823,7 @@ papers:
     url: "http://www.ncbi.nlm.nih.gov/pubmed/17046727"
     site: "PubMed"
 
-  iacono2014:
+  - id: iacono2014
     short: "Iacono 2014"
     group: "cited"
     type: "inproceedings"
@@ -834,7 +834,7 @@ papers:
     pages: "6258–6261"
     doi: "10.1109/EMBC.2014.6945059"
 
-  iacono2015:
+  - id: iacono2015
     short: "Iacono 2015"
     group: "cited"
     authors: "Iacono, M. I., Neufeld, E., Akinnagbe, E., Bower, K., Wolf, J., Oikonomidis, I. V., et al."
@@ -846,7 +846,7 @@ papers:
     pages: "e0124126"
     doi: "10.1371/journal.pone.0124126"
 
-  qiu2010:
+  - id: qiu2010
     short: "Qiu 2010"
     group: "cited"
     authors: "Qiu, A., Brown, T., Fischl, B., Ma, J., & Miller, M. I."
@@ -858,7 +858,7 @@ papers:
     pages: "1539–1547"
     doi: "10.1109/TIP.2010.2042099"
 
-  yelnik2007:
+  - id: yelnik2007
     short: "Yelnik 2007"
     group: "cited"
     authors: "Yelnik, J., Bardinet, E., Dormont, D., Malandain, G., Ourselin, S., Tandé, D., Karachi, C., Ayache, N., Cornu, P., & Agid, Y."
@@ -871,7 +871,7 @@ papers:
     url: "http://www.ncbi.nlm.nih.gov/pubmed/17110133"
     site: "PubMed"
 
-  yu2021:
+  - id: yu2021
     short: "Yu 2021"
     group: "cited"
     authors: "Yu, B., Li, L., Guan, X., Xu, X., Liu, X., Yang, Q., Wei, H., Zuo, C., & Zhang, Y."
@@ -883,7 +883,7 @@ papers:
     pages: "4399–4421"
     doi: "10.1002/hbm.25556"
 
-  ilinsky2018:
+  - id: ilinsky2018
     short: "Ilinsky 2018"
     group: "cited"
     authors: "Ilinsky, I., Horn, A., Paul-Gilloteaux, P., Gressens, P., Verney, C., & Kultas-Ilinsky, K."
@@ -894,7 +894,7 @@ papers:
     issue: "3"
     doi: "10.1523/ENEURO.0060-18.2018"
 
-  akram2018:
+  - id: akram2018
     short: "Akram 2018"
     group: "cited"
     authors: "Akram, H., Dayal, V., Mahlknecht, P., Georgiev, D., Hyam, J., Foltynie, T., et al."
@@ -905,7 +905,7 @@ papers:
     pages: "130–142"
     doi: "10.1016/j.nicl.2018.01.008"
 
-  saranathan2021:
+  - id: saranathan2021
     short: "Saranathan 2021"
     group: "cited"
     authors: "Saranathan, M., Iglehart, C., Monti, M., Tourdias, T., & Rutt, B."
@@ -916,7 +916,7 @@ papers:
     pages: "275"
     doi: "10.1038/s41597-021-01062-y"
 
-  su2019:
+  - id: su2019
     short: "Su 2019"
     group: "cited"
     authors: "Su, J. H., Thomas, F. T., Kasoff, W. S., Tourdias, T., Choi, E. Y., Rutt, B. K., & Saranathan, M."
@@ -927,7 +927,7 @@ papers:
     pages: "272–282"
     doi: "10.1016/j.neuroimage.2019.03.021"
 
-  vidal2024:
+  - id: vidal2024
     short: "Vidal 2024"
     group: "cited"
     authors: "Vidal, J. P., Danet, L., Péran, P., Pariente, J., Bach Cuadra, M., Zahr, N. M., Barbeau, E. J., & Saranathan, M."
@@ -936,7 +936,7 @@ papers:
     journal: "Brain Structure and Function"
     doi: "10.1007/s00429-024-02777-5"
 
-  zhang2008:
+  - id: zhang2008
     short: "Zhang 2008"
     group: "cited"
     authors: "Zhang, D., Snyder, A. Z., Fox, M. D., Sansbury, M. W., Shimony, J. S., & Raichle, M. E."
@@ -948,7 +948,7 @@ papers:
     pages: "1740–1748"
     doi: "10.1152/jn.90463.2008"
 
-  behrens2003:
+  - id: behrens2003
     short: "Behrens 2003"
     group: "cited"
     authors: "Behrens, T. E. J., Johansen-Berg, H., Woolrich, M. W., Smith, S. M., Wheeler-Kingshott, C. A. M., Boulby, P. A., et al."
@@ -959,7 +959,7 @@ papers:
     pages: "750–757"
     doi: "10.1038/nn1075"
 
-  kumar2017:
+  - id: kumar2017
     short: "Kumar 2017"
     group: "cited"
     authors: "Kumar, V. J., van Oort, E., Scheffler, K., Beckmann, C. F., & Grodd, W."
@@ -971,7 +971,7 @@ papers:
     url: "https://www.sciencedirect.com/science/article/pii/S1053811916307947"
     site: "ScienceDirect"
 
-  vanoort2018:
+  - id: vanoort2018
     short: "van Oort 2018"
     group: "cited"
     authors: "van Oort, E. S. B., Mennes, M., Navarro Schröder, T., Kumar, V. J., Zaragoza Jimenez, N. I., Grodd, W., Doeller, C. F., & Beckmann, C. F."
@@ -983,7 +983,7 @@ papers:
     url: "https://www.sciencedirect.com/science/article/pii/S1053811917305955"
     site: "ScienceDirect"
 
-  accolla2017:
+  - id: accolla2017
     short: "Accolla 2017"
     group: cited
     authors: "Accolla, E. A., Horn, A., Herrojo Ruiz, M., Neumann, W.-J., & Kühn, A. A."
@@ -995,7 +995,7 @@ papers:
     pages: "e57"
     doi: "10.1093/brain/awx165"
 
-  accolla2014:
+  - id: accolla2014
     short: "Accolla 2014"
     group: "cited"
     authors: "Accolla, E. A., Dukart, J., Helms, G., Weiskopf, N., Kherif, F., Lutti, A., et al."
@@ -1004,7 +1004,7 @@ papers:
     journal: "Human Brain Mapping"
     doi: "10.1002/hbm.22533"
 
-  zhang2017:
+  - id: zhang2017
     short: "Zhang 2017"
     group: "cited"
     authors: "Zhang, Y., Larcher, K. M.-H., Misic, B., & Dagher, A."
@@ -1014,7 +1014,7 @@ papers:
     volume: "6"
     doi: "10.7554/eLife.26653"
 
-  keuken2013:
+  - id: keuken2013
     short: "Keuken 2013"
     group: "cited"
     authors: "Keuken, M. C., Bazin, P.-L., Schäfer, A., Neumann, J., Turner, R., & Forstmann, B. U."
@@ -1027,7 +1027,7 @@ papers:
     url: "http://www.ncbi.nlm.nih.gov/pubmed/23486960"
     site: "PubMed"
 
-  alho2017:
+  - id: alho2017
     short: "Alho 2017"
     group: "cited"
     authors: "Alho, A. T. D. L., Hamani, C., Alho, E. J. L., da Silva, R. E., Santos, G. A. B., Neves, R. C., et al."
@@ -1039,7 +1039,7 @@ papers:
     pages: "26"
     doi: "10.1007/s00429-016-1356-0"
 
-  dasilva2016:
+  - id: dasilva2016
     short: "da Silva 2016"
     group: "cited"
     authors: "da Silva, N. M., Ahmadi, S.-A., Tafula, S. N., Cunha, J. P. S., Bötzel, K., Vollmar, C., & Rozanski, V. E."
@@ -1049,7 +1049,7 @@ papers:
     pages: "1–9"
     doi: "10.1016/j.neuroimage.2016.06.018"
 
-  edlow2012:
+  - id: edlow2012
     short: "Edlow 2012"
     group: "cited"
     authors: "Edlow, B. L., Takahashi, E., Wu, O., Benner, T., Dai, G., Bu, L., et al."
@@ -1061,7 +1061,7 @@ papers:
     pages: "531–546"
     doi: "10.1097/NEN.0b013e3182588293"
 
-  snijders2016:
+  - id: snijders2016
     short: "Snijders 2016"
     group: "cited"
     authors: "Snijders, A. H., Takakusaki, K., Debu, B., Lozano, A. M., Krishna, V., Fasano, A., et al."
@@ -1073,7 +1073,7 @@ papers:
     pages: "644–659"
     doi: "10.1002/ana.24778"
 
-  cartmell2019:
+  - id: cartmell2019
     short: "Cartmell 2019"
     group: "cited"
     authors: "Cartmell, S. C., Tian, Q., Thio, B. J., Leuze, C., Ye, L., Williams, N. R., Yang, G., Ben-Dor, G., Deisseroth, K., Grill, W. M., & McNab, J. A."
@@ -1085,7 +1085,7 @@ papers:
     url: "https://www.sciencedirect.com/science/article/pii/S1053811919304021"
     site: "ScienceDirect"
 
-  lau2020:
+  - id: lau2020
     short: "Lau 2020"
     group: "cited"
     authors: "Lau, J. C., Xiao, Y., Haast, R. A. M., Gilmore, G., Uludag, K., MacDougall, K. W., Menon, R. S., Parrent, A. G., Peters, T. M., & Khan, A. R."
@@ -1096,7 +1096,7 @@ papers:
     url: "https://www.biorxiv.org/content/10.1101/2020.03.25.008318v2.full"
     site: "bioRxiv"
 
-  levinson2023:
+  - id: levinson2023
     short: "Levinson 2023"
     group: "cited"
     authors: "Levinson, S., Miller, M., Iftekhar, A., Justo, M., Arriola, D., Wei, W., Hazany, S., Avecillas-Chasin, J. M., Kuhn, T. P., Horn, A., & Bari, A. A."
@@ -1106,7 +1106,7 @@ papers:
     volume: "1"
     doi: "10.3389/fnimg.2022.1009399"
 
-  fuster2008:
+  - id: fuster2008
     short: "Fuster 2008"
     group: "cited"
     type: "book"
@@ -1118,7 +1118,7 @@ papers:
     url: "https://www.sciencedirect.com/book/9780123736444/the-prefrontal-cortex"
     site: "ScienceDirect"
 
-  avecillas2019:
+  - id: avecillas2019
     short: "Avecillas-Chasin 2019"
     group: "cited"
     authors: "Avecillas-Chasin, J. M., Hurwitz, T. A., Bogod, N. M., & Honey, C. R."
@@ -1131,7 +1131,7 @@ papers:
     url: "https://www.karger.com/Article/FullText/505077"
     site: "Karger"
 
-  avecillas2021:
+  - id: avecillas2021
     short: "Avecillas-Chasin 2021"
     group: "cited"
     authors: "Avecillas-Chasin, J. M., Hurwitz, T. A., Bogod, N. M., & Honey, C. R."
@@ -1143,7 +1143,7 @@ papers:
     pages: "406–412"
     doi: "10.1093/ons/opaa420"
 
-  lehman2011:
+  - id: lehman2011
     short: "Lehman 2011"
     group: "cited"
     authors: "Lehman, J. F., Greenberg, B. D., McIntyre, C. C., Rasmussen, S. A., & Haber, S. N."
@@ -1156,7 +1156,7 @@ papers:
     url: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3445013/"
     site: "PubMed Central"
 
-  jbabdi2013:
+  - id: jbabdi2013
     short: "Jbabdi 2013"
     group: "cited"
     authors: "Jbabdi, S., Lehman, J. F., Haber, S. N., & Behrens, T. E."
@@ -1169,7 +1169,7 @@ papers:
     url: "https://pubmed.ncbi.nlm.nih.gov/23407972/"
     site: "PubMed"
 
-  schmahmann2006:
+  - id: schmahmann2006
     short: "Schmahmann & Pandya 2006"
     group: "cited"
     type: "book"
@@ -1181,7 +1181,7 @@ papers:
     url: "https://oxford.universitypressscholarship.com/view/10.1093/acprof:oso/9780195104233.001.0001/acprof-9780195104233"
     site: "Oxford Scholarship"
 
-  avecillasreview:
+  - id: avecillasreview
     short: "Avecillas-Chasin under review"
     group: "cited"
     authors: "Avecillas-Chasin, J. M., Honey, C. R., Heran, M., & Krüger, M. T."
@@ -1189,7 +1189,7 @@ papers:
     journal: "NeuroImage: Clinical"
     note: "under review"
 
-  zhang2018:
+  - id: zhang2018
     short: "Zhang & Arfanakis 2018"
     group: "cited"
     authors: "Zhang, S., & Arfanakis, K."
@@ -1201,7 +1201,7 @@ papers:
     url: "https://www.sciencedirect.com/science/article/abs/pii/S1053811918300466"
     site: "ScienceDirect"
 
-  meola2016:
+  - id: meola2016
     short: "Meola 2016"
     group: "cited"
     authors: "Meola, A., Yeh, F.-C., Fellows-Mayle, W., Weed, J., & Fernandez-Miranda, J. C."
@@ -1211,7 +1211,7 @@ papers:
     pages: "1–18"
     doi: "10.1227/NEU.0000000000001224"
 
-  meola2015:
+  - id: meola2015
     short: "Meola 2015"
     group: "cited"
     authors: "Meola, A., Comert, A., Yeh, F.-C., Sivakanthan, S., & Fernandez-Miranda, J. C."
@@ -1221,7 +1221,7 @@ papers:
     pages: "1–7"
     doi: "10.3171/2015.4.JNS142741"
 
-  tang2018:
+  - id: tang2018
     short: "Tang 2018"
     group: "cited"
     authors: "Tang, Y., Sun, W., Toga, A. W., Ringman, J. M., & Shi, Y."
@@ -1233,7 +1233,7 @@ papers:
     url: "https://www.sciencedirect.com/science/article/pii/S1053811917310650"
     site: "ScienceDirect"
 
-  brown2017:
+  - id: brown2017
     short: "Brown 2017"
     group: "cited"
     authors: "Brown, C. A., Johnson, N. F., Anderson-Mooney, A. J., Jicha, G. A., Shaw, L. M., Trojanowski, J. Q., Van Eldik, L. J., Schmitt, F. A., Smith, C. D., & Gold, B. T."
@@ -1245,7 +1245,7 @@ papers:
     url: "https://www.sciencedirect.com/science/article/pii/S2213158216302327"
     site: "ScienceDirect"
 
-  middlebrooks2020:
+  - id: middlebrooks2020
     short: "Middlebrooks 2020"
     group: "cited"
     authors: "Middlebrooks, E. H., Domingo, R. A., Vivas-Buitrago, T., Okromelidze, L., Tsuboi, T., Wong, J. K., Eisinger, R. S., Almeida, L., Burns, M. R., Horn, A., Uitti, R. J., Wharen, R. E., Holanda, V. M., & Grewal, S. S."
@@ -1257,7 +1257,7 @@ papers:
     pages: "1558–1568"
     doi: "10.3174/ajnr.A6693"
 
-  dembek2019ann:
+  - id: dembek2019ann
     short: "Dembek 2019"
     group: "cited"
     authors: "Dembek, T. A., Roediger, J., Horn, A., Reker, P., Oehrn, C., Dafsari, H. S., Li, N., Kühn, A. A., Fink, G. R., Visser-Vandewalle, V., Barbe, M. T., & Timmermann, L."
@@ -1267,7 +1267,7 @@ papers:
     pages: "ana.25567–35"
     doi: "10.1002/ana.25567"
 
-  elias2020:
+  - id: elias2020
     short: "Elias 2020"
     group: "cited"
     authors: "Elias, G. J. B., Boutet, A., Joel, S. E., Germann, J., Gwun, D., Neudorfer, C., et al."
@@ -1277,7 +1277,7 @@ papers:
     pages: "ana.25975–48"
     doi: "10.1002/ana.25975"
 
-  boutet2021:
+  - id: boutet2021
     short: "Boutet 2021"
     group: "cited"
     authors: "Boutet, A., Germann, J., Gwun, D., Loh, A., Elias, G. J. B., Neudorfer, C., Paff, M., Horn, A., Kuhn, A. A., Munhoz, R. P., Kalia, S. K., Hodaie, M., Kucharczyk, W., Fasano, A., & Lozano, A. M."
@@ -1289,7 +1289,7 @@ papers:
     pages: "fcab027"
     doi: "10.1093/braincomms/fcab027"
 
-  li2020:
+  - id: li2020
     short: "Li 2020"
     group: "cited"
     authors: "Li, N., Baldermann, J. C., Kibleur, A., Treu, S., Akram, H., Elias, G. J. B., Boutet, A., Lozano, A. M., Al-Fatly, B., Strange, B., Barcia, J. A., Zrinzo, L., Joyce, E., Chabardes, S., Visser-Vandewalle, V., Polosan, M., Kuhn, J., Kühn, A. A., & Horn, A."
@@ -1301,7 +1301,7 @@ papers:
     links:
       - {label: "Preprint", url: "https://www.biorxiv.org/content/10.1101/608786v4"}
 
-  li2021:
+  - id: li2021
     short: "Li 2021"
     group: "cited"
     authors: "Li, N., Hollunder, B., Baldermann, J. C., Kibleur, A., Treu, S., Akram, H., Al-Fatly, B., Strange, B., Barcia, J. A., Zrinzo, L., Joyce, E., Chabardes, S., Visser-Vandewalle, V., Polosan, M., Kuhn, J., Kühn, A. A., & Horn, A."
@@ -1313,7 +1313,7 @@ papers:
     links:
       - {label: "PDF", url: "http://www.netstim.org/published_manuscripts/Li_Hollunder_et_al_2021_Biological_Psychiatry.pdf"}
 
-  baldermann2021:
+  - id: baldermann2021
     short: "Baldermann 2021"
     group: "cited"
     authors: "Baldermann, J. C., Schüller, T., Kohl, S., Voon, V., Li, N., Hollunder, B., Figee, M., Haber, S. N., Sheth, S. A., Mosley, P. E., Huys, D., Johnson, K. A., Butson, C., Ackermans, L., van der Vlis, T. B., Leentjens, A. F. G., Barbe, M., Visser-Vandewalle, V., Kuhn, J., & Horn, A."
@@ -1325,7 +1325,7 @@ papers:
     links:
       - {label: "PDF", url: "http://www.netstim.org/published_manuscripts/Baldermann_et_al_2021_BioPsych.pdf"}
 
-  baldermann2019:
+  - id: baldermann2019
     short: "Baldermann 2019"
     group: "cited"
     authors: "Baldermann, J. C., Melzer, C., Zapf, A., Kohl, S., Timmermann, L., Tittgemeyer, M., et al."
@@ -1339,7 +1339,7 @@ papers:
     links:
       - {label: "PDF", url: "https://www.netstim.org/published_manuscripts/Baldermann_et_al_2019_BioPsych.pdf"}
 
-  horn2022:
+  - id: horn2022
     short: "Horn 2022"
     group: "cited"
     authors: "Horn, A., Reich, M. M., Ewert, S., Li, N., Al-Fatly, B., Lange, F., Roothans, J., Oxenford, S., Horn, I., Paschen, S., Runge, J., Wodarg, F., Witt, K., Nickl, R. C., Wittstock, M., Schneider, G.-H., Mahlknecht, P., Poewe, W., Eisner, W., …, Kühn, A. A."
@@ -1353,7 +1353,7 @@ papers:
     links:
       - {label: "Preprint", url: "https://www.medrxiv.org/content/10.1101/2021.07.28.21261289v1"}
 
-  neudorfer2022:
+  - id: neudorfer2022
     short: "Neudorfer under review"
     group: "cited"
     authors: "Neudorfer, C., Kroneberg, D., Al-Fatly, B., Goede, L., Kübler, D., Faust, K., van Rienen, U., Tietze, A., Picht, T., Herrington, T. M., Middlebrooks, E. H., Kühn, A., Schneider, G.-H., & Horn, A."
@@ -1364,7 +1364,7 @@ papers:
       - {label: "Preprint", url: "https://www.medrxiv.org/content/10.1101/2021.10.04.21264488v1"}
       - {label: "Open access", url: "https://onlinelibrary.wiley.com/doi/abs/10.1002/ana.26326"}
 
-  nowacki2022:
+  - id: nowacki2022
     short: "Nowacki 2022"
     group: "cited"
     authors: "Nowacki, A., Barlatey, S., Al-Fatly, B., Dembek, T., Bot, M., Green, A. L., Kübler, D., Lachenmayer, M. L., Debove, I., Segura-Amil, A., Horn, A., Visser-Vandewalle, V., Schuurman, R., Barbe, M., Aziz, T. Z., Kühn, A. A., Nguyen, T. A. K., & Pollo, C."
@@ -1375,7 +1375,7 @@ papers:
     note: "published online March 3, 2022"
     doi: "10.1002/ana.26324"
 
-  neumann2017:
+  - id: neumann2017
     short: "Neumann 2017"
     group: "cited"
     authors: "Neumann, W.-J., Horn, A., Ewert, S., Huebl, J., Brücke, C., Slentz, C., et al."
@@ -1384,7 +1384,7 @@ papers:
     journal: "Annals of Neurology"
     doi: "10.1002/ana.25095"
 
-  boutet2018:
+  - id: boutet2018
     short: "Boutet 2018"
     group: "cited"
     authors: "Boutet, A., Ranjan, M., Zhong, J., Germann, J., Xu, D., Schwartz, M. L., Lipsman, N., Hynynen, K., Devenyi, G. A., Chakravarty, M., Hlasny, E., Llinas, M., Lozano, C. S., Elias, G. J. B., Chan, J., Coblentz, A., Fasano, A., Kucharczyk, W., Hodaie, M., & Lozano, A. M."
@@ -1395,7 +1395,7 @@ papers:
     pages: "3405–3414"
     doi: "10.1093/brain/awy278"
 
-  hollunder2024:
+  - id: hollunder2024
     short: "Hollunder 2024"
     group: "cited"
     authors: "Hollunder, B., Ostrem, J. L., Sahin, I. A., Rajamani, N., Oxenford, S., Butenko, K., Neudorfer, C., Reinhardt, P., Zvarova, P., Polosan, M., Akram, H., Vissani, M., Zhang, C., Sun, B., Navratil, P., Reich, M. M., Volkmann, J., Yeh, F.-C., Baldermann, J. C., Dembek, T. A., Visser-Vandewalle, V., Alho, E. J. L., Franceschini, P. R., Nanda, P., Finke, C., Kühn, A. A., Dougherty, D. D., Richardson, R. M., Bergman, H., DeLong, M. R., Mazzoni, A., Romito, L. M., Tyagi, H., Zrinzo, L., Joyce, E. M., Chabardes, S., Starr, P. A., Li, N., & Horn, A."
@@ -1408,7 +1408,7 @@ papers:
     links:
       - {label: "Preprint", url: "https://doi.org/10.1101/2023.03.07.23286766"}
 
-  tian2020:
+  - id: tian2020
     short: "Tian 2020"
     group: "cited"
     authors: "Tian, Y., Margulies, D. S., Breakspear, M., & Zalesky, A."
@@ -1420,7 +1420,7 @@ papers:
     pages: "1421–1432"
     doi: "10.1038/s41593-020-00711-6"
 
-  choi2012:
+  - id: choi2012
     short: "Choi 2012"
     group: "cited"
     authors: "Choi, E. Y., Yeo, B. T., & Buckner, R. L."
@@ -1433,7 +1433,7 @@ papers:
     url: "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3545026/"
     site: "PubMed Central"
 
-  yeo2011:
+  - id: yeo2011
     short: "Yeo 2011"
     group: "cited"
     authors: "Yeo, B. T. T., Krienen, F. M., Sepulcre, J., Sabuncu, M. R., Lashkari, D., Hollinshead, M., Roffman, J. L., Smoller, J. W., Zollei, L., Polimeni, J. R., Fischl, B., Liu, H., & Buckner, R. L."
@@ -1445,7 +1445,7 @@ papers:
     pages: "1125–1165"
     doi: "10.1152/jn.00338.2011"
 
-  buckner2011:
+  - id: buckner2011
     short: "Buckner 2011"
     group: "cited"
     authors: "Buckner, R. L., Krienen, F. M., Castellanos, A., Diaz, J. C., & Yeo, B. T. T."
@@ -1457,7 +1457,7 @@ papers:
     pages: "2322–2345"
     doi: "10.1152/jn.00339.2011"
 
-  joliot2015:
+  - id: joliot2015
     short: "Joliot 2015"
     group: "cited"
     authors: "Joliot, M., Jobard, G., Naveau, M., Delcroix, N., Petit, L., Zago, L., et al."
@@ -1468,7 +1468,7 @@ papers:
     pages: "46–59"
     doi: "10.1016/j.jneumeth.2015.07.013"
 
-  li2021dmn:
+  - id: li2021dmn
     short: "Li 2021"
     group: "cited"
     authors: "Li, J., Curley, W. H., Guerin, B., Dougherty, D. D., Dalca, A. V., Fischl, B., Horn, A., & Edlow, B. L."
@@ -1479,7 +1479,7 @@ papers:
     pages: "118758"
     doi: "10.1016/j.neuroimage.2021.118758"
 
-  rohlfing2012:
+  - id: rohlfing2012
     short: "Rohlfing 2012"
     group: "cited"
     authors: "Rohlfing, T., Kroenke, C. D., Sullivan, E. V., Dubach, M. F., Bowden, D. M., Grant, K. A., & Pfefferbaum, A."
@@ -1490,7 +1490,7 @@ papers:
     pages: "27"
     doi: "10.3389/fninf.2012.00027"
 
-  klein2012:
+  - id: klein2012
     short: "Klein & Tourville 2012"
     group: "cited"
     authors: "Klein, A., & Tourville, J."
@@ -1499,7 +1499,7 @@ papers:
     journal: "Frontiers in Neuroscience"
     doi: "10.3389/fnins.2012.00171"
 
-  tzourio2002:
+  - id: tzourio2002
     short: "Tzourio-Mazoyer 2002"
     group: "cited"
     authors: "Tzourio-Mazoyer, N., Landeau, B., Papathanassiou, D., Crivello, F., Etard, O., Delcroix, N., et al."
@@ -1510,7 +1510,7 @@ papers:
     pages: "273–289"
     doi: "10.1006/nimg.2001.0978"
 
-  hammers2003:
+  - id: hammers2003
     short: "Hammers 2003"
     group: "cited"
     authors: "Hammers, A., Allom, R., Koepp, M. J., Free, S. L., Myers, R., Lemieux, L., et al."
@@ -1522,7 +1522,7 @@ papers:
     pages: "224–247"
     doi: "10.1002/hbm.10123"
 
-  gousias2008:
+  - id: gousias2008
     short: "Gousias 2008"
     group: "cited"
     authors: "Gousias, I. S., Rueckert, D., Heckemann, R. A., Dyet, L. E., Boardman, J. P., Edwards, A. D., & Hammers, A."
@@ -1534,7 +1534,7 @@ papers:
     pages: "672–684"
     doi: "10.1016/j.neuroimage.2007.11.034"
 
-  faillenot2017:
+  - id: faillenot2017
     short: "Faillenot 2017"
     group: "cited"
     authors: "Faillenot, I., Heckemann, R. A., Frot, M., & Hammers, A."
@@ -1545,7 +1545,7 @@ papers:
     pages: "88–98"
     doi: "10.1016/j.neuroimage.2017.01.073"
 
-  wild2017:
+  - id: wild2017
     short: "Wild 2017"
     group: "cited"
     authors: "Wild, H. M., Heckemann, R. A., Studholme, C., & Hammers, A."
@@ -1557,7 +1557,7 @@ papers:
     pages: "e0180866"
     doi: "10.1371/journal.pone.0180866"
 
-  destrieux2010:
+  - id: destrieux2010
     short: "Destrieux 2010"
     group: "cited"
     authors: "Destrieux, C., Fischl, B., Dale, A., & Halgren, E."
@@ -1569,7 +1569,7 @@ papers:
     pages: "1–15"
     doi: "10.1016/j.neuroimage.2010.06.010"
 
-  fischl2004:
+  - id: fischl2004
     short: "Fischl 2004"
     group: "cited"
     authors: "Fischl, B."
@@ -1581,7 +1581,7 @@ papers:
     pages: "11–22"
     doi: "10.1093/cercor/bhg087"
 
-  auzias2016:
+  - id: auzias2016
     short: "Auzias 2016"
     group: "cited"
     authors: "Auzias, G., Coulon, O., & Brovelli, A."
@@ -1590,7 +1590,7 @@ papers:
     journal: "Human Brain Mapping"
     doi: "10.1002/hbm.23121"
 
-  auzias2013:
+  - id: auzias2013
     short: "Auzias 2013"
     group: "cited"
     authors: "Auzias, G., Lefèvre, J., Le Troter, A., Fischer, C., Perrot, M., Régis, J., & Coulon, O."
@@ -1602,7 +1602,7 @@ papers:
     pages: "873–887"
     doi: "10.1109/TMI.2013.2241651"
 
-  zilles2010:
+  - id: zilles2010
     short: "Zilles & Amunts 2010"
     group: "cited"
     authors: "Zilles, K., & Amunts, K."
@@ -1613,7 +1613,7 @@ papers:
     pages: "139–145"
     doi: "10.1038/nrn2776"
 
-  amunts2007:
+  - id: amunts2007
     short: "Amunts 2007"
     group: "cited"
     authors: "Amunts, K., Schleicher, A., & Zilles, K."
@@ -1625,7 +1625,7 @@ papers:
     pages: "1061–1065; discussion 1066–1068"
     doi: "10.1016/j.neuroimage.2007.02.037"
 
-  eickhoff2005:
+  - id: eickhoff2005
     short: "Eickhoff 2005"
     group: "cited"
     authors: "Eickhoff, S. B., Stephan, K. E., Mohlberg, H., Grefkes, C., Fink, G. R., Amunts, K., & Zilles, K."
@@ -1636,7 +1636,7 @@ papers:
     pages: "1325–1335"
     doi: "10.1016/j.neuroimage.2004.12.034"
 
-  eickhoff2010:
+  - id: eickhoff2010
     short: "Eickhoff 2010"
     group: "cited"
     authors: "Eickhoff, S. B., Jbabdi, S., Caspers, S., Laird, A. R., Fox, P. T., Zilles, K., & Behrens, T. E. J."
@@ -1647,7 +1647,7 @@ papers:
     pages: "6409–6421"
     doi: "10.1523/JNEUROSCI.5664-09.2010"
 
-  eickhoff2006:
+  - id: eickhoff2006
     short: "Eickhoff 2006"
     group: "cited"
     authors: "Eickhoff, S. B., Heim, S., Zilles, K., & Amunts, K."
@@ -1659,7 +1659,7 @@ papers:
     pages: "570–582"
     doi: "10.1016/j.neuroimage.2006.04.204"
 
-  pijnenburg2021:
+  - id: pijnenburg2021
     short: "Pijnenburg 2021"
     group: "cited"
     authors: "Pijnenburg, R., Scholtens, L. H., Ardesch, D. J., de Lange, S. C., Wei, Y., & van den Heuvel, M. P."
@@ -1670,7 +1670,7 @@ papers:
     pages: "118274"
     doi: "10.1016/j.neuroimage.2021.118274"
 
-  amunts2020:
+  - id: amunts2020
     short: "Amunts 2020"
     group: "cited"
     authors: "Amunts, K., Mohlberg, H., Bludau, S., & Zilles, K."
@@ -1682,7 +1682,7 @@ papers:
     pages: "988–992"
     doi: "10.1126/science.abb4588"
 
-  gordon2016:
+  - id: gordon2016
     short: "Gordon 2016"
     group: "cited"
     authors: "Gordon, E. M., Laumann, T. O., Adeyemo, B., Huckins, J. F., Kelley, W. M., & Petersen, S. E."
@@ -1694,7 +1694,7 @@ papers:
     pages: "288–303"
     doi: "10.1093/cercor/bhu239"
 
-  doucet2019:
+  - id: doucet2019
     short: "Doucet 2019"
     group: "cited"
     authors: "Doucet, G. E., Lee, W. H., & Frangou, S."
@@ -1706,7 +1706,7 @@ papers:
     pages: "4577–4587"
     doi: "10.1002/hbm.24722"
 
-  fan2016:
+  - id: fan2016
     short: "Fan 2016"
     group: "cited"
     authors: "Fan, L., Li, H., Zhuo, J., Zhang, Y., Wang, J., Chen, L., et al."
@@ -1718,7 +1718,7 @@ papers:
     pages: "3508–3526"
     doi: "10.1093/cercor/bhw157"
 
-  schaefer2017:
+  - id: schaefer2017
     short: "Schaefer 2017"
     group: "cited"
     authors: "Schaefer, A., Kong, R., Gordon, E. M., Laumann, T. O., Zuo, X.-N., Holmes, A. J., et al."
@@ -1728,7 +1728,7 @@ papers:
     pages: "1–20"
     doi: "10.1093/cercor/bhx179"
 
-  glasser2016:
+  - id: glasser2016
     short: "Glasser 2016"
     group: "cited"
     authors: "Glasser, M. F., Coalson, T. S., Robinson, E. C., Hacker, C. D., Harwell, J., Yacoub, E., et al."
@@ -1737,7 +1737,7 @@ papers:
     journal: "Nature"
     doi: "10.1038/nature18933"
 
-  huth2016:
+  - id: huth2016
     short: "Huth 2016"
     group: "cited"
     authors: "Huth, A. G., de Heer, W. A., Griffiths, T. L., Theunissen, F. E., & Gallant, J. L."
@@ -1749,7 +1749,7 @@ papers:
     pages: "453–458"
     doi: "10.1038/nature17637"
 
-  huth2015:
+  - id: huth2015
     short: "Huth 2015"
     group: "cited"
     type: "misc"
@@ -1760,7 +1760,7 @@ papers:
     url: "https://arxiv.org/pdf/1504.03622.pdf"
     site: "arXiv"
 
-  craddock2012:
+  - id: craddock2012
     short: "Craddock 2012"
     group: "cited"
     authors: "Craddock, R. C., James, G. A., Holtzheimer, P. E., Hu, X. P., & Mayberg, H. S."
@@ -1772,7 +1772,7 @@ papers:
     pages: "1914–1928"
     doi: "10.1002/hbm.21333"
 
-  shen2013:
+  - id: shen2013
     short: "Shen 2013"
     group: "cited"
     authors: "Shen, X., Tokoglu, F., Papademetris, X., & Constable, R. T."
@@ -1783,7 +1783,7 @@ papers:
     pages: "403–415"
     doi: "10.1016/j.neuroimage.2013.05.081"
 
-  finn2015:
+  - id: finn2015
     short: "Finn 2015"
     group: "cited"
     authors: "Finn, E., Shen, X., Scheinost, D., et al."
@@ -1794,7 +1794,7 @@ papers:
     pages: "1664–1671"
     doi: "10.1038/nn.4135"
 
-  horien2019:
+  - id: horien2019
     short: "Horien 2019"
     group: "cited"
     authors: "Horien, C., Shen, X., Scheinost, D., & Constable, R. T."
@@ -1805,7 +1805,7 @@ papers:
     pages: "676–687"
     doi: "10.1016/j.neuroimage.2019.02.002"
 
-  mayka2006:
+  - id: mayka2006
     short: "Mayka 2006"
     group: "cited"
     authors: "Mayka, M. A., Corcos, D. M., Leurgans, S. E., & Vaillancourt, D. E."
@@ -1817,7 +1817,7 @@ papers:
     pages: "1453–1474"
     doi: "10.1016/j.neuroimage.2006.02.004"
 
-  archer2017:
+  - id: archer2017
     short: "Archer 2017"
     group: "cited"
     authors: "Archer, D. B., Vaillancourt, D. E., & Coombes, S. A."
@@ -1827,7 +1827,7 @@ papers:
     pages: "1–15"
     doi: "10.1093/cercor/bhx066"
 
-  diedrichsen2006:
+  - id: diedrichsen2006
     short: "Diedrichsen 2006"
     group: "cited"
     authors: "Diedrichsen, J."
@@ -1839,7 +1839,7 @@ papers:
     pages: "127–138"
     doi: "10.1016/j.neuroimage.2006.05.056"
 
-  diedrichsen2011:
+  - id: diedrichsen2011
     short: "Diedrichsen 2011"
     group: "cited"
     authors: "Diedrichsen, J., Maderwald, S., Küper, M., Thürling, M., Rabe, K., Gizewski, E. R., et al."
@@ -1851,7 +1851,7 @@ papers:
     pages: "1786–1794"
     doi: "10.1016/j.neuroimage.2010.10.035"
 
-  elias2024:
+  - id: elias2024
     short: "Elias 2024"
     group: "cited"
     authors: "Elias, G. J. B., Germann, J., Joel, S. E., Li, N., Horn, A., Boutet, A., & Lozano, A. M."
@@ -1862,7 +1862,7 @@ papers:
     issue: "1"
     doi: "10.1038/s41597-024-03197-0"
 
-  cohen2023:
+  - id: cohen2023
     short: "Cohen 2023"
     group: "cited"
     type: "misc"
@@ -1873,7 +1873,7 @@ papers:
     note: "version 4.0, dataset"
     doi: "10.7910/DVN/KKTJQC"
 
-  alfatly2023:
+  - id: alfatly2023
     short: "Al-Fatly 2023"
     group: "cited"
     authors: "Al-Fatly, B., Giesler, S. J., Oxenford, S., Li, N., Dembek, T. A., Achtzehn, J., et al."
@@ -1884,7 +1884,7 @@ papers:
     pages: "103449"
     doi: "10.1016/j.nicl.2023.103449"
 
-  iglesias2018:
+  - id: iglesias2018
     short: "Iglesias 2018"
     group: "cited"
     authors: "Iglesias, J. E., Insausti, R., Lerma-Usabiaga, G., Bocchetta, M., Van Leemput, K., Greve, D. N., et al."
@@ -1895,7 +1895,7 @@ papers:
     pages: "314–326"
     doi: "10.1016/j.neuroimage.2018.08.012"
 
-  neudorfer2020:
+  - id: neudorfer2020
     short: "Neudorfer 2020"
     group: "cited"
     authors: "Neudorfer, C., Germann, J., Elias, G. J. B., Gramer, R., Boutet, A., & Lozano, A. M."
@@ -1907,7 +1907,7 @@ papers:
     pages: "305"
     doi: "10.1038/s41597-020-00644-6"
 
-  edlow2024:
+  - id: edlow2024
     short: "Edlow 2024"
     group: "cited"
     authors: "Edlow, B. L., Olchanyi, M., Freeman, H. J., Li, J., Maffei, C., Snider, S. B., et al."
@@ -1919,7 +1919,7 @@ papers:
     pages: "eadj4303"
     doi: "10.1126/scitranslmed.adj4303"
 
-  meyer2025:
+  - id: meyer2025
     short: "Meyer 2025"
     group: "cited"
     authors: "Meyer, G. M., Sahin, I. A., Hollunder, B., Butenko, K., Rajamani, N., Neudorfer, C., et al."
@@ -1931,7 +1931,7 @@ papers:
     pages: "e70207"
     doi: "10.1002/hbm.70207"
 
-  irmen2020:
+  - id: irmen2020
     short: "Irmen 2020"
     group: "cited"
     authors: "Irmen, F., Horn, A., Mosley, P., Perry, A., Petry-Schmelzer, J. N., Dafsari, H. S., et al."
@@ -1943,7 +1943,7 @@ papers:
     pages: "962–975"
     doi: "10.1002/ana.25734"
 
-  reich2022:
+  - id: reich2022
     short: "Reich 2022"
     group: "cited"
     authors: "Reich, M. M., Hsu, J., Ferguson, M., Schaper, F. L. W. V. J., Joutsa, J., Roothans, J., et al."
@@ -1955,7 +1955,7 @@ papers:
     pages: "1410–1421"
     doi: "10.1093/brain/awac012"
 
-  tsuboi2021:
+  - id: tsuboi2021
     short: "Tsuboi 2021"
     group: "cited"
     authors: "Tsuboi, T., Charbel, M., Peterside, D. T., Rana, M., Elkouzi, A., Deeb, W., et al."
@@ -1967,7 +1967,7 @@ papers:
     pages: "380–388"
     doi: "10.1002/mds.28324"
 
-  chua2025:
+  - id: chua2025
     short: "Chua 2025"
     group: "cited"
     authors: "Chua, M. M. J., Pinzon, A. M., Neudorfer, C., Ng, P. R., Blitz, S. E., Meyer, G. M., et al."
@@ -1979,7 +1979,7 @@ papers:
     pages: "eadp0532"
     doi: "10.1126/sciadv.adp0532"
 
-  joutsa2018:
+  - id: joutsa2018
     short: "Joutsa 2018"
     group: "cited"
     authors: "Joutsa, J., Shih, L. C., Horn, A., Reich, M. M., Wu, O., Rost, N. S., et al."
@@ -1991,7 +1991,7 @@ papers:
     pages: "153–157"
     doi: "10.1002/ana.25285"
 
-  rios2022:
+  - id: rios2022
     short: "Ríos 2022"
     group: "cited"
     authors: "Ríos, A. S., Oxenford, S., Neudorfer, C., Butenko, K., Li, N., Rajamani, N., et al."
@@ -2003,7 +2003,7 @@ papers:
     pages: "7707"
     doi: "10.1038/s41467-022-34510-3"
 
-  nowacki2020:
+  - id: nowacki2020
     short: "Nowacki 2020"
     group: "cited"
     authors: "Nowacki, A., Schober, M., Nader, L., Saryyeva, A., Nguyen, T.-A. K., Green, A. L., et al."

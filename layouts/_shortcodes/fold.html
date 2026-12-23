@@ -1,0 +1,13 @@
+{{- /* A line that opens on demand: {{% fold "Reset preferences after an update" %}} … {{% /fold %}}, blank lines
+       around the Markdown inside. Written with % so its headings and pictures are the page's own. In place of a
+       raw <details>, which the browser editor (.pages.yml) cannot keep whole. With names: title, id (an anchor
+       other pages link to), wide="true" (the full width of the page's column). */ -}}
+{{- $title := .Get "title" | default (.Get 0) -}}
+{{- if not $title }}{{ errorf "%s: a fold needs a title" .Position }}{{ end -}}
+{{- $class := cond (eq .Page.Section "manual") "" (cond (eq (.Get "wide") "true") "more more--wide" "more") -}}
+<details{{ with $class }} class="{{ . }}"{{ end }}{{ with .Get "id" }} id="{{ . }}"{{ end }}>
+<summary>{{ $title }}</summary>
+
+{{ trim .Inner "\n" | safeHTML }}
+
+</details>

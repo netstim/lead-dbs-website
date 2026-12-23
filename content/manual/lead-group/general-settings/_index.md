@@ -1,13 +1,15 @@
 ---
-{
-  "title": "General settings",
-  "linkTitle": "General settings",
-  "layout": "manual",
-  "manual_group": "lead-group",
-  "description": "Choose a subcortical atlas, brain parcellation and connectivity source in Lead Group.",
-  "source_url": "https://netstim.gitbook.io/leaddbs/lead-group/general-settings",
-  "manual_lead": "Choose a subcortical atlas, brain parcellation and connectivity source in Lead Group."
-}
+title: General settings
+linkTitle: General settings
+layout: manual
+manual_group: lead-group
+description: >-
+  Choose a subcortical atlas, brain parcellation and connectivity source in Lead
+  Group.
+source_url: https://netstim.gitbook.io/leaddbs/lead-group/general-settings
+manual_lead: >-
+  Choose a subcortical atlas, brain parcellation and connectivity source in Lead
+  Group.
 ---
 
 ## Subcortical atlas
