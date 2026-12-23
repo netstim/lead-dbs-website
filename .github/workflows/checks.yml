@@ -72,7 +72,15 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright with Chromium and WebKit
-        run: npm ci && npx playwright install --with-deps chromium webkit
+        # the installation sometimes hangs on GitHub's machines: stop it after 5 minutes and try again
+        timeout-minutes: 17
+        run: |
+          npm ci
+          for try in 1 2 3; do
+            timeout -k 10 300 npx playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::Installing the browsers failed or hung (attempt $try)"
+          done
+          exit 1
       - name: Build
         run: hugo --gc --minify
       - name: Analytics charts match public data

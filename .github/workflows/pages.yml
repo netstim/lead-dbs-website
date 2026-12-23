@@ -96,7 +96,15 @@ jobs:
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - name: Install Playwright with Chromium and WebKit
         if: steps.scope.outputs.content != 'true'
-        run: npm ci && npx playwright install --with-deps chromium webkit
+        # the installation sometimes hangs on GitHub's machines: stop it after 5 minutes and try again
+        timeout-minutes: 17
+        run: |
+          npm ci
+          for try in 1 2 3; do
+            timeout -k 10 300 npx playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::Installing the browsers failed or hung (attempt $try)"
+          done
+          exit 1
       - name: Pages in the browser (.github/scripts/check-browser.mjs)
         if: steps.scope.outputs.content != 'true'
         run: node .github/scripts/check-browser.mjs "$RUNNER_TEMP/production" https://www.lead-dbs.org/
