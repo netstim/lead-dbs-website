@@ -33,7 +33,7 @@ The home page, Download, Methods and the atlas lists are not in the editor. Ask 
 
 ## Save
 
-**Save** publishes: the change is online about five minutes later. There is no separate "publish" button and no draft. A
+**Save** publishes: the change is online a few minutes later. There is no separate "publish" button and no draft. A
 news post with a date in the future appears on that day.
 
 - **Something went wrong?** Open the page in the editor, choose its history and restore an earlier version.
