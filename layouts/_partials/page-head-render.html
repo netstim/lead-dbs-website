@@ -3,20 +3,18 @@
        Which pages carry one: the pages one comes to look around (page types hub and showcase, and
        Download); a doc, event or task page opens with its title and its task instead. Front matter
        headRender: true or false overrides that for one page.
-       Each scene fills its band: a render whose subject spans its frame, or a render cut to its subject
-       (crop: the rectangle x0, y0, x1, y1 in the file's pixels); focus is the object-position kept in the
-       band (an electrode keeps its tip and contacts); fit "contain" shows the whole render at the band's
+       Focus sets object-position for each crop. fit "contain" shows the whole render at the band's
        height, for a subject a wide band would cut (the fibre bundles of About). The key is the group's
        menu identifier, or its name where it has none. Decorative (alt=""); WebP copies 640, 1200 and
        1800 px wide. The one picture at the top of the page, so it is fetched first (fetchpriority). */ -}}
 {{- $on := in (slice "hub" "showcase" "download") (.Layout | default "doc") -}}
 {{- if isset .Params "headrender" }}{{ $on = .Params.headRender }}{{ end -}}
 {{- $scenes := dict
-    "features"  (dict "file" "head-features.jpg" "crop" (slice 1300 240 3100 1440) "focus" "50% 38%")
-    "docs"      (dict "file" "lead-closeup.jpg" "crop" (slice 0 640 2200 1330) "focus" "50% 100%")
-    "data"      (dict "file" "head-data.jpg" "crop" (slice 1300 100 3100 1300) "focus" "50% 45%")
-    "community" (dict "file" "head-community.jpg" "crop" (slice 1250 250 3150 1400) "focus" "50% 55%")
-    "about"     (dict "file" "fiber-filtering-wide.jpg" "focus" "100% 50%" "fit" "contain")
+    "features"  (dict "file" "cohort-top.jpg" "focus" "50% 38%")
+    "docs"      (dict "file" "lead-closeup.jpg" "focus" "50% 62%")
+    "data"      (dict "file" "head-data.jpg" "focus" "50% 45%")
+    "community" (dict "file" "head-community.jpg" "focus" "50% 55%")
+    "about"     (dict "file" "stn-tracts.jpg" "focus" "50% 50%" "fit" "contain")
     "download"  (dict "file" "cohort-front.jpg" "focus" "50% 60%")
 -}}
 {{- $group := (partial "nav-place.html" .).group -}}
@@ -26,12 +24,9 @@
 {{- with $scene -}}
 {{- with resources.Get (printf "images/renders/%s" $scene.file) -}}
 {{- $img := . -}}
-{{- with $scene.crop }}{{ $x0 := index . 0 }}{{ $y0 := index . 1 }}{{ $x1 := index . 2 }}{{ $y1 := index . 3 -}}
-{{- $img = ($img.Crop (printf "%dx%d TopLeft" $x1 $y1)).Crop (printf "%dx%d BottomRight" (sub $x1 $x0) (sub $y1 $y0)) -}}
-{{- end -}}
-{{- $s := $img.Resize "640x webp q70" }}{{ $m := $img.Resize (printf "%dx webp q70" (math.Min $img.Width 1200 | int)) -}}
+{{- $s := $img.Resize "640x webp q84" }}{{ $m := $img.Resize (printf "%dx webp q84" (math.Min $img.Width 1200 | int)) -}}
 {{- $set := printf "%s 640w, %s %dw" $s.RelPermalink $m.RelPermalink $m.Width -}}
-{{- if ge $img.Width 1800 }}{{ $l := $img.Resize "1800x webp q66" }}{{ $set = printf "%s, %s 1800w" $set $l.RelPermalink }}{{ end -}}
+{{- if ge $img.Width 1800 }}{{ $l := $img.Resize "1800x webp q84" }}{{ $set = printf "%s, %s 1800w" $set $l.RelPermalink }}{{ end -}}
 <img class="page-head__render" src="{{ $s.RelPermalink }}" srcset="{{ $set }}" sizes="(min-width: 1360px) 1280px, 100vw" width="{{ $m.Width }}" height="{{ $m.Height }}" style="--focus: {{ $scene.focus }}{{ with $scene.fit }}; --fit: {{ . }}{{ end }}" alt="" fetchpriority="high" decoding="async">
 {{- else -}}
 {{- errorf "page-head-render: no file images/renders/%s" $scene.file -}}

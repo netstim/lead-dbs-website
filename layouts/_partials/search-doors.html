@@ -4,5 +4,5 @@
 {{ $dl := "" }}{{ range site.Menus.main }}{{ if eq .Identifier "download" }}{{ $dl = .URL }}{{ end }}{{ end -}}
 <ul class="next-steps__list search-doors"{{ with .attrs }} {{ . }}{{ end }}>
   {{ partial "link-row.html" (dict "kind" "next" "href" $dl "title" "Download Lead-DBS") }}
-  {{ range slice "/helpsupport/knowledge-base/lead-dbs-methods" "/about/citing_leaddbs" "/helpsupport" "/helpsupport/knowledge-base/atlasesresources" "/community" "/news" "/about" "/contact" }}{{ with site.GetPage . }}{{ partial "link-row.html" (dict "kind" "next" "href" .RelPermalink "title" .LinkTitle) }}{{ end }}{{ end }}
+  {{ range slice "/helpsupport/knowledge-base/lead-dbs-methods" "/about/citing_leaddbs" "/manual" "/helpsupport/knowledge-base/atlasesresources" "/community" "/news" "/about" "/contact" }}{{ with site.GetPage . }}{{ partial "link-row.html" (dict "kind" "next" "href" .RelPermalink "title" .LinkTitle) }}{{ end }}{{ end }}
 </ul>

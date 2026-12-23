@@ -11,8 +11,4 @@ keywords: ["news", "announcements", "releases", "rss", "feed", "news feed"]
 lead: "Releases, papers and workshops since 2017."
 # the picture shown when the page is shared (head.html)
 share: "images/renders/lead-closeup.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/subscribe-to-our-newsletter/"}
-  - {page: "/events/"}
 ---

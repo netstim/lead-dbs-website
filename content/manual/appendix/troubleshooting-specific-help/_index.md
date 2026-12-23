@@ -4,11 +4,8 @@
   "linkTitle": "Troubleshooting",
   "layout": "manual",
   "manual_group": "appendix",
-  "description": "Find solutions to common setup and processing problems.",
+  "description": "Resolve VTA calculation errors and check the Fortran libraries used by SimBio.",
   "source_url": "https://netstim.gitbook.io/leaddbs/appendix/troubleshooting-specific-help",
-  "manual_lead": "Find solutions to common setup and processing problems."
+  "manual_lead": "Resolve VTA calculation errors and check the Fortran libraries used by SimBio."
 }
 ---
-
-- [Adding Fortran dependencies for VTA modelling](/manual/appendix/troubleshooting-specific-help/adding-fortran-dependencies-for-vta-modeling/)
-- [VTA calculation troubleshooting](/manual/appendix/troubleshooting-specific-help/vta-calculation-troubleshoot/)

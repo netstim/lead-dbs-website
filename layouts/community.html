@@ -1,29 +1,12 @@
 {{ define "main" }}
-{{- /* /community/ (front matter layout: "community"): the page head; then the opening, a line (front matter
-     lead:) with where to follow Lead-DBS under it as small links (front matter follow:, each a name and an
-     address) on the left, a large workshop photo (cut from its top, so a banner printed at its foot falls away)
-     on the right; then the ways to take part as cards (front matter tiles:, each a page and its title; the
-     line under it is the menu's card copy). */ -}}
 {{ $p := .Params }}
 <main id="top" class="page">
   {{ partial "page-head.html" . }}
   <div class="wrap cm">
-    <section class="cm-hero">
-      <div class="cm-hero__text">
-        {{ with $p.lead }}<p class="cm-hero__lead">{{ . }}</p>{{ end }}
-        {{ with $p.follow }}
-        <div class="cm-follow" id="follow-lead-dbs">
-          <h2 class="cm-follow__label" id="follow-h">Follow</h2>
-          <ul class="cm-follow__list" aria-labelledby="follow-h">
-            {{ range . }}<li><a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span><span class="ext-mark" aria-hidden="true">↗</span></a></li>{{ end }}
-          </ul>
-        </div>
-        {{ end }}
-      </div>
-      {{ with $p.photo }}{{ $pg := site.GetPage .page }}{{ $img := $pg.Resources.Get .file }}{{ if not $img }}{{ errorf "community: no photo %q on %s" .file .page }}{{ end }}{{ $t := $img.Fill "1000x620 webp q82 Top" }}
-      <figure class="cm-hero__photo"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}" fetchpriority="high"><figcaption>{{ .caption }}</figcaption></figure>
-      {{ end }}
-    </section>
+    {{ with $p.lead }}<p class="cm-hero__lead">{{ . }}</p>{{ end }}
+    {{ with $p.photo }}{{ $pg := site.GetPage .page }}{{ $img := $pg.Resources.Get .file }}{{ if not $img }}{{ errorf "community: no photo %q on %s" .file .page }}{{ end }}{{ $t := $img.Fill "1000x620 webp q82 Top" }}
+    <figure class="cm-hero__photo"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}" fetchpriority="high"><figcaption>{{ .caption }}</figcaption></figure>
+    {{ end }}
 
     <div class="prose cm-sections">
       <section class="hub-section hub-section--cards" aria-labelledby="take-part">
@@ -36,6 +19,16 @@
           {{ end }}
         </ul>
       </section>
+    </div>
+    <div class="cm-follow" id="follow-lead-dbs">
+      {{ range $p.channels }}
+      <div>
+        <h2 class="cm-follow__label">{{ .title }}</h2>
+        <ul class="cm-follow__list">
+          {{ range .links }}<li><a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span></a></li>{{ end }}
+        </ul>
+      </div>
+      {{ end }}
     </div>
   </div>
   <div class="wrap page-related">{{ partial "next-steps.html" . }}</div>

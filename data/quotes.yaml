@@ -1,7 +1,6 @@
 # What others say about Lead-DBS, in one place: researchers (their words, from the old site) and papers
-# (sentences as printed; mark left-out words with "…"). Used by the drifting rows on the home page (row: 1
-# or 2; a quote without row stays off the home page) and the wall on Publications
-# (layouts/_shortcodes/quote-wall.html). Both show each quote whole, never a phrase cut out of it.
+# (sentences as printed, with omissions marked). The home page shows short researcher
+# quotes with their affiliations. Publications shows the full roles and all quotes.
 # logo (researchers): the institution's logo, a file under assets/images/logos/, shown over the name on the wall;
 # logoHeight: its height in px when the usual 34 is too small (a stacked or round logo).
 # wall: its place on the wall of Publications (1 first). The wall has three columns of four, filled
@@ -13,6 +12,7 @@ quotes:
   - kind: researcher
     name: "Andreas Nowacki"
     role: "Associate Professor and Senior Attending of Neurosurgery, Inselspital Bern"
+    affiliation: "Inselspital Bern"
     logo: "images/logos/inselspital.png"
     text: "For me, Lead-DBS is one of the most important developments in the field of DBS research in recent years"
     row: 1
@@ -20,6 +20,7 @@ quotes:
   - kind: researcher
     name: "Simon Little, MBBS MRCP PhD"
     role: "Assistant Professor of Neurology, UCSF"
+    affiliation: "UCSF"
     logo: "images/logos/ucsf.svg"
     text: "The spatial mapping approaches of Lead DBS have really accelerated the field."
     row: 2
@@ -35,6 +36,7 @@ quotes:
   - kind: researcher
     name: "Vladimir Litvak"
     role: "Professor of Translational Neurophysiology, UCL London"
+    affiliation: "UCL London"
     logo: "images/logos/ucl.svg"
     text: "I really appreciate this brilliant toolbox and the support from Andreas Horn, Ningfei Li and colleagues that comes with it."
     row: 2
@@ -49,6 +51,7 @@ quotes:
   - kind: researcher
     name: "Josue Avecillas-Chasin, MD, PhD"
     role: "Assistant Professor of Neurosurgery, University of Nebraska Medical Center"
+    affiliation: "University of Nebraska Medical Center"
     logo: "images/logos/unmc.svg"
     text: "Lead DBS is a game changer in DBS research, this tool is allowing major steps in moving the DBS field forward …"
     row: 2

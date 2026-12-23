@@ -10,6 +10,7 @@
   --t-manual-title: clamp(30px, 2.5vw + 6px, 40px); --t-manual-home: clamp(34px, 3vw + 6px, 48px); --t-manual-code: 13px;
   --t-manual-nav: 14px; --t-manual-body: 16px; --t-manual-section: 24px;
   --t-logo: 22px; --t-xs: 12px; --t-label: 13px; --t-small: 14px; --t-note: 15px; --t-body: 16px; --t-doc: 17px; --t-lead: 18px; --t-card: 18px; --t-sub: 22px; --t-h3: 26px;
+  --t-story: clamp(var(--t-h2), 10.3vw, var(--t-h1));
   --t-display: clamp(44px, 3.429vw + 30.63px, 80px);
   --t-h1: clamp(38px, 3.24vw + 25.4px, 72px);
   --t-h2: clamp(30px, 1.72vw + 23.3px, 48px);
@@ -24,10 +25,12 @@
   --nav: 56px;              /* the header's height */
   --btn-h: 48px;
   --head-gap: 32px;         /* under a home section's heading */
-  --band: 56px;             /* above the footer's columns */
+  --band: var(--s-7);       /* end of an inner page, before the footer */
+  --related-gap: var(--s-7); /* before Related and More in … */
   --dur: 180ms;
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease: ease;             /* a colour or an opacity changing in place */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);   /* what enters, leaves or answers a press */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);   /* a sheet sliding in from an edge */
   /* elevation, three steps and no more: 1 a small thing lifted off its ground (a vignette, a date leaf),
      2 a printed sheet on the page (a flyer, a report), 3 what floats over the page (the menu band, dialogs) */
   --shadow-1: 0 1px 2px rgb(0 0 0 / .06), 0 6px 20px -8px rgb(0 0 0 / .18);
@@ -40,10 +43,10 @@
    an event page's title under its flyer (34) */
 @media (max-width: 639px) { :root { --gut: 20px; --t-logo: 19px; --t-card: 19px; --t-h1: 44px; --t-h2: 32px; --t-h1-event: 34px; } }
 @media (min-width: 640px) {
-  :root { --gut: 48px; --gutter: 24px; --row-gap: 16px; --nav: 72px; --head-gap: 48px; --band: 72px; --t-h3: 28px; }
+  :root { --gut: 48px; --gutter: 24px; --row-gap: 16px; --nav: 72px; --head-gap: 48px; --band: 72px; --related-gap: var(--s-8); --t-h3: 28px; }
 }
 @media (min-width: 1024px) {
-  :root { --gut: 80px; --row-gap: 24px; --band: 96px; --t-doc: 18px; --t-lead: 20px; --t-card: 20px; --t-sub: 23px; --t-h3: 32px; }
+  :root { --gut: 80px; --row-gap: 24px; --band: var(--s-9); --t-doc: 18px; --t-lead: 20px; --t-card: 20px; --t-sub: 23px; --t-h3: 32px; }
 }
 
 /* colours: the page ground; .ground-surface (a grey band) and .ground-inverse (the dark footer) swap them */
@@ -65,8 +68,16 @@
 /* ---------------------------------------------------------------- elements */
 *, ::before, ::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
-/* a long press on a control doesn't select its label */
-:is(button, .btn, .icon-button, .nav-group) { -webkit-user-select: none; user-select: none; }
+/* a long press on a control doesn't select its label, and a double tap doesn't zoom */
+:is(button, .btn, summary) { -webkit-user-select: none; user-select: none; }
+:is(a, button, summary, label) { touch-action: manipulation; }
+/* Every press shows at once and lets go softly: a control gives a little, a link or a row dims. The tap
+   flash is off (above), so on a phone this is the only answer a touch gets. */
+:where(a, summary) { transition: opacity 160ms var(--ease-out), text-decoration-color var(--t-out) var(--ease); }
+:where(button, .btn) { transition: background-color var(--t-out) var(--ease), color var(--t-out) var(--ease), border-color var(--t-out) var(--ease),
+  text-decoration-color var(--t-out) var(--ease), opacity 160ms var(--ease-out), scale 160ms var(--ease-out); }
+:where(a:not(.btn), summary, .press-row):active { opacity: .6; transition-duration: 0s; }
+:where(.btn, button:not(.press-row)):active { scale: .97; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 400 var(--t-body)/1.55 var(--font-text);
@@ -79,6 +90,8 @@ img, video { height: auto; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
+/* a control that only works with script: its room is kept from the first paint (html.js, head.html) */
+html:is(:not(.js), .script-lost) .needs-js { display: none; }
 /* a modal dialog (search, the gallery's lightbox, a video, the terms, the manual's drawers) holds the page
    still under it: the page keeps its scroll position, and the scrollbar keeps its space */
 html { scrollbar-gutter: stable; }
@@ -124,28 +137,24 @@ p { text-wrap: pretty; }
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   height: var(--btn-h); padding: 0 var(--s-5); border: 1px solid transparent; border-radius: var(--r-pill);
   font: 500 var(--t-note)/1 var(--font-text); white-space: nowrap; cursor: pointer;
-  transition: background-color var(--t-out) var(--ease), color var(--t-out) var(--ease), border-color var(--t-out) var(--ease),
-    text-decoration-color var(--t-out) var(--ease), transform 90ms var(--ease);
 }
-@media (hover: hover) { .btn:hover { transition-duration: var(--t-in), var(--t-in), var(--t-in), var(--t-in), 90ms; } }
 .btn--primary { background: var(--ink); color: var(--bg); }
-@media (hover: hover) { .btn--primary:hover { background: color-mix(in oklab, var(--ink) 84%, var(--bg)); } }
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: color-mix(in oklab, var(--ink) 84%, var(--bg)); } }
 .btn--primary::after { content: none; }
-.btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; scale: none; }
 /* the same pill on the black of the renders (the download head, the gallery, the home page's black bands) */
 .btn--on-dark { background: var(--on-render); color: var(--render); }
-@media (hover: hover) { .btn--on-dark:hover { background: color-mix(in oklab, var(--on-render) 84%, var(--render)); } }
+@media (hover: hover) and (pointer: fine) { .btn--on-dark:hover { background: color-mix(in oklab, var(--on-render) 84%, var(--render)); } }
 .btn--secondary {
   background: none; color: var(--ink); padding-inline: 0;
   text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong);
 }
-@media (hover: hover) { .btn--secondary:hover { text-decoration-color: currentColor; } }
+@media (hover: hover) and (pointer: fine) { .btn--secondary:hover { text-decoration-color: currentColor; } }
 /* The full action arrow is unchanged at rest, hover and focus. Templates draw it as
    svg.m-arrow (below); where a button or link has no svg (Markdown, shortcodes), ::after draws the same
    two shapes as a mask. */
 :root {
-  --arrow: var(--arrow-go);
-  --arrow-go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6h8M7.5 2.5 11 6l-3.5 3.5'/%3E%3C/svg%3E");
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6h8M7.5 2.5 11 6l-3.5 3.5'/%3E%3C/svg%3E");
 }
 .btn::after, .link::after {
   content: ""; flex: none; width: 14px; height: 14px; margin: 0 -3px 0 -1px; background: currentColor;
@@ -153,11 +162,10 @@ p { text-wrap: pretty; }
 }
 :is(.btn, .link):has(> .m-arrow)::after { content: none; }
 /* an action that leaves the site ends in the ↗ (.ext-mark) instead: one mark per action, never both */
-:is(.btn, .link):has(> .ext-mark)::after { content: none; }
-:is(.btn, .link):focus-visible::after { -webkit-mask-image: var(--arrow-go); mask-image: var(--arrow-go); }
-@media (hover: hover) and (pointer: fine) { :is(.btn, .link):hover::after { -webkit-mask-image: var(--arrow-go); mask-image: var(--arrow-go); } }
+:is(.btn, .link):has(> :is(.ext-mark, .dl-icon))::after { content: none; }
 .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
 @media (max-width: 639px) {
+  .btn-row > .btn--primary { padding-inline: var(--s-4); }
   .btn-row { flex-direction: row; align-items: center; width: 100%; }
   /* Phone actions keep their natural width and wrap, with a 48px target. */
   :is(.btn-row, .page-intro__actions, .co-actions, .dl-hero__main) { --btn-h: 48px; }
@@ -170,13 +178,6 @@ p { text-wrap: pretty; }
 }
 /* the narrowest phones: a little less air either side, so a four-word label stays on one line */
 @media (max-width: 359px) { .btn:not(.btn--secondary) { padding-inline: var(--s-4); } }
-/* a mouse lifts a button a pixel; a press pushes it in */
-@media (hover: hover) and (pointer: fine) {
-  .btn:hover { transform: translateY(-1px); }
-  .btn--secondary:hover { transform: none; }
-}
-.btn:active { transform: translateY(1px) scale(.985); }
-.btn--secondary:active { transform: scale(.985); }
 
 /* The shared 14px internal action arrow stays complete at rest, hover and focus. */
 .m-arrow { flex: none; width: 14px; height: 14px; margin-right: 0; overflow: visible;
@@ -194,17 +195,17 @@ p { text-wrap: pretty; }
   padding-bottom: 2px; text-decoration: none;
   background: linear-gradient(currentColor, currentColor) no-repeat right 0 bottom 0 / 0% 1px,
               linear-gradient(var(--rest), var(--rest)) no-repeat 0 100% / 100% 1px;
-  transition: background-size var(--t-out) var(--ease), color var(--t-out) var(--ease);
+  transition: background-size var(--t-out) var(--ease-out), color var(--t-out) var(--ease), opacity 160ms var(--ease-out);
 }
 p:not(:where(.prose *)) a:not([class]) { --rest: color-mix(in oklab, currentColor 45%, transparent); }
 /* the resting line of a .link stops short of its arrow */
 .link { background-size: 0% 1px, calc(100% - 1em - var(--s-2)) 1px; background-position: 0 100%, 0 100%; }
-@media (hover: hover) { :is(.link, p:not(:where(.prose *)) a:not([class])):is(:hover, :focus-visible) {
+@media (hover: hover) and (pointer: fine) { :is(.link, p:not(:where(.prose *)) a:not([class])):hover {
   background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: var(--t-in);
 } }
-
-:is(.link, p:not(:where(.prose *)) a:not([class])):is(:not(*), :focus-visible)  {
-  background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: var(--t-in);
+/* keyboard focus answers at once */
+:is(.link, p:not(:where(.prose *)) a:not([class])):focus-visible {
+  background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: 0s;
 }
 /* on a phone a 44px target: padding above and below the words, the underline drawn under the words
    (at the bottom of the content box), not at the bottom of the target */
@@ -225,6 +226,11 @@ p:not(:where(.prose *)) a:not([class]) { --rest: color-mix(in oklab, currentColo
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); max-width: var(--measure); margin: 0 0 1.5em; }
 .form > :is(.field--full, .btn-row, p), .form > .field:has(textarea) { grid-column: 1 / -1; }
 @media (max-width: 639px) { .form { grid-template-columns: minmax(0, 1fr); } }
+/* one field and its button on a line (the newsletter); narrow phones stack them */
+@media (min-width: 480px) {
+  .form--inline { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-3); max-width: 480px; }
+  .form--inline > :is(.field--full, .btn-row) { grid-column: auto; }
+}
 .field { display: grid; gap: var(--s-2); font-size: var(--t-small); font-weight: 500; }
 .field label { font-size: var(--t-small); font-weight: 500; color: var(--ink); }
 .field__opt { font-weight: 400; color: var(--muted); }
@@ -242,7 +248,7 @@ p:not(:where(.prose *)) a:not([class]) { --rest: color-mix(in oklab, currentColo
   transition: border-color var(--t-out) var(--ease), box-shadow var(--t-out) var(--ease), background-color var(--t-out) var(--ease);
 }
 .field textarea { height: auto; min-height: 120px; padding-block: var(--s-3); resize: vertical; }
-@media (hover: hover) { .field :is(input:not([type=checkbox]), select, textarea):hover { border-color: color-mix(in oklab, var(--ink) 48%, transparent); } }
+@media (hover: hover) and (pointer: fine) { .field :is(input:not([type=checkbox]), select, textarea):hover { border-color: color-mix(in oklab, var(--ink) 48%, transparent); } }
 /* a focused field: the accent border and a soft ring instead of the outline */
 .field :is(input:not([type=checkbox]), select, textarea):focus {
   outline: none; border-color: var(--action); transition-duration: 0s;
@@ -251,21 +257,45 @@ p:not(:where(.prose *)) a:not([class]) { --rest: color-mix(in oklab, currentColo
 /* in forced colours (Windows contrast themes) shadows are dropped: a system-colour outline marks the field */
 @media (forced-colors: active) { .field :is(input:not([type=checkbox]), select, textarea):focus { outline: 2px solid CanvasText; outline-offset: 2px; } }
 
-/* ---------------------------------------------------------------- reduced motion: nothing slides, fades stay instant */
+/* ---------------------------------------------------------------- dialogs
+   What a tap or a click opens arrives in place of appearing: a box grows the last few percent, the
+   manual's drawer slides from its edge (manual.css), the phone menu settles like the desktop panel
+   (header.css). Closing is quicker, and the page takes clicks from its first frame. Transitions, so one
+   closed halfway turns around from where it is. From the keyboard, and for the search, nothing moves
+   (html.by-key: main/header.js). Browsers without @starting-style show and hide at once. */
+dialog { opacity: 0; scale: .97; }
+dialog:focus { outline: none; }   /* it takes the focus as it opens, so a tap paints no ring on its first button */
+dialog[open] { opacity: 1; scale: none; }
+dialog::backdrop { opacity: 0; }
+dialog[open]::backdrop { opacity: 1; }
+dialog { transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out), translate 200ms var(--ease-drawer),
+  display 200ms allow-discrete, overlay 200ms allow-discrete; }
+dialog::backdrop { transition: opacity 150ms var(--ease-out), display 200ms allow-discrete, overlay 200ms allow-discrete; }
+dialog[open], dialog[open]::backdrop { transition-duration: 220ms; }
+@starting-style {
+  dialog[open] { opacity: 0; scale: .97; }
+  dialog[open]::backdrop { opacity: 0; }
+}
+dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
+.by-key dialog, .by-key dialog::backdrop, .search-dialog, .search-dialog::backdrop { transition: none; }
+@media (prefers-reduced-transparency: reduce) { :root dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { :root { --p-muted: var(--p-ink); --line: var(--line-strong); } }
+
+/* ---------------------------------------------------------------- reduced motion: nothing moves or grows;
+   colours and fades stay, so a press, a menu and a dialog still answer */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition-duration: .001ms !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
-  @media (hover: hover) { .btn:hover { transform: none; } }
-  .btn:active { transform: none; }
+  *, ::before, ::after, ::backdrop { transition-property: opacity, color, background-color, border-color !important;
+    animation-duration: .001ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  :is(.btn, button):active { opacity: .6; scale: none; }
+  dialog { scale: none; }
 }
 
 @media (max-width: 639px) { :is(.btn-row, .page-intro__actions, .co-actions) > .btn--secondary { justify-content: flex-start; } }
 
 /* a finger gets at least 44px: small controls grow, icon buttons get the width too */
 @media (pointer: coarse) {
-  :is(.cite-snip__tab, .cite-snip__copy, .fs-copy), .prose :is(.capability__links, .tool__links) a { min-height: 44px; }
+  .prose :is(.capability__links, .tool__links) a { min-height: 44px; }
   :is(.voice__btn, .g-box__close, .g-box__nav, .v-box__close, .search-dialog__close) { min-width: 44px; min-height: 44px; }
-  /* and a press shows */
-  :is(.link-card__link, .next-step, .search__hit, .search__start a, .toc a, .news-card, .news-row):active { opacity: .7; }
 }
 
 /* Landscape phones retain readable gutters outside the sensor housing. */

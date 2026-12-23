@@ -1,0 +1,16 @@
+# The services the newsletter form can sign people up with; params.newsletter in hugo.toml names the one in
+# use (empty: none, the page shows the form's offline line). docs/community.md says what to check first.
+#   action   the address the form is posted to by a browser without script; it must answer with a page
+#   send     the address assets/js/main/forms.js posts to in the background; it must be on this site and answer
+#            with the sentence to show. Left out for a service on another site: the form is then posted
+#            normally, and that site must be added to form-action in server/apache/htaccess
+#   fields   our field names (data/forms.yaml) -> the service's
+#   hidden   fields sent along unchanged
+wordpress:
+  # The Newsletter Plugin (thenewsletterplugin.com), as on the WordPress site. A security plugin there serves
+  # wp-admin/admin-ajax.php as /ajax.php (server/apache/htaccess keeps that address). nl[]: the list the old
+  # site's own form signs up to; nr: the source shown beside each subscriber in WordPress.
+  action: /ajax.php?action=tnp&na=s
+  send: /ajax.php?action=tnp&na=sa
+  fields: {email: ne}
+  hidden: {"nl[]": "1", nr: website}

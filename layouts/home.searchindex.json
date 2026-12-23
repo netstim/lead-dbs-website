@@ -35,7 +35,7 @@
         "t" .Title
         "u" .RelPermalink
         "s" $section
-        "k" (delimit (.Params.keywords | default slice) " ")
+        "k" (delimit (.Keywords | default slice) " ")
         "h" (delimit $heads " · ")
         "d" (.Description | default "")
         "x" (cond $isLegal "" (cond (eq .Section "manual") $text (substr $text 0 1600)))) -}}

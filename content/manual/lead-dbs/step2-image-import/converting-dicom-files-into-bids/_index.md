@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Converting DICOM files into BIDS",
+  "title": "Convert DICOM files to BIDS",
   "linkTitle": "DICOM to BIDS",
   "layout": "manual",
   "manual_group": "lead-dbs",
@@ -12,7 +12,7 @@
 
 ## Prepare DICOM images {#toc96000786}
 
-Original patient imaging data are usually stored in the DICOM format. In the following steps, we will convert DICOM files into BIDS. The process is essentially similar to converting NIfTI to BIDS. However, DICOM files are first converted to NIfTI and then to BIDS.
+Lead-DBS converts DICOM files to NIfTI before organizing them in a [BIDS dataset](/manual/lead-dbs/step0-overview/#bids-structure).
 
 {{% manual-note "info" %}}
 - Make sure that one folder stores all of your patient data, and the file names do not contain any spaces or special characters.

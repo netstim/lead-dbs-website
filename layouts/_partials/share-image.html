@@ -34,7 +34,7 @@
   {{- $img = $img.Process "jpg q86" -}}
   {{- if not $own }}{{ $alt = printf "%s, %s" $title $kicker }}{{ end -}}
 {{- else -}}
-  {{- $img = resources.Get "images/share.jpg" -}}
+  {{- $img = (resources.Get "images/renders/cohort-hero.jpg").Fill "1200x630 jpg q86 Center" | resources.Copy "images/share.jpg" -}}
   {{- $alt = "An electrode cohort rendered with Lead-DBS: electrodes and subthalamic nuclei over a brain slice" -}}
 {{- end -}}
 {{- return dict "img" $img "alt" $alt -}}

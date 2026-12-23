@@ -3,7 +3,7 @@
        An item with children:
        - header bar: the title stays a link to the item's page; the chevron button after it opens the sheet
          of child links (visible on touch screens and keyboard focus; with a mouse the sheet opens on hover).
-       - phone sheet: the whole row is a button that unfolds the child links; the current group starts open. */ -}}
+       - phone sheet: the whole row is a button that unfolds the overview and child links; the current group starts open. */ -}}
 {{- $page := .page -}}
 {{- $here := $page.RelPermalink -}}
 {{- $phone := .phone -}}
@@ -25,7 +25,7 @@
       <li class="nav-item{{ if $hasSub }} has-sub{{ end }}{{ if $current }} is-current{{ end }}">
         <div class="nav-row">
           {{- if and $phone $hasSub }}
-            <button type="button" class="nav-group" aria-expanded="{{ if $current }}true{{ else }}false{{ end }}" aria-controls="{{ $sub }}"><span>{{ partial "nobreak-html.html" ($label | htmlEscape) }}</span>{{ $chev }}</button>
+            <button type="button" class="nav-group press-row" aria-expanded="{{ if $current }}true{{ else }}false{{ end }}" aria-controls="{{ $sub }}"><span>{{ partial "nobreak-html.html" ($label | htmlEscape) }}</span>{{ $chev }}</button>
           {{- else }}
             <a class="nav-link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>{{ partial "nobreak-html.html" ($label | htmlEscape) }}</a>
             {{- if $hasSub }}<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="{{ $sub }}" aria-label="{{ .Name }} pages">{{ $chev }}</button>{{ end }}
@@ -35,29 +35,22 @@
           {{- $wide := gt (len $children) 6 }}
           <div class="nav-panel{{ if $wide }} nav-panel--wide{{ end }}" id="{{ $sub }}"{{ if and $phone (not $current) }} hidden{{ end }}>
             <ul class="nav-sub{{ if $wide }} nav-sub--cols{{ end }}">
+              {{- if $phone }}
+                <li><a class="nav-sub__link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
+                  <span class="nav-sub__title">Overview<span class="sr-only"> of {{ .Name }}</span></span>
+                </a></li>
+              {{- end }}
               {{- range $children }}
-                {{- $dup := eq .Params.role "sheet-word" }}
-                {{- if not (and $phone $dup) }}
                 <li>
                   <a class="nav-sub__link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
                     <span class="nav-sub__title">{{ partial "menu-label.html" . }}</span>
                   </a>
                 </li>
-                {{- end }}
               {{- end }}
             </ul>
           </div>
         {{- end }}
       </li>
-      {{- if $phone }}
-        {{- range .Children }}{{ if eq .Params.role "sheet-word" }}
-        <li class="nav-item">
-          <div class="nav-row">
-            <a class="nav-link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>{{ partial "menu-label.html" . }}</a>
-          </div>
-        </li>
-        {{- end }}{{ end }}
-      {{- end }}
     {{- end }}
   {{- end }}
   {{- if $phone }}{{ with site.Params.github }}

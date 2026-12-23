@@ -1,0 +1,28 @@
+{{- /* The page "Ask a question": the forum and the Slack that are on in hugo.toml (partial support.html). With a
+       forum, the Slack comes at the end of the page: {{< ask "slack" >}}. The
+       forum's button opens a new question with the points of "What to include" to fill in. */ -}}
+{{- $s := partial "support.html" . -}}
+{{- $join := "https://inviter.co/lead-dbs" -}}
+{{- $ext := `<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>` | safeHTML -}}
+{{- if eq (.Get 0) "slack" -}}
+{{- if $s.forum }}
+{{- if $s.slack }}
+<h2 id="slack">Slack</h2>
+<p>For a quick chat, or to follow development, <a href="{{ $join }}">join the user Slack</a>. Already a member? <a href="https://leadsuite.slack.com/">Open the workspace</a>.</p>
+{{- else }}
+<p class="ask-note" id="slack">The Lead-DBS Slack has closed.</p>
+{{- end }}
+{{- end }}
+{{- else -}}
+{{- with $s.forum -}}
+{{- $text := "**What happened, and what did you expect?**\n\n\n**Full error message**\n\n\n**Lead-DBS version, MATLAB version, operating system**\n\n\n_Please remove patient names, dates and other identifiers, also from file paths and images._\n" -}}
+{{- $ask := .ask }}{{ with .template }}{{ $ask = printf "%s%s%s" $ask (cond (strings.Contains $ask "?") "&" "?") (replace (querify . $text) "+" "%20") }}{{ end }}
+<p class="ask-lead">Ask about installation, an error or an analysis. Questions and answers are public, so they help the next person too. See the <a href="{{ "manual/common-questions/" | relURL }}">common questions</a> first.</p>
+<div class="btn-row"><a class="btn btn--primary" href="{{ $ask }}">Ask a question{{ $ext }}</a><a class="btn btn--secondary" href="{{ .browse }}">Browse questions{{ $ext }}</a></div>
+<p class="ask-note">{{ .about | markdownify }}</p>
+{{- else }}
+<p class="ask-lead">Ask users and developers about installation or an analysis. You can join without approval. See the <a href="{{ "manual/common-questions/" | relURL }}">common questions</a> first.</p>
+<div class="btn-row"><a class="btn btn--primary" href="{{ $join }}">Join Slack{{ $ext }}</a></div>
+<p class="ask-note">Already a member? <a href="https://leadsuite.slack.com/">Open the workspace</a>.</p>
+{{- end }}
+{{- end }}

@@ -1,7 +1,7 @@
 # Taking the new site live on www.lead-dbs.org
 
-The new site replaces the WordPress pages on the same STRATO web space and the same domain. **Nothing here has
-been done on the server.** Every step that touches it is Andy's, on a day Richard, Andy and Philip agree on.
+The new site replaces the WordPress pages on the same Hetzner web space and the same domain. **Nothing here has
+been done on the server.** Every step that touches it is Andreas's (Andreas Horn, "Andy"), on a day Richard, Andreas and Philip agree on.
 Everything marked *ready* has been rehearsed on this repository's side: a local Apache serving a fake copy of the
 web root (`tests/test_launch_server.py`).
 
@@ -15,7 +15,11 @@ The Hugo build is copied **into the web root beside WordPress**, and a new `.hta
 | every page of the site; old WordPress addresses (`/about/citing_leaddbs/`, `/lead-dbs-3-0-out-now/`, `/category/…`) | the Hugo build (old addresses are redirect pages in it) |
 | `/forums/…` (the retired forum), `/author/…` | HTTP 301 to `/helpsupport/forum/` and `/about/team/` (the build keeps redirect pages for the same addresses, for a host without these rules) |
 | `/?na=…`: newsletter sign-up, confirmation, **unsubscribe links in emails already sent**, archive `/?na=view&id=…` | WordPress, which stays installed |
+| `/ajax.php?action=tnp&na=…`: the same newsletter links as the live site writes them (its security plugin serves `wp-admin/admin-ajax.php` as `/ajax.php`), and `/newsletter/?nm=…`, the page they end on | WordPress |
 | `/?p=…`, `/?page_id=…`, `/?cat=…`, `/?author=…` | WordPress, which redirects them to the post's address (now a Hugo page) |
+| `/?sdm_process_download=…` (download buttons on the old site) | WordPress, which starts the download |
+| `/storage/…` (the live site's name for `/wp-content/uploads/`; the pictures in sent newsletters use it) | the file in `/wp-content/uploads/` |
+| `/2021/08/` and the other archives by date | redirect to `/news/` |
 | `/wp-admin/`, `/wp-login.php`, `/wp-json/` | WordPress (needed to send newsletters) |
 | `/release/`, `/docs/`, `/forms/`, `/wp-content/` (uploads linked from papers) | untouched, served as they are |
 | `/?s=word` | redirect to `/search/?q=word` |
@@ -61,8 +65,8 @@ the last two packages, unpacked, outside the web root).
   - lacks its 404 page, feed or search index
 
   It also lists the server addresses the site depends on, so they can be checked after the switch.
-- The contact and FOCUS forms (`server/forms/`, PR #36) are written but switched off. The page shows
-  the email address until the forms are checked on the server.
+- The contact form (`server/forms/`, PR #36) is written but switched off. The page shows the email address until
+  the form is checked on the server. The FOCUS request form in the same code is no longer on any page.
 - `server/apache/htaccess` on a local Apache (`tests/test_launch_server.py`): the routes in the table above,
   private files refused, gzip with `Vary: Accept-Encoding` for text, a year's caching for fingerprinted files and
   revalidation for pages, the MIME type of every kind of file the build has, byte ranges for videos, and the
@@ -93,23 +97,31 @@ every answer, and two headers that are rolled out in steps:
 
 ## Blockers
 
-### Andy (hosting)
+### Andreas (hosting)
 
-1. **Access and method.** Does the package have SSH, and Python 3 on the server? If yes, run
-   `deploy.py` there from the unpacked package. If not, use "By hand" below.
-2. **The current `.htaccess`.** Any rule outside its `# BEGIN WordPress … # END WordPress` block (for
+1. **Access and method.** SSH works: `.github/workflows/deploy-dev.yml` syncs the preview to
+   https://www.lead-dbs.org/dev/ (behind a password) with rsync since December 2026, and its `.htaccess` is
+   honoured there. Still to check: Python 3 on the server. If it is there, run `deploy.py` from the unpacked
+   package. If not, use "By hand" below.
+2. **The login address.** `/wp-admin/`, `/wp-login.php` and `/wp-admin/admin-ajax.php` send visitors to the
+   home page on the live site: a security plugin has renamed them. Copy its rules into
+   `server/apache/htaccess`, or nobody can log in to send newsletters after the switch. The new
+   rules already pass on `/ajax.php` and `/storage/`; check both against the plugin's own rules. The plugin also
+   serves plugin and theme files under `/core/` and `/lib/`: without its rules for these, the newsletter pages
+   that WordPress still shows lose their styling.
+3. **The current `.htaccess`.** Any rule outside its `# BEGIN WordPress … # END WordPress` block (for
    `/release/`, PHP versions, old redirects) must be copied into `server/apache/htaccess` before the switch.
-3. **Name clashes.** Run `deploy.py plan` against the real web root. It lists every file of the build that
+4. **Name clashes.** Run `deploy.py plan` against the real web root. It lists every file of the build that
    already exists there (e.g. `favicon.ico`, a `robots.txt`, a search-console proof file), and refuses on a
    clash it can't handle safely.
-4. **Server setup.** Confirm that Apache is 2.4 (the `.htaccess` uses `<If>`), that the web root's
+5. **Server setup.** Confirm that Apache is 2.4 (the `.htaccess` uses `<If>`), that the web root's
    `.htaccess` is honoured in full (`AllowOverride All`), and that `mod_rewrite`, `mod_headers`, `mod_mime`
    and `mod_deflate` are on. Every block for an optional module is wrapped in `<IfModule>`, so a missing
    module loses its rules silently: the acceptance checks below are what proves them. Find out which file
    holds the release downloads' log, so the switch-day checks can confirm it is refused.
-5. **HTTPS and www.** The shipped rules use Apache's actual TLS state; client-supplied
-   `X-Forwarded-Proto` never disables the redirect or enables HSTS. Record whether STRATO uses direct TLS
-   or a proxy, the tested configuration, test date and responsible operator before launch. If STRATO's
+6. **HTTPS and www.** The shipped rules use Apache's actual TLS state; client-supplied
+   `X-Forwarded-Proto` never disables the redirect or enables HSTS. Record whether Hetzner uses direct TLS
+   or a proxy, the tested configuration, test date and responsible operator before launch. If Hetzner's
    domain settings already perform the canonical redirects, remove the matching redirect rules.
    DNS and mail records stay as they are.
 
@@ -117,7 +129,7 @@ every answer, and two headers that are rolled out in steps:
    from the trusted proxy, and that proxy strips and overwrites `X-Forwarded-Proto` with one authoritative
    value. Verify both properties on the rehearsal host; a client must not be able to supply `https` on an
    HTTP request or reach the origin directly. Otherwise keep direct TLS or use an authenticated
-   server-set HTTPS indicator agreed with the host. Do not guess STRATO's topology.
+   server-set HTTPS indicator agreed with the host. Do not guess Hetzner's topology.
 
    For that confirmed proxy mode, replace the direct HTTPS redirect block (from `RewriteCond %{HTTPS}`
    through its `RewriteRule`) with these exact lines:
@@ -139,33 +151,23 @@ every answer, and two headers that are rolled out in steps:
    it does not prove hosting isolation or proxy header sanitation. Rehearse genuine external HTTPS,
    HTTP with a forged header, and direct-origin refusal before selecting this mode. Keep one-day HSTS
    without `includeSubDomains` or `preload` until the existing ramp gates pass.
-6. **A full backup** of the web root and the WordPress database on the morning of the switch, besides
+7. **A full backup** of the web root and the WordPress database on the morning of the switch, besides
    `deploy`'s own.
 
 ### The lab (Andreas, with Richard)
 
-1. **Privacy notice: a launch gate.** The site does not go live until an institution-approved privacy notice
-   and imprint are published. `content/privacy-policy/index.md` describes only what the repository can confirm;
-   `docs/launch/privacy-draft.md` is the fuller draft. Still open, each needing an answer from the named person
-   or the data-protection office:
-   - the controller and provider (Andreas personally, the institute or the clinic), its postal address, and
-     whether a data-protection officer is named;
-   - the legal basis for server logs, download logs and statistics, and the software's optional usage
-     statistics (legitimate interests may not be open to a public body);
-   - STRATO's data-processing agreement and server location;
-   - how long raw server logs, release download logs, the form inbox and backups are kept;
-   - the newsletter: double opt-in and who can see the list;
-   - the supervisory authority that fits the controller.
-   The forms and the new analytics collector stay off until the notice covers them.
-2. **Imprint.** It names a private US address. Who is the responsible provider, and is that address meant
-   to stay? See the questions in the draft.
-3. **Go/no-go.** The date, and who watches the site and the inbox on the first day.
+1. **Privacy policy and imprint.** Both follow the new netstim.org since 23 December 2026: the same controller and
+   address, sections and legal bases (`content/privacy-policy/`, `content/impressum-datenschutzerklarung/`).
+   Andreas reads both once before the switch, above all "Downloads", which netstim.org does not have: how long are
+   the release download logs kept? The newsletter, the forum and the forms each need their paragraph
+   (`docs/launch/privacy-draft.md`) before they are switched on.
+2. **Go/no-go.** The date, and who watches the site and the inbox on the first day.
 
 ## Should do before or right after the switch
 
-- **A dress rehearsal on STRATO** (Andy). Copy the web root to a test subdomain (e.g. `new.lead-dbs.org`),
+- **A dress rehearsal on Hetzner** (Andreas). Copy the web root to a test subdomain (e.g. `new.lead-dbs.org`),
   run `plan`, `deploy`, the acceptance checks below, the switch-day checks and `rollback` once there.
-- **Acceptance of the server's answers** (Andy, on the rehearsal host; `HOST` is its address). Each line must
+- **Acceptance of the server's answers** (Andreas, on the rehearsal host; `HOST` is its address). Each line must
   print what its comment says:
 
       curl -s -D - -o /dev/null --compressed https://HOST/ | grep -iE '^(content-encoding|vary|cache-control|strict-transport|content-security-policy-report-only):'
@@ -179,16 +181,17 @@ every answer, and two headers that are rolled out in steps:
       curl -s -o /dev/null -w '%{http_code}\n' https://HOST/.well-known/acme-challenge/x    # 404, not 403
 
   On the rehearsal host the redirects point to that host; on the live one, to www.lead-dbs.org.
-- **Content check** (Richard). Look at what changed on WordPress since the import of 10 November and copy
-  it over by hand; don't rerun the importer, which overwrites edits. Other things to check:
-  - The Cologne workshop (`data/events.yaml`, `hands-on-workshop-2027`) has no registration link yet.
-  - The release data (`data/release.yaml`: 3.2.1) should still be current on the day.
-- **Rebuilds** (Philip, Andy). The site's dates (the next event, countdowns) are fixed at build time. The
-  preview rebuilds nightly; STRATO doesn't. Deploy again after every merge and at least weekly, or agree
+- **Content check** (Richard). Done up to 23 December 2026: every address in the live sitemap exists on the new
+  site, and the workshop, Lead-DBS 3.3 and FOCUS are in. Look again shortly before the switch at what changed on
+  WordPress and copy it over by hand; don't rerun the importer, which overwrites edits. Other things to check:
+  - The release data (`data/release.yaml`: 3.3) should still be current on the day.
+  - The workshop's registration form (`data/events.yaml`) should open without a Google account.
+- **Rebuilds** (Philip, Andreas). The site's dates (the next event, countdowns) are fixed at build time. The
+  preview rebuilds nightly; Hetzner doesn't. Deploy again after every merge and at least weekly, or agree
   on a scheduled job that runs `package` and `deploy`.
 - **Search Console** (Richard or Andreas). Confirm ownership, submit `https://www.lead-dbs.org/sitemap.xml`,
   and watch the coverage report and 404s for two weeks.
-- **Monitoring** (Andy). Uptime and certificate expiry for the domain, and an alert if
+- **Monitoring** (Andreas). Uptime and certificate expiry for the domain, and an alert if
   `/release/download.php` fails. Don't use probes that start downloads or send forms: they skew the
   download statistics and the inbox.
 
@@ -196,19 +199,19 @@ every answer, and two headers that are rolled out in steps:
 
 - **Forms.** Switch them on after their own checks on the server (`server/forms/README.md`): recipients, a
   test address, then `formsEnabled = true` and a new deploy.
-- **Newsletter sign-up on the new site.** The subscribers stay in WordPress. The new site's newsletter form
-  could post to the plugin (`/?na=s`) once someone with WordPress access confirms the plugin's settings and
-  double opt-in. Until then the page points to News and RSS.
+- **Newsletter sign-up on the new site.** The subscribers stay in WordPress, and the new form signs people up
+  there: `newsletter = "wordpress"` in `hugo.toml`, after the checks in docs/community.md. Until then the
+  page points to News and RSS.
+- **Forum and Slack.** Also one line each in `hugo.toml` (docs/community.md).
 - **The analytics collector** (`server/analytics/`) is a separate project and not needed for the switch.
 
 ## Who does what
 
 | Who | What |
 |---|---|
-| Andy | access and method, the current `.htaccess`, `plan` on the server, backups, the switch and any rollback, monitoring |
+| Andreas | access and method, the current `.htaccess`, `plan` on the server, backups, the switch and any rollback, monitoring; the privacy policy and imprint, form recipients |
 | Philip | merge #36 and the launch PR, tag the deployed commit (`live-YYYY-MM-DD`), later deploys; branch protection for `main` requiring the checks `checks`, `browser` (Checks) and `backend` (Backend) |
 | Richard | content check, go/no-go, the first-day check list, Search Console |
-| Andreas (with the institution) | privacy policy and imprint, form recipients |
 
 ## Switch day
 
@@ -229,7 +232,8 @@ investigate afterwards.**
 
 1. `https://www.lead-dbs.org/` shows the new home page, without the "under construction" banner.
 2. A **download button** works: `/release/download.php?id=…` starts the download, and the release log grows.
-3. `/?na=view&id=33` shows the newsletter, and `/wp-admin/` logs in.
+3. `/?na=view&id=33` shows the newsletter, an unsubscribe link from a recent issue opens the plugin's page
+   (don't confirm it), and the WordPress login works at its renamed address.
 4. A PDF under `/docs/` and one under `/wp-content/uploads/` open.
 5. Old addresses work: `/about/citing_leaddbs/`, `/lead-dbs-3-0-out-now/`, `/author/andreashorn/`, `/feed/`,
    `/?s=atlas`, `/?p=1`, `/forums/topic/anything/` (301 to the forum page).
@@ -245,7 +249,7 @@ The old `.htaccess` goes back first, so the old rules apply again. Until the bui
 address that is still a file of the build (the home page among them: the old rules serve any file that
 exists) still shows the new site; that takes seconds. Then every file of the build is taken out and every
 file the deploy replaced is restored. Check that `https://www.lead-dbs.org/` shows WordPress and a download
-button works. Andy's full backup is the second line of defence.
+button works. Andreas's full backup is the second line of defence.
 
 This goes back to WordPress. To go back to the previous version of the new site instead, deploy its package
 again: `python3 <previous package>/deploy.py deploy <previous package>/site <webroot> --state <the same state>`.
@@ -280,7 +284,7 @@ file that exists).
 - the real web root's contents and `.htaccess`
 - the PHP version
 - whether `mod_rewrite` and `mod_headers` are allowed
-- STRATO's domain and TLS settings
+- Hetzner's domain and TLS settings
 - the newsletter plugin's version and settings
 - what changed on WordPress since the import
 - which other files on the server are linked from elsewhere

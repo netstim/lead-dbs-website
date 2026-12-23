@@ -1,6 +1,6 @@
 {{- $items := slice -}}
 {{- if .home -}}
-  {{- $items = slice (dict "ID" "workflows" "Title" "Workflows" "Level" 2) (dict "ID" "research-use" "Title" "Research use" "Level" 2) -}}
+  {{- $items = slice (dict "ID" "start-here" "Title" "Start here" "Level" 2) (dict "ID" "workflows" "Title" "Workflows" "Level" 2) (dict "ID" "help" "Title" "Help" "Level" 2) (dict "ID" "research-use" "Title" "Research use" "Level" 2) -}}
 {{- end -}}
 {{- if not .groupPage -}}
   {{- $items = $items | append (partial "manual-toc-items.html" .page.Fragments.Headings) -}}

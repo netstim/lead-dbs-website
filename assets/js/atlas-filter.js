@@ -1,6 +1,6 @@
 // The filter at the top of an atlas catalogue (layouts/_shortcodes/atlas-index.html). The entries on the
 // page (shortcode atlas-group) are the index: as you type, the page keeps the entries whose head (name,
-// paper, what it covers, "Preinstalled") holds every word typed, hides groups left empty, and says how
+// paper, what it covers, "Not included") holds every word typed, hides groups left empty, and says how
 // many match. ?atlas=word in the address fills the box. Without script the box stays hidden and every
 // entry shows. Loaded once per page by the atlas-index shortcode.
 document.querySelectorAll('[data-atlas-index]').forEach((box) => {
@@ -18,7 +18,6 @@ document.querySelectorAll('[data-atlas-index]').forEach((box) => {
     const intro = list.previousElementSibling !== heading ? list.previousElementSibling : null;
     return { list, parts: [list, heading, intro].filter(Boolean) };
   });
-  box.querySelector('[data-atlas-filter-box]').hidden = false;
   const run = () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     let shown = 0;
@@ -51,5 +50,10 @@ const openAtlasFromHash = () => {
   const details = entry && entry.querySelector('details');
   if (details) details.open = true;
 };
+// An opened entry puts its own address in the bar, so it can be copied and sent.
+document.querySelectorAll('[data-atlas-entry] summary').forEach((summary) => summary.addEventListener('click', () => {
+  const id = summary.querySelector('h3')?.id;
+  if (id && !summary.parentElement.open) history.replaceState(null, '', `#${id}`);
+}));
 openAtlasFromHash();
 window.addEventListener('hashchange', openAtlasFromHash);

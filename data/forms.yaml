@@ -8,16 +8,18 @@
 # is true and it has an action; until then production shows its offline line. The contact and FOCUS forms
 # send to server/forms/send.php (its README.md says how it is deployed), which keeps its own list of the
 # fields and must agree with this file (tests/test_forms_http.py checks that). The newsletter has no
-# action: it stays on its offline line until the newsletter service is settled.
+# action here: it is sent to the service that params.newsletter names (data/newsletter.yaml).
+# layout: inline puts one field and the button on a line. note: a small line under the button. Markdown.
 newsletter:
   submit: Subscribe
-  offline: "For release and workshop announcements, read [News](/news/), follow the [RSS feed](/news/index.xml) or [join Slack](/helpsupport/slack-user-channel/)."
+  offline: "For release and workshop announcements, read [News](/news/) or follow the [RSS feed](/news/index.xml)."
+  layout: inline
+  note: "You can unsubscribe in every issue. See the [privacy policy](/privacy-policy/)."
   fields:
-    - {name: first_name, label: First name, autocomplete: given-name, half: true}
-    - {name: last_name, label: Last name, autocomplete: family-name, half: true}
     - {name: email, label: Email, type: email, required: true, autocomplete: email}
 downloadfocus:
   offline: "To get FOCUS, write to [mail@andreas-horn.de](mailto:mail@andreas-horn.de) with your name and institution."
+  # Not on any page since December 2026: FOCUS comes with Lead-DBS 3.3 and has its own download on focusatlas.org.
   # the FOCUS atlas (academic research only); the team emails the download link by hand. The newsletter is a
   # separate choice, off unless ticked.
   action: forms/send.php

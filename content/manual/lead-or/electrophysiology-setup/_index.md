@@ -10,8 +10,6 @@
 }
 ---
 
-Set up electrophysiology to use the Lead-OR platform.
-
 ## Requirements
 
 1. **OpenEphys:** The [OpenEphys GUI](https://open-ephys.org/gui) (v >= 0.6.4) should be installed.
@@ -20,7 +18,7 @@ Set up electrophysiology to use the Lead-OR platform.
 
 ## Custom plug-ins installation
 
-The links above describe the different ways to install the plug-ins. Here, only the one via GitHub CLI is described. Install [GitHub CLI](https://cli.github.com/) and run the following commands to install the plug-ins:
+Install [GitHub CLI](https://cli.github.com/) to run these commands. Each plug-in repository also lists alternative installation methods.
 
 ### Windows
 
@@ -35,7 +33,7 @@ gh release download --clobber --dir "C:\ProgramData\Open Ephys\plugins-api8" --p
 
 ## Building a processing pipeline
 
-OpenEphys has a modular framework to create custom processing pipelines. Here, the default processing pipeline for Lead-OR is described. Although this example is done with example recordings, the File Reader plug-in can be replaced by the OpenEphysNeuroOmega plug-in for a novel real-time scenario.
+This example uses **File Reader** to stream sample recordings. For live data, replace **File Reader** with the OpenEphysNeuroOmega plug-in.
 
 1. Open the OpenEphys GUI.
 2. Drag-and-drop the following plug-ins in order from the left Processors list to the Signal Chain and follow the instructions:
@@ -52,7 +50,5 @@ OpenEphys has a modular framework to create custom processing pipelines. Here, t
       * Select **Channels** and select all.
       * Check **feature** and set **feature_name** to RMS.
       * See [Using the platform](/manual/lead-or/using-the-platform/) for the following instructions.
-
-See the following screenshot for reference:
 
 ![OpenEphys signal chain.](manual/dcf216be6cc042ee.png "OpenEphys signal chain.")

@@ -11,11 +11,10 @@
          {{< /capabilities >}}
          {{% /chapter %}}
        n: the chapter's number: even chapters flip their image to the left (chapter--flip), odd chapters
-          keep it on the right; on a phone it stands before the heading ("01"). */ -}}
+          keep it on the right. */ -}}
 {{- $n := int (.Get "n") -}}
 {{- $src := .Get "img" -}}
 <section class="chapter{{ if eq (mod $n 2) 0 }} chapter--flip{{ end }}{{ with $src }} chapter--fig{{ end }}">
-<span class="chapter__n phone-only" aria-hidden="true">{{ printf "%02d" $n }}</span>
 
 {{ .Inner }}
 

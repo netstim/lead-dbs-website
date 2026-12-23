@@ -213,38 +213,3 @@ for (const references of document.querySelectorAll('[data-manual-references]')) 
   document.fonts.ready.then(update);
   update();
 })();
-
-// The quick-start examples use the same command for display and copying.
-(() => {
-  const tabs = document.querySelector('.manual-launch-tabs');
-  if (!tabs) return;
-  const buttons = [...tabs.querySelectorAll('[role="tab"]')];
-  const panel = document.getElementById('launch-command');
-  panel.setAttribute('role', 'tabpanel');
-  panel.setAttribute('tabindex', '0');
-  const select = (button) => {
-    buttons.forEach((tab) => {
-      tab.setAttribute('aria-selected', String(tab === button));
-      tab.tabIndex = tab === button ? 0 : -1;
-    });
-    panel.setAttribute('aria-labelledby', button.id);
-    panel.querySelector('.manual-launch__command').textContent = button.dataset.command;
-    panel.querySelector('.manual-terminal__comment').textContent = button.dataset.comment;
-    const copy = panel.querySelector('[data-copy-text]');
-    copy.dataset.copyText = button.dataset.command;
-    delete copy.dataset.copyState;
-    copy.querySelector('[data-copy-label]').textContent = 'Copy';
-  };
-  buttons.forEach((button, i) => {
-    button.addEventListener('click', () => select(button));
-    button.addEventListener('keydown', (event) => {
-      const next = { ArrowRight: (i + 1) % buttons.length, ArrowLeft: (i + buttons.length - 1) % buttons.length, Home: 0, End: buttons.length - 1 }[event.key];
-      if (next === undefined) return;
-      event.preventDefault();
-      select(buttons[next]);
-      buttons[next].focus();
-    });
-  });
-  select(buttons[0]);
-  tabs.hidden = false;
-})();

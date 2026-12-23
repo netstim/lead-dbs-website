@@ -1,27 +1,27 @@
 ---
 title: "Normative connectomes"
-description: "Normative connectomes: average structural and functional wiring diagrams of the human brain in MNI space, for use with Lead-DBS."
+description: "Group estimates of structural and functional brain connectivity in MNI space for use with Lead-DBS."
 date: "2017-12-29T11:56:26"
 lastmod: "2026-11-11"
 weight: 3
 aliases: ["/sdm_downloads/groupconnectome-horn-2013/"]
 # the picture shown when the page is shared (head.html)
-share: "images/renders/fiber-filtering.jpg"
+share: "images/renders/stn-tracts.jpg"
 # "Related" at the end of the page (layouts/_partials/next-steps.html)
 next:
   - {page: "/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space/"}
   - {page: "/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/"}
   - {page: "/manual/connectomics/connectomic-analyses/", name: "Connectivity in the manual"}
 ---
-Average structural (tractography) and functional (resting-state fMRI) wiring of the human brain in MNI space,
-for when a patient's own diffusion or fMRI data are missing.
+Use a normative connectome to estimate connectivity in MNI space when a patient’s own diffusion MRI or resting-state fMRI is unavailable.
 
 <div class="notice" role="note">
 
-**Cohort averages, not patient-specific connectivity.** Tractography can [include false-positive connections](https://www.nature.com/articles/s41467-017-01285-x)
+**These estimates are cohort averages.**
+
+Tractography can [include false-positive connections](https://www.nature.com/articles/s41467-017-01285-x)
 and [miss small bundles](https://www.sciencedirect.com/science/article/abs/pii/S0896627319308323), and resting-state fMRI connectivity can
-[reflect indirect connections](https://www.ncbi.nlm.nih.gov/pubmed/23583357). Connectomes are included in Lead-DBS so published studies
-can be reproduced, not as vetted endorsements. Read the original paper before using one.
+[reflect indirect connections](https://www.ncbi.nlm.nih.gov/pubmed/23583357). Inclusion supports reproducibility and does not imply endorsement. Check the original paper before using a connectome.
 
 </div>
 
@@ -53,6 +53,4 @@ and in **large retrospective databases** ([Horn 2017a](https://onlinelibrary.wil
 
 </details>
 
-## Add a connectome
-
-Missing a connectome, or want to include yours in Lead-DBS? [Get in touch](/contact/).
+Is a connectome missing? [Suggest it or submit your own](/contact/).

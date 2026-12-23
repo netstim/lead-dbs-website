@@ -3,10 +3,10 @@
 `send.php` takes the contact form (`/contact/`) and the FOCUS request form (the FOCUS atlas page) and emails
 each submission to a fixed address. It has **not been deployed**, and nothing in this repository changes the
 live server. The site keeps showing the email fallbacks until `formsEnabled = true` is set in `hugo.toml`, and
-that should only happen at the switch, after Andy has put this folder on the server and it has passed the
+that should only happen at the switch, after Andreas has put this folder on the server and it has passed the
 checks below.
 
-The newsletter form is not handled here. It keeps its News/RSS line until the newsletter service is decided.
+The newsletter form is not handled here: it goes to the newsletter plugin in WordPress (docs/community.md).
 
 ## What it does
 
@@ -33,9 +33,9 @@ The newsletter form is not handled here. It keeps its News/RSS line until the ne
   window) with `Retry-After`.
 - Failures go to the PHP error log as one line naming the form, with no field values.
 
-## Deploying (at the switch, with Andy)
+## Deploying (at the switch, with Andreas)
 
-1. Requirements: PHP 8.1+ with `mbstring`, the PHP command line and cron for the sweep, and a working `mail()` on the hosting package. STRATO usually needs
+1. Requirements: PHP 8.1+ with `mbstring`, the PHP command line and cron for the sweep, and a working `mail()` on the hosting package. The host usually needs
    the sender to be an address of the domain (`from`) and the envelope sender set (`envelope_sender: true`).
 2. Copy `send.php`, `FormHandler.php`, `sweep.php` and `.htaccess` to `forms/` in the web root, so the address is
    `https://www.lead-dbs.org/forms/send.php` (the site's forms post to `forms/send.php`). The `.htaccess` lets

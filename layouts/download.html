@@ -1,10 +1,10 @@
 {{ define "main" }}
 {{- /* The download page (content/download/index.md, front matter layout: download): a black hero with the
-       one download, then full-width sections drawn as hairline grids: what you need, the install steps
-       (each with a small picture of the step), the standalone builds, the next version, the release
-       history, and the license. Where the content comes from:
+       one download (the other servers fold under "Download not working?"), then full-width sections: what you
+       need, the three steps to install, what runs without MATLAB (the next version, and the standalone builds in a
+       fold), the last three releases (the older ones in a fold), and the license. One black button on the page. Where the content comes from:
          data/release.yaml    the current version, its date and notes, MATLAB, toolboxes, SPM12, memory
-         data/install.yaml    the other requirements and the install steps
+         data/install.yaml    the other requirements
          data/releases.yaml   the release history (the build stops if its first row differs from release.yaml)
          front matter         mirrors (the servers, the recommended one first), size, standalone (the
                               builds), upcoming (the next version), terms (the terms of use, in the dialog)
@@ -23,26 +23,29 @@
 {{- if and $top.notes $r.notes (ne $top.notes $r.notes) }}{{ errorf "data/releases.yaml: the notes of %s are %q, but data/release.yaml says %q" $top.version $top.notes $r.notes }}{{ end -}}
 {{- $first := index $mirrors 0 -}}
 {{- $dl := `<svg class="dl-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` | safeHTML -}}
-{{- $folder := `<svg class="vg-folder" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 4.25c0-.83.67-1.5 1.5-1.5h2.6l1.5 1.75h5.4c.83 0 1.5.67 1.5 1.5v5.75c0 .83-.67 1.5-1.5 1.5h-9.5c-.83 0-1.5-.67-1.5-1.5z" fill="currentColor"/></svg>` | safeHTML -}}
 <main id="top" class="page dl">
   <header class="page-head page-head--render dl-hero" data-nav-dark>
     {{ partial "page-head-render.html" . }}
     <div class="wrap">
       <h1 id="normal-version"><span class="sr-only">Download </span><span class="nowrap">Lead-DBS</span> <span class="dl-hero__v">{{ $r.version }}</span></h1>
-      <p class="dl-hero__meta">Released <time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time> · Free and open source · <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" .) }}">Release notes</a></p>
+      <p class="dl-hero__meta">Released <time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time> · <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" .) }}">What’s new</a></p>
       <p class="dl-hero__main">
-        <a class="btn btn--primary btn--on-dark" href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} from {{ $first.name }}">Download<span class="ext-mark" aria-hidden="true">↗</span></a>
-        <span class="dl-hero__file">ZIP · {{ .Params.size }} · {{ $first.name }}</span>
+        <a class="btn btn--primary btn--on-dark" href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ .Params.size }}, from {{ $first.name }})">Download{{ $dl }}</a>
+        <span class="dl-hero__file">ZIP, {{ .Params.size }}</span>
       </p>
+      {{- /* the other servers: one click away, for when the first one fails or is blocked */}}
       {{- if gt (len $mirrors) 1 }}
-      <nav class="dl-hero__mirrors" aria-label="Other download servers">
-        <span>Or from</span>
-        <ul>
-          {{- range after 1 $mirrors }}
-          <li><a class="dl-chip" href="{{ .url }}"><span class="sr-only">Download from </span>{{ .name }}</a></li>
-          {{- end }}
-        </ul>
-      </nav>
+      <details class="dl-mirrors">
+        <summary>Download not working?</summary>
+        <div class="dl-mirrors__list">
+          <p>Try another server:</p>
+          <ul>
+            {{- range after 1 $mirrors }}
+            <li><a href="{{ .url }}"><span class="sr-only">Download from </span>{{ .name }}{{ with .note }} <span>{{ . }}</span>{{ end }}{{ $dl }}</a></li>
+            {{- end }}
+          </ul>
+        </div>
+      </details>
       {{- end }}
     </div>
   </header>
@@ -60,57 +63,38 @@
   </section>
 
   <section class="wrap dl-sec" id="install" aria-labelledby="install-h">
-    <div class="dl-sec__head">
-      <h2 id="install-h">Install</h2>
-      <p><a href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide</a> · <a href="{{ "manual/installation/" | relURL }}#installation-via-github">Install from GitHub</a></p>
-    </div>
-    <ol class="dl-grid dl-grid--steps">
-      {{- range $n, $s := $i.steps }}
-      <li class="dl-step">
-        <div class="vg vg--{{ $s.show }}" aria-hidden="true">
-          {{- if eq $s.show "path" }}
-          <div class="vg-tree">
-            {{- range $s.path }}<span>{{ $folder }}{{ . }}</span>{{ end -}}
-            <span class="is-on">{{ $folder }}{{ $s.folder }}</span>
-          </div>
-          {{- else if eq $s.show "menu" }}
-          <span class="vg-pick">{{ $folder }}{{ $s.folder }}</span>
-          <div class="vg-menu"><span>Add to Path<i>›</i></span></div>
-          <div class="vg-menu vg-menu--sub"><span{{ if eq $s.pick 1 }} class="is-on"{{ end }}>Selected Folders</span><span{{ if eq $s.pick 2 }} class="is-on"{{ end }}>Selected Folders and Subfolders</span></div>
-          {{- else if eq $s.show "command" }}
-          <div class="vg-cmd"><span>Command Window</span><code>&gt;&gt; {{ $s.command }}<i></i></code></div>
-          {{- else }}{{ errorf "data/install.yaml: step %q: show must be path, menu or command" $s.title }}
-          {{- end }}
-        </div>
-        <h3><span class="dl-step__n">{{ add $n 1 }}</span><span>{{ partial "nobreak.html" $s.title }}</span></h3>
-        <p>{{ $s.text | $.RenderString }}</p>
-      </li>
-      {{- end }}
+    <h2 id="install-h">Install</h2>
+    <ol class="dl-steps">
+      <li><span>Unzip the folder.</span></li>
+      <li><span>Add SPM12 and Lead-DBS to the MATLAB path.</span></li>
+      <li><span>In MATLAB, type <code class="nowrap">lead dbs</code></span></li>
     </ol>
+    <p class="dl-steps__more"><a class="btn btn--secondary" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide</a></p>
   </section>
 
+  {{- /* what runs without MATLAB: the experimental builds, folded, and the next version */}}
   {{- with .Params.standalone }}
   <section class="wrap dl-sec" id="standalone-version" aria-labelledby="standalone-h">
     <div class="dl-sec__head">
-      <h2 id="standalone-h">Standalone {{ $r.standalone }}</h2>
-      <p>Runs without MATLAB. Experimental and without regular updates or hotfixes: use the MATLAB version where you can.</p>
-    </div>
-    <ul class="dl-grid dl-grid--os">
-      {{- range . }}
-      <li><a class="dl-os" href="{{ .url }}" aria-label="Download the standalone build for {{ .name }}{{ with .note }} ({{ . }}){{ end }}"><span class="dl-os__name">{{ .name }}</span>{{ with .note }}<span class="dl-os__note">{{ . }}</span>{{ end }}{{ $dl }}</a></li>
-      {{- end }}
-    </ul>
-  </section>
-  {{- end }}
-
-  {{- with .Params.upcoming }}
-  <section class="wrap dl-sec" id="lead-dbs-4" aria-labelledby="next-h">
-    <div class="dl-next ground-inverse">
-      <h2 id="next-h">{{ .title }}{{ with .text }} <span>{{ . }}</span>{{ end }}</h2>
-      {{- with .link }}{{ $t := site.GetPage .page }}{{ if not $t }}{{ errorf "%s: upcoming link %q is not a page" $.File.Path .page }}{{ end }}
-      <p><a class="dl-chip" href="{{ $t.RelPermalink }}">{{ .text }}</a></p>
+      <h2 id="standalone-h">Without MATLAB</h2>
+      {{- with $.Params.upcoming }}
+      <p id="lead-dbs-4">{{ .title }}{{ with .link }}{{ $t := site.GetPage .page }}{{ if not $t }}{{ errorf "%s: upcoming link %q is not a page" $.File.Path .page }}{{ end }} <a href="{{ $t.RelPermalink }}">{{ .text }}</a>.{{ end }}</p>
       {{- end }}
     </div>
+    <details class="dl-more dl-more--box">
+      <summary><span>Standalone {{ $r.standalone }} <span class="dl-more__hint">Experimental, no regular updates</span></span></summary>
+      <ul class="dl-os">
+        {{- range . }}
+        <li>
+          <h3>{{ .system }}</h3>
+          {{- $s := .system }}
+          {{- range .builds }}
+          <a href="{{ .url }}" aria-label="Download standalone {{ $r.standalone }} for {{ $s }}{{ with .name }}, {{ . }}{{ end }}">{{ .name | default "Download" }}{{ $dl }}</a>
+          {{- end }}
+        </li>
+        {{- end }}
+      </ul>
+    </details>
   </section>
   {{- end }}
 
@@ -119,11 +103,11 @@
     {{- range slice false true }}{{ $old := . }}
     {{- if $old }}
     <details class="dl-more">
-      <summary>Before 3.0</summary>
+      <summary>Older releases</summary>
     {{- end }}
     <ol class="dl-rel">
       {{- range $n, $v := $rows }}
-      {{- if eq $old (lt (int (index (split $v.version ".") 0)) 3) }}
+      {{- if eq $old (ge $n 3) }}
       {{- $tag := $v.tag | default (printf "v%s" $v.version) }}
       {{- $prev := "" }}{{ if lt (add $n 1) (len $rows) }}{{ $p := index $rows (add $n 1) }}{{ $prev = $p.tag | default (printf "v%s" $p.version) }}{{ end }}
       <li>
@@ -151,7 +135,7 @@
     </div>
     <div class="dl-licence">
       <p>Free and open source under the <a href="{{ $r.licence_url }}">{{ $r.licence }}</a>, with no warranty. <strong>For research use only.</strong></p>
-      <button type="button" class="btn btn--primary" data-terms-open hidden>Terms of use</button>
+      <button type="button" class="dl-licence__terms" data-terms-open hidden>Terms of use</button>
     </div>
     {{- /* the full terms: a dialog the button opens (and a link to #research-use, from About and the
            footer); without script they are printed here in the page */}}
@@ -176,6 +160,12 @@
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     const hash = () => { if (['#terms', '#research-use'].includes(location.hash) && !d.open) d.showModal(); };
     hash(); addEventListener('hashchange', hash);
+  })();
+  // a link to the standalone builds opens their fold
+  (() => {
+    const box = document.querySelector('#standalone-version details');
+    const open = () => { if (box && location.hash === '#standalone-version') box.open = true; };
+    open(); addEventListener('hashchange', open);
   })();
   </script>
 

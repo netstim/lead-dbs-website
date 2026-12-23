@@ -2,12 +2,12 @@
 # requirements are printed by {{< install "requirements" >}} (download page and First steps).
 # The home page, the sidebar card, the footer and every page that uses {{< release … >}} read this
 # file. What else a release needs is listed in docs/editing.md, "Cut a release".
-version: "3.2.1"
-date: 2026-03-02
+version: "3.3"
+date: 2026-12-01
 # The post or page that says what changed in this release (a site path or a full URL).
-notes: "/critical-update-lead-dbs-3-2-1/"
+notes: "/lead-dbs-3-3-out-now/"
 # One or two sentences on what this release brings (home page, "Current release").
-summary: "Fixes a critical bug that could, in very rare circumstances, lead to the accidental deletion of files. Update through GitHub or download Lead-DBS again."
+summary: "Comes with the FOCUS atlas, runs on current MATLAB versions and starts faster."
 # Oldest MATLAB release that runs it.
 matlab: "R2024b"
 # MATLAB toolboxes it needs, and the optional ones.

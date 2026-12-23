@@ -1,27 +1,23 @@
 ---
 title: "Publications"
-description: "The papers about Lead-DBS, its methods and tools, the library of studies that used it, journal covers and what others write."
+description: "Methods papers, studies using Lead-DBS, journal covers and comments from researchers."
 date: "2023-10-25T09:36:20"
 lastmod: "2026-11-11"
 weight: 2
 aliases: ["/five-new-publications-using-lead-dbs/"]
 # the picture shown when the page is shared (head.html)
-share: "images/renders/head-about.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/about/citing_leaddbs/"}
-  - {page: "/gallery/"}
+share: "images/renders/stn-tracts.jpg"
 ---
 
-## Papers about Lead-DBS and its tools {#methodological-publications}
+## Methods and tools {#methodological-publications}
 
 {{% papers %}}
 
 ## Studies that used Lead-DBS {#applications}
 
-A public Zotero library collects studies by many groups that used Lead-DBS. If yours is missing, [tell us](/contact/).
+If your study is missing from the public Zotero library, [let us know](/contact/).
 
-{{< button href="https://www.zotero.org/groups/5193749/lead-dbs-publications/library" >}}Open the Lead-DBS publications library{{< /button >}}
+{{< button href="https://www.zotero.org/groups/5193749/lead-dbs-publications/library" >}}Browse studies on Zotero{{< /button >}}
 
 <details class="more" id="lead-connectome-applications">
 <summary>Early studies that used Lead Connectome (2014 to 2017)</summary>
@@ -36,10 +32,10 @@ A public Zotero library collects studies by many groups that used Lead-DBS. If y
 
 ## Cover art
 
-Journal covers with images made with Lead-DBS. [See all covers](/gallery/#covers)
+[All journal covers](/gallery/#covers)
 
 {{< cover-row >}}
 
-## What others write {#what-others-write}
+## Researchers on Lead-DBS {#what-others-write}
 
 {{< quote-wall limit="1" >}}

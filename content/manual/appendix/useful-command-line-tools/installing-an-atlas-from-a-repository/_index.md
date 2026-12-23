@@ -94,7 +94,7 @@ end
 ea_delete([outdir,filesep,'atlas_index.mat']);
 ```
 
-This section will create one atlas folder structure within:
+The script creates an atlas folder in the following location.
 
 ```text
 leaddbs/templates/space/MNI_ICBM_2009b_NLIN_ASYM/atlases/Melbourne Subcortex Atlas (Tian 2020)/
@@ -117,7 +117,7 @@ This will take a while. Upon the first run of visualizing a new atlas, Lead-DBS 
 
 ## Customize the atlas
 
-After this process is done, it gets interesting. We now want to fine-tune the atlas to modify its colours and the selection presets.
+Next, adjust the atlas colors and selection presets.
 
 ```matlab
 %% Fine-tune atlas
@@ -136,7 +136,7 @@ reorder=[1,40,41,... % Amy
     39,46,23,24,25,26,27,28,29,30,31,32,33,34]; % Thal
 ```
 
-Here, we load in the `atlas_index.mat` file. We also define a reordering vector to make the order of the atlas entries a bit more logical. Lead-DBS adds atlas structures alphabetically. In this case, we would instead like to group entries by their anatomical structures. For instance, the parcels defining the amygdala are entries 1, 40 and 41. We now want to move them together (to form 1, 2 and 3). We will use the `reorder` variable throughout the script to do so.
+Lead-DBS lists atlas structures alphabetically. Load `atlas_index.mat` and define `reorder` to group related structures. In this example, the amygdala parcels at positions 1, 40 and 41 move to positions 1, 2 and 3. The rest of the script uses the same ordering.
 
 ## Add selection presets
 
@@ -153,9 +153,7 @@ end
 
 For all four scales, a preset will be added to account for this. The entries in the `Sstruc` variable had been collected above (while joining the atlases of the four scales into a joint atlas).
 
-## Set colours and labels
-
-Let's do some more fine-tuning:
+## Set colors and labels {#set-colours-and-labels}
 
 ```matlab
 atlases.colormap=ea_redblue;
@@ -163,7 +161,7 @@ atlases.defaultset=1;
 atlases.tissuetypes;
 ```
 
-These lines add a colormap and define that the default set will be scale number one (that is, `atlases.presets(1)`). `atlases.tissuetypes` could be used in case the atlas contained white-matter structures. These should be assigned with a `2` (instead of a `1` which is grey matter) and will then be ignored upon VTA generation. In our case, the atlas doesn't define white matter structures, so we'll leave the entry as is.
+These lines add a colormap and define that the default set will be scale number one (that is, `atlases.presets(1)`). `atlases.tissuetypes` could be used in case the atlas contained white-matter structures. These should be assigned with a `2` (instead of a `1` which is gray matter) and will then be ignored upon VTA generation. In our case, the atlas doesn't define white matter structures, so we'll leave the entry as is.
 
 ```matlab
 atlases.labelnames{1}='Labels';
@@ -201,8 +199,6 @@ atlases.cdat=atlases.cdat(reorder,:);
 …we simply apply this reordering vector to all fields.
 
 ## Save and view the result
-
-Finally, let's save changes and re-visualize results:
 
 ```matlab
 save([outdir,filesep,'atlas_index.mat'],'atlases');

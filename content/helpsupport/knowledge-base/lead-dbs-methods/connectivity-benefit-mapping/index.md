@@ -7,59 +7,47 @@ weight: 1
 # the picture shown when the page is shared (head.html)
 share: "maps-1030x440.png"
 keywords: ["network mapping", "connectivity benefit mapping", "CBM", "R-map", "normative connectome", "fibre filtering", "outcome prediction"]
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/normative-connectomes/"}
-  - {page: "/helpsupport/knowledge-base/lead-dbs-methods/"}
 ---
 
-DBS network mapping relates the connections of each patient's stimulation site, estimated with
-[normative connectomes](/helpsupport/knowledge-base/atlasesresources/normative-connectomes/), to their clinical outcome.
+DBS network mapping compares the connections of stimulation sites with clinical outcomes. Researchers can estimate these connections using [normative connectomes](/helpsupport/knowledge-base/atlasesresources/normative-connectomes/).
 
 ## Use it in Lead-DBS
 
-Lead-DBS estimates stimulation volumes, Lead Connectome Mapper estimates their connectivity, and Lead Group
-relates connectivity to clinical outcomes. The manual explains each step under [Connectomics](/manual/connectomics/connectomic-analyses/)
+Estimate stimulation volumes in Lead-DBS, map their connections with Lead Connectome Mapper and compare the maps with outcomes in Lead Group. See [Connectomics](/manual/connectomics/connectomic-analyses/)
 and [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/).
 
 ## What to cite
 
-The paper that introduced the method:
-
 {{< paper horn2017ana "full" >}}
 
-It was discussed in an editorial in *Nature Reviews Neurology*:
-[Ridler 2017, “Parkinson disease: deep brain stimulation — making the right connections”](https://www.nature.com/articles/nrneurol.2017.91).
+See the *Nature Reviews Neurology* editorial by [Ridler 2017, “Parkinson disease: deep brain stimulation — making the right connections”](https://www.nature.com/articles/nrneurol.2017.91).
 
 ## How it works {#the-concept}
 
-![Steps of DBS network mapping, from postoperative imaging to connectivity maps](methods-1030x357.png "Fig. 1: First, based on postoperative imaging (A) derived DBS electrode localizations (B), the stimulation volume is estimated (C). Then, normative connectomes are queried to calculate which other brain structures are – in the average human brain – connected to the stimulation volume. This may be done both for functional (D) and structural (E) connectivity.")
+![Steps of DBS network mapping, from postoperative imaging to connectivity maps](methods-1030x357.png "Fig. 1. Postoperative scans (A) reveal electrode positions (B), which help estimate the stimulation volume (C). Normative connectomes provide estimates of functional (D) and structural (E) connectivity.")
 
-Relating patients’ connectivity profiles to clinical improvement produces a map of connections associated
-with improvement. This map can be used to predict outcomes in new patients.
+The resulting map identifies connections associated with clinical improvement. Researchers can test how well it predicts outcomes in a separate cohort.
 
 <details class="more more--wide">
 <summary>The method step by step, from the 2017 paper</summary>
 
-![Functional connectivity profiles of the DBS sites of 12 patients on cortical surfaces](cbm1-1030x676.png "Fig. 2: The result is a connectivity profile from each (pair of) stimulation volumes. Above, functional connectivity profiles of DBS electrodes implanted in 12 Parkinson’s disease patients are shown. At first glance, they look pretty similar (which is not surprising since all electrodes are implanted inside the STN). However, small changes can be seen.")
+![Functional connectivity profiles of the DBS sites of 12 patients on cortical surfaces](cbm1-1030x676.png "Fig. 2. Functional connectivity profiles in 12 patients with Parkinson’s disease. All electrodes were implanted in the STN, but the profiles vary slightly.")
 
-![The same connectivity profiles with a voxel in M1 marked](cbm2-1030x679.png "Fig. 3: …take, for instance a voxel inside M1 (orange boxes). Across subjects, it is mostly anticorrelated (cold colors) to the DBS sites but in some patients, it is positive (hot colors).")
+![The same connectivity profiles with a voxel in M1 marked](cbm2-1030x679.png "Fig. 3. Connectivity between the marked voxel in M1 and DBS sites is negative in most patients (cool colors) and positive in others (warm colors).")
 
-![Connectivity maps combined with clinical improvement, and the predictions they make](maps-1030x440.png "Fig. 4: The connectivity profiles of patients may be concatenated to predictive maps by integrating them with clinical improvement (in our case % UPDRS-III improvement). In our article, we estimated three types of maps (for details, see [Horn et al. 2017](https://doi.org/10.1002/ana.24974)). Here, we’ll cover the R-map in detail only: It shows hot colors (positive R-values) for voxels a connectivity to which is positively associated with clinical improvement. Cold colors for the inverse: Weaker or more negative connectivity is associated with clinical improvement.")
+![Connectivity maps combined with clinical improvement, and the predictions they make](maps-1030x440.png "Fig. 4. Of the three maps in [Horn et al. 2017](https://doi.org/10.1002/ana.24974), the R-map relates connectivity to percentage improvement in UPDRS-III scores. Warm colors indicate a positive correlation and cool colors a negative one.")
 
-An intuitive explanation of this type of map is that it shows areas that a DBS electrode “should be” connected to and areas to which it “should not be” connected for best efficacy.
-
-Finally, these maps may be used to actually predict outcome (right hand scatter plots) in new patients by estimating the similarity between the map and a novel patient’s DBS electrode connectivity profile (maps as shown in figs. 2-3). Similarity between two brain maps can be estimated using many metrics and generally falls into the domain of proximity/distant metrics (treating the two maps as two N-dimensional points in space and calculating their distance). In our case we chose (spatial) correlation as a normalized distance metric.
+To predict outcomes in a separate cohort, the authors measured the similarity between each patient’s connectivity profile (Figs. 2–3) and the group map using spatial correlation (Fig. 4, right).
 
 > The three types of maps may be created using ea_Rmap, ea_Amap and ea_Cmap code included in Lead-DBS.
 
-![Maps from the Berlin cohort predicting improvement in the Würzburg cohort, for functional and structural connectivity](crosspredict-970x1030.png "Fig. 5: A map learned from data in one DBS center predicted outcomes in data from a second center.")
+![Maps from the Berlin cohort predicting improvement in the Würzburg cohort, for functional and structural connectivity](crosspredict-970x1030.png "Fig. 5. A map derived from the Berlin cohort predicted outcomes in the Würzburg cohort.")
 
-![Active contacts in the STN, a connectivity map on the cortex, and fiber tracts](figure_1-1030x350.png "Fig. 6: Summary of network mapping results for STN-DBS in PD. A) active contacts from two cohorts mapped to the STN in MNI space. B) rs-fMRI connectivity based network map (R-map type) for % UPDRS-III improvement. C) connected fibertracts colored by association with good (red), midline (yellow) or poor (blue) symptom improvement.")
+![Active contacts in the STN, a connectivity map on the cortex, and fiber tracts](figure_1-1030x350.png "Fig. 6. STN stimulation in Parkinson’s disease. Active contacts from two cohorts in MNI space (A), the resting-state fMRI R-map for percentage improvement in UPDRS-III scores (B) and fiber tracts associated with greater (red), intermediate (yellow) or lesser (blue) improvement (C).")
 
 ### Normative or individualized connectivity
 
-Patient-specific connectomes can replace the normative ones used above (and studies are running to do so). The study proposed that the concept could guide DBS programming and surgery, pending prospective validation. Finally, the connectivity profiles may help to define target maps for noninvasive brain stimulation (see [Fox et al. 2014, PNAS](https://doi.org/10.1073/pnas.1405003111)).
+Patient-specific connectomes can also supply connectivity estimates. The authors proposed studying whether these maps might inform DBS programming and surgery, pending prospective validation. Connectivity profiles may also help identify targets for noninvasive stimulation (see [Fox et al. 2014, PNAS](https://doi.org/10.1073/pnas.1405003111)).
 
 </details>
 

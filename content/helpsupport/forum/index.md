@@ -1,5 +1,5 @@
 ---
-title: "The forum is closed"
+title: "The old forum is closed"
 date: "2026-11-10"
 # Not listed in menus, section lists or the sitemap: this page only gives the old forum URLs a home.
 build:
@@ -889,13 +889,7 @@ aliases:
   - "/forums/topic/move-electrode-in-3d/"
   - "/forums/topic/pre-reconstruct-error/"
 # the picture shown when the page is shared (head.html)
-share: "images/renders/head-docs.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {url: "https://inviter.co/lead-dbs", name: "Join the user Slack"}
-  - {page: "/helpsupport/#get-help", name: "Get help"}
+share: "images/renders/lead-closeup.jpg"
 ---
 
-The Lead-DBS support forum is closed, and its posts were not moved to this website. Questions are
-answered on the [user Slack](/helpsupport/slack-user-channel/) now; where to ask what is listed under
-[Get help](/helpsupport/#get-help).
+Past posts are no longer available here. [Ask your question here](/helpsupport/ask/).

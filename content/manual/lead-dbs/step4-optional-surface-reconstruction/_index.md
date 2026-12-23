@@ -13,4 +13,4 @@
 }
 ---
 
-This is an optional step to perform surface reconstruction. One approach uses the Computational Anatomy Box (CAT12), which is an extension of SPM12. CAT12 uses a completely different segmentation approach. Read more on the [CAT12 website](https://www.neuro.uni-jena.de/cat/). Another approach uses FreeSurfer. See the [FreeSurfer website](https://surfer.nmr.mgh.harvard.edu) for more details.
+Choose between [CAT12](https://neuro-jena.github.io/cat/), an extension of SPM12, and [FreeSurfer](https://surfer.nmr.mgh.harvard.edu). The two tools use different segmentation methods.

@@ -10,9 +10,9 @@
 }
 ---
 
-After you open Lead Group by typing `lead group` in MATLAB, follow these steps to set up your group analysis:
+Run `lead group` in MATLAB to open Lead Group.
 
-![Fig. 1](manual/865b867eec5380bf.png "Fig. 1")
+![Lead Group controls for selecting the dataset, patients and variables](manual/865b867eec5380bf.png "Figure 1. Set up an analysis in Lead Group.")
 
 1. Specify your directory by selecting **Choose Dataset Directory**. This should be the folder that contains your derivatives, source and raw folders (fig. 1).
 2. Name your group analysis in the window that pops up (fig. 1). This process creates a `.mat` file inside your {{< manual-path "derivatives/leadgroup/groupanalysisID" >}} folder that will store the group information including the stimulation parameters and regressors (fig. 2).
@@ -36,9 +36,9 @@ After you open Lead Group by typing `lead group` in MATLAB, follow these steps t
 
    ![Figure 4: Entering the stimulation settings](manual/e483d09f269bc3eb.png "Figure 4: Entering the stimulation settings")
 
-5. Next, add your variables of interest. To add a regressor, select the **+** sign below the **Variables** column (fig. 5.1). A window will pop up that allows you to enter the regressor for each patient and assign a name for this variable (fig. 5.4). The default is 1 variable per patient. If your variables are per hemisphere, per contact or per contact pair, you can use the dropdown menu and select the suitable option (fig. 5.5). If you need to change anything, you can select **Review/Edit** (fig. 5.2). The same window will pop up and it is possible to edit the titles and subscores. If you want to remove a variable, select the **x** button (fig. 5.3). It is possible to add multiple variables. If you want to add another variable, repeat this process.
-
-   Alternatively, variables can be added more easily within MATLAB, in the Lead Group file `M.clinical.vars`, which can be found in the group folder after creating a new group.
+5. Under **Variables**, select **+** and name the regressor. Enter one value per patient or use the menu to enter values per hemisphere, contact or contact pair. Repeat for each additional variable.
+   - Use **Review/Edit** to change titles and subscores, or **x** to remove a variable.
+   - In MATLAB, you can also add variables directly to `M.clinical.vars` in the Lead Group file.
 
    ![Figure 5: Adding variables](manual/0e21d966c7794824.png "Figure 5: Adding variables")
 
@@ -46,8 +46,8 @@ After you open Lead Group by typing `lead group` in MATLAB, follow these steps t
 
    ![Fig. 5.5](manual/8066028089bc9021.png "Fig. 5.5")
 
-6. You can assign groups to patients. Select the patient and assign a group number by using the **+** and **-** buttons under the **Group** column (fig. 6.1). It is possible to select multiple patients at once and change the group at the same time. It is possible to assign colours to each group by selecting **Group Colors** (6.2). This will later be helpful for better visualization.
+6. Select one or more patients. Under **Group**, use **+** and **-** to assign a group number. Select **Group Colors** to choose a color for each group.
 
    ![Group column and Group Colors button](manual/f9445bb18a01363b.png)
 
-Your Lead Group file is now set up! All the information you entered will be saved in the `.mat` file under your leadgroup folder.
+Lead Group saves the analysis in the `.mat` file in your `leadgroup` folder.

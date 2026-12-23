@@ -1,0 +1,21 @@
+# The forums the site can use for questions; params.forum in hugo.toml names the one in use (empty: none).
+# docs/community.md says what to set up on the forum's side first.
+#   name      as written in a sentence
+#   about     one or two sentences for the page /helpsupport/ask/: what it is, and how to sign in (Markdown)
+#   ask       the address of a new question; browse: the list of questions
+#   template  the names of the address's fields for a prefilled text ("body"), left out if it has none
+# The Lead-DBS team's own forum, hosted by Discourse. The address answered with a password prompt on
+# 23 December 2026: check that it is ours and open to everyone before turning it on. If it becomes another
+# one (forum.lead-dbs.org), change it in both lines.
+discourse:
+  name: the Lead-DBS forum
+  about: "Everyone can read the forum. To post, you need a free account."
+  ask: "https://leaddbs.discourse.group/new-topic"
+  browse: "https://leaddbs.discourse.group/latest"
+  template: body
+github:
+  name: GitHub Discussions
+  about: "The forum is on [GitHub Discussions](https://github.com/netstim/leaddbs/discussions), beside the Lead-DBS source code. You need a free GitHub account to post."
+  ask: "https://github.com/netstim/leaddbs/discussions/new?category=q-a"
+  browse: "https://github.com/netstim/leaddbs/discussions/categories/q-a"
+  template: body

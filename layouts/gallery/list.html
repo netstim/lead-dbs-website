@@ -20,8 +20,8 @@
       <div class="g-pills" role="group" aria-label="Show">
         <button type="button" aria-pressed="true" data-show="all">All</button>
         <button type="button" aria-pressed="false" data-show="render">Renders</button>
-        <button type="button" aria-pressed="false" data-show="figure">Published figures</button>
-        <button type="button" aria-pressed="false" data-show="cover">Journal covers</button>
+        <button type="button" aria-pressed="false" data-show="figure">Figures</button>
+        <button type="button" aria-pressed="false" data-show="cover">Covers</button>
       </div>
     </div>
     <section class="g-sec" data-kind="render" id="renders" aria-labelledby="g-renders-h">
@@ -32,12 +32,20 @@
       {{ with resources.Get (printf "images/renders/%s" $file) }}{{ $src := . }}
       {{- /* the first render is the page's largest picture (its LCP): loaded at once, at high priority; the
              others lazily. Each offers the widths its cell needs at 1x and 2x (partial gallery-srcset) */}}
-      {{ $set := partial "gallery-srcset.html" (dict "src" $src "widths" (cond (eq $n 0) (slice 480 720 1000 1400) (slice 360 480 720 1000))) }}{{ $t := $set.fallback }}{{ $full := $src.Resize (printf "%dx webp q85" (int (math.Min $src.Width 1920))) }}
+      {{ $set := partial "gallery-srcset.html" (dict "src" $src "widths" (cond (eq $n 0) (slice 480 720 1000 1400) (slice 360 480 720 1000))) }}
+      {{ $t := $set.fallback }}{{ $full := $src }}
+      {{ if not $r.fullResolution }}{{ $full = $src.Resize (printf "%dx webp q85" (int (math.Min $src.Width 1920))) }}{{ end }}
       <li class="g-item" data-kind="render">
         <a class="g-item__img" href="{{ $full.RelPermalink }}"><img src="{{ $t.RelPermalink }}" srcset="{{ $set.srcset }}" sizes="{{ cond (eq $n 0) "(min-width: 1360px) 850px, (min-width: 900px) 63vw, 92vw" "(min-width: 1360px) 420px, (min-width: 900px) 31vw, 46vw" }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $r.alt }}"{{ if eq $n 0 }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async"></a>
         <div class="g-item__info">
           <div class="g-info__main">
             <p class="g-info__title">{{ $r.caption | default $r.alt }}</p>
+            {{ with $r.sources }}<p class="g-info__meta">
+              {{- range $i, $key := . }}{{ if $i }} · {{ end }}
+                {{- with index hugo.Data.renders.sources $key }}<a href="https://doi.org/{{ .doi }}">{{ .label }}</a>
+                {{- else }}{{ errorf "gallery: unknown source %q for %s" $key $file }}{{ end }}
+              {{- end -}}
+            </p>{{ end }}
           </div>
         </div>
       </li>

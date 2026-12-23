@@ -11,14 +11,13 @@
   transition: background-color 240ms ease, color 240ms ease;
 }
 [data-theme="dark"] .site-header { --scrim: rgb(0 0 0 / .56); }
-.theme-snap .site-header { transition: none; }
+:root.theme-snap :is(.site-header, .site-header *) { transition: none; }
 .site-header.is-dark, html:not(.nav-ready) .top-dark .site-header {
   --bg: var(--render); --ink: var(--on-render); --muted: var(--p-inv-muted);
   --surface: rgb(255 255 255 / .12); --line: rgb(255 255 255 / .16); --line-strong: rgb(255 255 255 / .36);
   --scrim: rgb(0 0 0 / .62);
   background: var(--render); color: var(--on-render);
 }
-@media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
 
 .header-inner { display: flex; align-items: center; gap: var(--s-3); height: 100%; }
 .site-logo {
@@ -46,11 +45,9 @@
 .icon-button {
   display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0;
   appearance: none; border: 0; border-radius: var(--r-sm); background: none; color: inherit; cursor: pointer;
-  transition: background-color var(--t-out) var(--ease), color var(--t-out) var(--ease), transform 90ms var(--ease);
 }
-.icon-button:active { transform: scale(.96); }
 .icon-button svg { width: 20px; height: 20px; display: block; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .icon-button:hover { background: var(--surface); color: var(--action); }
   .site-header.is-dark .icon-button:hover,
   html:not(.nav-ready) .top-dark .site-header .icon-button:hover { color: var(--on-render); }
@@ -61,9 +58,9 @@
   background: var(--p-ink); color: var(--p-bg); font-size: var(--t-small); font-weight: 500;
 }
 .nav__download::after { content: none; }
-@media (hover: hover) { .nav__download:hover { background: color-mix(in oklab, var(--p-ink) 85%, var(--p-bg)); } }
+@media (hover: hover) and (pointer: fine) { .nav__download:hover { background: color-mix(in oklab, var(--p-ink) 85%, var(--p-bg)); } }
 :is(.site-header.is-dark, html:not(.nav-ready) .top-dark .site-header) .nav__download { background: var(--on-render); color: var(--render); }
-@media (hover: hover) { :is(.site-header.is-dark, html:not(.nav-ready) .top-dark .site-header) .nav__download:hover { background: rgb(255 255 255 / .86); } }
+@media (hover: hover) and (pointer: fine) { :is(.site-header.is-dark, html:not(.nav-ready) .top-dark .site-header) .nav__download:hover { background: rgb(255 255 255 / .86); } }
 .nav__dl-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .nav-list, .nav-sub { list-style: none; margin: 0; padding: 0; }
@@ -89,7 +86,7 @@
   display: grid; place-items: center; flex: none; width: 44px; height: 100%; margin: 0 -6px 0 -10px; padding: 0;
   appearance: none; border: 0; border-radius: var(--r-sm); background: none; color: var(--muted); cursor: pointer;
 }
-.nav-toggle svg, .nav-group svg { flex: none; stroke-width: 2; transition: transform 200ms cubic-bezier(.2, .8, .2, 1); }
+.nav-toggle svg, .nav-group svg { flex: none; stroke-width: 2; transition: transform 200ms var(--ease-out); }
 .nav-toggle svg { width: 14px; height: 14px; }
 :is(.nav-toggle, .nav-group)[aria-expanded="true"] svg { transform: rotate(180deg); }
 .desktop-nav .nav-link:focus-visible { outline-offset: -2px; border-radius: var(--r-sm); }
@@ -111,7 +108,7 @@
    Opened or closed from the keyboard (`is-instant`) it doesn't move. */
 .desktop-nav .nav-panel {
   position: absolute; top: 100%; left: 0; right: 0; z-index: 1; visibility: hidden; opacity: 0; pointer-events: none;
-  transition: opacity 140ms var(--ease), visibility 0s 140ms;
+  transition: opacity 140ms var(--ease-out), visibility 0s 140ms;
 }
 .desktop-nav .nav-panel--wide { right: -220px; }
 .desktop-nav .nav-panel::before {
@@ -124,7 +121,7 @@
   .desktop-nav .nav-panel::before { inset: 0 -10px; border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: 0 0 0 100vmax var(--scrim); }
   .desktop-nav .nav-panel::after { content: none; }
 }
-.desktop-nav .nav-panel > .nav-sub { opacity: 0; translate: 0 -8px; transition: opacity 160ms var(--ease), translate 200ms var(--ease-out); }
+.desktop-nav .nav-panel > .nav-sub { opacity: 0; translate: 0 -8px; transition: opacity 160ms var(--ease-out), translate 200ms var(--ease-out); }
 .desktop-nav .is-open > .nav-panel { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 200ms var(--ease-out), visibility 0s; }
 .desktop-nav .is-open > .nav-panel > .nav-sub { opacity: 1; translate: none; }
 .desktop-nav .is-switch > .nav-panel { transition: none; }
@@ -133,8 +130,6 @@
 /* without scripts the sheet opens on keyboard focus (and on hover, below) */
 .desktop-nav:not(.is-ready) .has-sub:focus-within > .nav-panel { visibility: visible; opacity: 1; pointer-events: auto; transition: none; }
 .desktop-nav:not(.is-ready) .has-sub:focus-within > .nav-panel > .nav-sub { opacity: 1; translate: none; }
-@keyframes nav-panel-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .desktop-nav .nav-panel { transition-delay: 0s; } }
 
 .desktop-nav .nav-sub { position: relative; display: grid; padding: var(--s-3) 0 var(--s-7); }
 .desktop-nav .nav-sub--cols { grid-template-columns: max-content minmax(0, 1fr); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: var(--s-5); align-items: start; }
@@ -147,7 +142,7 @@
 .site-header.is-dark .desktop-nav .nav-sub__link[aria-current="page"] .nav-sub__title { color: var(--on-render); text-decoration: underline; text-underline-offset: 4px; }
 .mobile-toggle { display: none; }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .desktop-nav > .nav-list:hover > .nav-item:not(:hover) > .nav-row { opacity: .55; }
   .desktop-nav:not(.is-ready) .has-sub:hover > .nav-panel { visibility: visible; opacity: 1; pointer-events: auto; transition: none; }
   .desktop-nav:not(.is-ready) .has-sub:hover > .nav-panel > .nav-sub { opacity: 1; translate: none; }
@@ -162,7 +157,6 @@
   border: 0; border-radius: 0; background: var(--bg); color: var(--ink); overflow-y: auto; overscroll-behavior: contain;
 }
 .phone-menu::backdrop { background: transparent; }
-.phone-menu:focus-visible { outline: none; }
 .phone-menu .dialog-top {
   position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between;
   height: var(--nav); background: var(--bg); border-bottom: 1px solid var(--line);
@@ -176,10 +170,16 @@
   font-weight: 500; letter-spacing: var(--display-tracking); text-align: left; text-decoration: none; cursor: pointer;
 }
 .nav-group svg { width: 20px; height: 20px; color: var(--muted); }
-.nav-group:active { opacity: .7; }
-.phone-menu .nav-panel { padding: 0 0 var(--s-3); animation: nav-panel-in 200ms cubic-bezier(.2, .8, .2, 1); }
+/* the sheet fades in under its own bar, which lies exactly on the page's, and its list settles 8px down, like
+   the desktop panel; a group's pages do the same */
+.phone-menu { scale: none; }
+.phone-menu > nav, .phone-menu .nav-panel { transition: opacity 200ms var(--ease-out), translate 200ms var(--ease-out); }
+.phone-menu .nav-panel { padding: 0 0 var(--s-3); }
+@starting-style {
+  .phone-menu[open] { opacity: 0; scale: none; }
+  .phone-menu[open] > nav, .phone-menu .nav-panel { opacity: 0; translate: 0 -8px; }
+}
 .phone-menu .nav-sub__link { display: flex; align-items: center; min-height: 44px; padding: 0; border-radius: 0; color: var(--muted); }
-.phone-menu .nav-sub__link:active { opacity: .7; }
 .phone-menu .nav-sub__title { font-size: var(--t-doc); font-weight: 400; }
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
 .phone-menu__foot { margin-top: var(--s-6); padding-bottom: env(safe-area-inset-bottom); }

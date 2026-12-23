@@ -55,26 +55,26 @@ stops the build on `sidebar:`, `related:` and `toc:`, and on an unknown type).
 | `doc` (default) | Cite, Publications, Slack, Contact, past workshops, the method articles, About the MNI spaces, the atlas catalogues, legal pages, news posts | the text column | "On this page" on a long page |
 | `contributors` | Contributors (`layouts/about/contributors.html`): who coordinates Lead-DBS, then the people | the text column | "On this page" |
 | `event` | an event page (`layouts/event.html`): title, facts and registration from `data/events.yaml`, the flyer beside them | full | none |
-| `showcase` | one tool or atlas (DISTAL, FOCUS, Lead-OR, Lead Tutor, Walkthrough videos) and the Features overview | full | none |
-| `hub` | a menu group's page (Docs and help, Atlases and data, About) | full | none; its body is the section's list |
-| own template | Home, Download, First steps, Contribute, Events, Gallery, Community, Usage, News | full | none |
+| `showcase` | one tool or atlas (Walkthrough videos) and the Methods overview | full | none |
+| `hub` | a menu group's page (Atlases and data, About) | full | none; its body is the section's list |
+| own template | Home, Download, Contribute, Events, Gallery, Community, Usage, News | full | none |
 
 The right rail holds only **"On this page"**, when the page has three or more `##` sections
 (`site.Params.tocMinHeadings`), sticky while the page is read; a shorter page has no rail. Below 1024px it
 folds under the title. `check-site.py` fails on an empty sidebar.
 
-Hubs, showcases and Download open with their menu group's render under the title (the Docs hub opts out);
+Hubs, showcases and Download open with their menu group's render under the title;
 every other page
 opens with its title and its task. Front matter `headRender: true` or `false` overrides that for one page
 (`layouts/_partials/page-head-render.html`).
 
-Every page ends with **one** group of links: its **"Related"** (`layouts/_partials/next-steps.html`) when it
-has up to three `next:` links to pages outside its own section, else **"More in …"**, the other pages of
-its menu group (`section-nav.html`); one small card each, title only (a hairline row on a phone).
+A page ends with **"Related"** (`layouts/_partials/next-steps.html`, up to three `next:` links) only where there is a
+real next step, such as Practice with Lead Tutor after Download. Leave it out otherwise: the header lists the section's
+pages, and links like Privacy → Imprint help nobody.
 
 ```yaml
 next:
-  - {page: "/helpsupport/first-steps/"}                                       # named by its linkTitle
+  - {page: "/manual/installation/"}                                           # named by its linkTitle
   - {page: "/develop/#add-your-atlas-or-dataset", name: "Add your atlas or dataset"}
   - {page: "/manual/", name: "Manual"}                # the integrated manual
 ```
@@ -102,7 +102,7 @@ Give it a `title`, a `description` (at most 155 characters) and, if it belongs i
 | A news post | `content/news/<slug>/index.md`; appears at `/<slug>/` (see [Add a news post](docs/editing.md#add-a-news-post)) |
 | **A new release** | `data/release.yaml` and `data/releases.yaml`, plus a news post (see [Cut a release](docs/editing.md#cut-a-release)) |
 | A paper about Lead-DBS, a method or a tool | `data/papers.yaml` (see [Building blocks](docs/editing.md#building-blocks): `paper`, `papers`) |
-| Requirements and install steps (download page; First steps links there) | `data/release.yaml` (MATLAB, toolboxes, SPM12, memory) and `data/install.yaml` (disk space, data, the steps and their small pictures) |
+| Requirements (download page; the install steps are in the manual, `content/manual/installation/`) | `data/release.yaml` (MATLAB, toolboxes, SPM12, memory) and `data/install.yaml` (disk space, data) |
 | An atlas or parcellation | `atlases.yaml` next to the atlas page's `index.md` (see [Atlas catalogues](docs/editing.md#atlas-catalogues)) |
 | Home page texts, quotes, help links, history, funders, citation; the hero's `proof` (a list of short parts) and `manual` (`{label, url}`, shown as a fact) | `content/_index.md` (front matter only; the layout is `layouts/home.html`) |
 | **Events** (developer meetings, workshops) | `data/events.yaml` (see [Events](docs/editing.md#events)) |
@@ -207,8 +207,8 @@ checks and the rollback) is described in [docs/launch.md](docs/launch.md).
 
 The contact and FOCUS forms send to `forms/send.php`, a small PHP script in `server/forms/` that is not on
 the server yet; [its README](server/forms/README.md) says how to put it there and check it before
-`formsEnabled` is set to true. The newsletter form keeps its News/RSS/Slack line until the newsletter service is
-decided.
+`formsEnabled` is set to true. The newsletter sign-up, the forum and the Slack are one line each in
+`hugo.toml`; [docs/community.md](docs/community.md) says what to check first.
 
 ## Re-importing from WordPress
 

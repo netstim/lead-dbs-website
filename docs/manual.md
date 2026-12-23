@@ -1,7 +1,7 @@
 # The integrated manual
 
 The user guide lives at `/manual/`. Its 61 chapters and 142 images were imported from
-the public Lead-DBS GitBook on 2026-11-12. Five section landing pages link to the chapters.
+the public Lead-DBS GitBook on 2026-11-12. `common-questions` was added in December 2026. Five section landing pages link to the chapters.
 This is a local copy, not a live synchronization with GitBook.
 
 ## Editing
@@ -15,19 +15,19 @@ This is a local copy, not a live synchronization with GitBook.
   `manual-toolbar-icon` shortcode with the source display width.
 - `data/manual.json` is the only place that orders the manual: groups, and in each group the chapters
   with their nested `children`. The sidebar, the previous/next links (the sidebar read top to bottom) and
-  each section's overview cards all come from it. A chapter's sidebar label is its `linkTitle`; its page
+  each section's overview links all come from it. A chapter's sidebar label is its `linkTitle`; its page
   heading is `title`. Keep sidebar labels unique.
-- A group whose folder has an `_index.md` (`/manual/lead-dbs/` and the others) gets an overview page of
-  cards built from the sidebar; its body is not shown. A chapter with sub-pages lists them under
-  "In this section" at its end.
+- A group whose folder has an `_index.md` (`/manual/lead-dbs/` and the others) gets an overview page with
+  links in sidebar order. A chapter with sub-pages lists them under "In this section" after its text.
+  If the chapter only introduces those links, leave its body empty to show the links directly.
 - In the sidebar, a chapter with sub-pages has a link and a separate chevron. Only the branch holding the
   current page starts open; the chevron opens others without leaving the page.
 - Notes use `{{% manual-note "info" %}}` or `"warning"`, closed by `{{% /manual-note %}}`. They
   carry an icon and no "Note" heading, so do not start them with "Note that". Existing expandable explanations remain native HTML details.
 - `source_url` preserves provenance and links to the original chapter. The edit link
-  goes to this repository. Published scientific terminology and GUI labels retain their
-  original spelling, so the house-spelling copy rule excludes manual pages. Other copy,
-  link, image, layout and browser checks still apply.
+  goes to this repository. Use American spelling in manual prose. Preserve the spelling of
+  published titles and software labels. Put interface labels in **bold** so the copy check
+  recognizes them as literal text.
 
 The Manual has its own header with a link to the main site, a Manual home link, search, theme and
 Download. Its search uses the shared index and limits results to Manual pages. Open it with
@@ -130,8 +130,8 @@ The landing page has a short research-use restriction with the complete original
 disclosure. Both command tabs copy the selected MATLAB command. When their script is unavailable,
 the Lead-DBS example remains visible and the tabs stay hidden.
 
-The landing page lists four workflow categories linked to the section overview pages from
-`data/manual.json`, followed by User Slack, Dependencies and Source code, then the MATLAB
-launch terminal. It draws no empty article when the landing page body is absent. On phones,
+The landing page lists each group with an overview page in `data/manual.json` order, followed by
+the MATLAB launch terminal, the research-use notice and links to Slack, dependencies and source code.
+It draws no empty article when the landing page body is absent. On phones,
 chapter navigation starts as a native disclosure; only a successfully initialized manual bundle
 replaces it with the drawer toolbar. Copy link stays hidden when the clipboard API is unavailable.

@@ -4,14 +4,11 @@
   "linkTitle": "Import images",
   "layout": "manual",
   "manual_group": "lead-dbs",
-  "description": "Import anatomical imaging data and prepare it for the Lead-DBS workflow.",
+  "description": "Choose the format of your source images to convert them to a BIDS dataset.",
   "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step2-image-import",
-  "manual_lead": "Import anatomical imaging data and prepare it for the Lead-DBS workflow.",
+  "manual_lead": "Choose the format of your source images to convert them to a BIDS dataset.",
   "keywords": [
     "2. Image Import"
   ]
 }
 ---
-
-- [Converting NIfTI-images into BIDS](/manual/lead-dbs/step2-image-import/converting-nifti-images-into-bids/)
-- [Converting DICOM files into BIDS](/manual/lead-dbs/step2-image-import/converting-dicom-files-into-bids/)

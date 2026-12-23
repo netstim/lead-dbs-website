@@ -31,7 +31,8 @@ const vbox = (() => {
     f.referrerPolicy = 'strict-origin-when-cross-origin';
     player.replaceChildren(f);
   };
-  d.addEventListener('close', () => { player.replaceChildren(); });
+  let trigger;
+  d.addEventListener('close', () => { player.replaceChildren(); trigger?.focus({ preventScroll: true }); });
   const backdrop = closeOnBackdrop(d);
   d.addEventListener('click', (e) => {
     if (backdrop(e)) return;
@@ -40,7 +41,8 @@ const vbox = (() => {
     side.querySelectorAll('.v-box__chapter').forEach((b) => b.setAttribute('aria-current', String(b === c)));
     play(Number(c.dataset.t));
   });
-  const open = (card, start = 0) => {
+  const open = (card, from, start = 0) => {
+    trigger = from;
     const box = card.querySelector('.video-embed');
     src = box.dataset.embed; label = box.dataset.embedTitle;
     info.replaceChildren();
@@ -57,7 +59,7 @@ const vbox = (() => {
       rows.forEach((li) => {
         const t = li.querySelector('time').textContent, n = secs(t);
         const b = document.createElement('button');
-        b.type = 'button'; b.className = 'v-box__chapter'; b.dataset.t = n;
+        b.type = 'button'; b.className = 'v-box__chapter press-row'; b.dataset.t = n;
         b.setAttribute('aria-current', String(n === start));
         b.innerHTML = '<time></time><span></span>';
         b.firstChild.textContent = t; b.lastChild.textContent = li.querySelector('span').textContent;
@@ -68,7 +70,7 @@ const vbox = (() => {
     d.classList.toggle('v-box--chapters', rows.length > 0);
     play(start);
     d.showModal();
-    d.querySelector('.v-box__close').focus();
+    d.tabIndex = -1; d.focus({ preventScroll: true });
   };
   cards.forEach((card) => {
     const ch = card.querySelector('.chapters');
@@ -77,7 +79,7 @@ const vbox = (() => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'video-card__chapters';
     b.innerHTML = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10M3 8h10M3 12h6"/></svg>${n} chapters`;
-    b.addEventListener('click', () => open(card));
+    b.addEventListener('click', () => open(card, b));
     chapters.set(card, ch);
     ch.replaceWith(b);
   });
@@ -90,7 +92,7 @@ document.addEventListener('click', (e) => {
   const box = a.closest('.video-embed');
   e.preventDefault();
   const card = box.closest('.video-card');
-  if (vbox && card) { vbox(card); return; }
+  if (vbox && card) { vbox(card, a); return; }
   const f = document.createElement('iframe');
   f.src = box.dataset.embed;
   f.title = box.dataset.embedTitle;

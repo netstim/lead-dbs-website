@@ -10,11 +10,13 @@
 }
 ---
 
-This page might be outdated. We continuously work on updating our documentation, thank you for your patience.
+{{% manual-note "info" %}}
+File paths and fields may differ in other versions of Lead-DBS. Check the contents of your reconstruction file before writing scripts that use these fields.
+{{% /manual-note %}}
 
 The data is stored
 
-* for the BIDS version, under {{< manual-path "derivatives/leaddbs/patientID/reconstructions/sub-patientID_desc-reconstruction.mat" >}}
+* for the BIDS version, under {{< manual-path "derivatives/leaddbs/sub-patientID/reconstruction/sub-patientID_desc-reconstruction.mat" >}}
 * for the classic version, under the `ea_reconstruction.mat` file inside the patient directory.
 
 There is a single variable `reco`.

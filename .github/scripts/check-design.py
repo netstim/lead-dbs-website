@@ -38,7 +38,7 @@ import pathlib
 import re
 import sys
 
-BUDGET = {"colour": 107, "important": 14, "spacing": 130, "line-height": 116, "letter-spacing": 36}
+BUDGET = {"colour": 101, "important": 11, "spacing": 90, "line-height": 96, "letter-spacing": 25}
 EXEMPT_MAX = 6
 # hard-rule violations the stylesheets already had when this script began to read whole declarations (the
 # line-by-line reading missed them): "file: selector property". Each is allowed until it is fixed, and then
@@ -280,10 +280,8 @@ for path in manual_sources:
 
 # Shared action component contract.
 base = pathlib.Path("assets/css/base.css").read_text()
-if "--btn-h: 48px" not in base or "--arrow: var(--arrow-go)" not in base:
+if "--btn-h: 48px" not in base or "--arrow: url(" not in base:
     errors.append("base.css: keep the shared 48px primary and full internal arrow")
-if 'class="btn btn--primary"' not in pathlib.Path("layouts/_partials/manual-start.html").read_text():
-    errors.append("manual-start: install action must use the shared primary component")
 
 for path in CSS:
     source = pathlib.Path(path).read_text()

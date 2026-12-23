@@ -4,43 +4,59 @@ How the renders, the hero clip, the electrode insertion, the gallery and the glo
 
 ## Pictures on the home page
 
-From the top, the home page shows: the hero clip (one directional electrode in the subthalamic nucleus),
-the electrode insertion beside "Electrode localization from MRI and CT" (the nine-patient cohort from the
-front), three cards (pathway activation, fibre filtering, the cohort from above), a slim atlases band (its
-picture, a line of text and the number of subcortical atlases, cortical parcellations and normative
-connectomes, counted at build time from each page's `atlases.yaml`; `features.data` in
-`content/_index.md` names the page, text, image, crop and counts), a full-width render
-with the quotes, and figures from the gallery. Each picture shows a different scene; keep it that way when swapping one.
+### The scroll story
 
-What moves by itself on the home page, and how a visitor stops it (WCAG 2.2.2): the hero clip (its round
-button), the two rows of quotes (the round button beside "All quotes"; hover holds them), the grid of
-figures (the round button on its top right corner, a drag or an arrow key; hover and keyboard focus hold
-it), the fan of covers (holds on hover and focus) and the globe (its button). Under reduced motion none of
-them moves. The hero's lead and buttons stand from the first paint; only the title rises in, under 400 ms.
-Nothing is added to a picture on any screen size: no glow, light or gradient behind a render or a flyer.
+With `story: true`, screens at least 760 px wide share a drawing that changes as
+each chapter scrolls past. Phones use four inline canvases. The first swipe lowers
+the lead and reveals the nuclei in one continuous drawing below the introduction.
+The other drawings show the field, the fibres and the whole brain. Each drawing settles as its heading comes into
+view and follows the same path in reverse. Reduced motion shows the settled views.
+Short landscape screens use stills and retain the current chapter on rotation.
 
-Every still is a file in `assets/images/renders/`, named in `content/_index.md` (`image:`).
-**To swap one**, replace the file with a new one of the same name (any size, JPG or PNG; Hugo makes the
-WebP sizes the page needs), or put a new file next to it and change the name in `content/_index.md`.
-Then run `hugo server` and look at the home page at 1440 wide and on a phone (390): the pictures are
-cropped to fixed shapes (4:3 beside the localization text, 16:10 in the three cards), so check that the
-subject is still in the crop.
-Keep them the lab's own renders: no stock or generated pictures. Renders of the Lead Tutor data are
-illustrations, not findings; the texts say so where an analysis is shown.
+On phones the camera uses the small viewport height to ignore browser toolbar
+changes. Only the drawing interpolates between scroll samples. Its position
+can trail the gesture by up to 7% of the chapter and settles at the exact
+scroll position. The renderer traces the boundaries of adjacent faces for fills
+and shading on closed meshes. Where supported, a worker runs the same renderer on an
+offscreen canvas. It handles one batch at a time and skips intermediate scroll
+positions when busy. Browsers without worker drawing use the local renderer.
 
-The renders are BrainDeer renders of **nine** of the ten Lead Tutor patients (2026-11-10: `cohort-*.jpg`,
-the insertion frames; `lead-closeup.jpg` and the hero clip show one lead of one of them); the
-pathway-activation and fibre-filtering pictures are older example analyses of all ten. A caption or alt text
-that gives a number of patients must match its picture. The faint picture behind an inner page's title
-depends on the page's menu group (`layouts/_partials/page-head-render.html`): Features `head-features.jpg` (one lead
-with its stimulation volume and activated fibres), Docs `lead-closeup.jpg` (one lead, cut to its contacts),
-Atlases `head-data.jpg` (DISTAL atlas structures, no leads), Community `head-community.jpg` (the cohort's 18
-leads from below), About `fiber-filtering-wide.jpg` (fibre bundles, shown whole) and Download
-`cohort-front.jpg`; each group has its own, so keep them distinct. News, Contact, Search, the legal pages and
-404 get no render: their head is a lower band of text. All are BrainDeer renders of template-space data
-(Lead Tutor, DISTAL, 7T Edlow 2019), 1920 to 3200 px wide and black on the left so the title stays readable;
-a crop in the partial is at least 1800 px wide. `head-docs.jpg` and `head-about.jpg` are no longer behind
-a title but remain share pictures (Contact, About, Cite).
+Without JavaScript or if the drawing cannot load, `layouts/_partials/home-story.html`
+shows the directional lead and cohort beside the first two steps. The other three stills
+come from `features.cards` in `content/_index.md`. With `story: false`, the clip and
+insertion sequence below take their place. Keep their posters matched to the video.
+
+### Showcase stills
+
+The December 2026 scenes use BrainDeer’s Blender bridge (revision `037d351`) and
+Blender 5.1 Cycles. The MRI background is an axial slice from the Edlow 7 T template.
+The DISTAL atlas shows the subthalamic nuclei in orange, the red nuclei in red and the
+internal pallidum in green. The atlas tile also shows the external pallidum in blue.
+
+- The four `cohort-*.jpg` files are 3000 × 2000 views of the same 18 leads. The
+  oblique, anterior and superior views include MRI. The posterior view omits it.
+  The nine Lead Tutor cases include three bilateral Medtronic SenSight B33005 pairs,
+  five Boston Scientific Vercise Directed pairs and one Abbott 6172 pair.
+  Seven reconstructions came from the local Lead Tutor folder and two from a second
+  reconstruction set with matching raw input files. These are illustrative placements.
+- Build the device meshes with NeuroDevices (revision `45b1988`). Align the first
+  contact center, axis and rotation to each MNI reconstruction with a rigid transform.
+  Keep the original shaft diameter, spacing and directional segments. The shaft and
+  contacts are opaque. The graphite insulation and studio lighting are visual choices.
+  Use partial transparency on selected atlas surfaces to reveal the contacts inside.
+- `lead-closeup.jpg` and the bilateral view at `content/about/LEAD_Scene-1030x541.jpg`
+  are 2400 × 1600. Both use the SenSight B33005 geometry with a 1–3–3–1 arrangement of
+  eight contacts. The matching atlas and community scenes use the same resolution.
+- The pathway activation and fiber filtering figures retain their original analysis
+  outputs. Keep the simulated scores attached to the filtering example.
+- `stn-tracts.jpg` is 3600 × 2250. It shows a sample of bilateral STN4, STN6, STNdlPFC
+  and STNdmPFC pathways from the [Maffei et al. subcortical connectome](https://pmc.ncbi.nlm.nih.gov/articles/PMC13060272/).
+  The curves keep every point in each selected streamline. Colors distinguish bundles.
+- `data/renders.yaml` supplies alt text, gallery captions and references. Set
+  `fullResolution: true` for a detailed render when its original file is suitable for
+  the lightbox. The gallery grid still loads responsive WebP thumbnails.
+
+### The hero clip
 
 The hero clip comes in six files in `static/media/`, each size as AV1 (taken first, by every browser
 that can play it) and a fallback: `hero-lead-stn-av1.mp4` (1600×1000 AV1, 0.45 MB) for windows from
@@ -149,7 +165,7 @@ with no addresses, event timestamps, cities or network names. See
   (`assets/js/vendor/`, ISC licence) and the Natural Earth country map `assets/data/world-110m.json`
   (from the world-atlas package), with the download figures (`data/downloads.json`, published by
   `layouts/home.html` as a separate JSON file). The script, then the map and the figures, are fetched when the section comes within
-  800 px of the screen (`assets/js/main/home.js` adds the script). Without
+  800 px of the screen (`assets/js/main/home.js` adds the script). The layout reserves a square for the globe before the map arrives, so the quote stays in place. Without
   JavaScript the section shows its words only. Its texts are `worldwide:` in `content/_index.md`.
 
 ## Usage and download figures

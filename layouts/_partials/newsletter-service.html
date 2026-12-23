@@ -1,0 +1,8 @@
+{{- /* The service the newsletter form signs people up with: the entry of data/newsletter.yaml that
+       params.newsletter in hugo.toml names, or an empty dict while sign-up is off. */ -}}
+{{- $service := dict -}}
+{{- with site.Params.newsletter -}}
+  {{- $service = index hugo.Data.newsletter . -}}
+  {{- if not (and $service $service.action) }}{{ errorf "hugo.toml: params.newsletter %q is not in data/newsletter.yaml, or has no action" . }}{{ end -}}
+{{- end -}}
+{{- return $service -}}

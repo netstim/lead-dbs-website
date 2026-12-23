@@ -9,8 +9,8 @@
 .footer__logo img { height: 32px; }
 .footer ul { list-style: none; margin: 0; padding: 0; }
 .footer__links { display: flex; flex-wrap: wrap; gap: 0 var(--s-6); }
-.footer :is(.footer__links, .footer__legal) a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); transition: color var(--t-out) var(--ease); }
-@media (hover: hover) { .footer :is(.footer__links, .footer__legal) a:hover { color: var(--ink); transition-duration: var(--t-in); } }
+.footer :is(.footer__links, .footer__legal) a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); transition: color var(--t-out) var(--ease), opacity 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .footer :is(.footer__links, .footer__legal) a:hover { color: var(--ink); transition-duration: var(--t-in); } }
 .footer .ext-mark { margin-left: .2em; font-size: var(--t-small); }
 .footer__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-5); margin-top: var(--s-5); padding-top: var(--s-3);
   border-top: 1px solid var(--line); font-size: var(--t-label); color: var(--muted); }

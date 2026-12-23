@@ -1,7 +1,7 @@
 ---
 title: "Made with Lead-DBS"
 linkTitle: "Made with Lead-DBS"
-description: "Figures from published papers that used Lead-DBS, renders of the Lead Tutor dataset and journal covers."
+description: "Lead Tutor reconstructions, atlas pathways, published figures and journal covers from Lead-DBS research."
 # The renders shown here, in this order (the first one large): files in assets/images/renders/, each
 # described in data/renders.yaml (alt text and caption). The published figures are in data/gallery.yaml
 # (images in static/gallery/), the journal covers in data/covers.yaml.
@@ -14,7 +14,7 @@ renders:
   - "pathway-activation.jpg"
   - "pathway-activation-2.jpg"
   - "fiber-filtering.jpg"
-  - "fiber-filtering-wide.jpg"
+  - "stn-tracts.jpg"
 aliases: ["/helpsupport/knowledge-base/screenshots/"]
 keywords: ["gallery", "figures", "renders", "pictures", "images"]
 # the picture shown when the page is shared (head.html)

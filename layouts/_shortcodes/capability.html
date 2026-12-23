@@ -7,11 +7,11 @@
        The text between the tags is the sentence (Markdown); keep it to one.
        img: a lab render under assets/images/renders/ (alt text from data/renders.yaml; the page
             credits the renders once), a published figure
-            "gallery/<file>" (credited in a small line on the picture, with a link to its entry in the
+            "gallery/<file>" (credited in a small line under the links, with a link to its entry in the
             gallery; alt text its "shows" in data/gallery.yaml), or a picture of another page,
             "/path/of/the/page/file.png" (then also give alt=).
-       fit="contain" marks a figure: shown whole as a sheet on the black stage, a click opens it at full
-            size. Without it the picture is a render that fills the stage (cut to 3:2).
+       Every picture fills the same 4:3 frame. Choose one that still reads at phone width: one scene, not a
+            sheet of panels. focus="Right" (an anchor of Hugo's Fill) moves the crop off the centre.
        manual: "label|url", several separated by ";" (only the first is linked, as "Manual").
        papers: ids from data/papers.yaml. link: a page of this site that explains it in depth.
        The id is the anchor other pages link to (the home page's feature cards among them).
@@ -41,11 +41,12 @@
 {{- end -}}
 {{- if not $img }}{{ errorf "capability %q: no picture %q (%s)" $title $src .Page.File.Path }}{{ end -}}
 {{- if not $alt }}{{ errorf "capability %q: the picture needs alt text (%s)" $title .Page.File.Path }}{{ end -}}
-{{- $contain := eq (.Get "fit") "contain" -}}
+{{- $focus := .Get "focus" | default "Center" -}}
+{{- /* the widest 4:3 cut the picture allows: larger copies would only be enlarged */ -}}
+{{- $widest := math.Min $img.Width (div (mul $img.Height 4.0) 3) -}}
 {{- $set := slice }}{{ $mid := false -}}
-{{- range slice 480 800 1200 1700 }}{{ $r := cond $contain ($img.Fit (printf "%dx%d webp q82" . (div (mul . 3) 4))) ($img.Fill (printf "%dx%d webp q82 Center" . (div (mul . 2) 3))) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if eq . 800 }}{{ $mid = $r }}{{ end }}{{ end -}}
-{{- /* a figure opens at full size: a WebP copy at most 1750px wide, as on the gallery page */ -}}
-{{- $full := "" }}{{ if $contain }}{{ $full = ($img.Resize (printf "%dx webp q85" (int (math.Min $img.Width 1750)))).RelPermalink }}{{ end -}}
+{{- range slice 480 800 1200 1700 }}{{ if le . $widest }}{{ $r := $img.Fill (printf "%dx%d webp q82 %s" . (div (mul . 3) 4) $focus) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if eq . 800 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end -}}
+{{- if not $mid }}{{ errorf "capability %q: %s is too small for a 4:3 cut 800px wide" $title $src }}{{ end -}}
 {{- $more := false }}{{ with .Get "link" }}{{ $more = site.GetPage (strings.TrimSuffix "/" (urls.Parse .).Path) }}{{ if not $more }}{{ errorf "capability %q: link %q is not a page" $title . }}{{ end }}{{ end -}}
 {{- $manual := false }}{{ with .Get "manual" }}{{ $kv := split (strings.TrimSpace (index (split . ";") 0)) "|" }}{{ $manual = dict "label" (index $kv 0) "url" (partial "resolve-url.html" (dict "url" (index $kv 1) "page" $.Page)) }}{{ end -}}
 {{- $papers := slice }}{{ with .Get "papers" }}{{ range split . " " }}{{ $p := index hugo.Data.papers.papers . }}{{ if not $p }}{{ errorf "capability %q: no paper %q in data/papers.yaml" $title . }}{{ end }}{{ $papers = $papers | append (dict "short" $p.short "doi" $p.doi) }}{{ end }}{{ end -}}
@@ -53,8 +54,6 @@
       "id" (.Get "id" | default (anchorize $title))
       "title" $title
       "text" (.Inner | $.Page.RenderString (dict "display" "block"))
-      "contain" $contain
       "src" $mid.RelPermalink "srcset" (delimit $set ", ") "w" $mid.Width "h" $mid.Height "alt" $alt
-      "ratio" (div (float $mid.Width) $mid.Height)
-      "full" $full "credit" $credit
+      "credit" $credit
       "manual" $manual "more" $more "papers" $papers)) -}}

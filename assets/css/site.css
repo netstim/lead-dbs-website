@@ -7,19 +7,27 @@
    everything: text, headings, labels, and dates and times (with figures of equal width). */
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("{{ "fonts/inter-latin-var.woff2" | relURL }}") format("woff2-variations"), url("{{ "fonts/inter-latin-var.woff2" | relURL }}") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Inter"; font-style: normal; font-display: swap; font-weight: 100 900; src: url("{{ "fonts/inter-latin-ext-var.woff2" | relURL }}") format("woff2-variations"), url("{{ "fonts/inter-latin-ext-var.woff2" | relURL }}") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-/* until Inter has loaded, a system sans scaled to Inter's width and line height, so nothing moves. Two of
-   them, because Inter narrows itself at large sizes (its optical-size axis): text at 16-18px is about 5%
-   wider than Arial, a heading at 32px or more about 0.7% narrower (measured, weight 400 and 500). */
-@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+/* until Inter has loaded, a system sans scaled to Inter's width and line height, so nothing moves. Two families,
+   because Inter narrows itself at large sizes (its optical-size axis), and a face for each weight, because Inter
+   widens with it. Measured on 300 of the site's own lines at 16 to 18px and at 32px and up. */
+@font-face { font-family: "Inter Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
   size-adjust: 105%; ascent-override: 92.26%; descent-override: 22.99%; line-gap-override: 0%; }
-@font-face { font-family: "Inter Display Fallback"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
-  size-adjust: 99.5%; ascent-override: 97.36%; descent-override: 24.26%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 106.5%; ascent-override: 90.96%; descent-override: 22.67%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  size-adjust: 100.4%; ascent-override: 96.49%; descent-override: 24.04%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Display Fallback"; font-weight: 400; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 97.9%; ascent-override: 98.95%; descent-override: 24.66%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Display Fallback"; font-weight: 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 100.2%; ascent-override: 96.68%; descent-override: 24.09%; line-gap-override: 0%; }
+@font-face { font-family: "Inter Display Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  size-adjust: 95.2%; ascent-override: 101.76%; descent-override: 25.36%; line-gap-override: 0%; }
 
 /* ---------------------------------------------------------------- palette (light theme; dark below) */
 :root {
   /* the manual's code highlighting (assets/css/manual.css) */
   --docs-code-keyword: #a02362; --docs-code-string: #18704b; --docs-code-number: #185ec4;
-  --p-bg: #ffffff; --p-surface: #f5f6f7; --p-ink: #2f3437; --p-muted: #6a6f74;
+  --p-bg: #ffffff; --p-surface: #f5f6f7; --p-ink: #2f3437; --p-muted: #62696e;
   --p-accent: #e0645a; --p-accent-ink: #ffffff; --p-action: #2b5c8a; --p-action-ink: #ffffff;
   /* the coral as small text: darkened on the light ground to 4.5:1 or more (WCAG 1.4.3) */
   --p-accent-text: color-mix(in oklab, var(--p-accent) 80%, var(--render));
@@ -100,6 +108,8 @@ html { overflow-x: clip; }
 /* the elastic overscroll of a page with a black head shows black, not a white strip under the header */
 html:has(> body.top-dark) { background: var(--render); }
 body { overflow-x: clip; }
+/* iOS Safari paints the strip behind its toolbar in the body's colour, which a dialog's backdrop doesn't reach */
+html:has(:is(.g-box, .v-box):modal) body { background: var(--render); }
 
 /* ---------------------------------------------------------------- preview banner (params.preview) */
 :root { --preview-bg: #fff4d6; }

@@ -13,7 +13,7 @@
   </header>
   <div class="wrap doc-layout">
     <div class="prose notfound">
-      <p class="notfound__forum notice" hidden data-forum-note>The Lead-DBS forum has closed, and its threads were not moved to this site. Questions are answered on the <a href="{{ with site.GetPage "/helpsupport/slack-user-channel" }}{{ .RelPermalink }}{{ end }}">user Slack</a>.</p>
+      <p class="notfound__forum notice" hidden data-forum-note>The old Lead-DBS forum has closed, and its threads were not moved to this site. You can <a href="{{ (site.GetPage "/helpsupport/ask").RelPermalink }}">ask your question here</a>.</p>
       {{ partial "search-form.html" (dict "id" "nf") }}
       <ul class="next-steps__list notfound__ways">
         {{ partial "link-row.html" (dict "kind" "next" "href" site.Home.RelPermalink "title" "Home") }}

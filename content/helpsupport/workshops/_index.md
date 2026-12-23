@@ -11,7 +11,7 @@ menuParent: "/events"
 # in a fold. A related event on the same trip (the 2019 deep learning workshop) is a dated line inside
 # that workshop's entry, not a heading of its own. The workshops' old pages are redirect stubs in the
 # folders below (and two news posts of 2016 and 2018), each leading to its section here.
-aliases: ["/helpsupport/workshops/past-workshops/"]
+aliases: ["/helpsupport/workshops/past-workshops/", "/helpsupport/workshops/past-workshops/brisbane-february-2020/", "/helpsupport/workshops/past-workshops/berlin-september-2019/", "/helpsupport/workshops/past-workshops/berlin-september-2019-maching-learning/"]
 keywords: ["workshop", "workshops", "archive", "Berlin", "Shanghai", "Hamburg", "Brisbane", "deep learning"]
 # the picture shown when the page is shared (head.html)
 share: "foto_postcard-1030x728.png"
@@ -22,11 +22,6 @@ pictures:
   hamburg-2019: "Bildschirmfoto-2019-01-24-um-11.05.47-1030x350.png"
   shanghai-2018: "foto_postcard-1030x728.png"
   berlin-2016: "two.png"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/events/hands-on-workshop-2027/"}
-  - {page: "/subscribe-to-our-newsletter/"}
-  - {page: "/helpsupport/slack-user-channel/"}
 ---
 
 ## Brisbane, February 2020 {#brisbane-2020}
@@ -46,12 +41,11 @@ multispectral normalization and brain shift correction.
 
 **4th International Lead-DBS Workshop** · 13–15 September 2019 · Berlin · [Program (PDF)](https://www.lead-dbs.org/docs/workshops/Lead-DBS_Workshop2019_Programme_BER.pdf)
 
-The same program as in Brisbane.
+Hands-on sessions covered electrode localization, multispectral normalization and brain shift correction.
 
 <span id="deep-learning-2019"></span>**Deep learning workshop** · 16–17 September 2019 · Berlin · [Program (PDF)](https://www.lead-dbs.org/docs/workshops/Applied_Deep_Learning_in_Intracranial_Neurophysiology_Workshop.pdf)
 
-Directly after the Lead-DBS workshop, Chadwick Boulay from Ottawa taught deep learning on intracranial
-recordings (spikes and LFPs).
+Chadwick Boulay from Ottawa taught deep learning with intracranial recordings of spikes and local field potentials.
 
 <details class="more"><summary>Flyer</summary>
 

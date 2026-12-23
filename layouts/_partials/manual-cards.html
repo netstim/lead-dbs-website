@@ -1,4 +1,10 @@
-{{- /* Cards for a list of sidebar entries: a section's overview and a chapter's sub-pages. */ -}}
-<div class="manual-cards">
-{{ range . }}{{ with site.GetPage .page }}<a href="{{ .RelPermalink }}"><strong>{{ .LinkTitle }}</strong>{{ with .Params.manual_lead | default .Description }}<span>{{ . }}</span>{{ end }}</a>{{ end }}{{ end }}
-</div>
+{{- /* The same reading order as the chapter rail, with a summary for each destination. */ -}}
+<ul class="manual-cards">
+  {{ range . }}{{ with site.GetPage .page }}
+  <li><a href="{{ .RelPermalink }}">
+    <strong>{{ .LinkTitle }}</strong>
+    {{ with .Params.manual_lead | default .Description }}<span>{{ . }}</span>{{ end }}
+    {{ partial "manual-icon.html" "arrow" }}
+  </a></li>
+  {{ end }}{{ end }}
+</ul>

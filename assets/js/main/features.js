@@ -1,13 +1,25 @@
 // {{< capabilities >}} (Methods): a click on a capability's name chooses it: its sentence and links
 // open under the name and its picture shows on the stage. The address takes its id, so the chosen one can
 // be linked; a link to a capability (from the home page, the search) chooses it too.
-// On a phone (below 640px, assets/css/features.css) the stage is a row of square pictures that
+// On a phone (below 640px, assets/css/features.css) the stage is a row of landscape pictures that
 // scrolls sideways, one per name, above the names: swiping it chooses the name, a tap on a name turns it
 // to that name's picture, and a row of segments follows.
 // From 640px up nothing of that runs; a phone that turns into a wider window hands its state back.
 (() => {
 const phone = matchMedia('(max-width: 639px)');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+// Only collapse the index once its control works. The links remain ordinary anchors.
+const index = document.querySelector('.jumps');
+if (index) {
+  const button = index.querySelector('button');
+  const expand = open => button.setAttribute('aria-expanded', String(open));
+  button.addEventListener('click', () => expand(button.getAttribute('aria-expanded') !== 'true'));
+  index.addEventListener('click', event => { if (event.target.closest('a')) expand(false); });
+  index.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && button.offsetHeight) { expand(false); button.focus(); }
+  });
+}
 
 const carousel = (root, track, items, choose, label) => {
   const slides = [...track.children];
@@ -67,6 +79,13 @@ document.querySelectorAll('[data-cap-show]').forEach((show) => {
   const items = [...show.querySelectorAll('.capability')];
   const figs = [...show.querySelectorAll('[data-cap-fig]')];
   if (items.length < 2) return;
+  // Until the bundle runs, every panel and inline figure remains readable.
+  for (const item of items) {
+    const button = item.querySelector('h3 > button');
+    button.disabled = false;
+    button.setAttribute('aria-expanded', String(item.classList.contains('is-active')));
+  }
+  show.classList.add('is-ready');
   let ph = null;
   const open = (item) => {
     items.forEach((it) => {
@@ -77,6 +96,12 @@ document.querySelectorAll('[data-cap-show]').forEach((show) => {
     ph?.mark(items.indexOf(item));
   };
   items.forEach((it, i) => it.querySelector('h3 > button').addEventListener('click', () => {
+    if (it.classList.contains('is-active')) {
+      it.classList.remove('is-active');
+      it.querySelector('button').setAttribute('aria-expanded', 'false');
+      if (location.hash === '#' + it.id) history.replaceState(null, '', location.pathname + location.search);
+      return;
+    }
     open(it);
     history.replaceState(null, '', '#' + it.id);
     if (phone.matches) ph.turn(i, true);

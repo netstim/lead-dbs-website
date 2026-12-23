@@ -10,10 +10,6 @@
 }
 ---
 
-{{% manual-note "warning" %}}
-This page is currently under construction.
-{{% /manual-note %}}
-
 ## How sweetspot mapping works {#content}
 
 * Sweetspot Explorer allows users to identify local clusters that are associated with the clinical outcome following DBS, for example % UPDRS-III improvement following STN-DBS for Parkinson's disease.
@@ -26,7 +22,7 @@ This page is currently under construction.
 
 ![Image 1. Sweetspot Explorer user interface.](manual/3ae1e40a0a40ebff.png "Image 1. Sweetspot Explorer user interface.")
 
-Sweetspot Explorer builds upon Lead Group and therefore, all the VTAs/E-fields have to be calculated (select the **Calculate stats & VTA** button in the Lead Group interface) in order to use it. Select the **Visualize 3D** button inside Lead Group and in the 3D viewer window, select the **Add sweetspot analysis** button.
+In [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/), select **Calculate stats & VTA** to [calculate VTAs and electric fields](/manual/lead-group/calculate-vta-and-stats/) for all patients. Select **Visualize 3D**, then **Add sweetspot analysis** in the viewer.
 
 {{< manual-toolbar-icon src="manual/669b83e23e35c892.png" width="52" alt="Add sweetspot analysis toolbar button" >}}
 
@@ -37,7 +33,7 @@ A new window with the Sweetspot Explorer user interface pops up, offering a sele
 ![Image 2. Sweetspot Explorer Interactive Model Setup options window.](manual/e433ef760758138f.png "Image 2. Sweetspot Explorer Interactive Model Setup options window.")
 
 * **Interactive Model Setup** (Image 1, arrow 1) allows users to define methods and parameters to generate the computational model. One can define the analysis level, subcohort selection, dependent variable selection, covariates, statistical tests, and the option to mirror VTAs/Efields (Image 2, arrows 1-8).
-* **Analysis Level** - allows users to simply select whether they want to use VTAs or E-Fields for their model. VTAs are stored in binary format \[0 and 1], where all voxels within the VTA (voxels labelled as 1) are stimulated and all the voxels outside (voxels labelled as 0) are not stimulated. E-Fields are stored in a continuous fashion and contain information on the spatial distribution of the voltage. Based on the selection here, a further selection of options in **Inspire Analysis by ...** (Image 2, arrow 1) will be determined.
+* **Analysis Level** - allows users to simply select whether they want to use VTAs or E-Fields for their model. VTAs are stored in binary format \[0 and 1], where all voxels within the VTA (voxels labeled as 1) are stimulated and all the voxels outside (voxels labeled as 0) are not stimulated. E-Fields are stored in a continuous fashion and contain information on the spatial distribution of the voltage. Based on the selection here, a further selection of options in **Inspire Analysis by ...** (Image 2, arrow 1) will be determined.
 * **VTA/E-Field Threshold [V/mm]** - determines what effect will be considered as “stimulating” (Image 2, arrow 2).
 * **Voxels covered** - Allows users to define the VTA/E-Field threshold required for voxels to be included in the model (Image 2, arrow 3).
 * **Variable of Interest (VOI)**, **Normalize & Zero-Center VOI** & **Clean VOI from the following covariates** - (Image 2, arrows 4-6)
@@ -144,7 +140,7 @@ N-Image represents the number of times the voxel was covered by VTAs from the da
 ![Image 3. Sweetspot Explorer Visualization & Thresholds window.](manual/ee672788ce6396cb.png "Image 3. Sweetspot Explorer Visualization & Thresholds window.")
 
 * The generated sweet and sour spots can be visualized and further adjusted during **Visualization & Thresholding** (Image 1, red arrow 2). Specifically, this step allows thresholding of the generated maps based on a predefined alpha level and correction for multiple comparisons (Image 3, arrows 1&2).
-* Users can select to visualize voxels positively or negatively correlated with your selected dependent variable (Image 3, arrow 3) and change their colour (Image 3, arrow 4).
+* Users can select to visualize voxels positively or negatively correlated with your selected dependent variable (Image 3, arrow 3) and change their color (Image 3, arrow 4).
 * For more advanced post-hoc analysis, the option to export the generated maps in the form of NIfTI files is also available, by selecting **Export as NIfTI** (Image 3, arrow 5). These NIfTI images can then be visualized and processed in Slicer. For further information, consult [Sweet-sour spot](/manual/appendix/using-slicer/sweet-sour-spot/).
 * After users finish the selection of all settings, selecting **Refresh View** or alternatively, ticking the **Auto-Refresh** box will refresh the view automatically (Image 3, arrow 7).
 
@@ -155,6 +151,15 @@ N-Image represents the number of times the voxel was covered by VTAs from the da
 * The final step across frameworks is **Crossvalidation & Prediction** (Image 1, red arrow 3). Use this step to assess model validity within cohorts and generalization across cohorts. Current validation strategies include permutation (Leave-Nothing-Out) approaches, as well as Leave-One-Patient-Out, Leave-One-Cohort-Out, and k-fold (randomized) cross-validations (Image 4, arrow 1). You can also generate predictions for individual patients, predefined subcohorts, cohorts and sets (Image 4, arrow 2).
 * The drop-down window allows users to select a strategy, based on which predictions will be made. The current selection uses the mean of scores, the sum of scores, the peak of scores, and the peak of 5% of scores (Image 4, arrow 3).
 * If that option is selected, the results can also be post-hoc corrected for the group (Image 4, arrow 4).
+
+#### Read the results {#cross-validation-results}
+
+All strategies compare the outcomes you entered with the outcomes the model predicts. They differ in which patients the model has seen:
+
+* **Leave-Nothing-Out** builds the model from all patients and tests it on the same patients. The fit looks better than it would in new patients. The permutation test repeats the analysis 1,000 times with shuffled outcomes. Its *p* value is the share of those runs with a correlation at least as strong as the real one, in either direction.
+* **Leave-One-Patient-Out** predicts each patient from a model built from all others.
+* **Leave-One-Cohort-Out** predicts each group from a model built from the other groups. It needs at least two groups in Lead Group.
+* **k-fold** splits the patients at random into *k* parts (5 by default) and predicts each part from the others.
 
 ## Output
 

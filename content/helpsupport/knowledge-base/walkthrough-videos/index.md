@@ -1,6 +1,6 @@
 ---
 title: "Walkthrough videos"
-description: "Videos that walk through Lead-DBS: a refresher course, BIDS, the sweetspot and network explorers, and older recordings from 2018."
+description: "Lead-DBS tutorials on BIDS, sweet spots, fiber filtering and network mapping, plus workshop recordings."
 date: "2014-07-11T18:55:31"
 lastmod: "2026-11-11"
 weight: 2
@@ -8,30 +8,25 @@ aliases: ["/walkthrough-videos-online/", "/helpsupport/knowledge-base/videos/"]
 keywords: ["video", "videos", "tutorial", "screencast"]
 # the picture shown when the page is shared (head.html)
 share: "video-CYCodpND7TE.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/learn-lead-dbs-yourself/"}
-  - {page: "/manual/", name: "Manual"}
-  - {page: "/helpsupport/slack-user-channel/"}
 layout: "showcase"
 headRender: false
 ---
 
-New here? Start with [First steps](/helpsupport/first-steps/). See the [manual](/manual/) for current instructions.
+These recordings show earlier releases. For current instructions, see the [manual](/manual/).
 {.video-intro}
 
 {{% video-grid %}}
 {{% video-card tag="March 2022 · for experienced users" lead="true" %}}
 ## Refresher course {#lead-dbs-refresher}
 
-Organizing your data and checking your results.
+Organize your data and check your results.
 
 {{< youtube id="pHKlTbkxz3o" title="Lead-DBS refresher course (March 2022)" >}}
 {{% /video-card %}}
 {{% video-card tag="March 2022" %}}
 ## BIDS walkthrough {#bids-walkthrough}
 
-Converting your data to BIDS, and working with the new file layout.
+Convert data to BIDS and navigate the folder structure.
 
 {{< youtube id="oTOhDrLvYaM" title="BIDS walkthrough: converting to the BIDS format" >}}
 {{% /video-card %}}
@@ -86,7 +81,7 @@ Further Resources and Support on Lead-DBS.org: 01:32:37
 {{% video-card tag="January 2019 · replaced by WarpDrive" %}}
 ### Refine atlas fit {#refine-atlas-fit-walkthrough-video}
 
-Fitting the atlas to one patient by hand, as it was done before WarpDrive.
+Adjust an atlas to a patient’s anatomy by hand.
 
 {{< youtube id="CYCodpND7TE" title="Refine atlas fit (replaced by WarpDrive)" >}}
 {{% /video-card %}}

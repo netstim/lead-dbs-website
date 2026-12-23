@@ -8,22 +8,17 @@ lastmod: "2026-11-11"
 weight: 2
 # the picture shown when the page is shared (head.html)
 share: "betaalpha3d.png"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/atlases-2/#dbs-maps", name: "Sweet spots and response tracts"}
-  - {page: "/helpsupport/knowledge-base/lead-dbs-methods/"}
 ---
 
-Subcortical electrophysiology mapping (SEM) pools signals recorded from DBS electrodes across many patients and maps them onto anatomical space, so that a recording, such as beta power in the subthalamic nucleus, becomes a 3D map.
+Subcortical electrophysiology mapping (SEM) combines DBS recordings across patients to map signals such as beta power in the subthalamic nucleus (STN) in 3D.
 
 ![Methods summary in four panels: images in standard space, electrode localization, recordings per contact, interpolated map](fig_1.png)
 
-*Methods summary. Postoperative images are transformed to standard space (A); electrodes are localized for each patient (B); electrophysiological recording estimates (such as beta power) are projected onto the midpoint of each contact pair (C); this leads to a 3D point cloud, each point associated with a beta power value. These points are used to fit a scattered interpolant to define beta values within covered subcortical space (D).*
+*Postoperative scans are transformed to standard space (A) and electrodes localized for each patient (B). Assigning beta power to the midpoint of each contact pair (C) produces a 3D point cloud. Scattered interpolation estimates beta power across the sampled region (D).*
 
 ## Use it in Lead-DBS
 
-SEM runs in Lead Group, the group-analysis module of Lead-DBS: see the manual's chapter
-[Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/).
+Run SEM in [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/), the group analysis module.
 
 ## What to cite
 
@@ -45,11 +40,11 @@ pallidum and to recordings during movement.
 
 > Geng, X., Xu, X., Horn, A., Li, N., Ling, Z., Brown, P., & Wang, S. (2018). Intra-operative characterisation of subthalamic oscillations in Parkinson’s disease. *Clinical Neurophysiology*, *0*(0). [Link](https://www.clinph-journal.com/article/S1388-2457(18)30105-6/fulltext)
 
-Similarly, the method was applied to theta oscillations in the internal part of the pallidum in the following publication:
+Neumann and colleagues mapped theta oscillations in the internal pallidum.
 
 > Neumann, W.-J., Horn, A., Ewert, S., Huebl, J., Brücke, C., Slentz, C., et al. (2017). A localized pallidal physiomarker in cervical dystonia. *Annals of Neurology*. [doi:10.1002/ana.25095](https://doi.org/10.1002/ana.25095)
 
-Finally, the concept was extended to electrophysiological features recorded during movement in this study:
+Lofredi and colleagues mapped signals recorded during movement.
 
 > Lofredi, R., Neumann, W.-J., Bock, A., Horn, A., Huebl, J., Siegert, S., et al. (2018). Dopamine-dependent scaling of subthalamic gamma bursts with movement velocity in patients with Parkinson’s disease. eLife, 7, e31895. [eLife](https://elifesciences.org/articles/31895)
 
@@ -87,15 +82,13 @@ From the study [Toward an electrophysiological “sweet spot” for deep brain s
 <details class="more more--wide">
 <summary>Read the worked example: question, methods, results</summary>
 
-Electrophysiological signals recorded in deep structures of the human brain are of key interest to the neuroscientific community. For instance, in Parkinson’s disease, the beta-rhythm plays a role that has been shown to be tightly coupled with the expression of clinical symptoms (such as bradykinesia). For instance, enhanced beta band activity is suppressed by levodopa [[Geng et al., 2017](https://www.sciencedirect.com/science/article/pii/S096999611630287X); [Kühn et al., 2006a](https://www.ncbi.nlm.nih.gov/pubmed/16364953), [2006b](https://www.ncbi.nlm.nih.gov/pubmed/16623853), [2009](https://www.ncbi.nlm.nih.gov/pubmed/19070616)] and during DBS [[Eusebio et al., 2011](https://www.ncbi.nlm.nih.gov/pubmed/20935326); [Kühn et al., 2008](https://www.ncbi.nlm.nih.gov/pubmed/18550758)] in parallel with improvement of motor symptoms.
+In Parkinson’s disease, beta activity correlates with motor symptoms such as bradykinesia. Elevated beta activity falls with levodopa [[Geng et al., 2017](https://www.sciencedirect.com/science/article/pii/S096999611630287X); [Kühn et al., 2006a](https://www.ncbi.nlm.nih.gov/pubmed/16364953), [2006b](https://www.ncbi.nlm.nih.gov/pubmed/16623853), [2009](https://www.ncbi.nlm.nih.gov/pubmed/19070616)] and during DBS [[Eusebio et al., 2011](https://www.ncbi.nlm.nih.gov/pubmed/20935326); [Kühn et al., 2008](https://www.ncbi.nlm.nih.gov/pubmed/18550758)] in parallel with improvement of motor symptoms.
 
-DBS is a treatment option that gives us a unique opportunity to record from deep structures in the brain. However, in each patient, usually, only one or two DBS electrodes are surgically implanted. Common electrodes are composed of four contacts – so in each electrode/hemisphere, one may record from three bipolar channels. Already, this gives great insight into rhythmic activity in the basal ganglia as shown in manifold publications.
-
-However, it would be great to be able to cover larger areas of the subcortex to better characterize electrophysiological signatures. In humans, epilepsy patients sometimes receive multiple electrodes and data obtained in these patients could make this possible. A downside is that electrodes in these patients are implanted in varying areas, making it hard to study a specific area of interest across patients. Another option is to pool electrophysiological recordings *across* DBS patients to increase the “field of view” of the obtained data.
+A typical four-contact electrode provides three bipolar recording channels per hemisphere. Pooling recordings across patients lets researchers sample a wider area of the subcortex.
 
 ### The question
 
-At Charité in Berlin, we tested whether MR/CT-based electrode localizations were precise enough to pool electrophysiological recordings across patients.
+The team at Charité Berlin tested the precision of electrode localization from MRI and CT.
 
 > Could we record an electrophysiological signature in multiple patients, map the recording sites onto (standardized) anatomical space and map out a spatial profile of an electrophysiological signal?
 
@@ -104,45 +97,30 @@ The method has been applied to signals recorded at rest and during tasks. The [f
 ### Methods
 
 - Local field potentials (LFPs) were recorded from six channels in each of 54 patients with Parkinson’s disease. Alpha and beta power were calculated from each signal.
-- This leads to 324 alpha and 324 beta power estimates for 324 channels.
-- Electrodes were localized in each patient and localizations were warped into standard space.
-- This leads to a 3D point-cloud in subcortical anatomical space.
-
-Fig. 1 is the methods summary at the top of this page.
+- Each of the 324 channels provided one alpha and one beta power estimate.
+- Transforming electrode locations to standard space produced a 3D point cloud of these estimates.
 
 ![Many DBS electrodes among the STN, thalamic nuclei and red nucleus in 3D](electrodes-780x684.png "Fig. 2: Electrode reconstructions from 54 STN-DBS patients.")
 
 ### Two limitations
 
-Beta power served as a good first example to apply the subcortical mapping method since we already knew from various prior publications that higher beta power can be recorded in the dorsolateral parts of the subthalamic nucleus.
+Earlier studies found higher beta power in the dorsolateral STN. This pattern offered a test of the method, with two sources of uncertainty.
 
-Still, it was not clear this approach could work out from the beginning, mainly because of two major limitations.
-
-> First, recordings were *pooled across patients* and patients may have had different baselines in their electrophysiological activity.
+> Baseline electrophysiological activity may vary across patients.
 >
-> Second, the image resolution and electrode localization method of Lead-DBS may not have been precise enough to map each data point to space precisely enough.
-
-Regarding the second point, this first subcortical mapping study may be seen as a feasibility study, asking the question
-
-> Are Lead-DBS electrode localizations and normalizations precise enough to map electrophysiological values from a large group of patients onto a small structure like the subthalamic nucleus?
+> Image resolution and electrode localization limit the precision of the resulting map.
 
 ### Results
 
 ![Maps of beta and alpha power in the STN, in axial, coronal and sagittal views](betavsalpha.png "Fig. 3: Main results of the study – significantly higher beta (top) activity was recorded from the dorsolateral (motor) STN; significantly higher alpha (bottom) activity was recorded from a more ventromedial part of the STN.")
 
-The above results show a clear relationship between alpha/beta power and spatial coordinates of recording site.
-
-> The results from this study shows that i) it is feasible to pool electrophysiological data across patients in space and ii) electrode localizations and warps to standard space are precise enough to get an overview about their spatial distribution
+> In this cohort, electrode localization and normalization were precise enough to distinguish the spatial distributions of pooled alpha and beta power.
 
 ![Beta and alpha peaks within the STN in 3D, with electrode trajectories](betaalpha3d.png "Fig. 4: 3D representation of peaks in electrophysiological activity (same data as shown in Fig. 3).")
 
-Three-dimensional ROIs mark the peaks of high beta and alpha activity (above).
-
 ### Connectivity of the two hot spots
 
-We tested whether a standardized structural connectome could distinguish cortical connectivity between these two small, adjacent regions.
-
-For this analysis – which could only be performed on group level – a standardized high precision structural connectome [[Horn 2017](https://www.sciencedirect.com/science/article/pii/S1053811917301088)] was used to select fiber-tracts connected to the alpha and beta peaks, respectively.
+To compare cortical connectivity at the two adjacent peaks, the researchers used a group-level structural connectome [[Horn 2017](https://www.sciencedirect.com/science/article/pii/S1053811917301088)] to identify fiber tracts connected to each region.
 
 The two regions had slightly different connectivity profiles, largely consistent with [[Accolla et al.](https://academic.oup.com/brain/article-abstract/139/9/2503/1744844/Brain-networks-modulated-by-subthalamic-nucleus?redirectedFrom=fulltext)].
 

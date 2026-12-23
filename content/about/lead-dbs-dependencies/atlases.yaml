@@ -77,7 +77,7 @@ atlases:
   ref: Oostenveld 2010
   get:
   - '[fieldtriptoolbox.org](http://fieldtriptoolbox.org/)'
-  - '[mrt.uni-jena.de](https://www.mrt.uni-jena.de/simbio/index.php/Main_Page)'
+  - '[mrt.uni-jena.de (archived)](https://web.archive.org/web/20200816205627/https://www.mrt.uni-jena.de/simbio/index.php?title=Main_Page)'
   cite:
   - oostenveld2010
   - wolters2005
@@ -167,7 +167,6 @@ atlases:
   covers: Network-based statistics
   ref: Zalesky 2010
   get:
-  - '[sites.google.com](https://sites.google.com/site/bctnet/comparison/nbs)'
   - '[nitrc.org](https://www.nitrc.org/projects/nbs/)'
   cite:
   - zalesky2010
@@ -199,7 +198,7 @@ atlases:
   name: patch2ply
   covers: PLY export
   get:
-  - '[robots.princeton.edu](http://robots.princeton.edu/code.html)'
+  - '[robots.princeton.edu (archived)](https://web.archive.org/web/20160421072147/http://robots.princeton.edu/code.html)'
   cite:
   - xiao2013
 - id: myaa

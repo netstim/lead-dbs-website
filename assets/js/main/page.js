@@ -1,6 +1,13 @@
 import { leadFragment } from '../lib/fragment.js';
 
 // ------------------------------------------------------------------ table of contents
+// Collapse the inline list before the browser positions the destination heading.
+document.querySelectorAll('details.toc--top').forEach((toc) => {
+  toc.addEventListener('click', (event) => {
+    if (event.target.closest('a[href^="#"]')) toc.open = false;
+  });
+});
+
 // The sticky contents on a desktop mark the section being read (the last heading above the top third).
 (() => {
   const toc = document.querySelector('[data-toc]');
@@ -67,9 +74,6 @@ document.querySelectorAll('.paper-rows').forEach((list) => {
 // ------------------------------------------------------------------ the citation snippet
 // Every citation box (partial cite-box.html): its tabs select a format and point its Copy button at it.
 document.querySelectorAll('.cite-snip').forEach((box) => {
-  const bar = box.querySelector('.cite-snip__bar');
-  if (!bar) return;
-  bar.hidden = false;
   const tabs = [...box.querySelectorAll('.cite-snip__tab')];
   const texts = [...box.querySelectorAll('[data-fmt]')];
   tabs.forEach((tab) => tab.addEventListener('click', () => {

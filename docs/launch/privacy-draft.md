@@ -1,5 +1,10 @@
 # Privacy policy and imprint: draft for the lab's review
 
+**Update, 23 December 2026.** The published privacy policy and imprint now follow the new netstim.org
+(github.com/netstim/netstim-website): the same controller and address, sections and legal bases. The host is Hetzner, not
+STRATO as written before. This longer draft is kept for the newsletter, forum and form paragraphs, which go into the
+page when those are switched on.
+
 **Not published and not legal advice.** The site's privacy page (`content/privacy-policy/index.md`) describes
 only what the repository can confirm. Below is the fuller notice the launch needs, checked against the code,
 written so it can replace that page once the lab and the institution's data-protection office have reviewed
@@ -13,11 +18,11 @@ it and supplied the facts in square brackets. Publishing an approved notice is a
    telephone number. Should it be Andreas personally, the Institute for Network Stimulation / Uniklinik Köln,
    or another body? A German provider usually has to name a postal address where they can be served, an
    email address and a quick way to make contact (§ 5 DDG). Is a data-protection officer to be named?
-2. **Server logs.** How long does STRATO keep access and error logs for this package, and does Andy keep
-   other logs (`/release/` download logs)? [Andy]
+2. **Server logs.** How long does Hetzner keep access and error logs for this package, and does Andreas keep
+   other logs (`/release/` download logs)? [Andreas]
 3. **Download logs.** `/release/download.php` records each download with the IP address, and these logs
    feed the download statistics and the globe (`docs/download-analytics.md`). How long are the raw logs
-   kept, and on what basis? [Andy, the lab]
+   kept, and on what basis? [Andreas, the lab]
 4. **The Lead-DBS software's own requests.** The access statistics (`docs/analytics.md`) come from requests
    the software makes. That belongs in the software's documentation or here; decide where. [the lab]
 5. **Newsletter.** Is double opt-in on in the WordPress Newsletter plugin? Who can see the list?
@@ -27,7 +32,7 @@ it and supplied the facts in square brackets. Publishing an approved notice is a
    data-protection officer decides the basis for logs, download statistics and the software's optional
    usage statistics. [the institution]
 7. **Retention.** Raw server and download logs, the inbox that receives form emails, and backups each
-   need a stated period. [Andy, the lab]
+   need a stated period. [Andreas, the lab]
 
 ## Draft
 
@@ -37,11 +42,11 @@ it and supplied the facts in square brackets. Publishing an approved notice is a
 
 ### Visiting the site
 
-The website is hosted by STRATO AG, Pascalstraße 10, 10587 Berlin, Germany, on servers in Germany
+The website is hosted by Hetzner Online GmbH, Industriestr. 25, 91710 Gunzenhausen, Germany, on servers in Germany
 [confirm]. When you open a page, the server records what every web server records: your IP address, the
 date and time, the page requested, the referring page and your browser's identification. This is needed
-to deliver the site and keep it secure (Art. 6(1)(f) GDPR). The logs are deleted after [n] days [Andy].
-We have a data-processing agreement with STRATO [confirm].
+to deliver the site and keep it secure (Art. 6(1)(f) GDPR). The logs are deleted after [n] days [Andreas].
+We have a data-processing agreement with Hetzner [confirm].
 
 The site uses **no cookies**, no tracking and no analytics in your browser, and loads no fonts or scripts
 from other companies. If you choose a light or dark theme, your browser stores the choice locally
@@ -53,7 +58,7 @@ When you download Lead-DBS through the download page, the server records the dow
 address and the time. We use these records to count downloads and to show, by country, where Lead-DBS
 is used. The country is looked up on our own server. Published figures contain no IP addresses.
 Legal basis: our legitimate interest in knowing how the software is used (Art. 6(1)(f) GDPR). The raw
-records are kept for [n] [the lab, Andy].
+records are kept for [n] [the lab, Andreas].
 
 ### Videos
 
@@ -87,6 +92,15 @@ If you subscribe, we store your email address and, if you give them, your name, 
 of subscription and confirmation [double opt-in: confirm]. Legal basis: your consent (Art. 6(1)(a)
 GDPR). You can withdraw it at any time with the link in every newsletter. Requesting FOCUS does
 **not** subscribe you; you can tick a separate box to also receive the newsletter.
+
+### Forum  *(only once the forum is switched on)*
+
+Our user forum runs at [leaddbs.discourse.group], a separate site hosted for us by Civilized Discourse
+Construction Kit, Inc. (Discourse), [USA; server location and transfer basis: confirm]. You can read it without
+an account. If you sign up, the forum stores your email address, user name, posts and IP address
+[confirm]. What you post is public. Please never post patient data. You can ask us to delete your account
+[how, and what happens to the posts]. We have a data-processing agreement with Discourse [confirm].
+Legal basis: [the data-protection officer].
 
 ### Links to other sites
 

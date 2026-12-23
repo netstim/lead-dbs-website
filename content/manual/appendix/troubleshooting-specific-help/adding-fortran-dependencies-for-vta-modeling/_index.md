@@ -1,16 +1,16 @@
 ---
 {
-  "title": "Adding Fortran dependencies for VTA modelling",
+  "title": "Adding Fortran dependencies for VTA modeling",
   "linkTitle": "Fortran dependencies",
   "layout": "manual",
   "manual_group": "appendix",
-  "description": "Install the Fortran dependencies needed for VTA modelling.",
+  "description": "Install the Fortran dependencies needed for VTA modeling.",
   "source_url": "https://netstim.gitbook.io/leaddbs/appendix/troubleshooting-specific-help/adding-fortran-dependencies-for-vta-modeling",
-  "manual_lead": "Install the Fortran dependencies needed for VTA modelling."
+  "manual_lead": "Install the Fortran dependencies needed for VTA modeling."
 }
 ---
 
-The FEM-based VTA model (Horn et al. 2017) needs Fortran dependencies since it uses the [SimBio toolbox](https://www.mrt.uni-jena.de/simbio/index.php/Main_Page) that is partially based on Fortran code.
+The FEM-based VTA model (Horn et al. 2017) needs Fortran dependencies since it uses the [SimBio toolbox](https://web.archive.org/web/20200816205627/https://www.mrt.uni-jena.de/simbio/index.php?title=Main_Page) that is partially based on Fortran code.
 
 ## On a Mac
 

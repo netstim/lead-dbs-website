@@ -3,15 +3,12 @@
        capability list share one 5-column rail while the 7-column sticky stage aligns with the top of the
        chapter heading. Even chapters flip the stage to the left and the rail to the right.
        Below 1024px there is no sticky stage: the chosen capability holds its own inline picture; on phones
-       (below 640px) the stage becomes a swipeable square carousel above the names (features.js).
+       (below 640px) the stage becomes a swipeable landscape carousel above the names (features.js).
        Keep lines unindented so Goldmark never treats lines inside {{% chapter %}} as indented code. */ -}}
 {{- define "_partials/cap-figure.html" -}}
 {{- $c := .c -}}
-<figure class="cap-fig cap-fig--{{ if $c.contain }}paper{{ else }}render{{ end }}{{ with .class }} {{ . }}{{ end }}"{{ with .stage }} data-cap-fig="{{ $c.id }}"{{ end }} style="--ar: {{ printf "%.4f" $c.ratio }}">
-{{- with $c.full }}<a class="cap-fig__sheet" href="{{ . }}" aria-label="Open the figure of “{{ $c.title }}” at full size">{{ end -}}
+<figure class="cap-fig{{ with .class }} {{ . }}{{ end }}"{{ with .stage }} data-cap-fig="{{ $c.id }}"{{ end }}>
 <img src="{{ $c.src }}" srcset="{{ $c.srcset }}" sizes="{{ .sizes }}" width="{{ $c.w }}" height="{{ $c.h }}" alt="{{ $c.alt }}" loading="lazy" decoding="async">
-{{- with $c.full }}</a>{{ end -}}
-{{- with $c.credit }}<figcaption class="cap-fig__credit">{{ . | safeHTML }}</figcaption>{{ end -}}
 </figure>
 {{- end -}}
 {{- $_ := .Inner -}}
@@ -22,22 +19,27 @@
 <div class="cap-show__list">
 {{- range $i, $c := $caps }}
 <section class="capability{{ if not $i }} is-active{{ end }}" id="{{ .id }}" aria-labelledby="{{ .id }}-h">
-<h3 id="{{ .id }}-h">{{ if $one }}{{ partial "nobreak.html" .title }}{{ else }}<button type="button" aria-expanded="{{ if $i }}false{{ else }}true{{ end }}" aria-controls="{{ .id }}-p">{{ $w := split .title " " }}{{ with first (sub (len $w) 1) $w }}{{ partial "nobreak.html" (delimit . " ") }} {{ end }}<span class="capability__last">{{ partial "nobreak.html" (index $w (sub (len $w) 1)) }}<i class="capability__mark" aria-hidden="true"></i></span></button>{{ end }}</h3>
+<h3 id="{{ .id }}-h">{{ if $one }}{{ partial "nobreak.html" .title }}{{ else }}<button type="button" class="press-row" disabled aria-controls="{{ .id }}-p"><span>{{ partial "nobreak.html" .title }}</span><i class="capability__mark" aria-hidden="true"></i></button>{{ end }}</h3>
 <div class="capability__panel" id="{{ .id }}-p"><div class="capability__clip"><div class="capability__body">
 {{ partial "cap-figure.html" (dict "c" $c "class" "cap-fig--inline" "sizes" "(min-width: 640px) calc(100vw - 96px), calc(100vw - 48px)") }}
 {{ .text }}
-<p class="capability__links">
-{{- with .manual }}<a href="{{ .url }}" title="{{ .label }}">Manual</a>{{ end -}}
+<div class="capability__links">
+{{- with .manual }}<a href="{{ .url }}" aria-label="Manual: {{ .label }}" title="{{ .label }}">Manual</a>{{ end -}}
 {{- with .more }}<a href="{{ .RelPermalink }}">In depth<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h8M4.5 2.5 8 6l-3.5 3.5"/></svg></a>{{ end -}}
-{{- range .papers }}<a class="capability__paper" href="https://doi.org/{{ .doi }}" title="The paper">{{ .short }}<span class="ext-mark" aria-hidden="true">↗</span></a>{{ end -}}
-</p>
+{{- with .papers }}<details class="method-papers"><summary>References</summary>
+{{- range . }}<a class="capability__paper" href="https://doi.org/{{ .doi }}">{{ .short }}<span class="ext-mark" aria-hidden="true">↗</span></a>{{ end -}}
+</details>{{ end }}
+</div>
+{{- with .credit }}
+<p class="capability__credit">Figure: {{ . | safeHTML }}</p>
+{{- end }}
 </div></div></div>
 </section>
 {{- end }}
 </div>
 <div class="cap-show__stage">
 {{- range $i, $c := $caps }}
-{{ partial "cap-figure.html" (dict "c" $c "stage" true "class" (cond (eq $i 0) "is-active" "") "sizes" (printf "(max-width: 639px) %s, (min-width: 1440px) 760px, 56vw" (cond $c.contain "80vw" "135vw"))) }}
+{{ partial "cap-figure.html" (dict "c" $c "stage" true "class" (cond (eq $i 0) "is-active" "") "sizes" "(max-width: 639px) calc(100vw - 40px), (min-width: 1440px) 760px, 56vw") }}
 {{- end }}
 </div>
 {{- if not $one }}

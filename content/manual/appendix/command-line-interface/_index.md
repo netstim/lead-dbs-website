@@ -10,9 +10,7 @@
 }
 ---
 
-Lead-DBS can now also be accessed from the command-line in the standalone version.
-
-To run Lead-DBS, open a terminal in the application folder of the standalone release and run the `run_lead.sh` script specifying the path to [MATLAB Runtime](https://www.mathworks.com/products/compiler/matlab-runtime.html) (currently v96). For example, on macOS:
+Open a terminal in the standalone application folder. Run `run_lead.sh` with the path to the [MATLAB Runtime](https://www.mathworks.com/products/compiler/matlab-runtime.html) installed for your release. The macOS examples use `v97`. Replace that path with your local installation.
 
 ```bash
 ./run_lead.sh /Applications/MATLAB/MATLAB_Runtime/v97
@@ -20,7 +18,7 @@ To run Lead-DBS, open a terminal in the application folder of the standalone rel
 
 ## Running Lead-DBS processes from the command line
 
-It is also possible to execute a process **without** the Lead-DBS GUI by specifying further options. For example, in order to run coregistration and normalization using the Segment algorithm:
+This command runs coregistration and normalization with the Segment algorithm.
 
 ```bash
 ./run_lead.sh /Applications/MATLAB/MATLAB_Runtime/v97 dbs -coreg_checkbox -normalize_checkbox -normmethod 2 /path/to/patient/dir

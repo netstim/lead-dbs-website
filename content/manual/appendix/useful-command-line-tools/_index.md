@@ -10,7 +10,9 @@
 }
 ---
 
-We will list useful scripts / command-line calls that are shipped within Lead-DBS on this page. A lot of these scripts are buggy and may not be well maintained. Also, the documentation may be outdated. But they provide some insight about useful tools for expert users.
+{{% manual-note "warning" %}}
+Some scripts are no longer maintained and may fail with your version of Lead-DBS. Check each example against the installed function before running it.
+{{% /manual-note %}}
 
 ## 3D visualization and the Elvis viewer {#3d-visualization--elvis-viewer}
 

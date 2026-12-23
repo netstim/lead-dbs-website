@@ -10,11 +10,9 @@
 }
 ---
 
-Lead-DBS comes pre-installed with a list of different atlas sets (see the [overview of atlases](https://www.lead-dbs.org/helpsupport/knowledge-base/atlasesresources/atlases/)). However, depending on the needs of your study, other subcortical atlases may be installed. Atlases that are available in standard NIfTI format (.nii or .nii.gz extensions) and are available in MNI space can be used within Lead-DBS with little to no effort. If atlases come in a different space, you may need to dig into the spaces feature of Lead-DBS (unfortunately documentation on this is scarce. Contact us on [Slack](https://leadsuite.slack.com) and/or read [about the MNI spaces](https://www.lead-dbs.org/about-the-mni-spaces/)).
+The [atlas catalog](/helpsupport/knowledge-base/atlasesresources/atlases-2/) lists the atlases included in Lead-DBS and where to obtain others. You can install subcortical atlases in MNI space in NIfTI format (`.nii` or `.nii.gz`). If your atlas uses another space, read [About the MNI spaces](/about-the-mni-spaces/) or [ask the community](/helpsupport/ask/).
 
-The [list of atlases](https://www.lead-dbs.org/?page_id=45) explains how and where to obtain other subcortical atlases suitable for 2D/3D-visualization using Lead-DBS.
-
-If an atlas you know of is missing from that list, contact us so we can add it to our list. If possible, we are also interested in distributing other subcortical atlases alongside the toolbox if they are made available for distribution.
+[Contact the team](/contact/) to suggest a missing atlas or discuss distributing it with Lead-DBS.
 
 ## Installing additional atlases
 
@@ -26,7 +24,7 @@ To install an atlas that is available within MNI space, create a blank folder wi
 leaddbs/templates/space/MNI_ICBM_2009b_NLIN_ASYM/atlases/
 ```
 
-For instance, let's call it `my_atlas`. Next, in this folder create subfolders named `lh`, `rh`, `midline` and `mixed`. The structure of your directory should be like this:
+In this example, the atlas folder is named `my_atlas`. Create four subfolders inside it, one each for `lh`, `rh`, `midline` and `mixed`.
 
 ```text
 leaddbs/templates/space/MNI_ICBM_2009b_NLIN_ASYM/atlases/
@@ -35,8 +33,6 @@ leaddbs/templates/space/MNI_ICBM_2009b_NLIN_ASYM/atlases/my_atlas/rh
 leaddbs/templates/space/MNI_ICBM_2009b_NLIN_ASYM/atlases/my_atlas/midline
 leaddbs/templates/space/MNI_ICBM_2009b_NLIN_ASYM/atlases/my_atlas/mixed
 ```
-
-Not all of those subfolders are needed – but for now let's just create them.
 
 Next, place NIfTI files of the different structures in these folders. For instance, if you have a NIfTI file that shows the left STN, place it into this subfolder:
 
@@ -48,7 +44,7 @@ These files can be either compressed (.nii.gz) or uncompressed (.nii). Usually, 
 
 NIfTI files can be either binary (0 vs. 1) or probabilistic. See [Customizing atlas visualization](/manual/appendix/acquiring-and-setting-atlases/customizing-atlas-visualization/) for more details on the latter.
 
-To finalize the atlas, open up Lead-DBS, select the atlas from the dropdown menu, check **Render 3D** and select **Run**. The first run takes long, be patient. The reason is that Lead-DBS needs to aggregate all information into a single file (`atlas_index.mat`) and creates a grey matter mask for VTA calculations (`gm_mask.nii.gz`).
+To finalize the atlas, open up Lead-DBS, select the atlas from the dropdown menu, check **Render 3D** and select **Run**. The first run takes long, be patient. The reason is that Lead-DBS needs to aggregate all information into a single file (`atlas_index.mat`) and creates a gray matter mask for VTA calculations (`gm_mask.nii.gz`).
 
 ### Atlases with one NIfTI file for all structures
 
@@ -95,7 +91,7 @@ This is why we use two different formats to store anatomical information. The "h
 
 ### Modifying atlases with MATLAB or code
 
-By now, you may have noticed that upon the first visualization, Lead-DBS creates two additional files, namely `ea_atlas.index` and `gm_mask.nii.gz`. The former can be modified (using MATLAB) to change colours of the atlas or to group entries to "presets" that can be easily toggled on or off. For instance, you may take a closer look at the **DISTAL (Ewert 2017)** atlas in the 3D viewer to understand what possibilities are there. In the atlas control figure, you can choose useful presets to visualize (such as **Primary DBS targets**). By choosing either **STN: Solid** or **STN: Subzones** the STN will be shown as a single structure or divided into motor, associative or limbic functional domains.
+When you first visualize an atlas, Lead-DBS creates `ea_atlas.index` and `gm_mask.nii.gz`. Edit `ea_atlas.index` in MATLAB to change colors or group structures into presets. To see an example, open **DISTAL (Ewert 2017)** in the 3D viewer and select **Primary DBS targets** in the atlas controls. **STN: Solid** shows the STN as one structure. **STN: Subzones** separates its motor, associative and limbic domains.
 
 To see how this is stored, load in the `atlas_index.mat` file of the DISTAL atlas into MATLAB:
 
@@ -121,7 +117,7 @@ default: 'absolute'
 
 This is the first "preset", which is also the default preset (specified by `atlases.defaultset`). The "default" entry can be `absolute` (meaning the preset will only show structures defined in the `show` entry and hide structures defined in the `hide` field) or `relative` (in which case the currently visible set of structures will not be altered if not explicitly mentioned).
 
-You can change the colour of atlases by changing the `atlases.colors` fields and the colormap to use by adding an `atlases.colormap` field (if not already present). For instance:
+You can change the color of atlases by changing the `atlases.colors` fields and the colormap to use by adding an `atlases.colormap` field (if not already present). For instance:
 
 ```matlab
 atlases.colormap=ea_redblue;

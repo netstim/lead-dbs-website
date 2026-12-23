@@ -1,28 +1,15 @@
 ---
 title: "Contact"
-description: "How to reach the Lead-DBS team: the user Slack for questions, GitHub for bugs, and email for everything else."
+description: "Ask the Lead-DBS community, report bugs on GitHub or email the team."
 date: "2014-06-24T16:48:44"
-lastmod: "2022-03-15T20:30:21"
+lastmod: "2026-12-23"
 weight: 10
 keywords: ["contact", "email", "write"]
-# In the menu hierarchy the contact page is the last step of "Get help" (breadcrumb Docs / Contact).
-# the faster ways, as rows (layouts/_shortcodes/link-rows.html)
-faster:
-  - {name: "Questions: the user Slack", url: "/helpsupport/slack-user-channel/"}
-  - {name: "Bug reports: GitHub issues", url: "https://github.com/netstim/leaddbs/issues"}
-  - {name: "Known problems: troubleshooting in the manual", url: "/manual/appendix/troubleshooting-specific-help/"}
 # the picture shown when the page is shared (head.html)
-share: "images/renders/head-docs.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-# (only About: the rows above already lead to the Slack and the manual)
-next:
-  - {page: "/about/"}
+share: "images/renders/lead-closeup.jpg"
 ---
 
-For questions and bug reports:
-
-{{< link-rows key="faster" >}}
-
-## Anything else {#form}
+For help with Lead-DBS, [ask a question](/helpsupport/ask/): other users can answer too. Report bugs on [GitHub](https://github.com/netstim/leaddbs/issues). For anything else, contact the team directly.
+{#form}
 
 {{< form "contact" >}}

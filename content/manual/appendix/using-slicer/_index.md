@@ -10,4 +10,4 @@
 }
 ---
 
-3D Slicer is a general purpose medical image analysis and processing software. This section includes some examples of using Slicer to create visualizations. See the [3D Slicer website](https://www.slicer.org/) and [download 3D Slicer](https://download.slicer.org/).
+[Download 3D Slicer](https://download.slicer.org/) to view Lead-DBS results alongside anatomical images. The [3D Slicer website](https://www.slicer.org/) provides installation and usage guides.

@@ -8,15 +8,12 @@ date: "2016-05-29T15:28:14"
 lastmod: "2026-11-11"
 # the picture shown when the page is shared (head.html)
 share: "CAREN-1-1030x761.png"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/normative-connectomes/"}
 ---
-Parcellations for connectivity analyses in MNI space. Most are included with Lead-DBS.
+These parcellations for connectivity analyses are in MNI space and come with Lead-DBS, except those marked “Not included”.
 
 {{< atlas-index noun="parcellations" >}}
 
-Looking for atlases of the deep nuclei? See [Subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/).
+For deep nuclei, see [Subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/).
 
 {{% atlas-group "anatomical" %}}
 
@@ -28,6 +25,4 @@ Looking for atlases of the deep nuclei? See [Subcortical atlases](/helpsupport/k
 
 {{% atlas-group "motor-cerebellum" %}}
 
-## Is a parcellation missing?
-
-Missing a parcellation, or want to include yours in Lead-DBS? [Get in touch](/contact/).
+Is a parcellation missing? [Suggest it or submit your own](/contact/).

@@ -15,14 +15,14 @@
 .event__date { font-size: var(--t-small); font-weight: 500; color: var(--action); }
 .event .event__title, .prose .event__title { font: var(--title-weight) var(--t-card)/1.3 var(--font-display); letter-spacing: -0.01em; }
 .event__title a { color: var(--ink); text-decoration: none; }
-@media (hover: hover) { .event__title a:hover { color: var(--action); } }
+@media (hover: hover) and (pointer: fine) { .event__title a:hover { color: var(--action); } }
 .event__local { display: block; color: var(--muted); font-size: var(--t-note); }
 .event .event__text, .prose .event .event__text { max-width: 62ch; }
 .event .event__note, .prose .event .event__note { color: var(--ink); font-size: var(--t-note); line-height: 1.55; max-width: 62ch; margin: 0; }
 .event__upcoming-only > p, .prose .event__upcoming-only > p { margin: 0; }
 /* the note's links in the card's own link style (ink, underlined), like its other links */
 .event__note a, .prose .event__note a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
-@media (hover: hover) { .event__note a:hover, .prose .event__note a:hover { color: var(--action); text-decoration-color: currentColor; } }
+@media (hover: hover) and (pointer: fine) { .event__note a:hover, .prose .event__note a:hover { color: var(--action); text-decoration-color: currentColor; } }
 @media (max-width: 639px) { .event .event__note, .prose .event .event__note { font-size: var(--t-note); } }
 .prose .event__register .btn { text-decoration: none; }
 .event-list--past:not(:has(> li)) { display: none; }
@@ -45,7 +45,7 @@
 .prose .event--listing .event__meta { display: flex; flex-wrap: wrap; gap: 0 var(--s-2); margin: 0; color: var(--muted); font-size: var(--t-small); line-height: 1.5; font-variant-numeric: tabular-nums; }
 .prose .event--listing .event__title { margin: 0 0 var(--s-1); font-size: var(--t-card); line-height: 1.2; letter-spacing: -.02em; }
 .prose .event--listing .event__title-link { color: var(--ink); text-decoration: none; }
-@media (hover: hover) { .prose .event--listing .event__title-link:hover { color: var(--action); } }
+@media (hover: hover) and (pointer: fine) { .prose .event--listing .event__title-link:hover { color: var(--action); } }
 .event--listing .event__upcoming-only { margin-top: var(--s-3); }
 .event__upcoming-only > .event__note + .event__register { margin-top: var(--s-4); }
 /* the facts of an event card (events page): date (with its countdown), time and place, a line each with a
@@ -76,7 +76,7 @@ html .prose .event--listing .event__facts-list li { display: flex; align-items: 
 .event__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-top: var(--s-2); }
 html .prose .event--listing .event__actions .event__upcoming-only { margin: 0; }
 html .prose a.event__more { color: var(--ink); font-size: var(--t-note); font-weight: 500; text-decoration: none; background-image: none; }
-@media (hover: hover) { html .prose a.event__more:hover { text-decoration: underline; text-underline-offset: 4px; } }
+@media (hover: hover) and (pointer: fine) { html .prose a.event__more:hover { text-decoration: underline; text-underline-offset: 4px; } }
 @media (max-width: 639px) { html .prose a.event__more { display: inline-flex; align-items: center; min-height: var(--btn-h); } }
 html .event--listing .event__poster { display: block; aspect-ratio: auto; width: 132px; padding: 0; border-radius: var(--r-xs); background: none; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgb(0 0 0 / .35); }
 html .event--listing .event__poster img { position: static; max-width: none; max-height: none; width: 100%; height: auto; border-radius: 0; box-shadow: none; }
@@ -125,54 +125,26 @@ html .event--listing .event__poster img { position: static; max-width: none; max
   .ev-card__foot .ext-mark { margin-left: 0; }
   .prose .ev-card__foot .ev-card__more { flex: none; margin-right: var(--s-2); font-size: var(--t-small); }
   .event-list--past .ev-card__foot { display: none; }
+  html .prose .event-list--past .event.event--listing:last-child { padding-bottom: 0; }
   /* -------------------------------------------------------------- the line for no dates: one quiet tinted row */
   .prose .event-empty { max-width: none; margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
     background: color-mix(in oklab, var(--surface) 50%, var(--bg)); font: 400 var(--t-small)/1.5 var(--font-text); }
 }
-/* Past workshops on a dotted world map: the land in faint dots, a marker per city with its name and
-   years beside it (the side from data/places.yaml); the next workshop's city in coral */
+/* Keep captions below workshop photos. Some of the originals have dates printed along the bottom. */
 .prose .past-workshops__h { margin: var(--s-6) 0 var(--s-4); font-size: var(--t-card); }
 .prose .workshop-archive__more { margin: var(--s-5) 0 0; font-size: var(--t-small); }
-/* Past workshops (events page): a mosaic, as on x.ai: the newest large (two columns, two rows), the
-   others small; city and date over the picture's foot on a soft shade; a text-only banner gives way to
-   the city's name on a tint. Hover lifts the picture a little. */
-.prose ol.ws-mosaic { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(140px, 16vw, 200px); grid-auto-flow: dense; gap: var(--s-3); margin: var(--s-2) 0 0; padding: 0; max-width: none; }
-@media (min-width: 768px) { .prose ol.ws-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.prose .ws-tile { position: relative; margin: 0; max-width: none; border-radius: var(--r-lg); overflow: hidden; background: var(--render); }
-.prose .ws-tile + .ws-tile { margin: 0; }
-.ws-tile--lead { grid-column: span 2; grid-row: span 2; }
-.prose .ws-tile a { position: absolute; inset: 0; display: block; color: var(--on-render); text-decoration: none; background-image: none; }
-.ws-tile img { width: 100%; height: 100%; object-fit: cover; }
-.ws-tile a::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / .62), transparent 48%); pointer-events: none; }
-.ws-tile__cap { position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-3); z-index: 1; font-size: var(--t-small); color: rgb(255 255 255 / .8); }
-.ws-tile__cap b { display: block; font-size: var(--t-card); font-weight: 600; letter-spacing: -.01em; color: var(--on-render); }
-.ws-tile--lead .ws-tile__cap { left: var(--s-5); bottom: var(--s-5); }
-.ws-tile--lead .ws-tile__cap b { font-size: var(--t-h3); letter-spacing: -.02em; }
-.prose .ws-tile--type { background: var(--surface); }
-.ws-tile--type a::after { content: none; }
-.ws-tile__word { position: absolute; inset: 0; display: grid; place-items: center; font: 600 var(--t-h3)/1 var(--font-display); letter-spacing: -.04em; color: var(--muted); }
-.prose .ws-tile--type .ws-tile__cap { color: var(--muted); }
-.ws-tile--type .ws-tile__cap b { display: none; }
-/* five tiles in three columns: the fourth (the last row's first) takes two columns, so the rows end flush */
-@media (min-width: 768px) { .ws-tile:nth-child(4):nth-last-child(2) { grid-column: span 2; } }
-@media (max-width: 767px) { .ws-tile:last-child:nth-child(even) { grid-column: span 2; } }
+.prose ol.ws-mosaic { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); margin: 0; padding: 0; max-width: none; }
+@media (min-width: 1024px) { .prose ol.ws-mosaic { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--s-4); } }
+.prose .ws-tile, .prose .ws-tile + .ws-tile { margin: 0; max-width: none; }
+.prose .ws-tile a { display: block; color: var(--ink); text-decoration: none; background: none; }
+.ws-tile img { width: 100%; aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
+.ws-tile__cap { display: block; margin-top: var(--s-3); color: var(--muted); font: 400 var(--t-label)/1.5 var(--font-text); }
+.ws-tile__cap b { display: block; color: var(--ink); font: 500 var(--t-note)/1.4 var(--font-text); }
+@media (hover: hover) and (pointer: fine) { .ws-tile a:hover b { color: var(--action); } }
 @media (max-width: 639px) {
-  /* -------------------------------------------------------------- past events and past workshops
-     "Past events" only while the list under it has an event; the workshops a grid of 4:3 pictures, two
-     across, the city and the date under each picture */
   .events-page:not(:has(.event-list--past > li)) > #past,
   .prose .past-workshops__h { display: none; }
-  .prose.events-page > #past, .prose .ev-past-h { margin: var(--s-8) 0 var(--s-6); font: 500 var(--t-h2)/1.125 var(--font-display); letter-spacing: var(--display-tracking-xl); }
-  .prose ol.ws-mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: calc(var(--s-6) - var(--s-1)) var(--s-3); margin: 0; }
-  .prose .ws-tile { grid-column: auto; grid-row: auto; border-radius: 0; background: none; overflow: visible; }
-  .prose .ws-tile a { position: static; color: var(--ink); }
-  .ws-tile a::after { content: none; }
-  .ws-tile img { aspect-ratio: 4 / 3; height: auto; border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line); background: var(--surface); }
-@media (hover: hover) { .ws-tile a:hover img { transform: none; } }
-  .ws-tile__cap { position: static; display: block; margin-top: var(--s-3); color: var(--muted); font: 400 var(--t-label)/1.5 var(--font-text); }
-  .ws-tile__cap b { color: var(--ink); font: 500 var(--t-note)/1.4 var(--font-text); letter-spacing: 0; }
-  .ws-tile--lead .ws-tile__cap b { font-size: var(--t-note); letter-spacing: 0; }
-  .ws-tile:last-child:nth-child(even) { grid-column: auto; }
+  .prose.events-page > #past, .prose .ev-past-h { margin: var(--related-gap) 0 var(--s-5); font: 500 var(--t-h2)/1.125 var(--font-display); letter-spacing: var(--display-tracking-xl); }
   .prose .workshop-archive__more { margin-top: var(--s-3); }
   .prose .workshop-archive__more .link { min-height: 44px; padding: 0; background: none; color: var(--ink); font-size: var(--t-note); font-weight: 500; text-decoration: none; }
   .prose .workshop-archive__more .link::after { width: 14px; height: 14px; margin: 0; background: var(--muted); }
@@ -180,16 +152,18 @@ html .event--listing .event__poster img { position: static; max-width: none; max
 /* /events/: where new dates are announced (partial updates.html), one hairline row under the list */
 .prose a.ev-news { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); max-width: 640px; min-height: 56px; margin: var(--s-5) 0 0;
   padding: var(--s-3) 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font-size: var(--t-body); font-weight: 500; text-decoration: none; }
+/* The empty schedule already links to updates, including when the last event expires. */
+.events-page .event-empty + a.ev-news { display: none; }
 .ev-news__go { display: inline-flex; align-items: center; gap: var(--s-1); color: var(--muted); font-weight: 400; transition: color var(--t-out) var(--ease); }
 .ev-news__go::after { content: ""; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; }
-@media (hover: hover) { .prose a.ev-news:hover .ev-news__go { color: var(--action); } }
+@media (hover: hover) and (pointer: fine) { .prose a.ev-news:hover .ev-news__go { color: var(--action); } }
 /* ---------------------------------------------------------------- an event's page (layouts/event.html)
    One opening at every width: the title, the page's line, the facts as hairline rows (a label column and
    the value), the actions; the real flyer beside them from 640px (a 7:5 split, the flyer at most 440px
    wide), under them on a phone, so the date and Register come first. The flyer keeps its own colours,
    framed by a hairline. */
-.ev-head__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
-.ev-head__main > h1 { margin-top: var(--s-4); }
+.ev-head__grid { margin-top: var(--s-1); padding-bottom: var(--band); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+@media (min-width: 1024px) { .ev-head__grid { margin-top: var(--s-4); } }
 .ev-head__text { max-width: 52ch; margin-top: var(--s-5); font-size: var(--t-lead); line-height: 1.5; }
 .ev-head__text > * { margin: 0; }
 .ev-head__text > * + * { margin-top: .6em; }
@@ -198,8 +172,11 @@ html .event--listing .event__poster img { position: static; max-width: none; max
 .ev-facts__row[hidden] { display: none; }
 .ev-facts dt { padding-top: 2px; color: var(--muted); font-size: var(--t-small); }
 .ev-facts dd { margin: 0; font-size: var(--t-body); }
+/* Allow the relative date to wrap as one unit without leaving a separator behind. */
+.ev-facts dd:has(.ev-countdown) { display: flex; flex-wrap: wrap; column-gap: var(--s-3); }
+.ev-facts .ev-countdown::before { content: none; }
 .ev-facts dd a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-@media (hover: hover) { .ev-facts dd a:hover { text-decoration-color: currentColor; } }
+@media (hover: hover) and (pointer: fine) { .ev-facts dd a:hover { text-decoration-color: currentColor; } }
 .ev-facts__local { display: block; color: var(--muted); font-size: var(--t-small); }
 .ev-head__actions { margin-top: var(--s-6); }
 .ev-head__over { margin-top: var(--s-6); color: var(--muted); }
@@ -209,14 +186,13 @@ html .event--listing .event__poster img { position: static; max-width: none; max
 .ev-head__flyer img { display: block; width: 100%; height: auto; }
 @media (min-width: 640px) {
   .ev-head__grid--flyer { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: clamp(32px, 5vw, 96px); align-items: start; }
-  .ev-head__flyer { justify-self: end; width: 100%; max-width: 440px; margin-top: var(--s-5); }
+  .ev-head__flyer { justify-self: end; width: 100%; max-width: 440px; }
 }
 @media (max-width: 639px) {
-  .ev-head__flyer { width: min(100%, 340px); margin-top: var(--s-4); }
+  .ev-head__main > h1 { font-size: var(--t-h1-event); -webkit-hyphens: manual; hyphens: manual; }
+  .ev-head__text { margin-top: var(--s-4); }
   .ev-facts__row { grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s-3); }
 }
-.ev-page__end { padding: var(--s-4) 0 var(--s-9); }
-.ev-page__end .next-steps { margin-top: var(--s-7); }
 
 @media (max-width: 639px) {
   .ev-card { border-radius: 0; box-shadow: none; border-block: 1px solid var(--line); }

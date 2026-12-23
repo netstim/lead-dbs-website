@@ -14,9 +14,9 @@
 {{- if not $one }}{{ errorf "atlas-index: %s: unknown noun %q (atlases, parcellations, connectomes or tools)" .Page.File.Path $noun }}{{ end -}}
 <div class="atlas-index" id="atlas-index" data-atlas-index>
   {{- /* a filter only where the list is too long to scan */}}
-  {{ if ge $n 15 }}<div class="atlas-filter" hidden data-atlas-filter-box>
+  {{ if ge $n 15 }}<div class="atlas-filter needs-js">
     <label class="sr-only" for="atlas-filter">Filter the {{ $n }} {{ $noun }}</label>
-    <input id="atlas-filter" type="search" placeholder="{{ .Get "placeholder" | default "Filter by name, structure, disease or author" }}" autocomplete="off" data-atlas-filter>
+    <input id="atlas-filter" type="search" placeholder="{{ .Get "placeholder" | default "Filter by name, structure, disease or author" }}" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false" data-atlas-filter>
     <p class="atlas-filter__count" aria-live="polite" data-atlas-count></p>
   </div>{{ end }}
   <p class="atlas-filter__none" hidden data-atlas-none>No matches. Try another search term, or <a href="{{ with site.GetPage "/contact" }}{{ .RelPermalink }}{{ end }}">suggest {{ $one }} to add</a>.</p>

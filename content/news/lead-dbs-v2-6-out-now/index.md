@@ -14,7 +14,7 @@ It has few new features but runs more stably and conveniently: 306 commits since
 
 Lead-DBS supports most electrode models, among them new directional designs with 16 contacts and several
 sEEG electrodes. Johannes Achtzehn shows them in a [video](https://www.youtube.com/watch?v=winHo7_qmJI).
-Missing a model? [Tell us](/helpsupport/#get-help).
+Missing a model? [Tell us](/contact/).
 
 ## New atlases
 

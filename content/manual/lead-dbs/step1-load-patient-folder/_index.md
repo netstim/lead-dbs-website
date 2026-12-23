@@ -15,41 +15,35 @@
 
 ![1. Load Patient Folder — screenshot](manual/629516e0e009eed7.png)
 
-Select **Choose Dataset Directory** at the top of the main window to select the folder you would like to save your data to.
+Select **Choose Dataset Directory**. Choose an existing BIDS dataset or an empty project folder. In an empty folder, Lead-DBS creates `derivatives`, `rawdata`, `sourcedata` and `dataset_description.json`.
 
 {{% manual-note "info" %}}
-**The name of this dataset directory should contain only alphanumeric characters, with no special characters, including underscores. It is also strongly recommended not to use reserved words such as *leaddbs*, *lead_group* or *derivatives* as the name of the dataset directory.**
+Use only letters and numbers in the dataset directory name. Avoid reserved names such as `leaddbs`, `lead_group` and `derivatives`.
 {{% /manual-note %}}
-
-The name should reflect the project you are working on. You can use a folder already in BIDS format or select an empty folder. If you select an empty folder, Lead-DBS will automatically create 3 subfolders **(derivatives, rawdata, sourcedata)** and a JSON file (`dataset_description.json`) within that folder. The resulting dataset folder should look like this:
 
 ![An example folder in BIDS format.](manual/31d46ac3a2399369.png "An example folder in BIDS format.")
 
-**To add patients** to your dataset, select the button shown below. Select the patient folder you want to add from the pop-up window. It is possible to hold shift and select multiple patients to import. Patient folders should contain preoperative and postoperative brain images. These files can be in DICOM, nifti or BIDS format.
+Select **Add patient to dataset** and choose a patient folder. Hold **Shift** to select several patients. Each folder should contain preoperative and postoperative brain images in DICOM, NIfTI or BIDS format.
 
 ![Add patients](manual/e91e679960bfa492.png "Add patients")
 
 ![Patient selection - it is possible to select multiple patients to import.](manual/a48021a69580bc28.png "Patient selection - it is possible to select multiple patients to import.")
 
-You can use the additional buttons shown below to remove patients, rename patients and to add additional nifti or DICOM images to the patients folder.
-
-If your images are not in BIDS format, the folder will be highlighted in red as shown below. You need to convert the patient files to BIDS format from **0. Import** section, which is explained in the next section.
+The other buttons let you rename or remove patients and add more NIfTI or DICOM images. A red folder indicates that the files need [conversion to BIDS](/manual/lead-dbs/step2-image-import/) under **0. Import**.
 
 ![1. Load Patient Folder — screenshot](manual/47b32dc1a044a662.png)
 
-**In the dropdown menu, select the electrode model and the number of electrodes.** By default, **R** and **L** are selected, that is, a bilateral implantation in the right and left hemispheres is assumed. For some applications such as epilepsy, more electrodes may be applicable.
-
-To analyse images, Lead-DBS needs **at least** the following views:
-
-* for MR images, a post-operative image (at least a transversal view)
-* for CT images, a post-operative acquisition plus a pre-operative MR image.
-
-These images should be in the selected patient folder. **You may have more views and sequences available**, in which case electrode localization is made easier, more robust and more precise. These images can be in DICOM or NIfTI format. Lead-DBS needs to convert DICOM images into NIfTI (.nii) format as described in the [next step](/manual/lead-dbs/step2-image-import/).
-
-You can use the up and down arrows in this part to select the previous or next patient folder. For instance, you may have a folder `cohort` with patient folders `patient001` through to `patient010` and would like to move up or down between patient folders. The **Recent patients** dropdown menu provides quick access to recently analysed patient folders.
-
-The indicator at the bottom notifies whether a postoperative MR or CT image was detected. This can be changed with the [next step](/manual/lead-dbs/step2-image-import/) after importing and renaming images.
+Choose the electrode model and number of electrodes. By default, **R** and **L** are selected for bilateral implantation. To work with more electrodes, adjust the count.
 
 {{% manual-note "info" %}}
-If you are using LeGUI, check the **SEEG** box; you do not need to set an electrode model and number of electrodes at this stage. This will be set within LeGUI later on.
+For LeGUI, select **SEEG**. Set the electrode model and count in LeGUI later.
 {{% /manual-note %}}
+
+The minimum set of images depends on the postoperative scan.
+
+- **MRI** requires a postoperative image with at least a transverse view.
+- **CT** requires a postoperative CT and a preoperative MRI.
+
+Include any additional views and sequences in the patient folder. [Import images](/manual/lead-dbs/step2-image-import/) converts DICOM files to NIfTI. The indicator at the bottom of the window shows whether Lead-DBS detected a postoperative MRI or CT. You can change this after importing and renaming images.
+
+Use the up and down arrows to switch between patient folders, or choose a folder from **Recent patients**.

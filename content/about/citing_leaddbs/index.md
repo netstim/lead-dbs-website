@@ -1,22 +1,14 @@
 ---
 title: "Cite Lead-DBS"
-description: "Which papers to cite when you use Lead-DBS, and a methods template to adapt."
+description: "Citations for Lead-DBS and its tools, with a methods template for your paper."
 date: "2020-02-13T06:03:01"
 lastmod: "2026-11-11"
 weight: 1
 keywords: ["cite", "citation", "citing", "reference", "references", "rrid", "methods paragraph"]
 # the picture shown when the page is shared (head.html)
-share: "images/renders/head-about.jpg"
-# what else to cite, a cell each (layouts/_shortcodes/cells.html; text: Markdown)
-also:
-  - {label: "Group analyses", value: "Lead Group", text: "[Treu et al. 2020](https://doi.org/10.1016/j.neuroimage.2020.117018), NeuroImage."}
-  - {label: "Atlases and connectomes", value: "The ones you used", text: "Each entry under [Atlases and data](/helpsupport/knowledge-base/atlasesresources/) names its paper."}
-  - {label: "Libraries", value: "OSS-DBS, ANTs and SPM", text: "Listed under [Dependencies](/about/lead-dbs-dependencies/); `ea_methods.txt` in each patient folder names the methods used."}
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/about/publications/"}
+share: "images/renders/stn-tracts.jpg"
 ---
-**Cite the Lead-DBS v3 paper** in every study that used Lead-DBS.
+Cite the **v3 paper** in every study that uses Lead-DBS.
 {.dataset-intro}
 
 {{< paper neudorfer2023 "full" >}}
@@ -24,11 +16,13 @@ next:
 RRID: [SCR_002915](https://scicrunch.org/scicrunch/Resources/record/nlx_144509-1/5f2345e7-4b61-51f4-8d44-4b9b8cdf8868/search?q=lead%20dbs&l=lead%20dbs) · Lead-DBS v2 or earlier: {{< paper horn2019 >}} and {{< paper horn2015 >}}
 {.fine-print}
 
-## Also cite {#also-cite}
+## Additional citations {#also-cite}
 
-{{< cells key="also" label="Also cite" >}}
+- **Lead Group:** [Treu et al. 2020](https://doi.org/10.1016/j.neuroimage.2020.117018).
+- **Atlases and connectomes:** the original papers, listed with each entry under [Atlases and data](/helpsupport/knowledge-base/atlasesresources/).
+- **Libraries** such as OSS-DBS, ANTs and SPM: see `ea_methods.txt` in each patient folder and the list of [dependencies](/about/lead-dbs-dependencies/).
 
-## Report the methods you used {#methods-snippet}
+## Methods template {#methods-snippet}
 
 Start with `ea_methods.txt` in each patient folder. Check the software version, registration settings, reconstruction method and atlases before adding this text to your paper.
 

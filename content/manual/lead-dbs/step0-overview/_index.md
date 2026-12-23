@@ -4,54 +4,52 @@
   "linkTitle": "Data and interface",
   "layout": "manual",
   "manual_group": "lead-dbs",
-  "description": "Understand the dataset structure, interface and main processing steps before you begin.",
+  "description": "Find the source images, processing outputs and controls for each step of the analysis.",
   "source_url": "https://netstim.gitbook.io/leaddbs/lead-dbs/step0-overview",
-  "manual_lead": "Understand the dataset structure, interface and main processing steps before you begin."
+  "manual_lead": "Find the source images, processing outputs and controls for each step of the analysis."
 }
 ---
 
 ## BIDS structure
 
-The [Brain Imaging Data Structure (BIDS)](https://bids.neuroimaging.io/) is an effort by the neuroimaging community to organize and standardize data with the objective of making it efficient, sharable and accessible throughout the community. Though there is no specific BIDS structure for DBS data, we recognize the importance of data standardization and thus, with the release of Lead-DBS v3.0, we have adopted elements of this structure into Lead-DBS.
+Lead-DBS v3.0 adopted elements of the [Brain Imaging Data Structure (BIDS)](https://bids.neuroimaging.io/) to organize study data.
 
 ### Data organization
 
-Specifically, project data is now organized with one overarching "Dataset Directory". This dataset directory will host the *sourcedata* (data from the scanner, for example DICOM images), *rawdata* (data converted from DICOM to NIfTI) and *derivatives* (preprocessed data) folder. The screenshot below is illustrative of this folder structure.
+Each project has one dataset directory with three folders.
 
-The *rawdata* folder further contains the preop and postop session folder - each of which contains a folder for anat, functional and dMRI data.
+- `sourcedata` holds the original scanner files, such as DICOM images.
+- `rawdata` holds the converted NIfTI images. Preoperative and postoperative sessions have separate folders for anatomical, functional and diffusion MRI data.
+- `derivatives` holds processed data. Lead-DBS writes its outputs to `derivatives/leaddbs`. Other pipelines, such as fMRIPrep, can have their own folders alongside it.
 
-The most extensive of these folder is the *derivatives* folder. The first child of the derivatives folder is named *leaddbs* and denotes all outputs of the lead-dbs pipeline. Here, you can place a folder derived from other software, for example fMRIPrep. The leaddbs folder contains data from each subject in your study. Each preprocessing step is reflected with a folder inside the subject folder, for example coregistration, normalization, localization, and so on. Coregistration and normalization folders have further subfolders for storage of image files (*anat*), .png files for checking the accuracy of registration (*checkreg*), configuration files (*log*) and transformation files in the .mat format (*transformations*).
+Each subject has a folder for each processing step, including coregistration, normalization and localization. The coregistration and normalization folders contain images (`anat`), PNG previews for registration checks (`checkreg`), configuration files (`log`) and MATLAB transformation files (`transformations`).
 
-A folder called prefs inside the said derivatives/leaddbs/sub-xxx contains a file called `sub-xxx_desc-rawimages.json` which configures leaddbs with the raw images. This is an important file, and is required to be correct for running Lead-DBS.
+Check that {{< manual-path "derivatives/leaddbs/sub-xxx/prefs/sub-xxx_desc-rawimages.json" >}} identifies the correct raw images for that subject.
 
 ![BIDS folder structure containing a dataset directory (Project01Data) and its subdirectories: derivatives, rawdata and sourcedata.](manual/0ed59ca28b391bf3.png "BIDS folder structure containing a dataset directory (Project01Data) and its subdirectories: derivatives, rawdata and sourcedata.")
 
 ### Filenames
 
-Filenames in lead-dbs have also significantly changed, with the objective of providing more information to the user about the subject, space, modality, acquisition, session and in some cases, the description denotes the pipeline used to derive it. Each filename contains a "key" and an associated "value" (for example, `sess-postop` where the "sess" is the key and "postop" is the value). Each key and value pair is separated from each other by a hyphen (-) and two such pairs are separated by an underscore (`_`). Because these two special characters are used by filenames, they are henceforth "reserved" characters - this would mean that if you have any project data or subject names with these characters, it is best to remove them before proceeding. The image below provides examples of new filenames in the coregistration folder.
+Filenames describe the subject, space, modality, acquisition, session and sometimes the processing pipeline. A hyphen separates a key from its value, as in `sess-postop`. An underscore separates pairs. Avoid both characters in project and subject identifiers.
 
 ![Example filenames in the coregistration folder. The new filenames now provide more information on subject, space, modality and acquisition type.](manual/47c90f48a8fb4006.png "Example filenames in the coregistration folder. The new filenames now provide more information on subject, space, modality and acquisition type.")
 
 ## Lead-DBS GUI
 
-The app Lead-DBS is the main application of the Lead suite. It allows the reconstruction of electrodes for one patient or a batch of patients, if multiple folders are selected. To start, run `lead dbs` from the MATLAB command prompt. The window below will pop up.
-
-We explain steps 1 through 7 in more detail below, assuming a patient implanted bilaterally in the subthalamic nucleus. In brief:
+Run `lead dbs` in MATLAB. Select one patient folder to reconstruct a single patient’s electrodes or several folders to work in batches. The example shows bilateral implants in the subthalamic nucleus.
 
 ![Lead-DBS main window](manual/afd466e6511205b8.png "Lead-DBS main window")
 
-1. The user selects the patient folder and electrode type.
-2. Patient images can be converted from DICOM to NIfTI and renamed interactively to fit the Lead-DBS naming convention.
-3. The patient images are co-registered and if selected, normalized into MNI template space and corrected for brain shift. The user can check the results and manually refine the atlas fit.
-4. (optional) The surface is reconstructed.
-5. (optional) The electrode trajectories are pre-reconstructed. The user can choose between different methods, depending on the postoperative imaging modality. For instance, for postoperative CT, PaCER is an effective method. Afterwards, the user localizes the electrodes to refine the position and --- if applicable --- the orientation of the electrodes.
-6. (optional) The user can run connectivity analysis with Lead Connectome.
-7. The reconstructed electrodes can be visualized in 2D or 3D in template or patient space. You can choose from a range of atlases.
+1. [Load a patient](/manual/lead-dbs/step1-load-patient-folder/) and select the electrode type.
+2. [Import images](/manual/lead-dbs/step2-image-import/) from DICOM or NIfTI into the dataset.
+3. [Register the images](/manual/lead-dbs/step3-volume-registrations/), then check the results. You can normalize to MNI space, correct for brain shift and refine the atlas fit.
+4. Optionally, [reconstruct anatomical surfaces](/manual/lead-dbs/step4-optional-surface-reconstruction/).
+5. Optionally, [reconstruct electrode trajectories](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/). Choose a method for your postoperative images, such as PaCER for CT. Refine the position and, where applicable, the orientation of each electrode.
+6. Optionally, [analyze connectivity](/manual/lead-dbs/step6-optional-perform-connectivity-analysis/) with Lead Connectome.
+7. [View the reconstruction](/manual/lead-dbs/step7-visualization/) in 2D or 3D, in patient or template space, with your choice of atlas.
 
-The **Run** button in the bottom right runs **all** processes that are checked within the main window. To run only one specific process, make sure that only the desired checkbox is selected. Checkboxes marked with a **bold** text-face address steps that actually perform an analysis themselves, other checkboxes (standard text-face) are used as options within certain processes.
-
-Hovering over the checkboxes with the mouse will show an explanation of each element of the Main Window.
+**Run** starts every selected process. To run a single process, clear the other process checkboxes. Bold labels identify processes. The remaining checkboxes set options for those processes. Hover over a checkbox for its description.
 
 {{% manual-note "info" %}}
-SEEG reconstructions are supported by LeGUI in Lead-DBS. There may be differences in the pipeline. You can find more information on the corresponding pages.
+For SEEG electrodes, follow the [LeGUI reconstruction workflow](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/seeg-electrode-reconstruction-legui/).
 {{% /manual-note %}}

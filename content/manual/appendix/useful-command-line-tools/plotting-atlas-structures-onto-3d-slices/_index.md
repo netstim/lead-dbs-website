@@ -10,7 +10,7 @@
 }
 ---
 
-Using this following code, which utilizes the `ea_plot2datlasstruct` function found in the `support_scripts` folder of your Lead-DBS installation, you can plot atlas structures onto the slices in the 3D viewer (ElVis) such as seen in the figure below:
+Use `ea_plot2datlasstruct` from the `support_scripts` folder of your Lead-DBS installation to plot atlas structures on slices in the 3D viewer (ElVis).
 
 ```matlab
 path=[ea_space([],'atlases'),'DISTAL Nano (Ewert 2017)'];

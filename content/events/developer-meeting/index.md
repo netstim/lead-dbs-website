@@ -3,10 +3,12 @@ title: "Lead-DBS developer meeting"
 # its place in the Events list of the sidebar: in date order, as /events/ lists them
 weight: 1
 linkTitle: "Lead-DBS developer meeting"
-description: "The Lead-DBS developer meeting: monthly on Zoom, open to anyone who wants to contribute or follow the development. How to register, and the flyer."
+description: "Join the monthly Lead-DBS developer meeting on Zoom to follow development or contribute."
 keywords: ["zoom", "register", "registration", "developer meeting", "flyer"]
 # an event page (layouts/event.html): the facts and registration come from data/events.yaml
 layout: "event"
+# the announcement of the first meeting on the WordPress site
+aliases: ["/first-lead-dbs-open-developer-meeting/"]
 event: "developer-meeting"
 host: {name: "Institute for Network Stimulation", url: "https://www.netstim.org/"}
 # the flyer: a file next to this page and what it shows
@@ -17,4 +19,4 @@ flyer:
 share: "lead-dbs-developer-meeting-flyer.jpg"
 ---
 
-A monthly online meeting on Lead-DBS development, open to anyone who wants to contribute or follow along.
+The developers meet monthly on Zoom. Anyone interested in the project can join.

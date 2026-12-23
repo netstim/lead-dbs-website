@@ -15,7 +15,7 @@
 <footer class="footer ground-inverse" id="site-footer">
   <div class="wrap">
     <div class="footer__main">
-      <a class="nav__logo footer__logo" href="{{ site.Home.RelPermalink }}">{{ partial "logo.html" (dict "h" 32 "lazy" true) }}Lead-DBS</a>
+      <a class="site-logo footer__logo" href="{{ site.Home.RelPermalink }}">{{ partial "logo.html" (dict "h" 32 "lazy" true) }}Lead-DBS</a>
       <nav class="footer__nav" aria-label="Footer">
         <ul class="footer__links">
           {{ range $links }}{{ $u := .u }}{{ $label := .l }}{{ $href := "" }}{{ $ext := false }}

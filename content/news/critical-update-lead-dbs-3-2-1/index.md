@@ -17,4 +17,4 @@ Besides this fix, 3.2.1 contains many smaller changes made since 3.2 (274 commit
 
 {{< button href="/download/" >}}Download Lead-DBS 3.2.1{{< /button >}}
 
-Read the original announcement [in our newsletter](https://www.lead-dbs.org/?na=view&id=33). Questions? Ask on the [user Slack](/helpsupport/slack-user-channel/) or open an issue on [GitHub](https://github.com/netstim/leaddbs/issues).
+Read the original announcement [in our newsletter](https://www.lead-dbs.org/?na=view&id=33). Questions? [Ask the community](/helpsupport/ask/) or open an issue on [GitHub](https://github.com/netstim/leaddbs/issues).

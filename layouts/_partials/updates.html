@@ -1,15 +1,14 @@
 {{- /* Where to follow what is coming (events, releases): the one switch behind every "stay up to date"
-       action of the site (event pages, /events/, the home page's events). While the newsletter has no
-       live form (data/forms.yaml newsletter: no action, or params.formsEnabled false) it is the user
-       Slack; once the newsletter's form is live, its sign-up. Returns dict "href", "label" (a button:
-       "Join Slack for updates" / "Subscribe for updates"), "name" (in a sentence: "the user Slack" /
-       "the newsletter"), "short" (a row's action: "Join Slack" / "Subscribe"). */ -}}
-{{- $nl := hugo.Data.forms.newsletter -}}
+       action of the site (event pages, /events/, the home page's events): the newsletter once its form is
+       live, else the user Slack while it exists (hugo.toml: params.newsletter, params.slack), else News.
+       Returns dict "href", "label" (a button), "name" (in a sentence: "announced in …"), "short" (a row's
+       action). */ -}}
 {{- $out := dict -}}
-{{- if and site.Params.formsEnabled $nl $nl.action -}}
+{{- if partial "newsletter-service.html" . -}}
   {{- with site.GetPage "/subscribe-to-our-newsletter" }}{{ $out = dict "href" (printf "%s#subscribe" .RelPermalink) "label" "Subscribe for updates" "name" "the newsletter" "short" "Subscribe" }}{{ end -}}
-{{- end -}}
-{{- if not $out.href -}}
-  {{- with site.GetPage "/helpsupport/slack-user-channel" }}{{ $out = dict "href" .RelPermalink "label" "Join Slack for updates" "name" "the user Slack" "short" "Join Slack" }}{{ else }}{{ errorf "updates.html: no page /helpsupport/slack-user-channel" }}{{ end -}}
+{{- else if site.Params.slack -}}
+  {{- $s := partial "support.html" . }}{{ $out = dict "href" (printf "%s%s" $s.page.RelPermalink (cond (ne $s.forum false) "#slack" "")) "label" "Join Slack for updates" "name" "the user Slack" "short" "Join Slack" -}}
+{{- else -}}
+  {{- with site.GetPage "/news" }}{{ $out = dict "href" .RelPermalink "label" "Follow the news" "name" "News" "short" "Read News" }}{{ end -}}
 {{- end -}}
 {{- return $out -}}

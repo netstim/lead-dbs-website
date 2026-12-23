@@ -10,7 +10,7 @@
 {{- if not $poster }}{{ errorf "clip: no poster %q next to %s" (.Get "poster") .Page.File.Path }}{{ end -}}
 {{- $alt := .Get "alt" -}}
 {{- if not $alt }}{{ errorf "clip: %q needs alt text (in %s)" (.Get "src") .Page.File.Path }}{{ end -}}
-<figure class="clip">
+<figure class="clip{{ if and (.Get "caption") (gt $poster.Height $poster.Width) }} clip--portrait{{ end }}">
   <video src="{{ $src.RelPermalink }}" poster="{{ $poster.RelPermalink }}" width="{{ $poster.Width }}" height="{{ $poster.Height }}" muted loop playsinline preload="none" controls aria-label="{{ $alt }}" data-clip></video>
   {{ with .Get "caption" }}<figcaption>{{ . | $.Page.RenderString }}</figcaption>{{ end }}
 </figure>

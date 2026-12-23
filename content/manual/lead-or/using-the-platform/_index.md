@@ -4,16 +4,14 @@
   "linkTitle": "Using the platform",
   "layout": "manual",
   "manual_group": "lead-or",
-  "description": "Work with the Lead-OR interface after completing imaging and electrophysiology setup.",
+  "description": "Connect Slicer and OpenEphys using the sample planning data and recordings.",
   "source_url": "https://netstim.gitbook.io/leaddbs/lead-or/using-the-platform",
-  "manual_lead": "Work with the Lead-OR interface after completing imaging and electrophysiology setup."
+  "manual_lead": "Connect Slicer and OpenEphys using the sample planning data and recordings."
 }
 ---
 
-An overview of the Lead-OR platform using the sample data mentioned in the imaging and electrophysiology setup pages.
-
-1. Open Slicer and load the sample STN planning as mentioned in the [imaging setup](/manual/lead-or/imaging-setup/) page.
-2. Open OpenEphys and build a signal chain as mentioned in the [electrophysiology setup](/manual/lead-or/electrophysiology-setup/) page.
+1. In Slicer, load the [sample STN planning data](/manual/lead-or/imaging-setup/).
+2. In OpenEphys, [build the signal chain](/manual/lead-or/electrophysiology-setup/#building-a-processing-pipeline).
 3. In Slicer, switch to the **Lead-OR** module, create a new IGTLConnector and set it to active. Select the Planning transform node.
 
    ![Lead-OR module in Slicer with an active IGTLConnector](manual/51ff829f224ec88d.png)
@@ -26,7 +24,7 @@ An overview of the Lead-OR platform using the sample data mentioned in the imagi
 
    ![Recording channels linked to their trajectories in Slicer](manual/eba4690e9dfc792f.png)
 
-6. The features sent by OpenEphys also appear in Slicer, where they can be set to map to the Tube's radius and/or colour.
+6. The features sent by OpenEphys also appear in Slicer, where they can be set to map to the Tube's radius and/or color.
 
 That's all! A few more tips:
 

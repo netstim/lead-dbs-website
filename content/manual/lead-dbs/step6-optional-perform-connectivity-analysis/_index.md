@@ -13,8 +13,8 @@
 }
 ---
 
-This requires patient-specific diffusion and/or functional MR images and allows fibertracking and connectivity analyses. See the [walkthrough tutorial](https://www.lead-dbs.org/helpsupport/knowledge-base/walkthrough-videos/) for details (around 01:05 hours).
+For patient-specific analyses, use [diffusion MRI](/manual/connectomics/connectomic-analyses/dmri/) for fiber tracking and [functional MRI](/manual/connectomics/connectomic-analyses/fmri/) for functional connectivity. The [Lead-DBS v2 walkthrough](/helpsupport/knowledge-base/walkthrough-videos/#general-walkthrough-video) shows Lead Connectome at 1:05:30.
 
-If you like to use normative structural or functional connectomes, run the app [Lead Connectome Mapper](/manual/connectomics/lead-mapper/) or check the [Connectomics](/manual/connectomics/connectomic-analyses/) pages.
+Use [Lead Connectome Mapper](/manual/connectomics/lead-mapper/) for [normative structural or functional connectomes](/manual/connectomics/connectomic-analyses/using-normative-connectomes/).
 
 ![Connectivity analysis options in the Lead-DBS main window](manual/8ac5209ddf7839da.png)

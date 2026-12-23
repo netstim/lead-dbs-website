@@ -51,13 +51,13 @@ To work on the code or update with Git, install from GitHub:
 
 Use `git pull` to get updates.
 
-If you have the GitHub installation of Lead-DBS and need to switch between the `develop` branch and the `classic` branch, you must also download the [classic data](https://www.lead-dbs.org/release/download.php?id=data_classic_pcloud) and unzip it into the Lead-DBS installation folder. To switch branches, use the MATLAB helper functions `ea_switch2classic` and `ea_switch2dev`; they keep the preferences and recent histories of both branches. They need [Git](https://git-scm.com/downloads), which usually comes with Linux and macOS; on Windows, install it first.
+If you have the GitHub installation of Lead-DBS and need to switch between the `develop` branch and the `classic` branch, you also need the data files of the classic version in the Lead-DBS installation folder. They are no longer available for download; [ask for them](/helpsupport/ask/) if you don't have a copy. To switch branches, use the MATLAB helper functions `ea_switch2classic` and `ea_switch2dev`; they keep the preferences and recent histories of both branches. They need [Git](https://git-scm.com/downloads), which usually comes with Linux and macOS; on Windows, install it first.
 
 To contribute your changes, open a pull request or ask us for push access.
 
 ## Installing OSS-DBS v2
 
-OSS-DBS v2 is an electric field and pathway activation modelling platform used by Lead-DBS. It is installed automatically in the background (via conda) the first time you select it in the Lead-DBS GUI. If the automatic installation succeeds, no further steps are needed.
+OSS-DBS v2 is an electric field and pathway activation modeling platform used by Lead-DBS. It is installed automatically in the background (via conda) the first time you select it in the Lead-DBS GUI. If the automatic installation succeeds, no further steps are needed.
 
 {{% manual-note "warning" %}}
 The automatic conda-based installation may fail in the following cases:
@@ -141,7 +141,16 @@ Lead-DBS versions earlier than 3.0 and the classic branch on GitHub support MATL
 <details>
 <summary>Resolve macOS permission errors</summary>
 
-If you encounter a permission error when running Lead-DBS on macOS, run `ea_clear_xattr`.
+If macOS reports “permission denied” or cannot verify a file that Lead-DBS uses, choose **Install** > **Fix permission issue on macOS**. If Lead-DBS does not open, run `ea_clear_xattr` in the MATLAB Command Window instead; it does the same.
+
+</details>
+
+<details>
+<summary>Get the data files when a download fails</summary>
+
+The data files are available from [pCloud](https://www.lead-dbs.org/release/download.php?id=data_pcloud) and from [OneDrive](https://www.lead-dbs.org/release/download.php?id=data_onedrive). If one does not work, use the other and unzip the file into the Lead-DBS folder. Some hospital and university networks block these services.
+
+If the nonlinear flip transform does not install from the **Install** menu, [download it](https://www.lead-dbs.org/release/download.php?id=fliplr) in a browser and unzip it into `templates/space/MNI152NLin2009bAsym/`.
 
 </details>
 

@@ -458,8 +458,8 @@ papers:
     authors: "Xiao, J."
     year: 2013
     title: "Princeton Vision and Robotics Toolkit"
-    url: "http://robots.princeton.edu/code.html"
-    site: "robots.princeton.edu"
+    url: "https://web.archive.org/web/20160421072147/http://robots.princeton.edu/code.html"
+    site: "robots.princeton.edu (archived)"
 
   chakravarty2006:
     short: "Chakravarty 2006"
@@ -476,12 +476,11 @@ papers:
   friedrich2026:
     short: "Friedrich 2026"
     group: "cited"
-    authors: "Friedrich, H., Sahin, I. A., Rajamani, N., Alho, E. J. L., Milanese Holanda, V., Oxenford, S., et al."
+    authors: "Friedrich, H., Sahin, I. A., Alho, E. J. L., Rajamani, N., Milanese Holanda, V., Oxenford, S., et al."
     year: 2026
     title: "A precise atlas of the human subcortex"
-    journal: "bioRxiv"
-    note: "preprint"
-    doi: "10.64898/2026.02.13.705755"
+    journal: "Neuron"
+    doi: "10.1016/j.neuron.2026.11.003"
 
   ding2020:
     short: "Ding 2020"
@@ -1884,3 +1883,134 @@ papers:
     volume: "39"
     pages: "103449"
     doi: "10.1016/j.nicl.2023.103449"
+
+  iglesias2018:
+    short: "Iglesias 2018"
+    group: "cited"
+    authors: "Iglesias, J. E., Insausti, R., Lerma-Usabiaga, G., Bocchetta, M., Van Leemput, K., Greve, D. N., et al."
+    year: 2018
+    title: "A probabilistic atlas of the human thalamic nuclei combining ex vivo MRI and histology"
+    journal: "NeuroImage"
+    volume: "183"
+    pages: "314–326"
+    doi: "10.1016/j.neuroimage.2018.08.012"
+
+  neudorfer2020:
+    short: "Neudorfer 2020"
+    group: "cited"
+    authors: "Neudorfer, C., Germann, J., Elias, G. J. B., Gramer, R., Boutet, A., & Lozano, A. M."
+    year: 2020
+    title: "A high-resolution in vivo magnetic resonance imaging atlas of the human hypothalamic region"
+    journal: "Scientific Data"
+    volume: "7"
+    issue: "1"
+    pages: "305"
+    doi: "10.1038/s41597-020-00644-6"
+
+  edlow2024:
+    short: "Edlow 2024"
+    group: "cited"
+    authors: "Edlow, B. L., Olchanyi, M., Freeman, H. J., Li, J., Maffei, C., Snider, S. B., et al."
+    year: 2024
+    title: "Multimodal MRI reveals brainstem connections that sustain wakefulness in human consciousness"
+    journal: "Science Translational Medicine"
+    volume: "16"
+    issue: "745"
+    pages: "eadj4303"
+    doi: "10.1126/scitranslmed.adj4303"
+
+  meyer2025:
+    short: "Meyer 2025"
+    group: "cited"
+    authors: "Meyer, G. M., Sahin, I. A., Hollunder, B., Butenko, K., Rajamani, N., Neudorfer, C., et al."
+    year: 2025
+    title: "Subthalamic deep brain stimulation: Mapping non-motor outcomes to structural connections"
+    journal: "Human Brain Mapping"
+    volume: "46"
+    issue: "5"
+    pages: "e70207"
+    doi: "10.1002/hbm.70207"
+
+  irmen2020:
+    short: "Irmen 2020"
+    group: "cited"
+    authors: "Irmen, F., Horn, A., Mosley, P., Perry, A., Petry-Schmelzer, J. N., Dafsari, H. S., et al."
+    year: 2020
+    title: "Left prefrontal connectivity links subthalamic stimulation with depressive symptoms"
+    journal: "Annals of Neurology"
+    volume: "87"
+    issue: "6"
+    pages: "962–975"
+    doi: "10.1002/ana.25734"
+
+  reich2022:
+    short: "Reich 2022"
+    group: "cited"
+    authors: "Reich, M. M., Hsu, J., Ferguson, M., Schaper, F. L. W. V. J., Joutsa, J., Roothans, J., et al."
+    year: 2022
+    title: "A brain network for deep brain stimulation induced cognitive decline in Parkinson’s disease"
+    journal: "Brain"
+    volume: "145"
+    issue: "4"
+    pages: "1410–1421"
+    doi: "10.1093/brain/awac012"
+
+  tsuboi2021:
+    short: "Tsuboi 2021"
+    group: "cited"
+    authors: "Tsuboi, T., Charbel, M., Peterside, D. T., Rana, M., Elkouzi, A., Deeb, W., et al."
+    year: 2021
+    title: "Pallidal connectivity profiling of stimulation-induced dyskinesia in Parkinson’s disease"
+    journal: "Movement Disorders"
+    volume: "36"
+    issue: "2"
+    pages: "380–388"
+    doi: "10.1002/mds.28324"
+
+  chua2025:
+    short: "Chua 2025"
+    group: "cited"
+    authors: "Chua, M. M. J., Pinzon, A. M., Neudorfer, C., Ng, P. R., Blitz, S. E., Meyer, G. M., et al."
+    year: 2025
+    title: "Optimal focused ultrasound lesion location in essential tremor"
+    journal: "Science Advances"
+    volume: "11"
+    issue: "20"
+    pages: "eadp0532"
+    doi: "10.1126/sciadv.adp0532"
+
+  joutsa2018:
+    short: "Joutsa 2018"
+    group: "cited"
+    authors: "Joutsa, J., Shih, L. C., Horn, A., Reich, M. M., Wu, O., Rost, N. S., et al."
+    year: 2018
+    title: "Identifying therapeutic targets from spontaneous beneficial brain lesions"
+    journal: "Annals of Neurology"
+    volume: "84"
+    issue: "1"
+    pages: "153–157"
+    doi: "10.1002/ana.25285"
+
+  rios2022:
+    short: "Ríos 2022"
+    group: "cited"
+    authors: "Ríos, A. S., Oxenford, S., Neudorfer, C., Butenko, K., Li, N., Rajamani, N., et al."
+    year: 2022
+    title: "Optimal deep brain stimulation sites and networks for stimulation of the fornix in Alzheimer’s disease"
+    journal: "Nature Communications"
+    volume: "13"
+    issue: "1"
+    pages: "7707"
+    doi: "10.1038/s41467-022-34510-3"
+
+  nowacki2020:
+    short: "Nowacki 2020"
+    group: "cited"
+    authors: "Nowacki, A., Schober, M., Nader, L., Saryyeva, A., Nguyen, T.-A. K., Green, A. L., et al."
+    year: 2020
+    title: "Deep brain stimulation for chronic cluster headache: Meta-analysis of individual patient data"
+    journal: "Annals of Neurology"
+    volume: "88"
+    issue: "5"
+    pages: "956–969"
+    doi: "10.1002/ana.25887"

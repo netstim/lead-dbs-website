@@ -4,16 +4,28 @@
   "linkTitle": "General settings",
   "layout": "manual",
   "manual_group": "lead-group",
-  "description": "Configure the settings shared by a Lead Group analysis.",
+  "description": "Choose a subcortical atlas, brain parcellation and connectivity source in Lead Group.",
   "source_url": "https://netstim.gitbook.io/leaddbs/lead-group/general-settings",
-  "manual_lead": "Configure the settings shared by a Lead Group analysis."
+  "manual_lead": "Choose a subcortical atlas, brain parcellation and connectivity source in Lead Group."
 }
 ---
 
-This page is under construction.
+## Subcortical atlas
 
-![General settings — screenshot 1](manual/22e1e5f833edce26.png)
+After you [set up a group analysis](/manual/lead-group/setup-analysis/), open **General settings** in the upper right of the Lead Group window. The screenshots show Lead Group v2.6.
 
-![General settings — screenshot 2](manual/2244fdad0c5a2402.png)
+The subcortical atlas determines which structures appear in [Explore Stats](/manual/lead-group/calculate-vta-and-stats/#explore-stats). If a region is missing, choose an atlas that includes it.
 
-![General settings — screenshot 3](manual/705a97246899ccec.png)
+![Subcortical atlas menu with DISTAL Minimal selected](manual/22e1e5f833edce26.png)
+
+## Brain parcellation
+
+Choose the set of brain regions for the analysis under **Which brain parcellation to use**.
+
+![Parcellation menu with Automated Anatomical Labeling 3 selected](manual/2244fdad0c5a2402.png)
+
+## Connectivity statistics
+
+Choose a tract atlas or **Patient’s fiber tracts**. To skip connectivity statistics, select **Do not calculate connectivity stats**.
+
+![Connectivity menu showing tract atlases, patient fiber tracts and the option to skip connectivity statistics](manual/705a97246899ccec.png)

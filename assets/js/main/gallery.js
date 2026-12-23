@@ -18,7 +18,7 @@ import { closeOnBackdrop } from '../lib/backdrop.js';
   if (pills) { pills.hidden = false; pills.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.show); }); }
   if (!box || !box.showModal) return;
   const img = box.querySelector('.g-box__img'), info = box.querySelector('.g-box__info');
-  let cur = -1;
+  let cur = -1, trigger;
   const visible = () => items.filter((it) => !it.hidden);
   const open = (it) => {
     const a = it.querySelector('.g-item__img');
@@ -28,13 +28,65 @@ import { closeOnBackdrop } from '../lib/backdrop.js';
     if (w && h) img.style.setProperty('--ratio', w / h); else img.style.removeProperty('--ratio');
     img.src = a.href; img.alt = thumb.alt;
     info.innerHTML = it.querySelector('.g-item__info').innerHTML;
-    cur = visible().indexOf(it);
-    if (!box.open) box.showModal();
+    const shown = visible();
+    cur = shown.indexOf(it);
+    if (!box.open) { trigger = a; box.tabIndex = -1; box.showModal(); box.focus({ preventScroll: true }); }
+    // the neighbours load now, so a swipe lands on a picture
+    for (const d of [1, -1]) new Image().src = shown.at((cur + d) % shown.length).querySelector('.g-item__img').href;
   };
+  // Safari doesn't focus a clicked link, so the browser can't return to it by itself
+  box.addEventListener('close', () => trigger?.focus({ preventScroll: true }));
   const step = (d) => { const v = visible(); if (v.length) open(v[(cur + d + v.length) % v.length]); };
   items.forEach((it) => it.querySelector('.g-item__img').addEventListener('click', (e) => { e.preventDefault(); open(it); }));
   box.querySelector('.g-box__nav--prev').addEventListener('click', () => step(-1));
   box.querySelector('.g-box__nav--next').addEventListener('click', () => step(1));
+  // A finger drags the picture sideways one to one. A flick, or a drag past a third of its width, throws it on
+  // at the finger's speed and brings the next one in behind it; anything less springs back. Zoom and vertical
+  // scrolling stay the browser's (touch-action, gallery.css).
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const stage = box.querySelector('.g-box__stage');   // takes the finger even while a picture is on its way in
+  let drag = null;
+  const place = (x) => { img.style.translate = x ? `${x}px` : ''; };
+  const glide = (from, to, ms) => img.animate([{ translate: `${from}px` }, { translate: `${to}px` }],
+    { duration: still.matches ? 0 : ms, easing: 'cubic-bezier(.23, 1, .32, 1)' }).finished.catch(() => {});
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || e.pointerType === 'mouse' || !e.isPrimary || drag || window.visualViewport?.scale > 1.01) return;
+    let x = parseFloat(getComputedStyle(img).translate) || 0;   // caught mid-flight, it stays where it is
+    if (Math.abs(x) > img.offsetWidth * 0.9) x = 0;
+    img.getAnimations().forEach((a) => a.cancel());
+    place(x);
+    drag = { id: e.pointerId, x: e.clientX - x, y: e.clientY, on: x !== 0, path: [[e.timeStamp, e.clientX]] };
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== drag?.id) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.on) {
+      if (Math.abs(dx) < 8) return;
+      drag.on = true; drag.x += 8 * Math.sign(dx);   // the threshold isn't made up in a jump
+      stage.setPointerCapture(e.pointerId);
+    }
+    drag.path = [...drag.path.filter(([t]) => e.timeStamp - t < 80), [e.timeStamp, e.clientX]];
+    place(e.clientX - drag.x);
+  });
+  const release = async (e) => {
+    if (e.pointerId !== drag?.id) return;
+    const [t0, x0] = drag.path[0], [t1, x1] = drag.path.at(-1);
+    const dx = drag.on ? e.clientX - drag.x : 0, v = e.timeStamp - t1 < 60 ? (x1 - x0) / Math.max(1, t1 - t0) : 0;
+    const width = img.offsetWidth + 24, side = Math.sign(dx);
+    const go = e.type === 'pointerup' && dx && (Math.abs(dx) > width / 3 || v * side > 0.11);
+    drag = null;
+    if (!go) { place(0); if (dx) glide(dx, 0, 220); return; }
+    place(side * width);
+    const left = await glide(dx, side * width, Math.max(90, Math.min(200, (width - Math.abs(dx)) / Math.max(Math.abs(v), 0.1))));
+    if (left === undefined && drag) return;   // caught on its way out: the finger has it again
+    step(-side);
+    await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+    if (drag) return;
+    place(0);
+    glide(-side * width, 0, 260);
+  };
+  stage.addEventListener('pointerup', release);
+  stage.addEventListener('pointercancel', release);
   box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); });
   box.addEventListener('click', closeOnBackdrop(box));
   const hash = () => {

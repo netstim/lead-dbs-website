@@ -14,8 +14,8 @@
 /* the head is the shared .page-head (page.css): the same breadcrumb, title and spacing as every inner page */
 .newsroom__head { padding-bottom: var(--s-7); }
 .newsroom h1 { font: var(--title-weight) var(--t-h1)/var(--lh-h1) var(--font-display); letter-spacing: var(--display-tracking); }
-.newsroom__lead { max-width: 20em; margin: var(--s-5) 0 0; font: 500 var(--t-statement)/var(--lh-statement) var(--font-display); letter-spacing: var(--display-tracking); color: var(--muted); text-wrap: balance; }
-.newsroom__content { padding-bottom: var(--s-9); }
+.newsroom__lead { margin-top: var(--s-4); text-wrap: balance; }
+.newsroom__content { padding-bottom: var(--band); }
 .news-featured { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: var(--s-7) var(--s-6); padding-bottom: var(--s-9); }
 .news-card { position: relative; display: grid; align-content: start; gap: var(--s-2); }
 .news-card--lead { grid-row: 1 / span 2; }
@@ -37,24 +37,35 @@
 .news-row + .news-row { border-top: 1px solid var(--line); }
 .news-row__title { margin: 0; font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: -.02em; }
 .news-row__body p { margin: var(--s-1) 0 0; max-width: 64ch; color: var(--muted); font-size: var(--t-note); line-height: 1.5; }
-.news-row > .m-arrow { align-self: center; width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.6; transition: transform var(--t-out) var(--ease); }
+.news-row > .m-arrow { align-self: center; width: 14px; height: 14px; fill: none; stroke: var(--muted); stroke-width: 1.6; transition: stroke var(--t-out) var(--ease); }
 .news-row__year { display: none; }
 .news-preview { position: fixed; left: 0; top: 0; z-index: 30; width: 240px; aspect-ratio: 4 / 3; object-fit: contain; padding: var(--s-2); background: var(--bg); border-radius: var(--r-md); pointer-events: none;
-  box-shadow: var(--shadow-3); opacity: 0; scale: .92; transition: opacity 200ms var(--ease), scale 200ms var(--ease); }
+  box-shadow: var(--shadow-3); opacity: 0; scale: .92; transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out); }
 .news-preview.is-on { opacity: 1; scale: 1; }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .news-card:hover h2 a, .news-row:hover .news-row__title a { color: var(--action); }
-  .news-row:hover > .m-arrow { stroke: var(--action); transform: translateX(3px); }
+  .news-row:hover > .m-arrow { stroke: var(--action); }
 }
 @media (max-width: 1023px) {
   .news-year { grid-template-columns: 140px minmax(0, 1fr); }
   .news-year__label { font-size: var(--t-h2); }
 }
 @media (max-width: 767px) {
-  .news-featured { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); padding-bottom: var(--s-8); }
-  .news-card--lead { grid-row: auto; }
-  .news-year { grid-template-columns: minmax(0, 1fr); }
-  .news-year__label { position: static; padding: var(--s-5) 0 var(--s-1); font-size: var(--t-h2); }
+  .news-featured { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: var(--s-5); }
+  .news-card--lead { grid-row: auto; padding-bottom: var(--s-5); }
+  .news-card--lead h2 { max-width: 17ch; font-size: var(--t-h3); }
+  .news-card--lead p { display: block; font-size: var(--t-body); }
+  .news-card:not(.news-card--lead) { padding-block: var(--s-4); gap: var(--s-1); border-top: 1px solid var(--line); }
+  .news-card:not(.news-card--lead) .news-card__image { display: none; }
+  .news-card:not(.news-card--lead) h2 { font-size: var(--t-lead); text-wrap: pretty; }
+  /* Each year is the containing block for its heading. The next group pushes it off. */
+  .news-year { display: block; }
+  .news-year__label {
+    top: var(--nav); z-index: 1; background: var(--bg); padding-block: var(--s-3);
+    font-size: var(--t-h3); border-bottom: 1px solid var(--line); scroll-margin-top: var(--nav);
+  }
+  .news-rows { padding-bottom: var(--s-4); }
+  .news-row__title a { scroll-margin-top: calc(var(--nav) + var(--t-h3) + var(--s-8)); }
   .news-row { grid-template-columns: minmax(0, 1fr) 14px; gap: var(--s-1) var(--s-4); padding: var(--s-4) 0; }
   .news-row__date, .news-row__body { grid-column: 1; }
   .news-row > .m-arrow { grid-column: 2; grid-row: 1 / span 2; }
@@ -62,12 +73,11 @@
   .news-row__body p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 }
 @media (max-width: 639px) {
-  .newsroom__head { padding-bottom: var(--s-6); }
-  .newsroom h1 { font-weight: 500; }
+  .newsroom__head { padding-bottom: var(--s-5); }
 }
-/* .link-cards (link-card.html; the Methods chapters, the Docs, Community and About hubs): one grid of rounded
+/* .link-cards (link-card.html; the Docs, Community and About hubs): one grid of linked
    cards, Home's Atlases cards with an optional picture on top; up to four to a row (link-cards--N), two on a
-   tablet; on a phone one line of cards that scrolls sideways when they carry pictures, else one under the other */
+   tablet; on a phone one per row with a thumbnail beside the title */
 .prose .link-cards { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--s-4); max-width: none; margin: 0; padding: 0; list-style: none; }
 .link-cards--1 { --cols: 1; }
 .link-cards--2 { --cols: 2; }
@@ -77,25 +87,24 @@
 .prose .link-card::before { content: none; }
 .prose .link-card__link {
   display: flex; flex-direction: column; height: 100%; overflow: hidden;
-  border-radius: var(--r-lg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink); text-decoration: none; transition: box-shadow var(--t-out) var(--ease);
+  border-radius: var(--r-md); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink); text-decoration: none; transition: box-shadow var(--t-out) var(--ease), opacity 160ms var(--ease-out);
 }
 .prose .link-card__link::after { content: none; }
 .prose .link-card__image { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--p-inv-bg); }
 .prose .link-card__image img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; border-radius: 0; }
-.prose .link-card__body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); padding: var(--s-5); }
+.prose .link-card__body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); padding: var(--s-4) var(--s-5); }
 .prose .link-card__image + .link-card__body { padding-top: var(--s-4); }
-.prose .link-card__n { color: var(--muted); font-size: var(--t-label); font-variant-numeric: tabular-nums; }
 .prose .link-card__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 .prose .link-card__title { font: 500 var(--t-card)/1.3 var(--font-display); letter-spacing: var(--display-tracking); transition: color var(--t-out) var(--ease); }
-.prose .link-card__arrow { flex: none; color: var(--muted); transition: transform var(--t-in) var(--ease), color var(--t-out) var(--ease); }
+.prose .link-card__arrow { flex: none; color: var(--muted); transition: color var(--t-out) var(--ease); }
 .prose .link-card__top .m-arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .prose .link-card__top .ext-mark { margin: 0; font-size: var(--t-small); }
 .prose .link-card__text { font-size: var(--t-small); line-height: var(--lh-lead); color: var(--muted); }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .prose .link-card__link:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
   .prose .link-card__link:hover .link-card__title { color: var(--action); }
-  .prose .link-card__link:hover .link-card__arrow { color: var(--action); transform: translateX(3px); }
+  .prose .link-card__link:hover .link-card__arrow { color: var(--action); }
 }
 .prose .link-card__link:focus-visible .link-card__title { color: var(--action); }
 @media (max-width: 1023px) {
@@ -104,17 +113,16 @@
 }
 @media (max-width: 639px) {
   .prose .link-cards { --cols: 1; gap: var(--s-3); }
-  .prose .link-cards:has(.link-card__image) {
-    display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
-    margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); scroll-padding-inline: var(--gut);
+  .prose .link-card__link:has(.link-card__image) {
+    display: grid; grid-template-columns: 24% minmax(0, 1fr); align-items: center;
+    border-radius: 0; background: var(--bg); box-shadow: none; border-top: 1px solid var(--line); padding-block: var(--s-3);
   }
-  .prose .link-cards:has(.link-card__image)::-webkit-scrollbar { display: none; }
-  .prose .link-cards:has(.link-card__image) > .link-card { flex: 0 0 78%; scroll-snap-align: start; }
-  .prose .link-card__image { aspect-ratio: 16 / 9; }
-  .prose .link-card__body { padding: var(--s-4) var(--s-5); }
+  .prose .link-card__image { aspect-ratio: 1; border-radius: var(--r-sm); }
+  .prose .link-card__body { padding: var(--s-4); }
+  .prose .link-card__image + .link-card__body { padding: 0 0 0 var(--s-4); gap: var(--s-1); }
 }
 /* a hub section whose links are cards: the heading (and its one line) on top, the cards the full width under it */
-.prose .hub-section.hub-section--cards > h2 { margin-bottom: var(--s-5); font-weight: 500; letter-spacing: var(--display-tracking); }
+.prose .hub-section.hub-section--cards > h2 { margin-bottom: var(--s-5); }
 .prose .hub-section.hub-section--cards > h2 + p { max-width: 48ch; margin-top: calc(-1 * var(--s-3)); }
 @media (min-width: 1024px) {
   .prose .hub-section.hub-section--cards > h2, .prose .hub-section.hub-section--cards > h2 + p { float: none; width: auto; }
@@ -138,9 +146,8 @@
 .people-list__affiliation { color: var(--muted); font-size: var(--t-small); line-height: 1.45; }
 .people-list__name .people-link { display: inline; min-height: 0; padding: 0; font: inherit; color: inherit; background: none; text-decoration: none; }
 .people-list__name .people-link::after { content: none; }
-@media (hover: hover) { .people-list__name .people-link:hover { color: var(--action); text-decoration: underline; text-underline-offset: 3px; } }
+@media (hover: hover) and (pointer: fine) { .people-list__name .people-link:hover { color: var(--action); text-decoration: underline; text-underline-offset: 3px; } }
 .prose .contributors-join { margin: var(--s-7) 0 0; padding-top: var(--s-5); border-top: 1px solid var(--line); font-size: var(--t-body); line-height: 1.55; }
-.contributors-page .next-steps { margin-top: var(--s-7); }
 /* the lists use the full width beside the contents, not the reading measure */
 @media (max-width: 639px) {
   .contributors-intro { margin-bottom: var(--s-6); }
@@ -148,49 +155,35 @@
   .prose .contributors-body > h2:first-child { margin-top: 0; }
   .prose .people-list { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 }
-/* Slack: introduce the workspace before the invitation action. */
-.prose .slack-lead { margin: 0 0 var(--s-4); max-width: 50ch; font-size: var(--t-lead); line-height: 1.55; }
-.prose .slack-member { margin: 0; font-size: var(--t-small); }
+/* Ask a question: what the place is, its action, then the small print. */
+.prose .ask-lead { margin: 0 0 var(--s-4); max-width: 50ch; font-size: var(--t-lead); line-height: 1.55; }
+.prose .ask-note { margin: var(--s-4) 0 0; font-size: var(--t-small); color: var(--muted); }
 /* Dataset overview: brief facts first, specifications available on demand. */
-.resource-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-4) var(--s-5); max-width: var(--measure); margin-bottom: var(--s-6); }
-.prose .resource-actions > .button-wrap { margin: 0; }
-.resource-actions .link { font-size: var(--t-small); }
 
-.prose .dataset-intro { margin: 0 0 var(--s-5); max-width: var(--measure); font-size: var(--t-lead); line-height: 1.55; }
 /* Atlas hub: primary catalogues, then individual atlases and the coordinate-space guide. */
 .prose .atlas-hub { max-width: none; margin-top: var(--s-6); }
 /* ---------------------------------------------------------------- Community (layouts/community.html)
-   after x.ai and vercel.com: a huge statement with a photo beside it, numbers under it; picture tiles
-   with a label at the foot and "Explore →"; the Follow pills */
-.cm { padding: var(--s-8) 0 var(--s-9); }
-.cm-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); align-items: start; }
-@media (min-width: 1024px) { .cm-hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-7) var(--gutter); align-items: stretch; } }
-.cm-hero__text { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-7); }
-.cm-hero__lead { margin: 0; max-width: 13.5em; font-size: var(--t-statement); line-height: 1.25; letter-spacing: var(--display-tracking); text-wrap: balance; color: var(--ink); }
-/* where to follow Lead-DBS: a small label, the places as pills */
-.cm-follow__label { margin: 0 0 var(--s-3); font: 500 var(--t-small)/var(--lh-lead) var(--font-text); color: var(--muted); }
-.cm-follow__list { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
+   Workshop photograph, social links and ways to participate. */
+.wrap.cm { display: grid; gap: var(--s-5); padding: var(--s-6) 0 var(--band); }
+@media (max-width: 639px) { .wrap.cm { padding-top: var(--s-4); } }
+.cm-follow { display: grid; gap: var(--s-4); padding-top: var(--s-5); border-top: 1px solid var(--line); }
+.cm-follow__label { margin: 0; font: 500 var(--t-small)/var(--lh-lead) var(--font-text); color: var(--muted); }
+.cm-follow__list { display: flex; flex-wrap: wrap; column-gap: var(--s-5); list-style: none; margin: 0; padding: 0; }
 .cm-follow__list a {
-  display: inline-flex; align-items: center; gap: var(--s-1); min-height: 36px; padding: 0 var(--s-4);
-  border-radius: var(--r-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line);
-  color: var(--ink); font-size: var(--t-small); font-weight: 500; text-decoration: none;
-  transition: box-shadow var(--t-out) var(--ease), color var(--t-out) var(--ease);
+  display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: var(--t-note);
+  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .25em;
 }
-/* below 1024px one column: the line, the photo, then where to follow */
-@media (max-width: 1023px) {
-  .cm-hero__text { display: contents; }
-  .cm-hero__lead { order: 1; }
-  .cm-hero__photo { order: 2; }
-  .cm-follow { order: 3; }
+@media (hover: hover) and (pointer: fine) { .cm-follow__list a:hover { color: var(--action); text-decoration-color: currentColor; } }
+@media (min-width: 640px) { .cm-follow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) {
+  .wrap.cm { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-6) var(--gutter); grid-template-rows: auto 1fr auto; }
+  .cm-hero__photo { grid-column: 2; grid-row: 1 / span 2; }
+  .cm-sections { grid-column: 1 / -1; grid-row: 3; }
+  .cm-follow { grid-column: 1; grid-row: 2; grid-template-columns: 1fr; align-content: start; }
 }
-.cm-follow__list .ext-mark { color: var(--muted); font-size: var(--t-xs); }
-@media (hover: hover) { .cm-follow__list a:hover { box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--action); } }
-.cm-hero__photo { position: relative; margin: 0; border-radius: var(--r-lg); overflow: hidden; }
-.cm-hero__photo img { display: block; width: 100%; height: auto; }
-.cm-hero__photo figcaption { position: absolute; left: var(--s-4); bottom: var(--s-4); padding: 4px 10px; border-radius: var(--r-pill); background: rgb(0 0 0 / .55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--on-render); font-size: var(--t-xs); }
-/* under the hero: three large numbers, then the sections of a hub page (content.css: hub-section) */
-.cm-sections { margin-top: clamp(48px, 6vw, 88px); }
-.prose .cm-sections .hub-section:first-child, .prose .cm-sections .hub-section { margin-top: clamp(56px, 6vw, 96px); }
+.cm-hero__photo { margin: 0; }
+.cm-hero__photo img { display: block; width: 100%; height: auto; border-radius: var(--r-md); }
+.cm-hero__photo figcaption { margin-top: var(--s-2); color: var(--muted); font-size: var(--t-label); }
 /* the newsletter form as a link target (/subscribe-to-our-newsletter/#subscribe): it lands below the header */
 #subscribe { scroll-margin-top: calc(var(--nav) + var(--s-6)); }
 /* {{% copybox %}}: a text to copy (the methods paragraph on the citing page) */
@@ -205,6 +198,10 @@
 .clip { margin: 0 0 1.4em; max-width: var(--measure); }
 .clip video { display: block; width: 100%; max-width: 100%; height: auto; border-radius: var(--r-sm); background: var(--surface); }
 .clip figcaption { margin-top: var(--s-2); font-size: var(--t-note); color: var(--muted); }
+@media (min-width: 640px) {
+  .clip--portrait { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: end; gap: var(--s-5); }
+  .clip--portrait figcaption { margin-top: 0; text-wrap: pretty; }
+}
 /* atlas catalogues (shortcodes atlas-index and atlas-group): a filter and the group links, then every
    atlas in one pattern: thumbnail, name and paper, what it covers; folded out, its text, "Get it",
    "Cite", and its picture on the same light mat at the same width */
@@ -216,27 +213,32 @@
 .atlas-filter input { font: inherit; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--bg); color: var(--ink); }
 .atlas-filter input:focus-visible { outline: 2px solid var(--action); outline-offset: 1px; }
 .prose .atlas-filter__count { margin: 0; min-height: 1.4em; font-size: var(--t-small); color: var(--muted); }
-/* a catalogue entry (atlases, parcellations, connectomes, dependencies): one hairline row; its thumbnail
-   (if any) in a fixed square, its name with the paper muted after it, one line on what it covers with
-   "Preinstalled" at its end, then its details folded */
-.prose .atlas-list { max-width: none; border-bottom: 1px solid var(--line); }
-.atlas { padding: var(--s-5) 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
-.prose .atlas h3 { margin: 0 0 var(--s-1); scroll-margin-top: 90px; }
-/* the entry's head: a small thumbnail, the name, what it covers; the rest folds out below */
-.atlas__head { display: flex; align-items: flex-start; gap: var(--s-4); }
-.atlas__title { min-width: 0; flex: 1; }
-.atlas__thumb { flex: none; display: block; width: 72px; height: 72px; overflow: hidden; border-radius: var(--r-sm); background: var(--surface); }
+/* a catalogue entry (atlases, parcellations, connectomes, dependencies): one row between hairlines, which is
+   the button that opens it: its thumbnail (if any), the name with the paper muted after it, one line on
+   what it covers, and a plus */
+.prose .atlas-list { max-width: none; margin-bottom: var(--s-6); border-bottom: 1px solid var(--line); }
+/* the buttons under a page's opening line, before its picture or text */
+.prose > .btn-row { margin: 0 0 var(--s-6); }
+.atlas { position: relative; border-top: 1px solid var(--line); scroll-margin-top: calc(var(--nav) + var(--s-3)); }
+.atlas > span[id]:empty { position: absolute; top: 0; scroll-margin-top: calc(var(--nav) + var(--s-3)); }
+.atlas__head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name mark" "meta mark";
+  align-items: center; gap: var(--s-1) var(--s-4); padding: var(--s-4) 0; list-style: none; cursor: pointer;
+}
+.atlas__head::-webkit-details-marker { display: none; }
+.atlas__head:has(> .atlas__thumb) { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "thumb name mark" "thumb meta mark"; }
+.prose .atlas h3 { grid-area: name; align-self: end; margin: 0; font-size: var(--t-body); font-weight: 500; line-height: var(--lh-lead); letter-spacing: 0; scroll-margin-top: calc(var(--nav) + var(--s-3)); }
+.atlas__ref { font-weight: 400; color: var(--muted); }
+.atlas__meta { grid-area: meta; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--t-small); line-height: var(--lh-lead); color: var(--muted); }
+.atlas__thumb { grid-area: thumb; display: block; width: 56px; height: 56px; overflow: hidden; border-radius: var(--r-sm); background: var(--surface); }
+.atlas__mark { grid-area: mark; display: grid; place-items: center; width: 1em; height: 1em; color: var(--muted); }
+.atlas__mark::before, .atlas__mark::after { content: ""; grid-area: 1 / 1; width: .75em; height: 1.5px; background: currentColor; }
+.atlas__mark::after { rotate: 90deg; }
+.atlas__details[open] .atlas__mark::after { display: none; }
+@media (hover: hover) and (pointer: fine) { .prose .atlas__head:hover :is(h3, .atlas__mark) { color: var(--action); } }
+.atlas__details[open] > .atlas__body { padding-bottom: var(--s-5); }
+@media (min-width: 640px) { .atlas__details:has(.atlas__thumb)[open] > .atlas__body { padding-left: calc(56px + var(--s-4)); } }
 .atlas__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.prose .atlas .atlas__meta { margin-bottom: 0; }
-.atlas__details { margin-top: var(--s-2); }
-.atlas__details > summary { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; cursor: pointer; color: var(--action); font-size: var(--t-small); font-weight: 600; list-style: none; }
-.atlas__details > summary::-webkit-details-marker { display: none; }
-.atlas__details > summary::before { content: "+"; display: inline-block; width: 1em; font-weight: 600; text-align: center; }
-.atlas__details[open] > summary::before { content: "−"; }
-.atlas__details[open] > .atlas__body { padding-top: var(--s-3); }
-.atlas__ref { font-size: var(--t-small); font-weight: 400; color: var(--muted); }
-.prose .atlas__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-4); font-size: var(--t-small); color: var(--muted); }
-.atlas__tag { padding: 2px 8px; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font-size: var(--t-label); font-weight: 600; }
 .atlas__body { display: grid; gap: var(--s-4) var(--s-5); }
 .atlas__about { max-width: var(--measure); overflow-wrap: break-word; }
 .atlas__about:empty { display: none; }
@@ -259,28 +261,21 @@
 .atlas__mat picture, .atlas__zoom { display: contents; }
 .prose .atlas__fig figcaption { margin-top: var(--s-2); font-size: var(--t-note); color: var(--muted); }
 .prose .atlas__more { margin-top: var(--s-3); }
-/* on a phone the catalogue's small print is set at the text size: labels, references, captions */
-@media (max-width: 639px) {
-  .atlas__details > summary { font-size: var(--t-body); }
-}
-
 /* reference lists (Publications, {.paper-refs}): on a phone a link that ends a reference often stands on a
    line of its own; padding gives it a 44px tall target without moving the text */
 @media (max-width: 639px) {
   .prose .paper-refs a { padding-block: 13px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 }
-.page-related { padding: var(--s-5) 0 var(--s-9); }
-/* a page without "Related" (Community) ends with its own bottom space, not twice */
-.page-related:not(:has(.next-steps)) { padding: 0; }
+.page-related { display: flow-root; padding-bottom: var(--band); }
 /* {{< chapters >}}: a video's chapters: the time in a small pill on the left (figures of equal width),
    the title beside it; no rules between the rows, two columns from 900px */
 .chapters { margin: var(--s-4) 0 1.4em; max-width: none; }
 .prose .chapters__h { margin: 0 0 var(--s-3); font-size: var(--t-small); font-weight: 500; color: var(--ink); }
 .prose .chapters__list { list-style: none; padding: 0; margin: 0 calc(-1 * var(--s-2)); font-size: var(--t-small); line-height: 1.45; }
 .prose .chapters__list li { display: grid; grid-template-columns: 4.6em minmax(0, 1fr); align-items: baseline; gap: var(--s-3); margin: 0; padding: 6px var(--s-2); border-radius: var(--r-sm); color: var(--ink); }
-@media (hover: hover) { .prose .chapters__list li:hover { background: var(--surface); } }
+@media (hover: hover) and (pointer: fine) { .prose .chapters__list li:hover { background: var(--surface); } }
 .chapters__t { justify-self: start; padding: 1px 7px; border-radius: var(--r-pill); background: var(--surface); font-size: var(--t-xs); font-variant-numeric: tabular-nums; color: var(--muted); }
-@media (hover: hover) { .prose .chapters__list li:hover .chapters__t { background: var(--bg); } }
+@media (hover: hover) and (pointer: fine) { .prose .chapters__list li:hover .chapters__t { background: var(--bg); } }
 @media (min-width: 900px) { .prose .chapters__list { columns: 2; column-gap: var(--s-7); } .prose .chapters__list li { break-inside: avoid; } }
 /* <details class="more">: a long list or a long entry folded away under one line, opened on demand */
 /* every fold is as wide as the text column (its text keeps the measure), so folds on one page line up;
@@ -293,21 +288,6 @@
 .prose details.more > summary::before { content: "+"; display: inline-block; width: 1.2em; margin-right: var(--s-2); color: var(--action); font-weight: 600; text-align: center; }
 .prose details.more[open] > summary::before { content: "−"; }
 .prose details.more > :not(summary):last-child { margin-bottom: var(--s-4); }
-/* an entry with a thumbnail is a two-column grid: the thumbnail on the left, the name and the
-   "About, get it, cite" line right under it on the right, with no gap between them. On a phone the
-   opened entry uses the full width; from 768px the thumbnail spans both rows and the text keeps its
-   column. The empty anchors of an entry's old addresses sit outside the grid. */
-.atlas:has(> .atlas__head .atlas__thumb) { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-4); }
-.atlas:has(> .atlas__head .atlas__thumb) > .atlas__head { display: contents; }
-.atlas:has(> .atlas__head .atlas__thumb) .atlas__thumb { grid-column: 1; grid-row: 1; }
-.atlas:has(> .atlas__head .atlas__thumb) .atlas__title { grid-column: 2; grid-row: 1; }
-.atlas:has(> .atlas__head .atlas__thumb) > .atlas__details { grid-column: 2; grid-row: 2; margin-top: 0; }
-.atlas:has(> .atlas__head .atlas__thumb) > .atlas__details[open] { grid-column: 1 / -1; }
-.atlas > span[id]:empty { position: absolute; top: 0; }
-@media (min-width: 768px) {
-  .atlas:has(> .atlas__head .atlas__thumb) .atlas__thumb { grid-row: 1 / span 2; }
-  .atlas:has(> .atlas__head .atlas__thumb) > .atlas__details[open] { grid-column: 2; }
-}
 
 /* A fold that holds figures in columns (the DISTAL atlas's background): as wide as the text column, as
    every fold now is; the class stays for the pages that set it */
@@ -329,17 +309,23 @@
 .prose .paper-refs { list-style: none; padding: 0; margin: 0 0 var(--s-6); max-width: var(--measure); }
 .prose .paper-refs li { margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--line); font-size: var(--t-note); line-height: 1.55; overflow-wrap: break-word; }
 .prose .page-intro { max-width: none; margin: var(--s-6) 0 var(--s-8); }
-.prose .page-intro__text > p { max-width: 24ch; margin: 0; font-size: var(--t-statement); font-weight: 500; line-height: 1.12; letter-spacing: -.03em; color: var(--muted); text-wrap: balance; }
-.prose .page-intro__text > p strong { font-weight: inherit; color: var(--ink); }
-@media (min-width: 1024px) { .prose .page-intro__text > p { max-width: 30ch; } }
+.prose .page-intro__text > p, .cm-hero__lead, .newsroom__lead, .prose p.dataset-intro, .prose p.video-intro {
+  max-width: 62ch; font-size: var(--t-lead); font-weight: 400; line-height: var(--lh-lead); color: var(--muted); text-wrap: pretty;
+}
+.prose .page-intro__text > p { margin: 0; }
+.page--showcase:has(.jumps) .page-intro__text > p { max-width: none; }
+.page--showcase:has(.jumps) .doc-layout { padding-top: var(--s-4); }
+.prose p.dataset-intro, .prose p.video-intro { margin: 0 0 var(--s-6); }
+.prose .page-intro__text > p strong, .prose p.dataset-intro strong { font-weight: 500; color: var(--ink); }
 /* {{% hub-section %}} (Docs and help, Atlases and data, FOCUS): a section of a hub or showcase page.
    From 1024px the heading and its one sentence stand in the left four of twelve columns (floated, so the
    right side starts level with the heading whatever its height), everything else in the right seven;
    below that one under the other. */
 .prose .hub-section { --col: calc((100% - 11 * var(--gutter)) / 12); margin: clamp(56px, 6vw, 96px) 0 0; max-width: none; }
 .prose .hub-section:first-child { margin-top: var(--s-5); }
-.prose .hub-section > h2 { margin: 0 0 var(--s-3); font-size: var(--t-h3); font-weight: 600; line-height: 1.05; letter-spacing: -.03em; }
-.prose .hub-section > h2 + p { margin: 0 0 var(--s-5); max-width: 30ch; font-size: var(--t-lead); line-height: 1.45; color: var(--muted); }
+.doc-layout > .prose > .hub-section:first-child { margin-top: 0; }
+.prose .hub-section > h2 { margin: 0 0 var(--s-3); font-size: var(--t-h3); font-weight: var(--title-weight); line-height: var(--lh-statement); letter-spacing: var(--display-tracking); }
+.prose .hub-section > h2 + p { margin: 0 0 var(--s-5); max-width: 34ch; font-size: var(--t-lead); line-height: var(--lh-lead); color: var(--muted); }
 .prose .hub-section > h2 + p strong { font-weight: 500; color: var(--ink); }
 .prose .hub-section > h2 + p a { color: inherit; text-decoration-color: var(--line-strong); }
 .prose .hub-section .resource-index { margin-bottom: 0; }
@@ -349,6 +335,9 @@
   .prose .hub-section { display: flow-root; }
   .prose .hub-section > h2, .prose .hub-section > h2 + p { float: left; clear: left; width: calc(4 * var(--col) + 3 * var(--gutter)); }
   .prose .hub-section > h2 + p { margin-bottom: 0; }
+  .prose .hub-section:not(.hub-section--cards) > h2 + p:last-child {
+    float: none; width: auto; margin-left: calc(5 * var(--col) + 5 * var(--gutter)); max-width: var(--text);
+  }
   .prose .hub-section > :not(h2, h2 + p) { margin-left: calc(5 * var(--col) + 5 * var(--gutter)); max-width: none; }
   .prose .hub-section > h2 + p + * { margin-top: 0; }
   .prose .hub-section > h2 + p + p { padding-top: .35em; }
@@ -368,7 +357,7 @@
 .resource-index__text { color: var(--muted); font-size: var(--t-small); line-height: 1.5; font-weight: 400; }
 .resource-index__arrow { color: var(--muted); }
 .resource-index__link .ext-mark { margin: 0; font-size: var(--t-small); line-height: 1; }
-@media (hover: hover) { .resource-index__link:is(:hover, :focus-visible) .resource-index__title { color: var(--action); } }
+@media (hover: hover) and (pointer: fine) { .resource-index__link:is(:hover, :focus-visible) .resource-index__title { color: var(--action); } }
 
 .resource-index__link:is(:not(*), :focus-visible) .resource-index__title  { color: var(--action); }
 @media (max-width: 639px) {
@@ -377,14 +366,19 @@
   .resource-index__text { grid-column: 1; grid-row: 2; }
   .resource-index__arrow { grid-column: 2; grid-row: 1 / 3; }
 }
-/* {{< milestones >}}: a history as a vertical rail, a dot per year (About) */
-.prose .milestones { list-style: none; position: relative; max-width: var(--measure); margin: var(--s-5) 0 var(--s-7); padding: 0; }
-.prose .milestones::before { content: ""; position: absolute; top: 10px; bottom: 10px; left: 5px; width: 1px; background: var(--line-strong); }
-.prose .milestone { position: relative; margin: 0; padding: 0 0 var(--s-5) var(--s-6); max-width: none; }
-.prose .milestone:last-child { padding-bottom: 0; }
-.milestone::before { content: ""; position: absolute; top: 5px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 0 0 2px var(--action); }
-.milestone:last-child::before { background: var(--action); }
-.milestone__year { display: block; font-size: var(--t-label); color: var(--muted); line-height: 1.5; }
+/* About pairs a reconstruction with the project introduction. The dates and
+   text in the history share a baseline, even when a title spans two lines. */
+.prose .about-project > .row { align-items: center; gap: var(--s-5) var(--s-7); margin: 0; }
+.prose .about-project h2 { font-size: var(--t-h3); letter-spacing: var(--display-tracking); line-height: var(--lh-statement); }
+.prose .about-project .col h2 { margin: 0 0 var(--s-3); }
+.prose .about-project p { text-wrap: pretty; }
+.prose .about-project .hub-section > div > p { margin: 0; }
+.prose .about-project .hub-section:has(.milestones) > h2 { margin-bottom: var(--s-5); }
+@media (max-width: 899px) { .prose .about-project > .row { grid-template-columns: minmax(0, 1fr); } }
+.prose .milestones { list-style: none; margin-block: 0; padding: 0; }
+.prose .milestone { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); align-items: baseline; margin: 0; max-width: none; }
+.prose .milestone + .milestone { margin-top: var(--s-5); }
+.milestone__year { grid-row: 1 / span 2; font-size: var(--t-body); color: var(--muted); }
 .prose .milestone__title { margin: 0; font-size: var(--t-card); font-weight: 500; line-height: 1.4; color: var(--ink); }
 .prose .milestone__text { margin: 2px 0 0; font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
 .prose .milestone__text a { color: var(--ink); text-decoration-color: var(--line-strong); }
@@ -407,9 +401,9 @@
 .qwall__more { margin-top: var(--s-5); border-top: 1px solid var(--line); }
 .qwall__more > summary { display: flex; align-items: center; gap: var(--s-2); min-height: 44px; padding-top: var(--s-3); cursor: pointer; list-style: none; font-size: var(--t-body); font-weight: 500; color: var(--ink); }
 .qwall__more > summary::-webkit-details-marker { display: none; }
-.qwall__more > summary::after { content: ""; width: 12px; height: 12px; background: var(--muted); -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; rotate: 90deg; transition: rotate var(--dur) var(--ease); }
+.qwall__more > summary::after { content: ""; width: 12px; height: 12px; background: var(--muted); -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat; rotate: 90deg; transition: rotate var(--dur) var(--ease-out); }
 .qwall__more[open] > summary::after { rotate: -90deg; }
-@media (hover: hover) { .qwall__more > summary:hover { color: var(--action); } }
+@media (hover: hover) and (pointer: fine) { .qwall__more > summary:hover { color: var(--action); } }
 .qwall__more[open] > summary { margin-bottom: var(--s-2); }
 
 /* {{< cover-row >}}: every cover in one slow drifting row, the page's whole width, edges fading */
@@ -418,7 +412,7 @@
 .cover-row__track { display: flex; width: max-content; animation: drift var(--drift, 120s) linear infinite; }
 @keyframes drift { to { transform: translateX(-50%); } }
 .cover-row:focus-within .cover-row__track { animation-play-state: paused; }
-@media (hover: hover) { .cover-row:hover .cover-row__track { animation-play-state: paused; } }
+@media (hover: hover) and (pointer: fine) { .cover-row:hover .cover-row__track { animation-play-state: paused; } }
 .prose .cover-row__set { list-style: none; display: flex; gap: var(--s-5); margin: 0; padding: 0 var(--s-5) 0 0; max-width: none; }
 .prose .cover-row__set li { margin: 0; width: max-content; }
 .prose .cover-row__set a { display: block; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 0 0 1px rgb(47 52 55 / .08), 0 8px 20px -12px rgb(47 52 55 / .45); text-decoration: none !important; background-image: none !important; }
@@ -431,27 +425,13 @@
 .prose .chapters__more { margin: var(--s-2) 0 0; border: 0; padding: 0; background: none; }
 .prose .chapters__more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-2); margin-left: calc(-1 * var(--s-2)); border-radius: var(--r-sm); font-size: var(--t-small); font-weight: 500; color: var(--ink); cursor: pointer; list-style: none; }
 .prose .chapters__more > summary::-webkit-details-marker { display: none; }
-.prose .chapters__more > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--t-out) var(--ease); }
+.prose .chapters__more > summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg) translate(-2px, -2px); transition: transform var(--dur) var(--ease-out); }
 .prose .chapters__more[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
-@media (hover: hover) { .prose .chapters__more > summary:hover { background: var(--surface); } }
+@media (hover: hover) and (pointer: fine) { .prose .chapters__more > summary:hover { background: var(--surface); } }
 .prose .chapters__more[open] > summary { margin-bottom: var(--s-1); }
 @media (min-width: 900px) { .prose .chapters__list--first { columns: 1; max-width: 34rem; } }
-/* Lead Tutor: a two-tone opening line, four numbers, the actions, then three "how it works" tiles */
-.prose p.dataset-intro { max-width: 30ch; font-size: var(--t-statement); line-height: 1.2; letter-spacing: -.025em; font-weight: 500; color: var(--muted); }
-.prose p.dataset-intro strong { font-weight: inherit; color: var(--ink); }
 /* the report: the screenshot on the surface, inset */
-.prose .report-shot { max-width: 760px; margin: var(--s-5) 0 var(--s-5); padding: clamp(16px, 3vw, 40px); border-radius: var(--r-lg); background: var(--surface); }
-.prose .report-shot img { display: block; width: 100%; height: auto; border-radius: var(--r-sm); box-shadow: var(--shadow-2); }
 /* what to cite: the paper's first page small beside the citation */
-.prose .cite-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); align-items: start; max-width: none; }
-@media (min-width: 768px) { .prose .cite-row { grid-template-columns: 220px minmax(0, 1fr); } }
-.prose .cite-row__paper { display: block; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgb(0 0 0 / .35); background-image: none !important; }
-.prose .cite-row__paper::after { content: none !important; }
-.prose .cite-row__paper img { display: block; width: 100%; height: auto; }
-.prose .cite-row__paper :is(p, figure) { margin: 0; }
-.prose .report-shot :is(p, figure) { margin: 0; }
-.prose .report-shot figcaption, .prose .cite-row__paper figcaption { display: none; }
-.prose .cite-row__text > :first-child { margin-top: 0; }
 
 /* {{% papers %}}: a paper per row, its year in a column (shown once per year), its title as the link,
    the first author and journal under it in grey; hover marks the row */
@@ -463,46 +443,51 @@
 .prose .paper-row__link::after { content: none !important; }
 .paper-row__title { font-size: var(--t-body); font-weight: 500; line-height: 1.4; letter-spacing: -.005em; text-wrap: pretty; }
 .paper-row__meta { font-size: var(--t-label); color: var(--muted); }
-@media (hover: hover) { .prose .paper-row__link:hover .paper-row__title { color: var(--action); } }
+@media (hover: hover) and (pointer: fine) { .prose .paper-row__link:hover .paper-row__title { color: var(--action); } }
 @media (max-width: 639px) { .prose .paper-row { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--s-3); } }
 .paper-row__year.is-repeat { color: transparent; }
-/* Atlases and data (atlas-hub): large picture tiles on the full width, three across (two for the
-   Lead-DBS atlases); under each picture its name with the count of entries as a quiet figure at the
-   line's end, and one line; the whole tile one link */
-.prose ul.atlas-tiles { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--gutter); max-width: none; margin: 0; padding: 0; }
-@media (min-width: 640px) { .prose ul.atlas-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .prose ul.atlas-tiles:not(.atlas-tiles--two) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.prose .atlas-tile { margin: 0; max-width: none; }
-.prose .atlas-tile a { display: grid; gap: 2px; color: var(--ink); text-decoration: none; background-image: none; }
-.prose .atlas-tile a::after { content: none !important; }
-.atlas-tile__media { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: var(--s-4); border-radius: var(--r-lg); overflow: hidden; background: var(--render); }
-.atlas-tile--wide .atlas-tile__media { aspect-ratio: 16 / 9; }
-.atlas-tile__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.atlas-tile__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); }
-.atlas-tile__title { font-size: var(--t-card); font-weight: 600; letter-spacing: -.02em; line-height: 1.25; }.atlas-tile__text { font-size: var(--t-body); color: var(--muted); line-height: 1.5; }
-@media (hover: hover) { .prose .atlas-tile a:hover .atlas-tile__title { color: var(--action) !important; } }
+/* Keep all three catalogues together. The two featured atlases have room for a full figure. */
 .prose .atlas-hub { margin-top: 0; }
-.prose .atlas-hub > h2 { margin: clamp(56px, 6vw, 96px) 0 var(--s-5); font-size: var(--t-h2); font-weight: 600; line-height: 1.05; letter-spacing: -.03em; }
+.prose ul.atlas-tiles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); max-width: none; margin: 0; padding: 0; }
+.prose ul.atlas-tiles--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.prose .atlas-tile { margin: 0; max-width: none; }
+.prose .atlas-tile a { display: grid; gap: var(--s-1); color: var(--ink); text-decoration: none; background-image: none; }
+.prose .atlas-tile a::after { content: none !important; }
+.atlas-tile__media { display: block; aspect-ratio: 16 / 9; margin-bottom: var(--s-3); border-radius: var(--r-md); overflow: hidden; background: var(--render); }
+.atlas-tile__media img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.atlas-tile--wide .atlas-tile__media { aspect-ratio: 3 / 2; }
+.atlas-tile__title { font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
+.atlas-tile__text { font-size: var(--t-body); color: var(--muted); line-height: var(--lh-lead); text-wrap: pretty; }
+.atlas-tile__count { font-size: var(--t-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .prose .atlas-tile a:hover .atlas-tile__title { color: var(--action); } }
+.prose .atlas-hub > h2 { margin: clamp(56px, 6vw, 96px) 0 var(--s-5); font-size: var(--t-h3); font-weight: var(--title-weight); line-height: var(--lh-statement); letter-spacing: var(--display-tracking); }
+@media (max-width: 899px) {
+  .prose ul.atlas-tiles:not(.atlas-tiles--two) { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .atlas-tile:not(.atlas-tile--wide) + .atlas-tile { padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .prose .atlas-tile:not(.atlas-tile--wide) a { grid-template-columns: min(28%, 144px) minmax(0, 1fr); column-gap: var(--s-4); align-content: center; }
+  .atlas-tile:not(.atlas-tile--wide) .atlas-tile__media { grid-row: 1 / 4; width: 100%; aspect-ratio: 1; align-self: center; margin: 0; }
+  .atlas-tile__title { font-size: var(--t-card); }
+  .atlas-tile__text { font-size: var(--t-small); }
+  .atlas-tile__count { font-size: var(--t-label); }
+}
+@media (max-width: 639px) {
+  .prose ul.atlas-tiles--two { grid-template-columns: minmax(0, 1fr); }
+}
 /* {{< link-rows style="cells" >}}: the links as one frame of cells, two across (Get help on Docs and
    help), in the manner of the download page: a name, one short line, the arrow in the corner */
-.link-cells__arrow { position: absolute; top: var(--s-5); right: var(--s-5); color: var(--muted); font-size: var(--t-note); line-height: 1; transition: color var(--t-out) var(--ease), transform var(--t-out) var(--ease); }
-svg.link-cells__arrow { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 /* ---------------------------------------------------------------- Lead Tutor (a showcase page, full width)
    In the manner of the download page: the numbers and the three steps each in one frame of cells divided
-   by hairlines, pill buttons, the report whole in a hairline frame; the sections below are hub sections
+   by hairlines, the report whole in a hairline frame; the sections below are hub sections
    (heading and one line left, the content right). */
-html .prose .resource-actions { margin-bottom: 0; }
-html .prose .report-shot { max-width: none; margin-top: 0; margin-bottom: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); overflow: hidden; }
-html .prose .report-shot img { border-radius: 0; box-shadow: none; }
 html .prose .hub-section .summary-box { max-width: none; margin-top: 0; margin-bottom: 0; }
-html .prose .hub-section .cite-row .copy-box { max-width: none; }
 
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)
    {{% video-grid %}} of {{% video-card %}}: the video on top, a small tag, the title, a sentence; the first
    card (lead) spans the grid with its words beside the video. On a card the poster shows only the play
    button and the line that says where the player loads from: the title stands under it. */
-.prose p.video-intro { max-width: 34ch; margin-bottom: var(--s-7); font-size: var(--t-statement); font-weight: 500; line-height: 1.25; letter-spacing: -.022em; color: var(--muted); }
-.prose .video-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7) var(--s-5); max-width: none; margin: 0 0 var(--s-8); }
+.prose .video-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7) var(--s-5); max-width: none; margin: 0 0 var(--related-gap); }
+.prose .video-grid:has(> .video-embed) { row-gap: var(--s-5); }
+.prose .video-grid > .video-embed { margin: 0; width: 100%; max-width: none; }
 @media (min-width: 768px) { .prose .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .prose .video-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .prose .video-card { display: flex; flex-direction: column; min-width: 0; max-width: none; }
@@ -528,8 +513,9 @@ html .video-card .video-embed--poster .video-embed__start { background: linear-g
   .video-card--lead .video-embed__start { padding: var(--s-5); }
 }
 /* the card's folded chapters: one quiet button that opens the popup */
-.prose .video-card__chapters { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 34px; margin-top: var(--s-4); padding: 0 var(--s-4) 0 var(--s-3); border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font: 500 var(--t-label)/1 var(--font-text); cursor: pointer; transition: background-color var(--t-out) var(--ease); }
-@media (hover: hover) { .prose .video-card__chapters:hover { background: var(--line); } }
+.prose .video-card__chapters { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 34px; margin-top: var(--s-4); padding: 0 var(--s-4) 0 var(--s-3); border: 0; border-radius: var(--r-pill); background: var(--surface); color: var(--ink); font: 500 var(--t-label)/1 var(--font-text); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .prose .video-card__chapters:hover { background: var(--line); } }
+@media (pointer: coarse) { .prose .video-card__chapters { min-height: 44px; } }
 .video-card__chapters svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .video-card .video-embed__start { cursor: pointer; }
 
@@ -546,10 +532,9 @@ html .video-card .video-embed--poster .video-embed__start { background: linear-g
 .ws-archive .prose > h2 + p { color: var(--muted); font-size: var(--t-note); }
 .ws-archive .prose > h2 + p strong { color: var(--ink); font-weight: 500; }
 .ws-archive .prose > details.more { border-block: 0; }
-.ws-archive .prose > details.more > summary { min-height: 40px; padding: var(--s-2) 0; font-size: var(--t-note); font-weight: 500; }
+.ws-archive .prose > details.more > summary { min-height: 44px; padding: var(--s-2) 0; font-size: var(--t-note); font-weight: 500; }
 .ws-archive .prose > details.more img { max-width: min(100%, 640px); }
 .ws-archive .prose > :last-child:not(.next-steps, .section-nav), .ws-archive .prose > :has(+ :is(.next-steps, .section-nav)) { padding-bottom: 0; }
-.ws-archive .prose > .next-steps { margin-top: var(--s-8); }
 /* frames of cells divided by hairlines (.dl-grid: the grid's ground is the line colour, the cells are
    the page's white, the gap is the line); on a phone no box around them, a hairline between the rows, the
    text at the page margin */
@@ -560,40 +545,33 @@ html .video-card .video-embed--poster .video-embed__start { background: linear-g
 .dl-cell dd { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: 1.55; text-wrap: pretty; }
 .dl-cell dd p { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
 .dl-cell dd.dl-cell__v { margin: var(--s-4) 0 var(--s-2); color: var(--ink); font-size: var(--t-sub); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
-@media (max-width: 639px) {
-  .dl-cell { padding: var(--s-4); }
-  .dl-cell dd.dl-cell__v { margin-top: var(--s-3); }
-}
+.dl-cell dd.dl-cell__v:last-child { margin-bottom: 0; }
 @media (max-width: 639px) {
   .dl-grid { border: 0; border-radius: 0; }
-  .dl-cell { padding-inline: 0; }
+  .dl-cell { padding: var(--s-4) 0; }
+  .dl-cell:first-child { padding-top: 0; }
+  .dl-cell:last-child { padding-bottom: 0; }
+  .dl-cell dd.dl-cell__v { margin-top: var(--s-3); }
 }
 /* ---------------------------------------------------------------- {{< cells >}} and the Dependencies page
    Cells in a hairline frame inside a page's text (the download page's .dl-grid and .dl-cell), and the
    table of every tool as a calm list: what it is used for as a small label that opens a group of rows,
    the software's name in the ink, its link and its paper small. */
-.prose .cells { max-width: none; margin: 0 0 var(--s-8); grid-template-columns: minmax(0, 1fr); }
+.prose .cells { max-width: none; margin: 0 0 var(--related-gap); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .prose .cells { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 /* two to a row on a tablet: an odd last cell takes the whole row, so no empty grey cell is left */
 @media (min-width: 640px) and (max-width: 1023px) { .prose .cells > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1024px) { .prose .cells--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .prose .cells--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .prose .cells dd { max-width: none; }
 .prose .cells + h2, .prose .cells + .hub-section { margin-top: 0; }
-.prose .resource-actions + h2 { margin-top: var(--s-8); }
 .prose .hub-section + h2 { margin-top: clamp(56px, 6vw, 96px); }
-.prose p.dataset-intro + .resource-actions { margin-top: var(--s-6); max-width: none; }
-.prose .resource-actions > p { margin: 0; }
 html .prose .cells a { color: var(--ink); text-decoration-color: var(--line-strong); }
 
 /* an atlas showcase (DISTAL): the atlas's picture across the page in a hairline frame, the cells under it */
-.prose .atlas-hero, .prose p.atlas-hero { display: grid; place-items: center; max-width: none; margin: var(--s-7) 0 var(--s-5); padding: clamp(16px, 3vw, 40px); border: 1px solid var(--line); border-radius: var(--r-md); background: color-mix(in oklab, var(--surface) 55%, var(--bg)); }
-.prose .atlas-hero :is(figure, a, span) { display: block; width: 100%; margin: 0; max-width: none; }
-.prose .atlas-hero img { display: block; width: 100%; max-width: 1030px; height: auto; margin: 0 auto; border-radius: var(--r-sm); }
-.prose .atlas-hero figcaption { display: none; }
 .prose .cells + details.more { margin-top: calc(-1 * var(--s-6)); }
 .prose .hub-section .copy-box { max-width: none; }
 /* a block that follows a two-column section keeps the sections' rhythm */
-.prose .hub-section + :not(.hub-section, h2) { margin-top: var(--s-6); }
+.prose .hub-section + :not(.hub-section, h2, .next-steps) { margin-top: var(--s-6); }
 
 /* a row without its line: the title takes the free column, so the arrow stays at the right edge */
 .prose a.resource-index__link:not(:has(.resource-index__text)) { grid-template-columns: minmax(0, 1fr) 12px; }
@@ -609,23 +587,13 @@ html .prose .cells a { color: var(--ink); text-decoration-color: var(--line-stro
   .prose .page-intro__actions { margin-top: var(--s-5); }
 }
 
-.atlas__details > summary { color: var(--ink); }
 @media (max-width: 639px) {
   .prose .page-intro { margin-top: 0; }
-  .prose .page-intro__text > p, .cm-hero__lead { font-weight: 500; line-height: var(--lh-lead); color: var(--ink); }
-  .prose p.video-intro { font-size: var(--t-doc); font-weight: 400; line-height: var(--lh-lead); letter-spacing: normal; color: var(--ink); }
-  .cm-hero { padding-top: 0; }
 }
 
-.atlas__ref { display: block; margin-top: var(--s-1); }
 .prose .atlas-filter + h2 { margin-top: var(--s-5); }
 
-@media (max-width: 639px) { .cm { padding-top: var(--s-6); } }
 .prose .atlas-index + h2 { margin-top: var(--s-5); }
-
-@media (max-width: 639px) {
-  .prose .page-intro__text > p, .cm-hero__lead, .prose p.dataset-intro { line-height: var(--lh-statement); }
-}
 
 .prose.page-opening .page-intro { margin: 0; }
 

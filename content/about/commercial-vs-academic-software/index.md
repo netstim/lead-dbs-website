@@ -16,9 +16,6 @@ share: "images/renders/lead-closeup.jpg"
 search: false
 sitemap:
   disable: true
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/develop/"}
 ---
 
 > Recently, I had the pleasure to meet with an R&D representative of a major DBS electrode manufacturer and we talked about software built to model deep brain stimulation electrodes in computer simulations, such as Lead-DBS.

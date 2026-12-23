@@ -29,7 +29,7 @@ Download the dataset, localize the electrodes and select “Submit Results” to
 {{< button href="https://apertureneuro.org/article/129658-lead-tutor-an-open-access-educational-resource-for-deep-brain-stimulation-electrode-localizations" >}}Read the Lead Tutor paper{{< /button >}}
 {{% /col %}}
 {{% col "1/3" %}}
-{{< button href="/helpsupport/learn-lead-dbs-yourself/" >}}Lead Tutor{{< /button >}}
+{{< button href="/manual/lead-dbs/self-tutoring-with-lead-tutor/" >}}Lead Tutor{{< /button >}}
 {{% /col %}}
 {{% /row %}}
 

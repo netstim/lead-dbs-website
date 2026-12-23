@@ -1,59 +1,5 @@
 import { showPlayState } from '../lib/play-state.js';
 
-// ------------------------------------------------------------------ the home page's row of news and events
-(() => {
-  const row = document.querySelector('[data-drag-row]');
-  if (!row) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  let start = null, dragged = false, v = 0, lx = 0, lt = 0, settle = 0;
-  const done = () => { clearTimeout(settle); row.classList.remove('is-dragging'); };
-  row.addEventListener('pointerdown', (e) => {
-    dragged = false;
-    if (e.pointerType !== 'mouse' || e.button !== 0 || row.scrollWidth <= row.clientWidth + 1) return;
-    start = { x: e.clientX, left: row.scrollLeft, id: e.pointerId };
-    v = 0; lx = e.clientX; lt = e.timeStamp;
-  });
-  row.addEventListener('pointermove', (e) => {
-    if (!start || e.pointerId !== start.id) return;
-    if (!e.buttons) { start = null; return; }
-    const dx = e.clientX - start.x;
-    if (!dragged) {
-      if (Math.abs(dx) < 6) return;
-      dragged = true; done();
-      row.classList.add('is-dragging');
-      row.setPointerCapture(e.pointerId);
-    }
-    const dt = Math.max(1, e.timeStamp - lt);
-    v = 0.7 * ((e.clientX - lx) / dt) + 0.3 * v;
-    lx = e.clientX; lt = e.timeStamp;
-    row.scrollLeft = start.left - dx;
-  });
-  const end = (e) => {
-    if (!start || e.pointerId !== start.id) return;
-    start = null;
-    if (!dragged) return;
-    if (e.timeStamp - lt > 80) v = 0;
-    const box = row.getBoundingClientRect();
-    const pad = parseFloat(getComputedStyle(row).scrollPaddingLeft) || 0;
-    const max = row.scrollWidth - row.clientWidth;
-    const aim = row.scrollLeft - v * 250;
-    let to = row.scrollLeft, best = Infinity;
-    [...row.children].forEach((c) => {
-      if (c.hidden) return;
-      const x = Math.min(max, Math.max(0, row.scrollLeft + c.getBoundingClientRect().left - box.left - pad - row.clientLeft));
-      if (Math.abs(x - aim) < best) { best = Math.abs(x - aim); to = x; }
-    });
-    row.scrollTo({ left: to, behavior: still.matches ? 'auto' : 'smooth' });
-    row.addEventListener('scrollend', done, { once: true });
-    settle = setTimeout(done, 700);
-  };
-  row.addEventListener('pointerup', end);
-  row.addEventListener('pointercancel', end);
-  row.addEventListener('lostpointercapture', end);
-  row.addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
-  row.addEventListener('dragstart', (e) => e.preventDefault());
-})();
-
 // ------------------------------------------------------------------ the home page's hero: its entrance
 (() => {
   const hero = document.querySelector('.home-hero');
@@ -174,13 +120,13 @@ import { showPlayState } from '../lib/play-state.js';
 })();
 
 // ------------------------------------------------------------------ the home page's horizontal gallery ribbon
-// Full-width uncropped strip of published figures (layouts/home.html): gently glides sideways while in
-// view (looping seamlessly), pauses on hover/focus/drag or via the pause button, supports native swipe,
-// trackpad scroll, mouse click-drag with inertia, and prev/next step buttons.
+// Keep native scrolling on touch screens. A second writer to scrollLeft fights
+// Safari's momentum and can jump to the duplicate track during elastic overscroll.
 (() => {
   const strip = document.querySelector('[data-made-strip]');
   const track = strip?.querySelector('.made-strip__track');
-  if (!strip || !track || track.children.length < 2) return;
+  const desktop = matchMedia('(min-width: 640px) and (hover: hover) and (pointer: fine)');
+  if (!strip || !track || track.children.length < 2 || !desktop.matches) return;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const controls = document.querySelector('[data-made-controls]');
   const pauseBtn = document.querySelector('[data-made-strip-pause]');
@@ -193,24 +139,51 @@ import { showPlayState } from '../lib/play-state.js';
   const clones = originals.map((li) => {
     const c = li.cloneNode(true);
     c.setAttribute('aria-hidden', 'true');
+    // The loop wraps before most duplicates enter the viewport. Let each one
+    // reuse the cached image as soon as the original has finished loading.
+    const original = li.querySelector('img');
+    const ready = () => { c.querySelector('img').loading = 'eager'; };
+    if (original.complete) ready();
+    else original.addEventListener('load', ready, { once: true });
     c.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
     return c;
   });
   track.append(...clones);
 
-  const loopWidth = () => {
-    const first = originals[0], firstClone = clones[0];
-    return first && firstClone ? firstClone.offsetLeft - first.offsetLeft : 0;
+  let loopWidth = 0;
+  const measure = () => {
+    settle();
+    loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
+    sync();
   };
   const wrap = () => {
-    const w = loopWidth();
-    if (!w) return;
-    if (strip.scrollLeft >= w) strip.scrollLeft -= w;
-    else if (strip.scrollLeft < 0) strip.scrollLeft += w;
+    if (!desktop.matches || !loopWidth) return;
+    if (strip.scrollLeft >= loopWidth) strip.scrollLeft -= loopWidth;
+    else if (strip.scrollLeft < 0) strip.scrollLeft += loopWidth;
   };
 
   let drifting = !still.matches, held = false, near = false, dragging = false, stepping = false;
-  let acc = 0, last = 0, raf = 0, stepTimer = 0;
+  let stepTimer = 0, coasting = 0;
+  // While it drifts, a transform on the track carries the position: it runs off the main thread and in steps
+  // finer than a pixel. While a reader has it, scrollLeft does. settle() hands the one over to the other.
+  const SPEED = 0.032; // px per ms
+  let drift = null;
+  const settle = () => {
+    if (!drift) return;
+    const moved = (drift.currentTime * SPEED) % loopWidth;
+    drift.cancel(); drift = null;
+    strip.scrollLeft += moved;
+    wrap();
+  };
+  const sync = () => {
+    const run = loopWidth > 0 && near && !document.hidden && drifting && !held && !dragging && !stepping;
+    if (!run) { settle(); return; }
+    if (drift) return;
+    cancelAnimationFrame(coasting);
+    drift = track.animate([{ transform: 'none' }, { transform: `translateX(${-loopWidth}px)` }], { duration: loopWidth / SPEED, iterations: Infinity });
+    drift.currentTime = strip.scrollLeft / SPEED;
+    strip.scrollLeft = 0;
+  };
   const setDrifting = (on) => {
     drifting = on;
     if (pauseBtn) showPlayState(pauseBtn, on, 'the gallery');
@@ -218,71 +191,79 @@ import { showPlayState } from '../lib/play-state.js';
   if (pauseBtn) {
     pauseBtn.hidden = still.matches;
     showPlayState(pauseBtn, drifting, 'the gallery');
-    pauseBtn.addEventListener('click', () => { setDrifting(!drifting); kick(); });
+    pauseBtn.addEventListener('click', () => { setDrifting(!drifting); sync(); });
   }
 
-  const tick = (t) => {
-    raf = 0;
-    const dt = last ? Math.min(48, t - last) : 16;
-    last = t;
-    if (near && !document.hidden && drifting && !held && !dragging && !stepping) {
-      acc += dt * 0.032; // ~32 px/sec calm gallery glide
-      const dx = Math.floor(acc);
-      if (dx >= 1) {
-        acc -= dx;
-        strip.scrollLeft += dx;
-        wrap();
-      }
-      raf = requestAnimationFrame(tick);
-    } else {
-      last = 0;
-    }
-  };
-  const kick = () => {
-    if (near && !document.hidden && drifting && !held && !dragging && !stepping && !raf) {
-      raf = requestAnimationFrame(tick);
-    }
-  };
+  desktop.addEventListener('change', () => {
+    if (!desktop.matches) setDrifting(false);
+    if (controls) controls.hidden = !desktop.matches;
+    settle();
+    clones.forEach(li => { li.hidden = !desktop.matches; });
+    measure();
+  });
+  measure();
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(track);
+  else addEventListener('resize', measure);
 
-  const hold = () => { held = strip.matches(':hover, :focus-within'); kick(); };
+  const hold = () => { held = strip.matches(':hover, :focus-within'); sync(); };
   ['pointerenter', 'pointerleave', 'focusin', 'focusout'].forEach((ev) => strip.addEventListener(ev, () => requestAnimationFrame(hold)));
   strip.addEventListener('scroll', wrap, { passive: true });
   strip.addEventListener('wheel', () => {
+    cancelAnimationFrame(coasting);
     clearTimeout(stepTimer);
     stepping = true;
-    stepTimer = setTimeout(() => { stepping = false; kick(); }, 900);
+    stepTimer = setTimeout(() => { stepping = false; sync(); }, 900);
   }, { passive: true });
 
   const stepBy = (dir) => {
+    cancelAnimationFrame(coasting);
     clearTimeout(stepTimer);
     stepping = true;
-    const w = loopWidth();
+    settle();
+    const w = loopWidth;
     const delta = Math.round(Math.min(540, strip.clientWidth * 0.55)) * dir;
     if (dir < 0 && w && strip.scrollLeft + delta < 0) strip.scrollLeft += w;
     strip.scrollBy({ left: delta, behavior: still.matches ? 'auto' : 'smooth' });
-    stepTimer = setTimeout(() => { stepping = false; wrap(); kick(); }, 650);
+    stepTimer = setTimeout(() => { stepping = false; wrap(); sync(); }, 650);
   };
   prevBtn?.addEventListener('click', () => stepBy(-1));
   nextBtn?.addEventListener('click', () => stepBy(1));
 
-  // mouse drag with smooth feel
-  let start = null, dragged = false;
+  // a mouse drags it one to one; let go in motion, it runs on at that speed and slows down
+  const coast = (v) => {
+    let last = performance.now(), x = strip.scrollLeft;
+    const run = (now) => {
+      const dt = Math.min(32, now - last);
+      last = now;
+      x -= v * dt;
+      v *= 0.997 ** dt;
+      if (loopWidth) x = ((x % loopWidth) + loopWidth) % loopWidth;
+      strip.scrollLeft = x;
+      if (Math.abs(v) > 0.02) coasting = requestAnimationFrame(run);
+    };
+    coasting = requestAnimationFrame(run);
+  };
+  let start = null, dragged = false, path = [];
   strip.addEventListener('pointerdown', (e) => {
     dragged = false;
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    cancelAnimationFrame(coasting);
+    settle();
+    path = [];
     start = { x: e.clientX, left: strip.scrollLeft, id: e.pointerId };
   });
   strip.addEventListener('pointermove', (e) => {
     if (!start || e.pointerId !== start.id) return;
-    if (!e.buttons) { start = null; dragging = false; strip.classList.remove('is-dragging'); kick(); return; }
+    if (!e.buttons) { start = null; dragging = false; strip.classList.remove('is-dragging'); sync(); return; }
     const dx = e.clientX - start.x;
+    path = [...path.filter(([t]) => e.timeStamp - t < 80), [e.timeStamp, e.clientX]];
     if (!dragged) {
       if (Math.abs(dx) < 6) return;
       dragged = true; dragging = true; setDrifting(false);
       strip.classList.add('is-dragging');
       strip.setPointerCapture(e.pointerId);
     }
-    const w = loopWidth();
+    const w = loopWidth;
     let target = start.left - dx;
     if (w) {
       if (target < 0) { target += w; start.left += w; }
@@ -296,7 +277,9 @@ import { showPlayState } from '../lib/play-state.js';
     if (!dragging) return;
     dragging = false;
     strip.classList.remove('is-dragging');
-    kick();
+    const [first, last] = [path[0], path.at(-1)];
+    if (!still.matches && path.length > 1 && e.timeStamp - last[0] < 60) coast((last[1] - first[1]) / Math.max(1, last[0] - first[0]));
+    sync();
   };
   strip.addEventListener('pointerup', endDrag);
   strip.addEventListener('pointercancel', endDrag);
@@ -307,53 +290,40 @@ import { showPlayState } from '../lib/play-state.js';
   still.addEventListener('change', () => {
     if (still.matches) setDrifting(false);
     if (pauseBtn) pauseBtn.hidden = still.matches;
-    kick();
+    sync();
   });
-  document.addEventListener('visibilitychange', kick);
+  document.addEventListener('visibilitychange', sync);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { near = es.some((e) => e.isIntersecting); kick(); }, { rootMargin: '200px 0px' }).observe(strip);
-  } else { near = true; kick(); }
+    new IntersectionObserver((es) => { near = es.some((e) => e.isIntersecting); sync(); }, { rootMargin: '200px 0px' }).observe(strip);
+  } else { near = true; sync(); }
 })();
 
-// ------------------------------------------------------------------ the home page's cycling researcher quotes
-// Crossfades through similarly sized researcher quotes beside the globe every 6s while visible;
-// pauses on hover, focus, or reduced motion. Clicking the panel navigates to Publications#what-others-write.
+// Readers choose when to advance. No timer changes a quotation while it is being read.
 (() => {
   const root = document.querySelector('[data-voice-rotator]');
-  if (!root) return;
-  const slides = [...root.querySelectorAll('.voice__slide')];
-  if (slides.length < 2) return;
-  const controls = root.querySelector('[data-voice-controls]');
-  const prev = root.querySelector('[data-voice-prev]');
-  const next = root.querySelector('[data-voice-next]');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  if (controls) controls.hidden = false;
-
-  let cur = 0, held = false, focused = false, seen = false, timer = 0;
-  const show = (k) => {
-    cur = ((k % slides.length) + slides.length) % slides.length;
-    slides.forEach((s, i) => {
-      const on = i === cur;
-      s.classList.toggle('is-active', on);
-      s.setAttribute('aria-hidden', String(!on));
-    });
+  const controls = root?.querySelector('[data-voice-controls]');
+  if (!controls) return;
+  const stage = root.querySelector('.voice__stage');
+  const buttons = [...controls.querySelectorAll('button')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const stride = () => (stage.scrollWidth - stage.clientWidth) / (buttons.length - 1);
+  // Follow the actual position, including interrupted taps, trackpads and touch.
+  let current = 0;
+  const sync = () => {
+    const index = Math.round(stage.scrollLeft / stride());
+    if (!buttons[index] || index === current) return;
+    buttons[current].removeAttribute('aria-current');
+    buttons[index].setAttribute('aria-current', 'true');
+    current = index;
   };
-  const reset = () => {
-    clearInterval(timer);
-    timer = setInterval(() => {
-      if (!still.matches && seen && !held && !focused && !document.hidden) show(cur + 1);
-    }, 6000);
-  };
-  prev?.addEventListener('click', (e) => { e.stopPropagation(); show(cur - 1); reset(); });
-  next?.addEventListener('click', (e) => { e.stopPropagation(); show(cur + 1); reset(); });
-  reset();
-  root.addEventListener('pointerenter', () => { held = true; });
-  root.addEventListener('pointerleave', () => { held = false; });
-  root.addEventListener('focusin', () => { focused = true; });
-  root.addEventListener('focusout', () => { focused = false; });
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); }).observe(root);
-  } else seen = true;
+  stage.addEventListener('scroll', sync, { passive: true });
+  controls.addEventListener('click', event => {
+    const index = buttons.indexOf(event.target.closest('button'));
+    if (index < 0) return;
+    stage.scrollTo({ left: index * stride(), behavior: event.detail && !reduced.matches ? 'smooth' : 'instant' });
+  });
+  controls.hidden = false;
+  sync();
 })();
 
 // ------------------------------------------------------------------ the home page's globe: its script
@@ -367,6 +337,7 @@ import { showPlayState } from '../lib/play-state.js';
     const s = document.createElement('script');
     s.src = src;
     s.integrity = sec.dataset.globeIntegrity;
+    s.onerror = () => sec.classList.add('is-unavailable');
     document.head.append(s);
   }, { rootMargin: '800px 0px' });
   io.observe(sec);

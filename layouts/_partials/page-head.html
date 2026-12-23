@@ -7,7 +7,7 @@
        headRender) shows it in a wide rounded black panel under the words. The gallery (its black page is
        all renders) and Community (its workshop photo) never do. */ -}}
 {{ $post := and (eq .Section "news") .IsPage }}
-<header class="page-head{{ if or (eq .Layout "first-steps") (eq .RelPermalink ("helpsupport/" | relURL)) }} page-head--docs{{ end }}">
+<header class="page-head">
   <div class="wrap">
     {{ partial "breadcrumb.html" . }}
     <h1>{{ partial "nobreak.html" .Title }}</h1>

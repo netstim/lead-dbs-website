@@ -1,0 +1,10 @@
+{{- /* Where questions are asked: params.forum (a name from data/forums.yaml) and params.slack in hugo.toml.
+       Returns dict "forum" (its entry, or false), "slack" (true or false), "page" (/helpsupport/ask/). */ -}}
+{{- $forum := false -}}
+{{- with site.Params.forum -}}
+  {{- $forum = index hugo.Data.forums . -}}
+  {{- if not $forum }}{{ errorf "hugo.toml: params.forum %q is not in data/forums.yaml" . }}{{ end -}}
+{{- end -}}
+{{- if not (or $forum site.Params.slack) }}{{ errorf "hugo.toml: turn on params.forum or params.slack, or nobody can ask a question" }}{{ end -}}
+{{- $page := site.GetPage "/helpsupport/ask" }}{{ if not $page }}{{ errorf "support.html: no page /helpsupport/ask" }}{{ end -}}
+{{- return dict "forum" $forum "slack" site.Params.slack "page" $page -}}

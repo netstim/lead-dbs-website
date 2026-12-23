@@ -1,20 +1,28 @@
+{{- /* The manual's first page, the one place where documentation starts: what to do first, the workflows (the
+       groups of data/manual.json), where to get help, and the research-use notice. */ -}}
+{{- $arrow := partial "manual-icon.html" "arrow" -}}
 <div class="manual-start">
-
-  <div class="manual-start__actions"><a class="btn btn--primary" href="{{ (site.GetPage "/manual/installation").RelPermalink }}">Install Lead-DBS{{ partial "manual-icon.html" "arrow" }}</a><a href="{{ (site.GetPage "/manual/lead-dbs/self-tutoring-with-lead-tutor").RelPermalink }}">Practise with Lead Tutor</a></div>
+  <h2 id="start-here">Start here</h2>
+  <ul class="manual-workflows">
+    {{- range slice "/manual/installation" "/manual/lead-dbs/self-tutoring-with-lead-tutor" "/helpsupport/knowledge-base/walkthrough-videos" }}
+    {{ with site.GetPage . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}{{ $arrow }}</a></li>{{ end }}
+    {{- end }}
+  </ul>
   <h2 id="workflows">Workflows</h2>
   <ul class="manual-workflows">
-  {{ range slice
-    (dict "title" "Single-patient analysis" "page" "/manual/lead-dbs")
-    (dict "title" "Group analysis" "page" "/manual/lead-group")
-    (dict "title" "Connectomics" "page" "/manual/connectomics")
-    (dict "title" "Scripting and reference" "page" "/manual/appendix")
-  }}
-  <li><a href="{{ (site.GetPage .page).RelPermalink }}">{{ .title }}{{ partial "manual-icon.html" "arrow" }}</a></li>
+  {{ range hugo.Data.manual.groups }}
+    {{ $group := . }}
+    {{ with site.GetPage (printf "/manual/%s" .id) }}
+    <li><a href="{{ .RelPermalink }}">{{ $group.title }}{{ $arrow }}</a></li>
+    {{ end }}
   {{ end }}
   </ul>
-  <aside class="manual-research-note" id="research-use" aria-label="Research use"><strong>For research use only</strong><p>Retrospective research only. Do not use outputs for diagnosis, treatment planning, surgical targeting, DBS programming, patient management or any other individual clinical decision.</p><details><summary>Read the full research-use notice</summary><p>Lead-DBS is research software intended for retrospective scientific analysis of neuroimaging data, electrode locations and group-level associations in research studies. It is not intended for diagnosis, treatment planning, surgical targeting, DBS programming, patient management, or any other clinical decision concerning an individual patient. Outputs must not be used as a basis for clinical care.</p></details></aside>
-  <nav class="manual-start__resources" aria-label="Support and source"><a href="{{ (site.GetPage "/helpsupport/slack-user-channel").RelPermalink }}">User Slack</a><a href="{{ (site.GetPage "/about/lead-dbs-dependencies").RelPermalink }}">Dependencies</a><a href="https://github.com/netstim/leaddbs">Source code<span class="ext-mark" aria-hidden="true">↗</span></a></nav>
-  <div class="manual-launch-tabs" role="tablist" aria-label="Choose a MATLAB application" hidden><button type="button" role="tab" id="launch-dbs" aria-controls="launch-command" aria-selected="true" data-command="lead dbs" data-comment="% Open Lead-DBS">Lead-DBS</button><button type="button" role="tab" id="launch-group" aria-controls="launch-command" aria-selected="false" tabindex="-1" data-command="lead group" data-comment="% Open Lead Group">Lead Group</button></div>
-  <div class="manual-code manual-terminal" id="launch-command">{{ partial "manual-code-toolbar.html" (dict "language" "MATLAB" "icon" "terminal" "text" "lead dbs" "label" "Copy MATLAB command") }}<pre><code><span class="manual-terminal__comment">% Open Lead-DBS</span>
-<span class="manual-terminal__prompt">&gt;&gt;</span> <span class="manual-launch__command">lead dbs</span></code></pre></div>
+  <h2 id="help">Help</h2>
+  <ul class="manual-workflows">
+    {{- range slice "/manual/common-questions" "/manual/appendix/troubleshooting-specific-help" "/helpsupport/ask" }}
+    {{ with site.GetPage . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}{{ $arrow }}</a></li>{{ end }}
+    {{- end }}
+    <li><a href="{{ site.Params.github }}/issues">Report a bug on GitHub{{ partial "manual-icon.html" "external" }}</a></li>
+  </ul>
+  <aside class="manual-research-note" id="research-use" aria-label="Research use"><strong>For retrospective research only</strong><p>Do not use outputs for diagnosis, treatment planning, surgical targeting, DBS programming, patient management or any other individual clinical decision.</p><details><summary>Full research-use notice</summary><p>Lead-DBS is research software intended for retrospective scientific analysis of neuroimaging data, electrode locations and group-level associations in research studies. It is not intended for diagnosis, treatment planning, surgical targeting, DBS programming, patient management, or any other clinical decision concerning an individual patient. Outputs must not be used as a basis for clinical care.</p></details></aside>
 </div>

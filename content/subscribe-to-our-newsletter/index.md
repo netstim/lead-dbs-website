@@ -1,25 +1,20 @@
 ---
 title: "Newsletter"
-description: "The Lead-DBS newsletter: releases, important updates and workshops, sent out rarely."
+description: "Past Lead-DBS newsletters and other ways to follow release and workshop announcements."
 date: "2018-12-26T13:52:06"
-lastmod: "2026-11-11"
+lastmod: "2026-12-23"
 aliases: ["/newsletter/"]
 keywords: ["newsletter", "subscribe", "email"]
 # the picture shown when the page is shared (head.html)
 share: "images/renders/head-community.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/news/"}
-  - {page: "/helpsupport/slack-user-channel/"}
-# The lead says that sign-up is unavailable: change it when the newsletter form gets an action (data/forms.yaml).
 ---
-
-Newsletter sign-up is unavailable here. Past issues are below.
 
 {{< newsletter >}}
 
 ## Recent issues
 
+- [Meet FOCUS](https://www.lead-dbs.org/?na=view&id=36), December 2026
+- [Lead-DBS in Python, workshop and developer meeting](https://www.lead-dbs.org/?na=view&id=34), November 2026
 - [Critical update: Lead-DBS 3.2.1](/critical-update-lead-dbs-3-2-1/), March 2026
 - [Lead-DBS 3.2](/lead-dbs-3-2-out-now/), February 2025
 - [Lead-DBS 3.1](/lead-dbs-3-1-out-now/), February 2024

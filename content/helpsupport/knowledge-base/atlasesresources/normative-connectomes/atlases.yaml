@@ -3,7 +3,7 @@
 groups:
 - id: structural
   title: Structural
-  intro: Average tractography of many subjects' diffusion MRI.
+  intro: Average tractography of many subjects’ diffusion MRI.
 - id: functional
   title: Functional
   intro: Average resting-state fMRI connectivity of many subjects.

@@ -3,7 +3,7 @@
   "title": "Reference",
   "layout": "manual",
   "manual_group": "appendix",
-  "description": "Technical reference, atlas management, scripting examples and troubleshooting.",
-  "manual_lead": "Technical reference, atlas management, scripting examples and troubleshooting."
+  "description": "Find MATLAB examples, command line options, atlas formats and troubleshooting steps.",
+  "manual_lead": "Find MATLAB examples, command line options, atlas formats and troubleshooting steps."
 }
 ---

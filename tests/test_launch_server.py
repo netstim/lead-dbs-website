@@ -85,6 +85,7 @@ WEBROOT = {
     'wp-login.php': 'WORDPRESS login',
     'xmlrpc.php': 'WORDPRESS xmlrpc',
     'wp-admin/index.php': 'WORDPRESS admin',
+    'wp-admin/admin-ajax.php': 'WORDPRESS admin-ajax',
     'wp-includes/version.php': 'WORDPRESS includes',
     'wp-content/uploads/2015/11/Ilinskyetal15last.pdf': 'UPLOAD pdf',
     'wp-content/plugins/newsletter/plugin.php': 'WORDPRESS newsletter plugin',
@@ -766,17 +767,26 @@ DirectoryIndex index.html index.php
         self.assertEqual(self.get('/lead-dbs-3-0-out-now/')[0], 200)
 
     def test_wordpress_keeps_the_newsletter_admin_and_old_ids(self):
-        for path in ('/?na=view&id=29', '/?na=s', '/?na=u&nk=1-abc', '/?p=123', '/?page_id=45', '/wp-json/wp/v2/posts'):
+        for path in ('/?na=view&id=29', '/?na=s', '/?na=u&nk=1-abc', '/?p=123', '/?page_id=45', '/?sdm_process_download=1&download_id=8305', '/wp-json/wp/v2/posts'):
             with self.subTest(path=path):
                 status, _, body, _ = self.get(path)
                 self.assertEqual((status, body), (200, 'WORDPRESS index.php'))
         self.assertEqual(self.get('/wp-admin/')[2], 'WORDPRESS admin')
         self.assertEqual(self.get('/wp-login.php')[2], 'WORDPRESS login')
 
+    def test_newsletter_sign_up_and_links_in_sent_issues_reach_the_plugin(self):
+        # the live site writes them with its renamed admin-ajax.php; the plugin then answers on its own page
+        for path in ('/ajax.php?action=tnp&na=u&nk=1-abc', '/ajax.php?action=tnp&na=sa'):
+            self.assertEqual(self.get(path)[2], 'WORDPRESS admin-ajax', path)
+        for path in ('/newsletter/?nm=unsubscribe&nrnd=x', '/newsletter/?nm=confirmed', '/?nm=confirmed'):
+            self.assertEqual(self.get(path)[2], 'WORDPRESS index.php', path)
+        self.assertIn('/subscribe-to-our-newsletter/', self.get('/newsletter/')[2])
+
     def test_the_other_folders_are_served_as_they_are(self):
         self.assertEqual(self.get('/release/download.php?id=lead-dbs')[2], 'RELEASE download.php')
         self.assertEqual(self.get('/docs/talks/AAN_presentation_Horn_2017.pdf')[2], 'DOCS pdf')
         self.assertEqual(self.get('/wp-content/uploads/2015/11/Ilinskyetal15last.pdf')[2], 'UPLOAD pdf')
+        self.assertEqual(self.get('/storage/2015/11/Ilinskyetal15last.pdf')[2], 'UPLOAD pdf')   # the live site's name for uploads
         self.assertEqual(self.get('/forms/send.php')[2], 'FORMS send.php')
         self.assertEqual(self.get('/google1234.html')[2], 'search console proof')
         self.assertEqual(self.get('/.well-known/acme-challenge/token123')[2], 'ACME token')
@@ -784,6 +794,7 @@ DirectoryIndex index.html index.php
     def test_private_files_are_never_served(self):
         paths = ['/' + rel for rel in PRIVATE] + ['/.htaccess', '/release/.htaccess', '/release/logs/2026-11.log',
                                                   '/release/%2egit/config', '/VENDOR/demo.txt',
+                                                  '/storage/2020/01/shell.php',
                                                   '/index.html.lead-deploy-0123abcd.tmp']
         for path in paths:
             with self.subTest(path=path):
@@ -805,6 +816,7 @@ DirectoryIndex index.html index.php
         for path, to in (('/forums/topic/some-question/?replies=3', '/helpsupport/forum/'),
                          ('/forums/users/someone/', '/helpsupport/forum/'),
                          ('/forums', '/helpsupport/forum/'),
+                         ('/?forum=lead-dbs-support-forum', '/helpsupport/forum/'),
                          ('/author/andreashorn/page/2/?x=1', '/about/team/')):
             with self.subTest(path=path):
                 status, location, _, _ = self.get(path)
@@ -817,6 +829,8 @@ DirectoryIndex index.html index.php
             '/feed/': '/news/index.xml',
             '/news/feed/': '/news/index.xml',
             '/comments/feed/': '/news/index.xml',
+            '/2021/08/': '/news/',
+            '/2014/06/page/2/': '/news/',
         }
         for path, to in cases.items():
             with self.subTest(path=path):

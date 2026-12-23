@@ -7,11 +7,6 @@ lastmod: "2026-11-11"
 keywords: ["AC/PC", "MNI", "coordinates", "targets", "conversion", "IXI", "STN", "GPi", "VIM", "Talairach"]
 # the picture shown when the page is shared (head.html)
 share: "fig_3.png"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/about-the-mni-spaces/"}
-  - {page: "/helpsupport/knowledge-base/atlasesresources/atlases-2/"}
-  - {page: "/helpsupport/knowledge-base/lead-dbs-methods/"}
 ---
 
 Lead-DBS converts between surgical AC/PC and MNI coordinates by transforming the same coordinate across
@@ -27,9 +22,7 @@ Open the *AC/PC to MNI conversion tool* from the Tools menu of Lead-DBS.
 
 ### The IXI reference data {#ixi}
 
-No patient data yet? Use the preprocessed
-[IXI dataset](https://brain-development.org/ixi-dataset/) of healthy subjects (open license): Lead-DBS picks
-an age-matched sample from it, as described in [Horn et al. 2017](https://doi.org/10.1016/j.neuroimage.2017.02.004).
+If patient scans are unavailable, use the preprocessed [IXI dataset](https://brain-development.org/ixi-dataset/) of healthy participants (open license). Lead-DBS selects an age-matched sample as described in [Horn et al. 2017](https://doi.org/10.1016/j.neuroimage.2017.02.004).
 
 {{< button href="https://filedn.com/lsPIJ4ragTWjjmV6PvlDQLu/data/IXI.tgz" >}}Download the IXI dataset{{< /button >}}
 
@@ -41,15 +34,12 @@ Slides from a short talk on the method at AAN 2017 ([PDF](https://www.lead-dbs.o
 
 ## Background: DBS targets in MNI space {#background}
 
-The method was validated on two DBS cohorts whose coordinates were known: converting with an age-matched
-cohort of healthy brains gave results similar to converting with the patients' own brains. With it, the
-effective DBS targets reported for many diseases were placed in MNI space, where atlases and connectomes
-help to interpret them.
+In two DBS cohorts with known coordinates, conversions using age-matched healthy brains gave similar results to conversions using the patients’ own brains. Researchers then mapped published DBS targets to MNI space to compare them with atlases and connectomes.
 
 ![DBS targets for several diseases mapped on MNI template slices](fig_3.png "DBS targets defined in MNI space, each mapped with a healthy cohort age-matched to the cohort in which its AC/PC coordinate was defined. The atlases available in MNI space help to interpret the anatomy.")
 
 <details class="more more--wide">
-<summary>Read the background, from the 2017 article "DBS targets in MNI space"</summary>
+<summary>From the 2017 article “DBS targets in MNI space”</summary>
 
 ![Cover of NeuroImage showing DBS targets in MNI space on a histological section](622925-2.gif)
 
@@ -60,9 +50,9 @@ the midcommissural point (MCP), are also called "functional coordinates", since 
 functional neurosurgery, the field largely shaped by DBS surgery.
 
 The system was popularized by two surgical atlases, Schaltenbrand-Wahren
-([1977](https://www.thieme.com/books-main/neurosurgery/product/168-atlas-for-stereotaxy-of-the-human-brain))
+(1977)
 and Talairach-Tournoux
-([1988](https://www.thieme.com/books-main/neurosurgery/product/414-co-planar-stereotaxic-atlas-of-the-human-brain))
+(1988)
 (the idea of stereotactic coordinates goes back to
 [Clarke and Horsley in 1906](https://www.ncbi.nlm.nih.gov/pubmed/17912057)). As
 [Brett and colleagues (2002)](https://www.nature.com/nrn/journal/v3/n3/abs/nrn756.html) point out, these
@@ -79,7 +69,7 @@ sometimes the centers of AC and PC are used, sometimes their borders, sometimes 
 
 ### What are MNI coordinates?
 
-In the words of [Matthew Brett](http://www.nil.wustl.edu/labs/kevin/man/answers/mnispace.html): "the MNI
+In the words of [Matthew Brett](https://web.archive.org/web/20100601204506/http://www.nil.wustl.edu/labs/kevin/man/answers/mnispace.html): "the MNI
 wanted to define a brain that is more representative of the population. They created a new template
 that was approximately matched to the Talairach brain in a two-stage procedure. First, they took 241
 normal MRI scans, and manually defined various landmarks, in order to identify a line very similar to
@@ -147,7 +137,7 @@ diseases in MNI space.
 
 The targets can now be compared with other subcortical atlases, not only with the Schaltenbrand-Wahren
 atlas common in the neurosurgical literature: for example with the
-[Morel](https://www.crcpress.com/Stereotactic-Atlas-of-the-Human-Thalamus-and-Basal-Ganglia/Morel/p/book/9780824728946)
+[Morel](https://zenodo.org/records/13918589)
 or [Chakravarty](https://www.ncbi.nlm.nih.gov/pubmed/16406816) atlases, both based on histology and
 available in MNI space.
 

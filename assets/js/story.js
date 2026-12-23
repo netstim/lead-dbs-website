@@ -1,5 +1,5 @@
-// The home page's scroll story ([data-story], layouts/_partials/home-story.html): one drawing that stays
-// on the screen while the first parts of the page scroll past it, and changes with them. It is drawn
+// The home page's scroll story ([data-story], layouts/_partials/home-story.html): one shared drawing on wide
+// screens and four inline illustrations on phones. Each view is drawn
 // like a technical sketch, ink on the page's ground, from real data in MNI space (assets/data/story.json,
 // packed by tools/story.py): the right lead of one Lead Tutor patient, the DISTAL nuclei as stacked
 // outlines and the STN motor tract.
@@ -15,17 +15,20 @@
 // loaded, without script and when the canvas cannot be drawn, each step shows its own still render
 // instead. Under reduced motion nothing moves by itself and the drawing changes step by step.
 (() => {
-  const root = document.querySelector('[data-story]');
-  const canvas = root?.querySelector('canvas');
-  const ctx = canvas?.getContext('2d');
+  // A phone can run this same fingerprinted bundle in a worker. The page
+  // retains its canvases so it can always fall back to drawing locally.
+  const background = typeof document === 'undefined';
+  const script = background ? null : document.currentScript?.src;
+  const root = background ? null : document.querySelector('[data-story]');
+  const canvas = root?.querySelector('.story__stage canvas');
+  let ctx = canvas?.getContext('2d');
   const fallback = () => {
     document.documentElement.classList.remove('story-live');
     root?.classList.remove('is-live');
   };
-  if (!ctx || !('IntersectionObserver' in window)) { fallback(); return; }
-  const stage = canvas.parentElement;
-  const steps = [...root.querySelectorAll('[data-story-step]')];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  if (!background && (!ctx || !('IntersectionObserver' in window))) { fallback(); return; }
+  const stage = canvas?.parentElement;
+  const reduced = background ? { matches: false } : matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---------------------------------------------------------------- small helpers
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -60,8 +63,8 @@
   const warm = (u) => two([250, 150, 60], [226, 62, 52], [196, 56, 130], clamp(u));
   const cold = (u) => two([44, 104, 222], [40, 150, 225], [40, 190, 205], clamp(u));
   const parse = (s) => { const m = s.match(/[\d.]+/g); return m ? m.slice(0, 3).map(Number) : null; };
-  const probe = document.createElement('span');
-  probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none';
+  const probe = background ? null : document.createElement('span');
+  if (probe) probe.style.cssText = 'position:absolute;top:0;visibility:hidden;pointer-events:none';
   let FONT = 'ui-monospace, Menlo, monospace';
   const readTheme = () => {
     stage.append(probe);
@@ -94,10 +97,11 @@
   // ---------------------------------------------------------------- drawing: sketched lines
   // a polyline (xyz triples) up to its n-th point, each point a little off its place as a hand would
   // leave it (the offsets are fixed per point, so a line does not shiver)
-  const trace = (pts, n, close, jit, seed) => {
+  const trace = (pts, n, close, jit, seed, stride = 1) => {
     const m = Math.min(pts.length / 3, Math.ceil(n));
     let on = false;
-    for (let i = 0; i < m; i++) {
+    for (let j = 0; m > 0 && j < m + stride - 1; j += stride) {
+      const i = Math.min(j, m - 1);
       project(pts[3 * i], pts[3 * i + 1], pts[3 * i + 2]);
       if (pz < 1) { on = false; continue; }
       const x = px + (jit ? (hash(seed + i * 2) - 0.5) * jit : 0), y = py + (jit ? (hash(seed + i * 2 + 1) - 0.5) * jit : 0);
@@ -135,6 +139,9 @@
     const c = [0, 0, 0]; let top = 0;
     for (let i = 0; i < nv; i++) { c[0] += v[3 * i] / nv; c[1] += v[3 * i + 1] / nv; c[2] += v[3 * i + 2] / nv; if (v[3 * i + 2] > v[3 * top + 2]) top = i; }
     return { v, f, n, mid, edges, c, top: [v[3 * top], v[3 * top + 1], v[3 * top + 2]], nf, nv,
+      outline: edges.length === 2 * f.length ? {
+        head: new Int32Array(nv), next: new Int32Array(edges.length / 4), end: new Int32Array(edges.length / 4), shade: new Uint8Array(nf)
+      } : null,
       sx: new Float32Array(nv), sy: new Float32Array(nv), sz: new Float32Array(nv), front: new Uint8Array(nf), tone: new Float32Array(nf), vt: new Float32Array(nv), vn: new Uint8Array(nv) };
   };
   let S = null;
@@ -386,12 +393,50 @@
   // A form with an outline, a ground of soft colour, and hatching where it turns away from the eye or
   // from the light (crossed where it is darkest): the pen of tools/story.py's brain, at every view.
   // o.colour: how much of the form's colour its ground takes; o.ground: how much the ground covers.
+  // In a closed mesh, adjacent faces wind in opposite directions. Internal
+  // edges cancel. Trace the remaining loops once instead of handing thousands
+  // of overlapping triangles to the phone's rasterizer for every fill and clip.
+  const boundary = (M, faces) => {
+    const { head, next, end } = M.outline;
+    const { edges, sx, sy } = M;
+    head.fill(-1);
+    let count = 0;
+    for (let i = 0; i < edges.length; i += 4) {
+      const forward = faces[edges[i + 3]];
+      if (forward === faces[edges[i + 2]]) continue;
+      const start = edges[forward ? i : i + 1];
+      end[count] = edges[forward ? i + 1 : i];
+      next[count] = head[start];
+      head[start] = count++;
+    }
+    for (let i = 0; i < head.length; i++) {
+      while (head[i] !== -1) {
+        ctx.moveTo(sx[i], sy[i]);
+        let v = i;
+        do {
+          const edge = head[v];
+          head[v] = next[edge];
+          v = end[edge];
+          ctx.lineTo(sx[v], sy[v]);
+        } while (v !== i && head[v] !== -1);
+        ctx.closePath();
+      }
+    }
+    return count > 0;
+  };
   const HATCH = 3.2;
   const hatch = (M, level, deg, cx, cy, rad, colour, a, width = 0.6) => {
     ctx.save(); ctx.beginPath();
     let any = false;
+    const shade = phone && M.outline?.shade;
+    if (shade) shade.fill(0);
     for (let i = 0; i < M.nf; i++) {
       if (!M.front[i]) continue;
+      if (shade) {
+        const a = M.vt[M.f[3 * i]], b = M.vt[M.f[3 * i + 1]], c = M.vt[M.f[3 * i + 2]];
+        if (a >= level && b >= level && c >= level) { shade[i] = 1; continue; }
+        if (a < level && b < level && c < level) continue;
+      }
       // the part of the triangle that is darker than the level: tone runs evenly between its corners
       let first = true;
       for (let e = 0; e < 3; e++) {
@@ -404,6 +449,7 @@
       }
       if (!first) { ctx.closePath(); any = true; }
     }
+    if (shade && boundary(M, shade)) any = true;
     if (any) {
       ctx.clip(); ctx.beginPath();
       const th = deg * Math.PI / 180, dx = Math.cos(th), dy = Math.sin(th);
@@ -440,14 +486,16 @@
     // the outline: where a triangle that faces the eye meets one that does not. It goes down
     // first, twice as wide: the ground covers its inner half, and with it every stroke inside the form
     ctx.beginPath();
-    for (let e = 0; e < M.edges.length; e += 4) {
+    const outline = phone && M.outline;
+    if (outline) boundary(M, M.front);
+    else for (let e = 0; e < M.edges.length; e += 4) {
       if (M.front[M.edges[e + 2]] === M.front[M.edges[e + 3]]) continue;
       ctx.moveTo(M.sx[M.edges[e]], M.sy[M.edges[e]]); ctx.lineTo(M.sx[M.edges[e + 1]], M.sy[M.edges[e + 1]]);
     }
     ctx.lineCap = 'round'; ctx.lineWidth = 2 * (o.line || 1.2); ctx.strokeStyle = rgb(ink, 0.85); ctx.stroke(); ctx.lineCap = 'butt';
     if (o.ground > 0) {
-      ctx.beginPath();
-      for (let i = 0; i < M.nf; i++) {
+      if (!outline) ctx.beginPath();
+      if (!outline) for (let i = 0; i < M.nf; i++) {
         if (!M.front[i]) continue;
         const p = f[3 * i], q2 = f[3 * i + 1], r = f[3 * i + 2];
         ctx.moveTo(M.sx[p], M.sy[p]); ctx.lineTo(M.sx[q2], M.sy[q2]); ctx.lineTo(M.sx[r], M.sy[r]); ctx.closePath();
@@ -457,6 +505,13 @@
     project(M.c[0], M.c[1], M.c[2]);
     const cx = px, cy = py, rad = Math.min(Math.hypot(x1 - x0, y1 - y0) / 2 + 8, Math.hypot(W, H));
     const fine = clamp((x1 - x0) / 40, 0.35, 1);   // a small form takes less hatching, or it turns grey
+    // One hatch pass on small drawings keeps the projected mesh legible and
+    // avoids building three large clipping paths per surface on each scroll.
+    if (phone) {
+      hatch(M, 0.4, 58, cx, cy, rad, ink, 0.46 * fine, 0.85);
+      ctx.globalAlpha = 1;
+      return;
+    }
     hatch(M, 0.3, 58, cx, cy, rad, ink, 0.3 * fine, 0.5);
     hatch(M, 0.52, 58, cx, cy, rad, ink, 0.3 * fine, 0.9);   // the same lines again, heavier: they swell into the dark
     hatch(M, 0.74, -32, cx, cy, rad, ink, 0.36 * fine, 0.7);
@@ -479,7 +534,8 @@
     field.forEach((f) => trace(f.p, vis(f), false, 0, 0));
     ctx.lineWidth = 0.7; ctx.strokeStyle = rgb(INK, 0.3 * alpha); ctx.stroke();
     // the widest strokes are its light on the paper around it
-    const TAIL = [[9, 15, 0.05], [9, 9, 0.09], [22, 1.2, 0.3], [11, 1.9, 0.6], [4, 2.9, 1]];
+    // At phone scale the glow layers overlap. Keep the line and one bright core.
+    const TAIL = phone ? [[9, 9, 0.12], [8, 2.2, 0.94]] : [[9, 15, 0.05], [9, 9, 0.09], [22, 1.2, 0.3], [11, 1.9, 0.6], [4, 2.9, 1]];
     ctx.lineCap = 'round';
     TAIL.forEach(([tail, width, a]) => {
       ctx.beginPath();
@@ -501,8 +557,16 @@
   };
   const nameSTN = (nm) => {   // only the target is named
     if (nm <= 0.01) return;
-    project(...S.nuclei[0].top);
-    const x = px, y = py, x2 = x - 26, y2 = y - 34;
+    const stn = S.nuclei[0];
+    project(...stn.top);
+    let x = px, y = py, dy = phone ? 0 : -34;
+    if (phone) {
+      // Anchor below the target, clear of the lead and the adjacent nucleus.
+      let lowest = 0;
+      for (let i = 1; i < stn.nv; i++) if (stn.sy[i] > stn.sy[lowest]) lowest = i;
+      x = stn.sx[lowest]; y = stn.sy[lowest]; dy = 24;
+    }
+    const x2 = x - 26, y2 = y + dy;
     ctx.lineWidth = 0.8; ctx.strokeStyle = rgb(INK, 0.5 * nm); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.lineTo(x2 - 16, y2); ctx.stroke();
     label('STN', x2 - 22, y2, 0.85 * nm, 'right');
   };
@@ -531,10 +595,12 @@
     if (reveal <= 0) return;
     const n = S.points, every = phone ? 2 : 1, world = F / DIST;
     const shown = (f) => n * clamp(reveal * 1.5 - hash(f.i) * 0.5);
-    S.fibres.forEach((f) => sway(f, t, amp));
+    // The phone camera follows the measured tracts without secondary sway.
+    const visible = (f) => f.i % every === 0 || f.wave >= 0;
+    if (!phone) S.fibres.forEach((f) => sway(f, t, amp));
     // in ink: all of them
     ctx.beginPath();
-    S.fibres.forEach((f) => { if (f.i % every === 0 || f.wave >= 0) trace(f.w, shown(f), false, 0, 0); });
+    S.fibres.forEach((f) => { if (visible(f)) trace(phone ? f.p : f.w, shown(f), false, 0, 0, phone ? 2 : 1); });
     ctx.lineWidth = clamp(0.04 * world, 0.6, 1.3); ctx.strokeStyle = rgb(INK, 0.2 * alpha * (1 - 0.75 * ramp(act, 0.3, 0.8))); ctx.stroke();
     if (act <= 0) return;
     const on = S.fibres.filter((f) => f.wave >= 0 && lit(f) > 0);
@@ -551,30 +617,33 @@
         f.hi = Math.ceil(f.jn + (n - 1 - f.jn) * g);
       }
     });
-    const B = 18, len = n / B, width = clamp(0.085 * world, 1, 3.2);
+    const B = phone ? 12 : 18, len = n / B, width = clamp(0.085 * world, 1, 3.2);
     ctx.lineWidth = width; ctx.lineCap = 'round';
     for (let pass = 0; pass < 2; pass++) for (let b = 0; b < B; b++) {
       ctx.beginPath();
       on.forEach((f) => {
         if ((heroOn && f.hero) || !!f.bad !== !!pass) return;
+        const points = phone ? f.p : f.w;
         const j0 = Math.max(f.lo, Math.floor(b * len)), m = Math.min(f.hi, Math.floor((b + 1) * len));
-        for (let j = j0, on = false; j <= m; j++) { project(f.w[3 * j], f.w[3 * j + 1], f.w[3 * j + 2]); if (pz < 2) { on = false; continue; } if (on) ctx.lineTo(px, py); else ctx.moveTo(px, py); on = true; }
+        for (let j = j0, on = false; j <= m; j++) { project(points[3 * j], points[3 * j + 1], points[3 * j + 2]); if (pz < 2) { on = false; continue; } if (on) ctx.lineTo(px, py); else ctx.moveTo(px, py); on = true; }
       });
       ctx.strokeStyle = rgb((pass ? cold : warm)((b + 0.5) / B), 0.8 * alpha); ctx.stroke();
     }
     // the signal on each: a short gap of paper that runs up the fibre, away from the contact
     ctx.beginPath();
     on.forEach((f) => {
+      const points = phone ? f.p : f.w;
       const head = f.jn + ((t * 0.22 + f.ph) % 1) * (n - f.jn);
       if (head > f.hi) return;
-      for (let j = Math.max(f.lo, Math.floor(head) - 2), q = 0; j <= Math.min(n - 1, head); j++, q++) { project(f.w[3 * j], f.w[3 * j + 1], f.w[3 * j + 2]); if (pz < 2) return; if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      for (let j = Math.max(f.lo, Math.floor(head) - 2), q = 0; j <= Math.min(n - 1, head); j++, q++) { project(points[3 * j], points[3 * j + 1], points[3 * j + 2]); if (pz < 2) return; if (q) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
     });
     ctx.lineWidth = width * 0.8; ctx.strokeStyle = rgb(PAPER, 0.9 * alpha); ctx.stroke(); ctx.lineCap = 'butt';
     // the ring where a fibre has just taken up the signal
     on.forEach((f) => {
+      const points = phone ? f.p : f.w;
       const g = lit(f);
       if (g >= 0.5) return;
-      project(f.w[3 * f.jn], f.w[3 * f.jn + 1], f.w[3 * f.jn + 2]);
+      project(points[3 * f.jn], points[3 * f.jn + 1], points[3 * f.jn + 2]);
       if (pz < 2) return;
       ctx.beginPath(); ctx.arc(px, py, 3 + 26 * g, 0, 6.3); ctx.lineWidth = 1.2; ctx.strokeStyle = rgb(ACCENT, (1 - g * 2) * 0.9 * alpha); ctx.stroke();
     });
@@ -589,7 +658,7 @@
     const m = S.hp.length / 3, jn = S.hero.jn * 4, alpha = 1;
     const last = Math.max(jn + 2, Math.floor(s * (m - 1))), first = Math.max(0, Math.floor(jn - 16 * down));
     for (let j = first; j <= last; j++) {
-      const g = amp;
+      const g = phone ? 0 : amp;
       project(S.hp[3 * j] + g * Math.sin(j * 0.0825 - t * 1.1 + S.hero.ph), S.hp[3 * j + 1] + g * Math.cos(j * 0.0725 - t * 0.9 + S.hero.ph * 1.7), S.hp[3 * j + 2]);
       hx[j] = px; hy[j] = py; hz[j] = pz;
       hw[j] = grow * clamp(0.13 * F / Math.max(pz, 1), 1.4, 4) * Math.min(1, (last - j + 2) / 10 + 0.25, (j - first + 2) / 10 + 0.25);
@@ -606,7 +675,21 @@
     const col = (u) => warm(u);
     ctx.lineCap = 'round';
     // drawn like the rest: an ink outline, flat colour, one pale line along it
-    layer(1, 0, 0, col, alpha);
+    if (phone) {
+      // Preserve the full spline. Batch its short segments into colour runs.
+      for (let i = first; i < last; i += 12) {
+        const end = Math.min(i + 12, last);
+        ctx.beginPath();
+        for (let j = i; j <= end; j++) {
+          if (hz[j] < 3) continue;
+          if (j === i || hz[j - 1] < 3) ctx.moveTo(hx[j], hy[j]);
+          else ctx.lineTo(hx[j], hy[j]);
+        }
+        ctx.lineWidth = hw[(i + end) >> 1];
+        ctx.strokeStyle = rgb(col((i + end) / (2 * (m - 1))), alpha);
+        ctx.stroke();
+      }
+    } else layer(1, 0, 0, col, alpha);
     // light running up it: the signal
     for (let c = 0; c < 3; c++) {
       const head = jn + ((t * 0.16 + c / 3) % 1) * (m - jn);
@@ -622,91 +705,6 @@
     ctx.beginPath(); ctx.arc(x, y, w * (0.5 + 0.08 * Math.sin(t * 3)), 0, 6.3); ctx.strokeStyle = rgb(INK, 0.35 * alpha); ctx.lineWidth = 0.8; ctx.stroke();
   };
 
-  // ---------------------------------------------------------------- the brain
-  // A drawing of the cortex made ahead of time (tools/story.py) for the view the story ends on: ink on
-  // nothing. It is tinted with the page's ink on a sheet of its own and laid under the drawing once the
-  // eye has come to rest in that view.
-  const sheet = document.createElement('canvas'), sctx = sheet.getContext('2d'), brainImg = new Image();
-  brainImg.onload = () => { layerKey = ''; kick(); };
-  if (root.dataset.storyBrain) brainImg.src = root.dataset.storyBrain;
-  const veil = document.createElement('canvas'), vctx = veil.getContext('2d'), part = document.createElement('canvas'), pctx = part.getContext('2d');
-  veil.width = veil.height = 256;
-  const win = document.createElement('canvas'), layers = [0, 1, 2].map(() => document.createElement('canvas'));
-  win.width = win.height = 256;
-  let seeds = null, layerKey = '';
-  // The near hemisphere is seen through where the fibres run: there its lines stay, thinner, its tone
-  // and its paper all but go, and behind the fibres stands the inner wall of the far hemisphere. So the
-  // fibres lie between two drawn walls, inside the brain. Away from the fibres the cortex is whole.
-  const THROUGH = [1, 1, 1], WHOLE = [0, 0.2, 0.1];
-  const prepare = () => {
-    const h = S.view.half * F, at = (x, y, z) => { project(x, y, z); return [(px - CX + h) / (2 * h) * 256, (py - CY + h) / (2 * h) * 256]; };
-    const w = win.getContext('2d');
-    w.clearRect(0, 0, 256, 256); w.globalCompositeOperation = 'lighter';
-    const stamp = (q2, r, a) => {
-      const gd = w.createRadialGradient(q2[0], q2[1], 0, q2[0], q2[1], r);
-      gd.addColorStop(0, `rgb(0 0 0 / ${a})`); gd.addColorStop(1, 'rgb(0 0 0 / 0)');
-      w.fillStyle = gd; w.fillRect(q2[0] - r, q2[1] - r, 2 * r, 2 * r);
-    };
-    S.fibres.forEach((f) => {
-      if (f.dmin >= S.reach) return;
-      const n = f.p.length / 3;
-      // the window narrows towards a fibre's ends, so the fibre goes into the cortex there
-      for (let j = 0; j < n; j += 5) stamp(at(f.p[3 * j], f.p[3 * j + 1], f.p[3 * j + 2]), 22, 0.22 * Math.min(1, j / n * 5, (n - 1 - j) / n * 5));
-    });
-    for (let j = 0; j < S.hp.length / 3; j += 8) stamp(at(S.hp[3 * j], S.hp[3 * j + 1], S.hp[3 * j + 2]), 30, 0.3);
-    S.nuclei.forEach((M) => stamp(at(...M.c), 26, 0.5));
-    // the brain comes up from the tract outwards, to its outline last
-    const m = S.hp.length / 3 - 1;
-    seeds = [0.1, 0.5, 0.9].map((u) => { const j = Math.round(u * m), q2 = at(S.hp[3 * j], S.hp[3 * j + 1], S.hp[3 * j + 2]); return [q2[0] / 256, q2[1] / 256]; });
-  };
-  const tinted = () => {
-    const key = INK.join() + PAPER.join();
-    if (key === layerKey) return;
-    layerKey = key;
-    const side = brainImg.naturalHeight;
-    sheet.width = side; sheet.height = side;   // the far hemisphere, in ink
-    sctx.globalCompositeOperation = 'copy'; sctx.drawImage(brainImg, 3 * side, 0, side, side, 0, 0, side, side);
-    sctx.globalCompositeOperation = 'source-in'; sctx.fillStyle = rgb(INK); sctx.fillRect(0, 0, side, side);
-    layers.forEach((c, k) => {   // the near one: its paper, its lines, its tone, each with the window in it
-      c.width = side; c.height = side;
-      const x = c.getContext('2d');
-      x.drawImage(brainImg, [2, 0, 1][k] * side, 0, side, side, 0, 0, side, side);
-      x.globalCompositeOperation = 'source-in'; x.fillStyle = rgb(k ? INK : PAPER); x.fillRect(0, 0, side, side);
-      x.globalCompositeOperation = 'destination-out'; x.globalAlpha = 1 - THROUGH[k]; x.drawImage(win, 0, 0, side, side);
-    });
-  };
-  // one sheet, as far as it has come up (gk): it spreads from where the activated fibres end
-  const lay = (src, gk, alpha) => {
-    if (gk <= 0) return;
-    const side = src.width, h = S.view.half * F;
-    if (gk < 1) {
-      vctx.globalCompositeOperation = 'source-over'; vctx.clearRect(0, 0, 256, 256); vctx.globalCompositeOperation = 'lighter';
-      const r = 256 * (0.1 + 1.3 * gk);
-      seeds.forEach(([x, y]) => {
-        const gd = vctx.createRadialGradient(x * 256, y * 256, r * 0.15, x * 256, y * 256, r);
-        gd.addColorStop(0, 'rgb(0 0 0 / 1)'); gd.addColorStop(0.5, 'rgb(0 0 0 / 0.35)'); gd.addColorStop(1, 'rgb(0 0 0 / 0)');
-        vctx.fillStyle = gd; vctx.fillRect(0, 0, 256, 256);
-      });
-      if (part.width !== side) { part.width = side; part.height = side; }
-      pctx.globalCompositeOperation = 'copy'; pctx.drawImage(src, 0, 0);
-      pctx.globalCompositeOperation = 'destination-in'; pctx.drawImage(veil, 0, 0, side, side);
-      src = part;
-    }
-    ctx.globalAlpha = alpha; ctx.drawImage(src, CX - h, CY - h, 2 * h, 2 * h); ctx.globalAlpha = 1;
-  };
-  // g: how far the brain has come up. The far wall goes under the drawing, the near hemisphere over it:
-  // first its paper, then its lines, then its tone, as a hand would draw it.
-  const ready = (g) => {
-    if (g <= 0.005 || !brainImg.naturalWidth) return false;
-    if (!seeds) { prepare(); layerKey = ''; }
-    tinted();
-    return true;
-  };
-  const drawFar = (g) => { if (ready(g)) lay(sheet, clamp(g / 0.75), dark ? 0.4 : 0.5); };
-  const drawBrain = (g) => {
-    if (!ready(g)) return;
-    [clamp(g / 0.75), clamp(g / 0.75), clamp((g - 0.35) / 0.65)].forEach((gk, k) => lay(layers[k], gk, WHOLE[k] * (k && dark ? 0.82 : 1)));
-  };
   // A lead does not stand out of the head: it ends at the skull, just over the cortex, under a small
   // cap (the cable that goes on from there, under the scalp to the pulse generator, is left out).
   // Drawn after the brain: the lead's way in is a faint pair of lines seen through the cortex.
@@ -725,14 +723,14 @@
 
   // ---------------------------------------------------------------- one frame
   let P = 0, T0 = performance.now(), born = 0, shownReal = -1;
-  const render = root.querySelector('[data-story-render]'), note = root.querySelector('[data-story-note]');
-  const frame = (now) => {
-    const t = reduced.matches ? 40 : (now - T0) / 1000;
-    // the opening plays by itself: the lead comes down into the nucleus without waiting for a scroll
-    const p = reduced.matches ? Math.round(P) : P;
-    // the lead comes down briskly as you begin scrolling (or gently on load)
-    const down = reduced.matches ? 1 : Math.max(ramp(p, 0.02, 0.48), ramp((now - born) / 1000, 0.4, 3.0));
-    const intro = reduced.matches ? 1 : ease(ramp((now - born) / 1000, 0, 1.1));
+  const render = root?.querySelector('[data-story-render]'), note = root?.querySelector('[data-story-note]');
+  const frame = (now, insertion = 1) => {
+    const t = reduced.matches ? 40 : phone ? P * 2 : (now - T0) / 1000;
+    const p = reduced.matches && !phone ? Math.round(P) : P;
+    // Phone frames are a pure function of scroll position, even on a fast reversal.
+    // Wide screens retain their timed introduction.
+    const down = phone ? insertion : reduced.matches ? 1 : Math.max(ramp(p, 0.02, 0.48), ramp((now - born) / 1000, 0.4, 3.0));
+    const intro = phone || reduced.matches ? 1 : ease(Math.max(ramp(p, 0, 0.4), ramp((now - born) / 1000, 0, 1.1)));
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     ctx.lineJoin = 'round';
@@ -772,67 +770,245 @@
       }
     });
     drawField(S.lead.field, down >= 1 ? on : 0, 1 - 0.55 * ramp(p, 2.3, 2.85) * (1 - out), t);
-    drawLead(S.lead, 15 * (1 - ease(down)), intro, (1 - ramp(p, 0.18, 0.45)) * intro, down >= 1 ? ramp(p, 0.54, 0.78) : 0, 1 - 0.25 * ramp(p, 2.65, 3.0) * (1 - out));
+    const dimensions = phone ? 1 - smooth(ramp(p, 0.01, 0.22)) : (1 - ramp(p, 0.18, 0.45)) * intro;
+    drawLead(S.lead, 15 * (1 - ease(down)), intro, dimensions, down >= 1 ? ramp(p, 0.54, 0.78) : 0, 1 - 0.25 * ramp(p, 2.65, 3.0) * (1 - out));
     // the lead is in the nucleus, not before it: the nucleus once more, thin, over the lead
     const inside = 0.5 * reveal * (1 - ramp(p, 0.58, 0.78));
     if (inside > 0.01) drawSurface(S.nuclei[0], inside, { colour: 0, tint: 0, ground: 0.5 });
     drawHero(heroS(p), t, ease(ramp(p, 2.10, 2.36)), ramp(p, 2.28, 2.7), calm);
     // the brain closes over all of it; only the shafts outside the head stay in front
-    S.cortex.forEach((M) => drawSurface(M, 0.9 * ease(brain), { colour: 0, tint: 0, ground: 0, line: 0.8, grow: lerp(0.94, 1, ease(brain)) }));
+    S.cortex.forEach((M) => drawSurface(M, (phone ? 0.68 : 0.9) * ease(brain), { colour: 0, tint: 0, ground: 0, line: phone ? 0.36 : 0.8, grow: lerp(0.94, 1, ease(brain)) }));
     [S.lead, ...S.others].forEach((Ld, i) => drawShaft(Ld, clamp(brain * 3), i));
+    if (phone) return;
     // the last step: the drawing gives way to a real render
     const real = render ? ease(ramp(p, 4.28, 4.48)) : 0;
     if (real !== shownReal) { shownReal = real; canvas.style.opacity = 1 - real; if (note) note.style.opacity = 1 - real; if (render) render.style.opacity = real; }
   };
 
-  // ---------------------------------------------------------------- scroll, size, and when to draw
-  // P: 0 when the first step's words stand in the middle of the window, 1 at the second step's, and so
-  // on. A phone shows the words in place, so there P simply runs with the scroll, STEP of a window per step.
-  const STEP = 0.5;
-  const place = () => {
-    const y = -root.getBoundingClientRect().top, H = window.innerHeight;
-    if (phone) P = clamp(y / (H * STEP), 0, steps.length);
-    else {
-      const at = steps.map((s) => Math.max(0, s.offsetTop + s.offsetHeight / 2 - H / 2));
-      at.push(at[at.length - 1] + steps[steps.length - 1].offsetHeight);
-      let i = 0;
-      while (i < steps.length - 1 && y > at[i + 1]) i++;
-      P = clamp(i + (y - at[i]) / Math.max(1, at[i + 1] - at[i]), 0, steps.length);
+  const surface = (target, w = target.clientWidth, h = target.clientHeight, ratio = window.devicePixelRatio || 1) => {
+    W = w; H = h;
+    if (!W || !H) return false;
+    ctx = target.getContext('2d');
+    if (!ctx) {
+      if (background) throw new Error('No worker drawing context');
+      fallback(); return false;
     }
-    const now = clamp(Math.round(P + 0.08), 0, steps.length - 1);
-    steps.forEach((s, i) => s.classList.toggle('is-current', i === now));
+    DPR = Math.min(ratio, 2, Math.sqrt(5e6 / (W * H)));
+    const width = Math.round(W * DPR), height = Math.round(H * DPR);
+    if (target.width !== width || target.height !== height) {
+      target.width = width; target.height = height;
+    }
+    CX = W * (phone ? 0.5 : 0.69); CY = H * (phone ? 0.54 : 0.52);
+    F = (phone ? Math.min(W * 1.05, H * 1.1) : Math.min(W * 0.6, H * 1.05)) / (2 * Math.tan(20 * Math.PI / 180));
+    return true;
   };
-  const size = () => {
-    W = stage.clientWidth; H = stage.clientHeight; phone = W < 760;
-    DPR = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(5e6 / (W * H)));
-    canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-    // the drawing's centre: right of the words on a desktop, above them on a phone
-    CX = phone ? W * 0.5 : W * 0.69; CY = phone ? H * 0.35 : H * 0.52;
-    F = (phone ? Math.min(W * 1.05, H * 0.6) : Math.min(W * 0.6, H * 1.05)) / (2 * Math.tan(20 * Math.PI / 180));
+
+  if (background) {
+    phone = true;
+    const buffer = new OffscreenCanvas(1, 1);
+    self.onmessage = ({ data }) => {
+      if (data.model) { S = build(data.model); return; }
+      [INK, PAPER, ACCENT, dark, FONT] = data.theme;
+      reduced.matches = data.reduced;
+      const images = data.jobs.map(job => {
+        surface(buffer, job.width, job.height, data.ratio);
+        P = job.pose;
+        frame(0, job.insertion);
+        return buffer.transferToImageBitmap();
+      });
+      self.postMessage(images, images);
+    };
+    return;
+  }
+
+  const steps = [...root.querySelectorAll('[data-story-step]')];
+  // ---------------------------------------------------------------- scroll, size, and when to draw
+  // Measure chapter positions relative to the story, independent of the page header.
+  const tall = matchMedia('(min-height: 520px)');
+  const narrow = matchMedia('(max-width: 759px)');
+  let stops = [], current = -1, raf = 0, seen = false, dirty = true;
+  // The short landscape layout uses stills alongside the copy. Remember the
+  // chapter on a turn so switching layouts cannot drop the reader into another one.
+  let live;
+  const measure = () => {
+    const enabled = tall.matches;
+    const y = -root.getBoundingClientRect().top;
+    const turning = live !== undefined && live !== enabled && (phone || narrow.matches);
+    let anchor = 0;
+    if (turning && y > 0 && y < stops[steps.length]) {
+      while (anchor < steps.length - 1 && stops[anchor + 1] <= y + 1) anchor++;
+    }
+    live = enabled;
+    phone = narrow.matches;
+    dirty = false;
+    root.classList.toggle('is-live', enabled);
+    document.documentElement.classList.remove('story-live');
+    const header = document.querySelector('.nav')?.offsetHeight || 0;
+    H = stage.clientHeight;
+    stops = steps.map((step, i) => {
+      if (!enabled || phone) return i ? step.offsetTop - header : 0;
+      return Math.max(0, step.offsetTop + step.offsetHeight / 2 - H / 2);
+    });
+    stops.push(stops[steps.length - 1] + steps[steps.length - 1].offsetHeight);
+    if (anchor > 0) {
+      window.scrollBy({ top: stops[anchor] + root.getBoundingClientRect().top, behavior: 'instant' });
+    }
+    if (!enabled) return;
+    if (phone) measureChapters(header);
+    else surface(canvas);
   };
-  let raf = 0, seen = false;
+  // Scrub a separate part of the model's timeline as each drawing enters.
+  // Leave the settled drawing still while its heading and links pass through.
+  const ranges = [
+    [0, 0.63],    // Lower the lead, then reveal the surrounding nuclei in the same scene.
+    [0.76, 1.26], // Energize the contacts and reveal the field.
+    [1.50, 3.32], // Follow the three waves of activated fibres.
+    [3.51, 4],    // Pull back to the whole brain.
+  ];
+  const sketches = [...root.querySelectorAll('.story__sketch')];
+  let chapters = [], viewport = 0;
+  const measureChapters = (header) => {
+    // Use the small viewport so collapsing Safari chrome cannot scrub the scene.
+    probe.style.height = '100svh';
+    root.append(probe);
+    viewport = probe.offsetHeight || document.documentElement.clientHeight;
+    probe.remove();
+    const origin = root.getBoundingClientRect().top;
+    let previousEnd = 0;
+    chapters = sketches.map((sketch, i) => {
+      const { top, width, height } = sketch.getBoundingClientRect();
+      const y = top - origin;
+      const start = i ? Math.max(previousEnd, y + height * 0.25 - viewport) : 0;
+      const end = y - Math.max(header + 24, viewport * 0.36 - height / 2);
+      previousEnd = end;
+      return { sketch, width, height, y, start, end, last: -1 };
+    });
+  };
+  // Keep at most one batch in flight. If a fling crosses several chapters,
+  // sample the current scroll again when the renderer is free.
+  let worker, pending, source, resample = false;
+  const useLocalRenderer = () => {
+    worker?.terminate();
+    worker = pending = null;
+    resize();
+  };
+  const prepareWorker = (model) => {
+    if (!script || !window.Worker || !window.OffscreenCanvas?.prototype.transferToImageBitmap) return;
+    try {
+      worker = new Worker(script);
+      worker.onerror = event => { event.preventDefault(); useLocalRenderer(); };
+      worker.onmessage = ({ data: images }) => {
+        const { layout, jobs } = pending;
+        pending = null;
+        images.forEach((image, index) => {
+          // A resize, theme switch or rotation invalidates the old projection.
+          if (layout === chapters && phone && tall.matches) {
+            const target = layout[jobs[index].index].sketch;
+            if (target.width !== image.width) target.width = image.width;
+            if (target.height !== image.height) target.height = image.height;
+            const output = target.getContext('2d');
+            if (!output) { image.close(); fallback(); return; }
+            output.globalCompositeOperation = 'copy';
+            output.drawImage(image, 0, 0);
+            output.globalCompositeOperation = 'source-over';
+          }
+          image.close();
+        });
+        // A scheduled scroll frame already sampled too early. Send the latest
+        // position now instead of waiting for another refresh interval.
+        if (resample && !dirty && phone && tall.matches && seen && !document.hidden) {
+          drawChapters(performance.now());
+        }
+      };
+      worker.postMessage({ model });
+    } catch { useLocalRenderer(); }
+  };
+  const drawChapters = (now) => {
+    if (pending) { resample = true; return; }
+    resample = false;
+    const scroll = -root.getBoundingClientRect().top;
+    const jobs = [];
+    chapters.forEach((chapter, index) => {
+      const { sketch, width, height, y, start, end } = chapter;
+      if (y - scroll > viewport + 240 || y + height < scroll - 240) return;
+      const target = reduced.matches ? 1 : ramp(scroll, start, end);
+      if (target === chapter.last) return;
+      // Smooth only the model. Follow uneven touch samples in real time, cap the
+      // lag during flings and land on the exact pose when movement stops.
+      let progress = target;
+      if (chapter.last >= 0 && !reduced.matches) {
+        const dt = clamp(now - chapter.time, 1, 32);
+        const lag = clamp((target - chapter.last) * Math.exp(-dt / 30), -0.07, 0.07);
+        if (Math.abs(lag) * (end - start) > 0.7) {
+          progress -= lag;
+          kick();
+        }
+      }
+      chapter.time = now;
+      chapter.last = progress;
+      const [from, to] = ranges[index];
+      // Let the lead reach the target before the camera finishes moving.
+      const pose = lerp(from, to, index ? progress : smooth(ramp(progress, 0.26, 1)));
+      const insertion = index ? 1 : lerp(0.35, 1, ramp(progress, 0, 0.62));
+      if (worker) jobs.push({ index, width, height, pose, insertion });
+      else if (surface(sketch, width, height)) {
+        P = pose;
+        frame(now, insertion);
+      }
+    });
+    if (jobs.length) {
+      pending = { layout: chapters, jobs };
+      worker.postMessage({ jobs, ratio: window.devicePixelRatio || 1,
+        theme: [INK, PAPER, ACCENT, dark, FONT], reduced: reduced.matches });
+    }
+  };
+  const place = () => {
+    const y = -root.getBoundingClientRect().top;
+    let i = 0;
+    while (i < steps.length - 1 && y > stops[i + 1]) i++;
+    P = clamp(i + (y - stops[i]) / Math.max(1, stops[i + 1] - stops[i]), 0, steps.length);
+    const next = clamp(Math.round(P + 0.08), 0, steps.length - 1);
+    if (next !== current) {
+      steps.forEach((s, j) => s.classList.toggle('is-current', j === next));
+      current = next;
+    }
+  };
   const loop = (now) => {
     raf = 0;
-    if (!S || !seen || document.hidden) return;
+    if (dirty) measure();
+    if (!seen || !tall.matches || document.hidden) return;
+    // A worker-enabled phone only needs to build the model locally if the
+    // worker fails or a resize switches the page to the wide layout.
+    if (!S && (!phone || !worker)) { S = build(source); source = null; }
+    if (phone) return drawChapters(now);
+    if (!W || !H) return;
+    place();
     frame(now);
-    if (!reduced.matches) raf = requestAnimationFrame(loop);
+    if (!reduced.matches) kick();
   };
   const kick = () => { if (!raf) raf = requestAnimationFrame(loop); };
-
+  const resize = () => { dirty = true; kick(); };
   const start = (d) => {
-    S = build(d);
-    if (window.innerHeight < 520) { fallback(); return; }   // too low a window for a screen-tall stage: the stills stay
-    readTheme(); size(); place();
+    source = d;
+    readTheme();
     born = performance.now();
-    root.classList.add('is-live');
-    size();
-    new IntersectionObserver((es) => { seen = es.some((e) => e.isIntersecting); kick(); }).observe(stage);
-    addEventListener('scroll', () => { place(); kick(); }, { passive: true });
-    addEventListener('resize', () => { size(); place(); kick(); });
+    measure();
+    if (phone || !tall.matches) prepareWorker(d);
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      if (seen) kick();
+    }).observe(root);
+    addEventListener('scroll', () => { if (seen) kick(); }, { passive: true });
+    if ('ResizeObserver' in window) {
+      const observer = new ResizeObserver(resize);
+      [stage, ...steps].forEach((el) => observer.observe(el));
+    } else addEventListener('resize', resize);
+    tall.addEventListener?.('change', resize);
+    narrow.addEventListener?.('change', resize);
     document.addEventListener('visibilitychange', kick);
-    reduced.addEventListener?.('change', kick);
-    new MutationObserver(() => { readTheme(); kick(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { readTheme(); kick(); });
+    reduced.addEventListener?.('change', resize);
+    new MutationObserver(() => { readTheme(); resize(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { readTheme(); resize(); });
   };
   fetch(root.dataset.story).then((r) => (r.ok ? r.json() : Promise.reject())).then(start).catch(fallback);
 })();

@@ -3,77 +3,36 @@ title: "DISTAL atlas"
 description: "The DISTAL atlas (Ewert et al. 2018): a subcortical atlas in MNI space built from multimodal MRI, histology and structural connectivity."
 linkTitle: "DISTAL atlas"
 date: "2017-08-09T18:24:26"
-lastmod: "2026-11-11"
+lastmod: "2026-12-23"
 weight: 4
 # the picture shown when the page is shared (head.html)
-share: "distal_fig_6-1030x728.png"
-# the atlas at a glance (layouts/_shortcodes/cells.html; text: Markdown)
-glance:
-  - {label: "Targets", value: "STN, GPi, GPe, RN and more"}
-  - {label: "Thalamus", value: "Three nomenclatures"}
-  - {label: "Space", value: "MNI ICBM 2009b"}
-  - {label: "Version", value: "1.1"}
-# the three stages it was built in
-stages:
-  - {label: "Stage 1", value: "Segment the core nuclei", text: "STN, red nucleus, internal and external pallidum, on the four MRI contrasts of the template."}
-  - {label: "Stage 2", value: "Warp histology to the template", text: "A histological atlas, with these nuclei as anchor points, fills in the other structures."}
-  - {label: "Stage 3", value: "Divide by connectivity", text: "The STN and GPi are divided into functional zones by their structural connectivity."}
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/atlases-2/"}
-  - {page: "/helpsupport/first-steps/"}
-layout: "showcase"
+share: "images/renders/lead-closeup.jpg"
 ---
 
-<div class="page-intro"><div class="page-intro__text">
+DISTAL is the default subcortical atlas of Lead-DBS. It combines multimodal MRI, histology and structural connectivity in MNI space.
 
-**A subcortical atlas made for Lead-DBS,** built from multimodal MRI, histology and structural connectivity.
+<div class="btn-row"><a class="btn btn--primary" href="{{< relref `/download/` >}}">Download Lead-DBS</a><a class="btn btn--secondary" href="https://doi.org/10.1016/j.neuroimage.2017.05.015">Read the paper<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></div>
 
-</div>
-<p class="page-intro__actions"><a class="btn btn--primary" href="{{< relref `/download/` >}}">Download Lead-DBS</a><a class="btn btn--secondary btn--ext" href="https://doi.org/10.1016/j.neuroimage.2017.05.015">Read the paper<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></p>
-</div>
+![The final DISTAL atlas in 3D with labeled structures and a DBS electrode](distal_fig_9-1030x501.png "Red labels: drawn on the MNI template. Black: from histology. Blue: functional zones of the STN and GPi, from connectivity.")
 
-![The final DISTAL atlas in 3D with labeled structures and a DBS electrode](distal_fig_9-1030x501.png)
-{.atlas-hero}
-
-{{< cells key="glance" label="DISTAL at a glance" >}}
-
-{{% hub-section %}}
-## Anatomical coverage
-
-It is coregistered to the ICBM 2009b nonlinear asymmetric template ([about the MNI spaces](/about-the-mni-spaces/)),
-and its thalamic nuclei come in three nomenclatures, with their abbreviations. In the picture above,
-structures in red were defined on the multimodal template itself, those in black from histology; blue text
-names the functional zones of the STN and GPi, from structural connectivity.
-{{% /hub-section %}}
-
-{{% hub-section %}}
 ## How to get it {#download}
 
-**Installed with Lead-DBS,** as its default atlas set.
+It comes with Lead-DBS. Choose *DISTAL Minimal (Ewert 2017)*, the default, or *DISTAL Nano (Ewert 2017)* from the atlas list in the 3D viewer. Presets show DBS structures or functional zones of the STN and GPi, and thalamic nuclei can be named in three nomenclatures.
 
-Inside the Lead-DBS folder it is under `templates/space/MNI152NLin2009bAsym/atlases/`, in the atlas sets
-*DISTAL Minimal (Ewert 2017)*, the default, and *DISTAL Nano (Ewert 2017)*. Choose it from the atlas list
-of the 3D viewer, where presets show, for instance, only the structures relevant to DBS, or the functional
-zones of the STN and GPi.
-{{% /hub-section %}}
+The files are in `templates/space/MNI152NLin2009bAsym/atlases/` inside the Lead-DBS folder.
 
-{{% hub-section %}}
 ## How it was built
 
-None of the atlases collected since 2012 matched the STN of the MNI template precisely, and in DBS imaging
-millimeters matter.
+The published atlases the team compared did not align precisely with the STN on the [ICBM 2009b template](/about-the-mni-spaces/), so DISTAL was built on the template itself:
 
-{{< cells key="stages" label="The three stages" >}}
+1. The STN, red nucleus and pallidum were segmented on four MRI contrasts of the template.
+2. A histological atlas was warped to the template, with these nuclei as anchor points, to add the other structures.
+3. The STN and GPi were divided into functional zones by their structural connectivity.
 
-<details class="more more--wide">
-<summary>Why an atlas made for Lead-DBS</summary>
+<details class="more">
+<summary>Why atlas alignment matters</summary>
 
-When work on Lead-DBS was started in 2012, we began [collecting subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/) of the brain to best define anatomy. For instance, the ATAG atlas [was made freely available](https://www.nitrc.org/projects/atag) by the Forstmann group in Amsterdam.
-
-Over the years, with growing experience, we noticed that none of the available atlases was precisely suited for use in Lead-DBS, none of them was explicitly built for our toolbox.
-
-One limitation of most available atlases (when used in Lead-DBS) is shown in this figure:
+In 2012, the Lead-DBS team began [collecting subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/) including ATAG, which [was made freely available](https://www.nitrc.org/projects/atag) by the Forstmann group in Amsterdam.
 
 {{% row %}}
 {{% col "2/3" %}}
@@ -81,36 +40,27 @@ One limitation of most available atlases (when used in Lead-DBS) is shown in thi
 
 {{% /col %}}
 {{% col "1/3" %}}
-*The upper left panel shows the hypointense region of the subthalamic nucleus as defined by the [ICBM 2009b MNI template](/about-the-mni-spaces/). The region of the STN is further magnified in the next panel. Subsequent panels overlay available atlases of the STN to this region. None of them precisely matches the STN of the template. In DBS imaging, a discrepancy of millimeters can change the anatomical interpretation.*
+*The upper left panel shows the hypointense region of the STN on the [ICBM 2009b MNI template](/about-the-mni-spaces/). The next panel enlarges it. The remaining panels overlay published STN atlases. A mismatch of a few millimeters can change the anatomical interpretation of an electrode position.*
 
 {{% /col %}}
 {{% /row %}}
-Your patient data will (if quality allows) show a similar hypointense region that defines (part) of the STN.
+When scan quality permits, part of the STN appears as a hypointense region on the patient’s MRI. Nonlinear registration with ANTs, FSL or SPM can align that region with the template.
 
-- If you use a nonlinear deformation algorithm (like the Advanced Normalization Tools, FSL- or SPM-based implementations in Lead-DBS) to register the hypointense region of your patient’s brain to the MNI template AND
-- If data & algorithms were perfect => this would lead to the hypointense region of your patient’s brain exactly matching the STN of the template.
-
-> If you now combine this image with an atlas that doesn’t exactly fit the MNI template, a systematic mismatch will result!
+> Even a perfect patient-to-template registration cannot correct a mismatch between the atlas and the template.
 
 ![Diagram of how a misregistered atlas leads to a wrong electrode placement model, in four steps](misplacement-1030x366.png)
 
-*This figure further illustrates the systematic error introduced by a misplaced atlas (i.e. an atlas not precisely matching the template that is used for normalization).*
-
-> These conclusions led us to create an atlas that is “made for Lead-DBS”
-
 </details>
 
-<details class="more more--wide">
+<details class="more">
 <summary>Three construction stages, with figures from the paper</summary>
 
-We wanted to create an atlas that is i) very precisely aligned to the ICBM 2009b MNI template and ii) accurate enough to visualize all structures relevant for DBS surgery. This resulted in three separate stages.
-
 ### Stage 1: A multimodal region-growing algorithm applied to MNI templates
-In this stage, the T1-, T2-, PD- and T2rlx weighted templates were segmented simultaneously, incorporating all information in parallel. First, a multimodel region-growing-like algorithm was applied that produced probability maps. These maps were then used to manually segment subthalamic nucleus, red nucleus, internal and external pallidum directly within the space of the template series.
+A region-growing algorithm combined T1, T2, PD and T2rlx contrasts to generate probability maps. These maps guided manual segmentation of the STN, red nucleus and internal and external pallidum on the template.
 
 {{% row %}}
 {{% col "1/3" %}}
-*The final result of manual segmentations that were performed directly on the MNI template using its four spectra simultaneously. Because they were drawn on the template, these four structures match it, and they served as anchor points to warp histology to the template.*
+*The four manually segmented structures served as anchors for aligning histology with the template.*
 
 {{% /col %}}
 {{% col "2/3" %}}
@@ -119,7 +69,7 @@ In this stage, the T1-, T2-, PD- and T2rlx weighted templates were segmented sim
 {{% /col %}}
 {{% /row %}}
 ### Stage 2: Precise co-registration of histology, using Stage 1 as additional anchor points
-To “fill the gaps” between the regions defined on the template itself, a precise histological atlas was graciously provided by Mallar Chakravarty (Douglas Institute) and Louis Collins (MNI). To align this data as precisely as possible to the MNI space, manual structures were used as additional anchorpoints in a nonlinear pseudo-MRI to template warp.
+Mallar Chakravarty (Douglas Institute) and Louis Collins (MNI) provided a histological atlas for the remaining structures. The four segmentations from stage 1 served as anchors in a nonlinear warp from pseudo-MRI to the template.
 
 {{% row %}}
 {{% col "2/3" %}}
@@ -127,14 +77,14 @@ To “fill the gaps” between the regions defined on the template itself, a pre
 
 {{% /col %}}
 {{% col "1/3" %}}
-*Conventional (left panel) and additional anchor point warp (right panel). Both warps apply multiple spectra to align histology to the template. The right warp includes an additional high signal-to-noise (binary) manual segmentation of the same structures (STN, RN, GPi/GPe) defined on histology and the template (manual anchorpoints). This leads to a very precise alignment of i) these structures and ii) neighboring structures. These structures are the most important ones in DBS imaging.*
+*Both warps use multiple contrasts. The warp on the right also uses binary segmentations of the STN, RN, GPi and GPe on both histology and template. These anchors improve alignment of the nuclei and neighboring structures.*
 
 {{% /col %}}
 {{% /row %}}
 
 {{% row %}}
 {{% col "1/3" %}}
-*Comparisons of results when warping the STN as defined by histology onto the template. Top panels show the conventional approach (without additional anchor points), bottom panels the approach with additional anchorpoints, showing a clearly superior alignment to the hypointense STN region defined by the template.*
+*The STN from histology aligns more closely with the hypointense region of the template when the warp uses anatomical anchors (bottom) than without them (top).*
 
 {{% /col %}}
 {{% col "2/3" %}}
@@ -143,7 +93,7 @@ To “fill the gaps” between the regions defined on the template itself, a pre
 {{% /col %}}
 {{% /row %}}
 ### Stage 3: Further parcellation of core DBS targets by means of structural connectivity
-The final stage was to further subdivide the primary DBS targets, namely the STN and the GPi by means of structural connectivity. This has been done in multiple studies for the STN, subdividing it into sensorimotor, associative and limbic subregions. At the time of this study, the approach had not been applied to the GPi, potentially because of its proximity to efferent and afferent structures. We used the efferent connectivity of the GPi that projects to thalamic functional zones as they were defined in the [Behrens 2003](https://www.ncbi.nlm.nih.gov/pubmed/12808459) study.
+Structural connectivity defines sensorimotor, associative and limbic regions of the STN. To subdivide the GPi, the team used its efferent projections to functional zones of the thalamus defined in the [Behrens 2003](https://www.ncbi.nlm.nih.gov/pubmed/12808459) study.
 
 {{% row %}}
 {{% col "2/3" %}}
@@ -151,14 +101,14 @@ The final stage was to further subdivide the primary DBS targets, namely the STN
 
 {{% /col %}}
 {{% col "1/3" %}}
-*Afferent connectivity to different cortical regions defines a sensorimotor, associative prefrontal and limbic functional zone of the subthalamic nucleus. In our study, this was done with both connectivity data from healthy subjects and patients suffering from Parkinson’s disease. Results were highly similar and replicate findings published by [Accolla et al.](https://onlinelibrary.wiley.com/doi/10.1002/hbm.22533/full) and [Lambert et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3315017/) in humans and various studies published based on animal models (e.g. see this study by [Haynes & Haber](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3755746/))*
+*Cortical connections define sensorimotor, associative prefrontal and limbic zones in the STN. Data from healthy participants and patients with Parkinson’s disease yielded similar results, consistent with work by [Accolla et al.](https://onlinelibrary.wiley.com/doi/10.1002/hbm.22533/full) and [Lambert et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3315017/) in humans and [Haynes & Haber](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3755746/) in animal models.*
 
 {{% /col %}}
 {{% /row %}}
 
 {{% row %}}
 {{% col "1/3" %}}
-*A similar approach was used to parcellate the GPi into seven functional zones using the Oxford thalamic connectivity atlas as seed-regions. The postero-ventral third of the nucleus corresponds to its sensorimotor functional zone, as previously published (e.g. [Cif et al.](https://www.ncbi.nlm.nih.gov/pubmed/22339165), [Tisch et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2095629/))*
+*Using the Oxford thalamic connectivity atlas for seed regions divided the GPi into seven functional zones. The posteroventral third corresponds to its sensorimotor zone ([Cif et al.](https://www.ncbi.nlm.nih.gov/pubmed/22339165), [Tisch et al.](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2095629/)).*
 
 {{% /col %}}
 {{% col "2/3" %}}
@@ -174,15 +124,15 @@ The final stage was to further subdivide the primary DBS targets, namely the STN
 
 {{% /col %}}
 {{% col "1/3" %}}
-*Summary of methods. The figure shows the three stages described above. First, core nuclei were manually segmented based on multimodal probability maps created directly on the MNI template. Then, these nuclei served as anchor points to register histological data that was used to fill the gaps. Finally, two core structures were further subdivided using structural connectivity.*
+*Manual segmentation defined the core nuclei. These anchored the registration of histology. Structural connectivity then defined functional subdivisions of the STN and GPi.*
 
 {{% /col %}}
 {{% /row %}}
 
 </details>
 
-<details class="more more--wide">
-<summary>Results, and DISTAL in the 3D viewer of Lead-DBS (video, 2017)</summary>
+<details class="more">
+<summary>DISTAL in the 3D viewer (video, 2017)</summary>
 
 {{% row %}}
 {{% col "1/3" %}}
@@ -190,13 +140,7 @@ The final stage was to further subdivide the primary DBS targets, namely the STN
 
 {{% /col %}}
 {{% col "3/5" %}}
-*Based on the highly unique histology dataset graciously provided by our colleagues in Montreal (see above), the DISTAL atlas comes in three nomenclatures as well as their abbreviations. For people that are interested in the thalamus, this represents a rosetta stone of thalamic nomenclatures in MNI space.*
-
-*Structures can be easily explored in the 3D viewer built into Lead-DBS and several presets are available.*
-
-*For instance, you can choose to show “DBS relevant structures” only. Another example is to quickly turn on functional parcellations of the STN/GPi or rather show them as solid structures.*
-
-The video below shows these features (recorded in 2017):
+*The atlas control window lists three sets of names and abbreviations for thalamic nuclei. In the 3D viewer, select “DBS relevant structures” or switch between solid structures and functional subdivisions of the STN and GPi.*
 
 {{% /col %}}
 {{% /row %}}
@@ -214,18 +158,12 @@ The video below shows these features (recorded in 2017):
 {{% /row %}}
 
 </details>
-{{% /hub-section %}}
 
-{{% hub-section %}}
 ## What to cite
 
 {{< paper ewert2018 "full" >}}
-{{% /hub-section %}}
 
-{{% hub-section %}}
 ## Versions {#change-log}
-
-**The version in Lead-DBS differs slightly from the paper.**
 
 - **1.1**, 5 February 2018: improved registration of left-hemispheric histology, symmetrized functional parcellations of the STN and GPi subregions.
 - **1.0**, 9 September 2017: first release.
@@ -233,9 +171,7 @@ The video below shows these features (recorded in 2017):
 <details class="more">
 <summary>How the atlas in Lead-DBS differs from the paper</summary>
 
-- The core structures that serve as anchor points were segmented again by the paper's first author, with a
-  deeper knowledge of the anatomy, and the connectivity-based parcellations were re-run on them (with very
-  similar results).
+- The first author repeated the core segmentations and connectivity-based parcellations with similar results.
 - Histology was registered to the templates iteratively, generating new pseudo-MRIs from each warp until it
   settled, and with the PD-weighted template as a fourth spectrum.
 - This was done for the left hemisphere; the right one was warped from it with the nonlinear left-to-right
@@ -243,5 +179,4 @@ The video below shows these features (recorded in 2017):
 
 </details>
 
-The version described in the paper is available on request: [write to us](/contact/).
-{{% /hub-section %}}
+[Request the version described in the paper](/contact/).

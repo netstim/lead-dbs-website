@@ -10,14 +10,12 @@
 }
 ---
 
-SEEG electrode reconstruction and labelling using LeGUI.
-
-Lead-DBS supports SEEG electrode reconstruction, labelling, and visualization through integration of the LeGUI software by Davis et al. Read the [paper describing the legacy version of LeGUI](https://pubmed.ncbi.nlm.nih.gov/34955721/).
+Lead-DBS supports SEEG electrode reconstruction, labeling, and visualization through integration of the LeGUI software by Davis et al. Read the [paper describing the legacy version of LeGUI](https://pubmed.ncbi.nlm.nih.gov/34955721/).
 
 The LeGUI pipeline consists of 3 main steps:
 
 1. Automatic contact detection (**Auto Elec**) and manual corrections
-2. Electrode contact labelling (**Assign Electrodes**) through a semi-automatic algorithm
+2. Electrode contact labeling (**Assign Electrodes**) through a semi-automatic algorithm
 3. (Optional) Electrode re-alignment (**Align Lead**).
 
 To start LeGUI, select **LeGUI (Davis 2021)** in the pre-reconstruction method drop-down menu.
@@ -32,7 +30,7 @@ To adjust the view in the left panel:
 
 * Move the slider at the bottom to adjust the CT-MRI overlay (that is, show the CT or MRI) **(1)**.
 * Under the **Image Display** toolbar **(2)**, use the **View** dropdown menu to select the axial, coronal, or sagittal view.
-* The **CLim** values control the colour contrast in the CT and MRI.
+* The **CLim** values control the color contrast in the CT and MRI.
 * The **Inline** option allows you to rotate the MRI and CT images so that the selected lead is effectively brought into the viewing plane, meaning that all contacts along the entire lead are displayed together on one 2D slice. This requires assigning electrodes first.
 * The **Label** option will show the assigned contact labels. This requires assigning electrodes first.
 
@@ -76,7 +74,7 @@ This step allows you to name all electrode contacts following the implantation s
 
 ![Electrode assignment window in Check mode](manual/86a1aec0125aa153.png)
 
-8. You can now check whether contacts were correctly labelled. Click a contact in the 3-D view to highlight its label, or click a label in the table to highlight its corresponding contact. By default, contacts are numbered from deepest to closest to the cortical surface. You may select the deepest contact in the table and use the top arrow to quickly verify the contact numbering for a given electrode.
+8. You can now check whether contacts were correctly labeled. Click a contact in the 3-D view to highlight its label, or click a label in the table to highlight its corresponding contact. By default, contacts are numbered from deepest to closest to the cortical surface. You may select the deepest contact in the table and use the top arrow to quickly verify the contact numbering for a given electrode.
 9. If some assignments are incorrect, first, switch to the **Edit** table control mode to correct the table. Right-click a column to delete an electrode. Contacts that are no longer assigned will be highlighted in blue. You can also add additional contacts to an electrode by manually entering additional labels, or rename any contacts in the table.
 10. Once the table is correct, switch to the **Assign** table control mode to re-assign blue contacts. Select the contacts using a left click or the polygon selection tool, then select the corresponding labels in the table, and select the **Assign** button below the table.
 11. When all assignments are correct, close the electrode assignment window, which will save your work.

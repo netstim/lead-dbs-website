@@ -39,6 +39,15 @@ enableGitInfo = true
   # FOCUS, sent by server/forms/send.php) go live. Set it only at the switch, once send.php is on
   # the server and checked (server/forms/README.md).
   formsEnabled = false
+  # Newsletter sign-up: "" is off (the page offers News, RSS and Slack or the forum instead); "wordpress"
+  # signs people up in the newsletter plugin of the WordPress that stays on the server. The services are in
+  # data/newsletter.yaml. Before turning it on: docs/community.md.
+  newsletter = ""
+  # Where questions are asked. Everything on the site links to one page, /helpsupport/ask/, and that page
+  # shows what is on here. forum: "" is none, or a name from data/forums.yaml ("discourse", "github").
+  # slack = false retires the Slack everywhere at once. At least one of the two must be on.
+  forum = ""
+  slack = true
   # Preview deployments (GitHub Pages) set this to true: shows an "under construction"
   # banner, adds noindex, and points canonical URLs at the live site.
   preview = false
@@ -76,9 +85,8 @@ enableGitInfo = true
   # The main menu, grouped by what visitors come for. Each word's label is also the page's linkTitle
   # (breadcrumb, footer, search), so a page has one name everywhere. The entry with params.role
   # "action" (identifier "download") is drawn as the header's button ("Download Lead-DBS"), not as a
-  # menu word; the one with params.role "sheet-word" (identifier "manual") is also a first-level word of
-  # the phone sheet. Templates find these two by identifier and role, never by their label, so either
-  # label can be renamed. The footer lists the same groups.
+  # menu word. Templates find it by identifier and role, never by its label, so it can be renamed. The
+  # footer lists the same groups.
   # The menu is also the site's one hierarchy: breadcrumbs and the sidebar's section list follow it,
   # not the folders (layouts/_partials/nav-place.html). A page that is not in the menu belongs to the
   # entry of its nearest folder that is, or to the page named by its front matter "menuParent".
@@ -88,13 +96,10 @@ enableGitInfo = true
     identifier = "features"
     weight = 1
   [[menus.main]]
-    name = "Docs"
-    pageRef = "/helpsupport"
+    name = "Manual"
+    pageRef = "/manual"
     identifier = "docs"
     weight = 2
-    [menus.main.params]
-      # the word in the header's bar (the full name stays everywhere else: breadcrumbs, the band, the sheet's captions)
-      short = "Docs"
   [[menus.main]]
     name = "Atlases and data"
     pageRef = "/helpsupport/knowledge-base/atlasesresources"
@@ -199,55 +204,28 @@ enableGitInfo = true
       # a line above the entry, without a caption
       divider = true
 
-  # Docs: the documentation (the manual is integrated at /manual/) and the one list of where to ask
-  # (/helpsupport/#get-help; the contact page sits under it through its front matter menuParent)
+  # Manual: the one place for documentation. Its first page (layouts/_partials/manual-start.html) is the
+  # overview; the panel lists what a new user looks for. Questions and contact are under Community.
   [[menus.main]]
     parent = "docs"
-    name = "First steps"
-    pageRef = "/helpsupport/first-steps"
+    name = "Installation"
+    pageRef = "/manual/installation"
     weight = 1
   [[menus.main]]
     parent = "docs"
-    name = "Manual"
-    pageRef = "/manual"
-    identifier = "manual"
+    name = "Practice with Lead Tutor"
+    pageRef = "/manual/lead-dbs/self-tutoring-with-lead-tutor"
     weight = 2
-    [menus.main.params]
-      # also a first-level word of the phone sheet, right under its group (layouts/_partials/header.html)
-      role = "sheet-word"
-      card = "Installation, workflows and reference"
-      # printed on the hub's card for the manual (pages bring their own front matter description)
-      description = "Installation guides, analysis workflows and software reference."
-      # words the site search finds it by
-      keywords = "documentation docs manual handbook guide installation install how to"
-  [[menus.main]]
-    parent = "docs"
-    name = "Lead Tutor"
-    pageRef = "/helpsupport/learn-lead-dbs-yourself"
-    weight = 3
-    [menus.main.params]
-      card = "10 patients with expert localizations"
   [[menus.main]]
     parent = "docs"
     name = "Walkthrough videos"
     pageRef = "/helpsupport/knowledge-base/walkthrough-videos"
+    weight = 3
+  [[menus.main]]
+    parent = "docs"
+    name = "Troubleshooting"
+    pageRef = "/manual/appendix/troubleshooting-specific-help"
     weight = 4
-  [[menus.main]]
-    parent = "docs"
-    name = "Get help"
-    url = "/helpsupport/#get-help"
-    weight = 6
-    [menus.main.params]
-      card = "User support and bug reports"
-      description = "User support, bug reports and contact details."
-  [[menus.main]]
-    parent = "docs"
-    name = "Contact"
-    pageRef = "/contact"
-    weight = 7
-    [menus.main.params]
-      card = "Write to the Lead-DBS team"
-      bandLine = false
 
   # Atlases and data: the three catalogs, then (after a captioned line: params.divider) the two
   # atlases the Lead-DBS team made, then the background article on the MNI spaces
@@ -257,21 +235,21 @@ enableGitInfo = true
     pageRef = "/helpsupport/knowledge-base/atlasesresources/atlases-2"
     weight = 1
     [menus.main.params]
-      card = "Atlases by structure and disease"
+      card = "Basal ganglia, thalamus and fiber tracts"
   [[menus.main]]
     parent = "data"
     name = "Cortical parcellations"
     pageRef = "/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space"
     weight = 2
     [menus.main.params]
-      card = "Parcellations for connectivity analyses"
+      card = "Cortical regions for connectivity analysis"
   [[menus.main]]
     parent = "data"
     name = "Normative connectomes"
     pageRef = "/helpsupport/knowledge-base/atlasesresources/normative-connectomes"
     weight = 3
     [menus.main.params]
-      card = "Structural and functional connectivity datasets"
+      card = "Structural and functional connectivity across cohorts"
   [[menus.main]]
     parent = "data"
     name = "DISTAL atlas"
@@ -307,11 +285,11 @@ enableGitInfo = true
       bandLine = false
   [[menus.main]]
     parent = "community"
-    name = "User Slack"
-    pageRef = "/helpsupport/slack-user-channel"
+    name = "Ask a question"
+    pageRef = "/helpsupport/ask"
     weight = 2
     [menus.main.params]
-      card = "Support and development discussions"
+      card = "Get help from other users and the developers"
   [[menus.main]]
     parent = "community"
     name = "Contribute"
@@ -325,7 +303,16 @@ enableGitInfo = true
     pageRef = "/subscribe-to-our-newsletter"
     weight = 4
     [menus.main.params]
-      card = "Release and workshop announcements"
+      card = "Past issues and release announcements"
+      bandLine = false
+
+  [[menus.main]]
+    parent = "community"
+    name = "Contact"
+    pageRef = "/contact"
+    weight = 5
+    [menus.main.params]
+      card = "Write to the Lead-DBS team"
       bandLine = false
 
   # About: who makes Lead-DBS, how to cite it, its papers, the software it builds on; each with one short line
@@ -337,7 +324,7 @@ enableGitInfo = true
     pageRef = "/about/citing_leaddbs"
     weight = 1
     [menus.main.params]
-      card = "The papers to cite and a methods template"
+      card = "References and a methods template"
       bandLine = false
   [[menus.main]]
     parent = "about"
@@ -353,7 +340,7 @@ enableGitInfo = true
     pageRef = "/about/team"
     weight = 3
     [menus.main.params]
-      card = "The people who build Lead-DBS"
+      card = "Developers, data contributors and testers"
       bandLine = false
   [[menus.main]]
     parent = "about"
@@ -361,7 +348,7 @@ enableGitInfo = true
     pageRef = "/about/lead-dbs-dependencies"
     weight = 4
     [menus.main.params]
-      card = "The open-source tools it builds on"
+      card = "Open-source tools and their citations"
       bandLine = false
 
   # The footer's legal line (Contact is in the footer's "Help" column and under "Get help")

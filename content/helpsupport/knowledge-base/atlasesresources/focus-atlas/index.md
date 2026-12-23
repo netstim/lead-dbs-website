@@ -1,74 +1,31 @@
 ---
 title: "FOCUS atlas"
-description: "FOCUS: a 100-micron atlas of the human subcortex with 95 structures and 82 fiber pathways, from 7T ex vivo MRI. For academic research only."
+description: "FOCUS: a 100-micron atlas of the human subcortex with 180 structures and 77 fiber pathways, from 7 T ex vivo MRI. Included in Lead-DBS."
 weight: 5
 linkTitle: "FOCUS atlas"
 date: "2026-02-20T22:59:21"
-lastmod: "2026-11-11"
+lastmod: "2026-12-23"
 aliases: ["/downloadfocus/"]
-# the picture shown when the page is shared (head.html)
-share: "STN_Forel_ZI_tracts_mediolateral-1030x1019.png"
-keywords: ["FOCUS", "atlas", "subcortex", "100 micron", "7T", "ex vivo", "tracts", "download FOCUS", "request FOCUS"]
-# the atlas at a glance (layouts/_shortcodes/cells.html)
-glance:
-  - {label: "Structures", value: "95, gray and white matter"}
-  - {label: "Fiber pathways", value: "82, curated"}
-  - {label: "Resolution", value: "100 µm isotropic"}
-  - {label: "Space", value: "MNI"}
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/distal-atlas/"}
-  - {page: "/helpsupport/knowledge-base/atlasesresources/atlases-2/"}
-layout: "showcase"
+# the picture shown when the page is shared (head.html) and on the Atlases page. A crop, on black, of
+# STN_Forel_ZI_tracts_mediolateral-1030x1019.png, which is transparent and has label remnants at its edge.
+share: "focus-stn-closeup.jpg"
+keywords: ["FOCUS", "atlas", "subcortex", "100 micron", "7T", "ex vivo", "tracts", "download FOCUS", "focusatlas"]
 ---
 
-<div class="page-intro"><div class="page-intro__text">
+FOCUS maps 180 structures and 77 fiber pathways of the human subcortex at 100 µm resolution.
 
-**A 100-micron atlas of the human subcortex,** from 7T ex vivo MRI, by the Lead-DBS team.
+<div class="btn-row"><a class="btn btn--primary" href="https://www.focusatlas.org/">Explore in 3D<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a><a class="btn btn--secondary" href="https://doi.org/10.1016/j.neuron.2026.11.003">Read the paper<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></div>
 
-</div>
-<p class="page-intro__actions"><a class="btn btn--primary" href="#download">Request FOCUS</a><a class="btn btn--secondary btn--ext" href="https://doi.org/10.64898/2026.02.13.705755">Read the preprint<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span></a></p>
-</div>
+![The subthalamic nucleus, fields of Forel and zona incerta with their fiber tracts, close up in 3D](focus-stn-closeup.jpg)
 
-![FOCUS atlas: STN, fields of Forel, zona incerta and their tracts in 3D](STN_Forel_ZI_tracts_mediolateral-1030x1019.png)
-{.atlas-hero}
+It covers the basal ganglia, thalamus, subthalamus, midbrain and cerebellum, including fine pathways that conventional MRI often cannot show. The Lead-DBS team segmented the structures on a 7 T ex vivo scan, reconstructed the pathways from anatomical priors and checked the result against histology, fiber dissections and other anatomical resources. The atlas is in MNI space and can be transformed to a patient’s anatomy.
 
-{{< cells key="glance" label="FOCUS at a glance" >}}
+## How to get it {#download}
 
-{{% hub-section %}}
-## Anatomical coverage
+FOCUS comes with [Lead-DBS 3.3](/download/) and later. The atlas, its pathways as a connectome and the 100 µm MRI template are also available on [focusatlas.org](https://www.focusatlas.org/#download), after a short registration.
 
-FOCUS gives submillimeter definitions of the nuclei and fiber tracts of the basal ganglia, thalamus,
-subthalamus, midbrain and cerebellum, including delicate pathways often invisible on conventional MRI:
-anatomical detail for modeling deep brain stimulation (DBS), focused ultrasound and lesion surgery. Its
-registration to MNI space allows it to be transformed into an individual brain.
+It is free for academic, noncommercial research under the [MGB Open Access License 1.0](https://github.com/MGB-Open-Science-Program-Office/open-science-license-library/blob/main/Open-Access-License-1.0/mgb-open-access-license-1.0.md).
 
-![FOCUS atlas: subcortical structures and fiber pathways of the right hemisphere in 3D, medial-lateral view](Fig1_newdraft_rh_segtracts_mediolateral-1030x1019.png)
-{{% /hub-section %}}
-
-{{% hub-section %}}
-## Request FOCUS {#download}
-
-**For academic research only,** not for commercial applications.
-
-The team will email you a download link.
-
-{{% /hub-section %}}
-
-<div class="hub-section__more">
-{{< form "downloadfocus" >}}
-</div>
-
-{{% hub-section %}}
-## How it was built
-
-The structures were segmented on 7T ex vivo MRI. Fiber pathways were curated using anatomical priors (“tract architectonics”) to reconstruct complex fiber
-anatomy. The atlas was validated against 48 additional anatomical
-resources, including histology and fiber dissections, and will be refined version by version.
-{{% /hub-section %}}
-
-{{% hub-section %}}
 ## What to cite
 
 {{< paper friedrich2026 "full" >}}
-{{% /hub-section %}}

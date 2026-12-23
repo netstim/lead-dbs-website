@@ -1,16 +1,15 @@
-{{- /* One card of a grid of links (.link-cards; the Methods chapters and Home's Atlases cards look the same): an
-       optional picture on top, an optional number, the title with its arrow (↗ and a note for screen readers
+{{- /* One card of a grid of links (.link-cards; Home's Atlases cards look the same): an
+       optional picture on top, the title with its arrow (↗ and a note for screen readers
        when it leads to another site), an optional short line; the whole card one link. Put it in a
        <ul class="link-cards">.
        Argument: dict "href", "title" (plain text), and optionally "text", "ext" (true for another site), "img"
-       (an image resource, cut to fill the card's top), "n" (a number). */ -}}
+       (an image resource, cut to fill the card's top). */ -}}
 <li class="link-card">
   <a class="link-card__link" href="{{ .href }}">
     {{- with .img }}{{ $t := .Fill "720x450 webp q80 Center" }}
     <span class="link-card__image"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async"></span>
     {{- end }}
     <span class="link-card__body">
-      {{- with .n }}<span class="link-card__n">{{ printf "%02d" . }}</span>{{ end }}
       <span class="link-card__top"><span class="link-card__title">{{ partial "nobreak-html.html" (.title | htmlEscape) }}{{ if .ext }}<span class="sr-only"> (another site)</span>{{ end }}</span>
       {{- if .ext }}<span class="ext-mark link-card__arrow" aria-hidden="true">↗</span>{{ else }}<svg class="m-arrow link-card__arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</span>
       {{- with .text }}<span class="link-card__text">{{ . }}</span>{{ end }}

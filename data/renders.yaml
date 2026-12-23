@@ -1,38 +1,50 @@
-# The lab's renders (files in assets/images/renders/): what each shows, once for every page that uses it.
-# The gallery (/gallery/, which shows the ones content/gallery/_index.md lists, in that order), the Methods
-# page's chapters ({{% chapter %}}) and capabilities ({{< capability >}}) all read their
-# words from here, so curating the gallery cannot break Features. A render a page uses but this file does
-# not list stops the build.
-#
-#   alt:     the alt text, one plain sentence
-#   caption: printed under the picture on /gallery/. Say how many patients the picture shows (the BrainDeer
-#            renders of 2026-11-10 show nine of the ten Lead Tutor patients; the older analysis pictures
-#            show all ten).
+# Template-space stills rendered with BrainDeer and Blender. See docs/home-and-media.md.
+# Gallery captions, image descriptions and sources are shared across the site.
+sources:
+  tutor: {label: "Lead Tutor", doi: "10.52294/001c.129658"}
+  distal: {label: "DISTAL atlas", doi: "10.1016/j.neuroimage.2017.05.015"}
+  mri: {label: "Edlow et al., 7 T MRI", doi: "10.18112/openneuro.ds002179.v1.1.0"}
+  tracts: {label: "Maffei et al., subcortical connectome", doi: "10.64898/2026.03.31.715699"}
 renders:
   cohort-hero.jpg:
-    alt: "The electrodes of nine Lead Tutor patients converging on the subthalamic nucleus, seen from the right and above, with the internal pallidum and red nucleus over a 7 tesla MRI slice"
-    caption: "Nine Lead Tutor patients: 18 electrodes in MNI space converging on the subthalamic nucleus (orange), with the internal pallidum (green) and red nucleus (red)."
+    fullResolution: true
+    alt: "Oblique view of 18 leads beside the orange subthalamic nuclei, green internal pallidum and red nuclei on an axial MRI slice."
+    caption: "Electrode trajectories from nine Lead Tutor patients in MNI space. Orange marks the subthalamic nuclei, green the internal pallidum and red the red nuclei."
+    sources: [tutor, distal, mri]
   cohort-front.jpg:
-    alt: "The same nine patients from the front: two fans of electrodes, one on each side, over a 7 tesla MRI slice"
-    caption: "Nine patients, front view: electrodes in both hemispheres."
+    fullResolution: true
+    alt: "Two groups of leads approaching the subthalamic nuclei from above, viewed from the front."
+    caption: "Anterior view of the same 18 leads over a 7 T MRI slice."
+    sources: [tutor, distal, mri]
   cohort-top.jpg:
-    alt: "The nuclei and the nine patients' electrodes seen from above, front at the top, on a 7 tesla MRI slice"
-    caption: "Nine patients, top view (anterior at top): nuclei and electrodes over a 7 T MRI slice."
+    fullResolution: true
+    alt: "View from above showing the contacts of 18 leads in relation to the surrounding nuclei."
+    caption: "The same nine patients seen from above, with anterior at the top."
+    sources: [tutor, distal, mri]
   lead-closeup.jpg:
-    alt: "Close-up of one directional electrode with segmented contacts entering the subthalamic nucleus, the red nucleus behind it"
-    caption: "A directional electrode entering the subthalamic nucleus."
+    fullResolution: true
+    alt: "Segmented contacts of a Medtronic SenSight B33005 lead passing through the orange subthalamic nucleus."
+    caption: "A SenSight B33005 model aligned with a Lead Tutor trajectory. The two middle rings each have three directional contacts."
+    sources: [tutor, distal, mri]
   cohort-black.jpg:
-    alt: "The nuclei floating on black, with the electrodes of the nine patients descending into the subthalamic nucleus on both sides"
-    caption: "Nine patients: electrodes and nuclei without the MRI background."
+    fullResolution: true
+    alt: "Two groups of electrodes and the surrounding nuclei seen from behind on a black background."
+    caption: "Posterior view of the cohort with the MRI slice hidden."
+    sources: [tutor, distal]
   pathway-activation.jpg:
     alt: "Example analysis on the Lead Tutor dataset: two electrodes with modeled stimulation volumes in blue and predicted fiber pathway activation in red and white"
     caption: "Example Lead Tutor analysis with illustrative settings: modeled stimulation volumes (blue) and predicted fiber pathway activation."
+    sources: [tutor]
   pathway-activation-2.jpg:
     alt: "Close-up of predicted pathway activation in an example Lead Tutor analysis"
     caption: "Predicted pathway activation, close-up."
+    sources: [tutor]
   fiber-filtering.jpg:
     alt: "Example analysis on the Lead Tutor dataset: fiber tracts colored by their association with simulated outcome scores"
     caption: "Fiber filtering in ten Lead Tutor patients with simulated outcome scores; tracts are colored by their association with greater or lesser improvement."
-  fiber-filtering-wide.jpg:
-    alt: "Example analysis on the Lead Tutor dataset: the fiber filtering result from a wider angle"
-    caption: "Fiber filtering example, opposite view."
+    sources: [tutor]
+  stn-tracts.jpg:
+    fullResolution: true
+    alt: "Red, amber and gold fibers fan out from both subthalamic nuclei above an axial MRI slice."
+    caption: "Motor and prefrontal pathways of the subthalamic nuclei. Colors distinguish anatomical bundles."
+    sources: [tracts, distal, mri]

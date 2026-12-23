@@ -68,6 +68,11 @@ import { wireDialog } from '../lib/dialog.js';
     header.classList.add('is-menu-open');
   }
 
+  // A chapter link can stay on this page. Dismiss the sheet before the browser scrolls.
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a[href]')) hide(false);
+  });
+
   for (const item of nav.querySelectorAll('.has-sub')) {
     const toggle = toggleOf(item);
     if (!toggle || !item.querySelector('.nav-panel')) continue;

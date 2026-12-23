@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 {{- $desc := "" -}}
 {{- with strings.TrimSpace .Description }}{{ $desc = . }}{{ else }}{{ with .Summary | replaceRE ` ?\(open the full-size image\)` "" | plainify | htmlUnescape | strings.TrimSpace }}{{ $desc = . | replaceRE `\s+` " " | truncate 154 }}{{ end }}{{ end -}}
 {{- if eq .Kind "404" }}{{ $desc = "This address is not on lead-dbs.org: search the site, or start from its main sections." }}{{ end -}}
@@ -83,7 +83,8 @@
 {{- end }}{{ end }}
 {{- /* "js": script runs, so the phone menu is a button (without it, a link that opens the menu as a target,
      assets/css/header.css). The home hero's entrance waits for assets/js/main/home.js; after 700ms the style
-     sheet shows the hero without it. */}}
-<script>try{var t=localStorage.getItem('theme')}catch(e){}t=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content={{ if $darkTop }}'#000000'{{ else }}t==='dark'?'#161819':'#ffffff'{{ end }});document.documentElement.classList.add('js','hero-wait');{{ if and .IsHome .Params.story }}if(innerHeight>=520&&'IntersectionObserver'in window)document.documentElement.classList.add('story-live');{{ end }}setTimeout(()=>document.documentElement.classList.add('hero-late'),700)</script>
+     sheet shows the hero without it. "script-lost": a script did not arrive, so what needs it (.needs-js, base.css) and
+     the folded panels of Methods go back to how they are without script. */}}
+<script>try{var t=localStorage.getItem('theme')}catch(e){}t=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content={{ if $darkTop }}'#000000'{{ else }}t==='dark'?'#161819':'#ffffff'{{ end }});document.documentElement.classList.add('js','hero-wait');{{ if and .IsHome .Params.story }}if(innerHeight>=520&&'IntersectionObserver'in window)document.documentElement.classList.add('story-live');addEventListener('error',e=>{if(e.target.id==='story-script')document.documentElement.classList.remove('story-live')},true);{{ end }}addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')document.documentElement.classList.add('script-lost')},true);setTimeout(()=>document.documentElement.classList.add('hero-late'),700)</script>
 {{- /* without script a <video> shows its own controls: the hero clip is a still picture then */}}
 <noscript><style>.hero__bg{pointer-events:none}.hero__bg::-webkit-media-controls{display:none!important}</style></noscript>

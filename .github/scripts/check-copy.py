@@ -9,9 +9,8 @@ Failures, for copy that is objectively wrong:
     addresses: template or comment leftovers, text that describes the interface instead of the content, a
     word written twice in a row (also across inline tags: "the <a>the</a>"), the house spelling (American:
     fiber, color, modeling, center, millimeter, gray, license, practice, program, analyze, -ize; "email"),
-    except in the manual, which keeps its imported British spelling until it has a pass of its own; the product names
-    (Lead-DBS, Lead Tutor, Lead Group, Lead Connectome, OSS-DBS, WarpDrive) and FOCUS, which is requested,
-    not downloaded;
+    the product names
+    (Lead-DBS, Lead Tutor, Lead Group, Lead Connectome, OSS-DBS, WarpDrive);
   - the editorial surface around it: every page's <title> and meta description, alt and placeholder texts,
     aria-labels, form labels, and the visible text of the header and footer (leftovers, spelling and names;
     each problem is reported once, at the first page that has it);
@@ -58,7 +57,6 @@ RULES = [
      r"[Gg]eneralis\w*|[Oo]ptimis\w*|[Cc]haracteris(e|es|ed|ing|ation))\b",
      "house spelling (American): analyze, visualize, normalize, localize, organize, generalize"),
     (NAMES, "product name: Lead-DBS, Lead Tutor, Lead Group, Lead Connectome, OSS-DBS, WarpDrive"),
-    (r"\bDownload FOCUS\b", "FOCUS is sent on request: Request FOCUS"),
     (r"forum is closed|Renders by the Lead-DBS team|Just looking for the software|player loads from|Each entry says|"
      r"Plays from (YouTube|Vimeo)|Render credits", "a phrase the owner struck as filler"),
     (r"\bGeneral Public Licence\b", "the licence's name is the GNU General Public License"),
@@ -93,9 +91,8 @@ HYPE = (r"\b(seamless(ly)?|powerful|leverag(e|es|ed|ing)|cutting-edge|state-of-t
         r"to the best of our knowledge|100 ?%|perfectly|most detailed)\b")
 # Header menu names that are deliberately shorter than their page's h1.
 SHORT_LABELS = {
-    ("/helpsupport/", "Docs"), ("/helpsupport/knowledge-base/atlasesresources/", "Atlases"),
+    ("/helpsupport/knowledge-base/atlasesresources/", "Atlases"),
     ("/helpsupport/knowledge-base/lead-dbs-methods/", "Methods"), ("/download/", "Download Lead-DBS"),
-    ("/helpsupport/#get-help", "Get help"),
 }
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -137,12 +134,10 @@ REPEATS = {
         {FFE, NME},
     "Depending on the analysis, average or sum these values.":
         {DFA, FFE},
-    "Each tract in the normative connectome is analysed separately.":
+    "Each tract in the normative connectome is analyzed separately.":
         {DFA, FFE},
     "For each E-field, sample its values at the points along the tract, whether the field is shown in yellow or blue in panel A.":
         {DFA, FFE},
-    "For this step, all the VTAs/E-fields have to be calculated (select the Calculate stats & VTA button in the Lead Group interface).":
-        {FFE, NME},
     "In this method, the same is done for binary VTAs (which in the case of Lead-DBS are thresholded E-Fields).":
         {DFA, FFE},
     "Parts of this tract pass through some of the E-fields shown in yellow.":
@@ -153,7 +148,7 @@ REPEATS = {
         {FFE, NME, SSE},
     "They traverse less closely to the ones shown in blue but will still traverse through areas of those E-Fields that have a lower magnitude sum (remember that the E-Field is the estimated vector field denoting changes in voltage induced by the stimulation; its magnitude would be the absolute difference of voltage between two points).":
         {DFA, FFE},
-    "This effect could be clinical (for example, %-UPDRS-III improvement following STN-DBS) or behavioural (for example, change in risk-taking behaviour or movement speed in a motor task).":
+    "This effect could be clinical (for example, %-UPDRS-III improvement following STN-DBS) or behavioral (for example, change in risk-taking behavior or movement speed in a motor task).":
         {DFA, NME},
     "Thus, each single tract splits the group of VTAs (in template space) into two sets.":
         {DFA, FFE},
@@ -282,13 +277,11 @@ def blank_exempt(text):
     return text
 
 
-def matches(text, as_published, manual=False):
-    """(why, context) for every rule that the text breaks. The manual is not checked for spelling."""
+def matches(text, as_published):
+    """(why, context) for every rule that the text breaks."""
     checked = blank_exempt(text)
     for pattern, why in RULES:
         if as_published and cased(why):
-            continue
-        if manual and "spelling" in why:
             continue
         for m in re.finditer(pattern, checked, flags=0 if cased(why) else re.I):
             if why.startswith("house spelling") and re.search(r"\((19|20)\d\d\)|et al\.|doi|Proceedings|\d+ ?\(\d+\),",
@@ -328,10 +321,9 @@ for f in sorted(ROOT.rglob("index.html")) + [ROOT / "404.html"]:
     # its head shows as "kept for the record") stays entirely as published, without repeats or warnings
     archived = bool(re.search(r'\bpage-head__meta\b[^>]*>(?:(?!</p>).)*kept for the record', raw, re.S))
     as_published = archived or "section-news" in p.body_class.split()
-    manual = "section-manual" in p.body_class.split()
     for ctx in [] if archived else p.repeats():
         errors.append(f"{rel}: repeated word: …{ctx}…")
-    for why, ctx in matches(text, as_published, manual):
+    for why, ctx in matches(text, as_published):
         if "struck" in why and rel.startswith("helpsupport/forum/"):
             continue  # the page old forum links land on says that the forum closed
         errors.append(f"{rel}: {why}: …{ctx}…")
@@ -339,7 +331,7 @@ for f in sorted(ROOT.rglob("index.html")) + [ROOT / "404.html"]:
         s = re.sub(r"\s+", " ", s).strip()
         if not s:
             continue
-        for why, ctx in matches(s, as_published, manual):
+        for why, ctx in matches(s, as_published):
             if "struck" in why and rel.startswith("helpsupport/forum/"):
                 continue
             if (why, ctx) not in surface_seen:

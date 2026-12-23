@@ -11,6 +11,10 @@
 (() => {
   const now = Date.now();
   const over = (el) => Date.parse(el.dataset.evEnds) <= now;
+  // A workshop invitation can outlive its build. Keep the release note visible.
+  document.querySelectorAll('[data-ev-until]').forEach(el => {
+    if (Date.parse(el.dataset.evUntil) <= now) el.hidden = true;
+  });
   const noDates = (list) => {
     if (list.parentElement.querySelector('[data-ev-empty]')) return;
     const p = document.createElement('p');
@@ -20,7 +24,7 @@
     p.append('No dates are set right now. New ones are announced in ');
     const a = document.createElement('a');
     a.href = list.dataset.evUpdates || '';
-    a.textContent = list.dataset.evUpdatesName || 'the user Slack';
+    a.textContent = list.dataset.evUpdatesName || 'News';
     p.append(a, '.');
     list.after(p);
   };
@@ -76,6 +80,6 @@ document.querySelectorAll('[data-ev-countdown]').forEach((chip) => {
   if (start <= Date.now() && days < 0) return;
   // [data-ev-near] (the phone's rail of /events/): only while the event is days away, not months
   if (chip.hasAttribute('data-ev-near') && days >= 45) return;
-  chip.textContent = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : days < 45 ? `in ${days} days` : `in ${Math.round(days / 30.4)} months`;
+  chip.textContent = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : days < 46 ? `in ${days} days` : `in ${Math.round(days / 30.4)} months`;
   chip.hidden = false;
 });

@@ -19,7 +19,7 @@ import { showPlayState } from './lib/play-state.js';
   const stage = $('[data-globe-stage]'), canvas = $('[data-globe]'), tip = $('[data-globe-tip]'), now = $('[data-globe-now]'), btn = $('[data-globe-pause]');
   const totalEl = $('[data-globe-total]'), countriesEl = $('[data-globe-countries]'), fillEl = $('[data-globe-progress]'), barEl = $('[data-globe-bar]');
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) { sec.classList.add('is-unavailable'); return; }
   const fmt = new Intl.NumberFormat('en'), RAD = Math.PI / 180;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MONTH = 125, SPIN = 0.01; // ms per month (~15.5s full sweep), then gentle ambient spin (deg/ms)
@@ -40,7 +40,7 @@ import { showPlayState } from './lib/play-state.js';
     if (started || !es.some((e) => e.isIntersecting)) return;
     started = true; load.disconnect();
     const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    Promise.all([json(sec.dataset.map), json(sec.dataset.downloads)]).then(([T, D]) => start(T, D)).catch(() => {});
+    Promise.all([json(sec.dataset.map), json(sec.dataset.downloads)]).then(([T, D]) => start(T, D)).catch(() => sec.classList.add('is-unavailable'));
   }, { rootMargin: '800px 0px' });
   load.observe(sec);
 
@@ -61,9 +61,13 @@ import { showPlayState } from './lib/play-state.js';
     });
     // the running total at a moment of the replay (t in months; a month's downloads come in evenly)
     const at = (a, t) => { const i = Math.min(M - 1, Math.floor(t)), f = Math.min(1, t - i); return a[i] + (a[i + 1] - a[i]) * f; };
-    const month = (t) => { const [y, m] = D.months[Math.min(M - 1, Math.floor(t))][0].split('-'); return new Date(Date.UTC(+y, m - 1, 15)).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+    const dateFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const dates = D.months.map(([date]) => {
+      const [y, m] = date.split('-');
+      return dateFormat.format(Date.UTC(+y, +m - 1, 15));
+    });
+    const month = t => dates[Math.min(M - 1, Math.floor(t))];
 
-    sec.classList.add('is-drawn'); // the figure takes its place before it is measured
     const countries = topojson.feature(T, T.objects.countries).features.filter((f) => f.id !== '010' && cum.has(f.id));
     const land = topojson.feature(T, T.objects.land), borders = topojson.mesh(T, T.objects.countries, (a, b) => a !== b);
     const grat = d3.geoGraticule().step([20, 20])(), sphere = { type: 'Sphere' };
@@ -85,7 +89,7 @@ import { showPlayState } from './lib/play-state.js';
 
     const front = d3.geoOrthographic().clipAngle(90).precision(.4), back = d3.geoOrthographic().clipAngle(90).precision(.6).reflectX(true);
     const pf = d3.geoPath(front, ctx), pb = d3.geoPath(back, ctx);
-    let W, R, dpr, visible = false, playing = !reduced, last = performance.now(), spin = 0, shown = '', offset = [0, 0], drag = null, hover = null, dirty = true;
+    let W, R, dpr, visible = false, playing = !reduced, last = performance.now(), spin = 0, shown = '', offset = [0, 0], drag = null, coast = [0, 0], hover = null, dirty = true;
     let clock = reduced ? M : 0; // the replay's moment, in months since November 2015
     const born = new Map(); // country → when it lit up (for the ring and the fade-in)
     let leads = [];
@@ -133,8 +137,13 @@ import { showPlayState } from './lib/play-state.js';
     }
     // a country lights up when its first download comes in
     function light(t) { for (const p of pins) if (!born.has(p.id) && at(p.a, clock) >= .5) born.set(p.id, t); }
+    let previousTotal, previousCount, previousClock;
     function frame(t) {
       const dt = Math.min(64, t - last); last = t;
+      if (!drag && Math.hypot(...coast) > .002) {
+        turn(offset[0] + coast[0] * dt, offset[1] + coast[1] * dt);
+        coast = coast.map((v) => v * .996 ** dt);
+      }
       if (visible && (playing || dirty)) {
         if (playing) {
           if (clock >= M) { if (!drag) spin -= dt * SPIN; }
@@ -144,25 +153,30 @@ import { showPlayState } from './lib/play-state.js';
         const reqs = Math.round(at(all, clock));
         const ctrs = Math.round(at(reached, clock));
         const mLabel = month(clock);
-        if (totalEl) totalEl.textContent = fmt.format(reqs);
-        if (countriesEl) countriesEl.textContent = fmt.format(ctrs);
-        if (fillEl) fillEl.style.transform = `scaleX(${Math.max(0.008, Math.min(1, clock / M))})`;
+        if (totalEl && reqs !== previousTotal) totalEl.textContent = fmt.format(previousTotal = reqs);
+        if (countriesEl && ctrs !== previousCount) countriesEl.textContent = fmt.format(previousCount = ctrs);
+        if (fillEl && previousClock !== clock) fillEl.style.transform = `scaleX(${Math.max(0.008, Math.min(1, clock / M))})`;
+        previousClock = clock;
         const s = totalEl ? mLabel : `${mLabel} · ${fmt.format(reqs)} requests`;
         if (s !== shown) now.textContent = shown = s;
         if (hover && !born.has(hover.p.id)) unhover(); else if (hover) note();
       }
-      requestAnimationFrame(frame);
+      if (visible) pending = requestAnimationFrame(frame);
     }
 
     // the pause button, as the hero's
     const show = () => { btn.hidden = false; showPlayState(btn, playing, 'the globe'); };
     btn.addEventListener('click', () => { playing = !playing; show(); });
     if (barEl) {
-      barEl.addEventListener('click', (ev) => {
+      const seek = (ev) => {
         const r = barEl.getBoundingClientRect();
-        const frac = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
-        clock = frac * M; born.clear(); light(-1e9); dirty = true;
-      });
+        clock = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * M;
+        born.clear(); light(-1e9); dirty = true;
+      };
+      // a press only counts once it moves sideways or lifts, so a scroll that starts here stays a scroll
+      barEl.addEventListener('pointerdown', (ev) => barEl.setPointerCapture(ev.pointerId));
+      barEl.addEventListener('pointermove', (ev) => { if (barEl.hasPointerCapture(ev.pointerId)) seek(ev); });
+      barEl.addEventListener('click', seek);
     }
     show();
 
@@ -176,11 +190,17 @@ import { showPlayState } from './lib/play-state.js';
       tip.hidden = false; tip.style.transform = `translate(${Math.max(0, Math.min(W - tip.offsetWidth, tipAt[0] + 14))}px, ${Math.max(0, tipAt[1] - 36)}px)`;
     }
     const unhover = () => { if (hover) dirty = true; hover = null; tip.hidden = true; tipText = ''; };
-    canvas.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'mouse') return; drag = { x: ev.clientX, y: ev.clientY, o: offset.slice() }; canvas.setPointerCapture(ev.pointerId); });
-    const end = () => { drag = null; };
+    canvas.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'mouse') return; drag = { x: ev.clientX, y: ev.clientY, o: offset.slice(), t: ev.timeStamp }; coast = [0, 0]; canvas.setPointerCapture(ev.pointerId); });
+    const turn = (lon, lat) => { offset = [lon, Math.max(-50, Math.min(50, lat))]; dirty = true; };
+    const end = (ev) => { if (drag && (reduced || ev.timeStamp - drag.t > 60)) coast = [0, 0]; drag = null; };
     canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
     canvas.addEventListener('pointermove', (ev) => {
-      if (drag) { offset = [drag.o[0] - (ev.clientX - drag.x) * .3, Math.max(-50, Math.min(50, drag.o[1] + (ev.clientY - drag.y) * .3))]; unhover(); dirty = true; return; }
+      if (drag) {
+        const from = offset, dt = Math.max(1, ev.timeStamp - drag.t);
+        turn(drag.o[0] - (ev.clientX - drag.x) * .3, drag.o[1] + (ev.clientY - drag.y) * .3);
+        coast = offset.map((v, i) => (v - from[i]) / dt); drag.t = ev.timeStamp;
+        unhover(); return;
+      }
       if (ev.pointerType !== 'mouse') return;
       const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
       const l = leads.find((l) => Math.hypot(l.x - x, l.y - y) < 9);
@@ -195,7 +215,11 @@ import { showPlayState } from './lib/play-state.js';
     });
     canvas.addEventListener('pointerleave', unhover);
     layout(); new ResizeObserver(layout).observe(stage);
-    new IntersectionObserver((es) => { visible = es[0].isIntersecting; if (visible) dirty = true; }, { threshold: .1 }).observe(stage);
-    requestAnimationFrame(frame);
+    let pending = 0;
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      cancelAnimationFrame(pending);
+      if (visible) { dirty = true; last = performance.now(); pending = requestAnimationFrame(frame); }
+    }).observe(stage);
   }
 })();

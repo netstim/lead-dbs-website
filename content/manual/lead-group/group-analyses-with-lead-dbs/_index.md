@@ -4,28 +4,22 @@
   "linkTitle": "Lead Group",
   "layout": "manual",
   "manual_group": "lead-group",
-  "description": "An introduction to cohort-level analysis with Lead Group.",
+  "description": "Load reconstructed electrodes from multiple patients in Lead Group.",
   "source_url": "https://netstim.gitbook.io/leaddbs/lead-group/group-analyses-with-lead-dbs",
-  "manual_lead": "An introduction to cohort-level analysis with Lead Group."
+  "manual_lead": "Load reconstructed electrodes from multiple patients in Lead Group."
 }
 ---
 
-{{% manual-note "info" %}}
-Lead Group is best documented by the [Lead-DBS v3.0 paper](https://www.biorxiv.org/content/10.1101/2020.01.14.904615v1) and the accompanying walkthrough tutorial found on [OSF](https://osf.io/kj456/).
+Complete coregistration, normalization and electrode reconstruction for every patient. Check the accuracy of each normalization and reconstruction before combining the data.
 
-An older resource is the set of [group analysis walkthrough slides](https://www.lead-dbs.org/docs/tutorials/group_analyses_horn.pdf).
-{{% /manual-note %}}
-
-Once the coregistration, normalization and reconstruction steps have been performed for a group of patients, you can load these in the group GUI, which you can start by entering the following into the MATLAB command line:
+Run this command in MATLAB to open Lead Group.
 
 ```matlab
 lead group
 ```
 
-From here, several options for visualization and analysis of clinical/multimodal data are available. The rest of this section explains how to [set up an analysis](/manual/lead-group/setup-analysis/), how to create [group visualizations](/manual/lead-group/group-visualization/) and how to [calculate VTA and stats](/manual/lead-group/calculate-vta-and-stats/).
+![Lead Group window for selecting patients, groups and variables](manual/5a1c42d7c3ae4f1b.png)
 
-{{% manual-note "info" %}}
-Before starting, make sure to check the accuracy of both normalization and reconstruction for each patient you analyse.
-{{% /manual-note %}}
+[Set up the analysis](/manual/lead-group/setup-analysis/), then [visualize the cohort](/manual/lead-group/group-visualization/) or [calculate stimulation volumes and statistics](/manual/lead-group/calculate-vta-and-stats/).
 
-![Lead Group GUI](manual/5a1c42d7c3ae4f1b.png "Lead Group GUI")
+For a worked example, see the [Lead-DBS v3.0 paper](https://doi.org/10.1016/j.neuroimage.2023.119862) and the [walkthrough on OSF](https://osf.io/kj456/). The [group analysis slides](https://www.lead-dbs.org/docs/tutorials/group_analyses_horn.pdf) cover an earlier version.

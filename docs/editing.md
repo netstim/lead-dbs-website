@@ -80,12 +80,11 @@ drawn as `h2`).
   `<details class="more"><summary>What is inside</summary>` … `</details>` (blank lines around the
   Markdown inside). Every fold is as wide as the text column, and folds that follow each other share one line.
 - **Contribute** (`/develop/`) has its own template, `layouts/contribute.html` (front matter `layout: contribute`):
-  the ways to contribute, the set-up steps, the atlas notes and the facts are lists in the page's front matter.
+  the ways to contribute and the set-up steps are lists in the page's front matter.
 - **An event's page** is of the type `event` (front matter `layout: event`, `event:` the entry's id in
   `data/events.yaml`; `hugo new content --kind event`): one line of text, the facts as cells, Register or
   Get notified with "Add to calendar", and the flyer named in front matter `flyer:` (see [Events](#events)).
-- **First steps** has its own template, `layouts/first-steps.html` (front matter `layout: first-steps`): its steps
-  (title, text, picture, actions) and its fixes are lists in the page's front matter.
+  A program, fees and the like go after a line `<!--more-->` and stand below.
 - **What to cite**: the paper's citation box, written with `{{< paper id "full" >}}` on a line of its own, where
   the paper is in `data/papers.yaml` (atlas pages, method articles, Lead-OR, Lead Tutor, Cite Lead-DBS).
 - **"Lead-DBS" never breaks at its hyphen**: the templates wrap it in a no-wrap span
@@ -96,15 +95,14 @@ drawn as `h2`).
   normalize, localize, visualize, organize, analyze; *practice* as noun and verb; operating room), sentence
   case, and the product names Lead-DBS, Lead Tutor, Lead Group, Lead Connectome, OSS-DBS and WarpDrive. Quotations, paper titles and
   literal software labels keep their own spelling: in the manual, write interface labels in **bold** and the
-  checker leaves them alone; elsewhere add a literal to `EXEMPT` in the checker. FOCUS is *requested*, not
-  downloaded. The checker also prints warnings that never fail: hype words, a sentence repeated on several
+  checker leaves them alone; elsewhere add a literal to `EXEMPT` in the checker. The checker also prints warnings that never fail: hype words, a sentence repeated on several
   pages, a paragraph with several dash pairs, a menu name that differs from its page's title. Read them
   before a release. A repetition that each page needs (the research-use notice, a prerequisite shared by
   the connectomic explorers) goes into `REPEATS` in the checker, with the exact sentence and the exact pages it
   stands on; fix a repetition that is only padding. Dated news posts keep their published spelling and
   names but get the tone warnings; only a page marked `archived: true` in its front matter (its head says
-  "kept for the record") is left entirely as published. The manual still has the British spelling it was
-  imported with; the checker leaves its spelling alone until it gets a pass of its own.
+  "kept for the record") is left entirely as published. The manual uses the same house spelling. Preserve existing
+  heading IDs when updating a chapter so links to older versions still work.
 - **Claims carry their source**: an accuracy or clinical claim names the study it comes from ("The study
   proposed…", "The paper compares…"), not a universal "outperforms" or "perfectly".
 - **The quotes on Publications**: `{{< quote-wall limit="1" >}}` shows the first quote of `data/quotes.yaml`
@@ -221,7 +219,7 @@ until the nightly build of that day. `hugo server -F` shows it now. Pictures in 
 1. `data/release.yaml`: `version`, `date`, `summary` (one or two sentences for the home page), `notes`
    (the post about the release), and `matlab`, `toolboxes`, `memory`, `standalone` and the rest if they changed (the manual's
    [installation page](https://netstim.gitbook.io/leaddbs/installation) is the reference for the requirements). Every current version, date and requirement
-   on the site comes from this file: the home page, the download page (and its browser title), First steps,
+   on the site comes from this file: the home page, the download page (and its browser title),
    the structured data, and the archive note on old news posts.
 2. `data/releases.yaml`: the same version, date and announcement as a new first row of the release history
    (the table at `/download/#releases`); the build stops if its first row differs from `release.yaml` in version,
@@ -271,23 +269,20 @@ Text on the left …
   papers the atlas, connectome and dependency pages ask you to cite, `listed: false`).
 - The download page has its own template, `layouts/download.html` (front matter `layout: download`): what Lead-DBS
   needs and how to install it come from `data/release.yaml` and `data/install.yaml`, the servers and the standalone
-  builds from the page's front matter (First steps links to `/download/#install`).
-- `capability` is one thing Lead-DBS does, on the Features page: its name, one sentence, a picture (a lab
-  render, a gallery figure credited from `data/gallery.yaml`, or a picture of another page with `alt`), its
-  manual chapter, papers and the page that explains it in depth; the shortcode's comment lists the parameters.
-  It stands inside `capabilities`, which lays a chapter's capabilities out as a showcase: on the left the
-  names, one under the other; the chosen one stands in ink with its sentence and its links (small pills)
-  under it, the others are grey; from 1024px one large black stage on the right shows the chosen one's
-  picture (a render fills it; a figure from a paper, `fit="contain"`, sits whole on it and opens at full
-  size). A click on a name chooses it (`assets/js/main/features.js`); below 1024px the chosen one holds its own
-  picture; without script every one is open. Renders carry no credit of their own; the page credits them
-  once. Its `id` is the anchor other pages link to (`#stimulation`, `#connectivity` …): such a link chooses
-  that one. `tools` shows the named tools of the page's front matter as one compact row, four
-  across: each the name and its links (what each does is said once, in the capabilities above).
-- `chapter` opens a numbered chapter of a long showcase page (Features): `{{% chapter n="1" img="images/renders/…" %}}`
-  around the chapter's `##` heading and a one-line lede; from 1024px the render is a low band beside them,
-  below that it follows them, and a phone leaves it out. Its number has the style of the numbers of `jumps`
-  and of the steps of First steps: a label.
+  builds from the page's front matter.
+- On Methods, wrap each section in `{{% chapter n="1" %}}` and `{{% /chapter %}}`. Put a Markdown
+  `##` heading inside with a stable anchor such as `{#single-patients}`. Even chapters place the
+  figure on the left on desktop. The chapter number controls the layout and stays out of the text.
+- Inside `capabilities`, add a `capability` for each method. Give it a stable `id`, a title, an
+  explanation and a picture with alt text. Link to the relevant manual chapter and papers.
+  The shortcode lists the parameters. Use `fit="contain"` for a paper figure that must stay
+  uncropped. Gallery credits come from `data/gallery.yaml`.
+- Selecting a method opens its description and links. Selecting it again closes the description.
+  A direct link such as `#stimulation` opens that method. Desktop shows a large figure alongside
+  the list. Tablets show the image inline and phones let readers swipe through the figures.
+  Without JavaScript, the descriptions, links and images remain visible.
+- `tools` reads the page’s front matter. Give each tool a stable ID and link to its manual,
+  source code, article or papers as applicable. Keep explanations in the corresponding methods.
 - `copybox` holds a text to copy as a whole (the methods paragraph on `/about/citing_leaddbs/`; a paper to cite uses its citation box instead); the button
   copies it as plain text and is hidden where the browser cannot copy. All copy buttons use
   `assets/js/clipboard.js`: `data-copy` names an element ID; `data-copy-text` holds a literal command.
@@ -296,10 +291,8 @@ Text on the left …
 - `video-grid` and `video-card` lay videos out as a grid of cards (Walkthrough videos): the video, a small tag, a
   heading and a sentence; `lead="true"` makes a card span the grid.
 - `clip` is a short silent animation (see [Pictures in pages](editing.md#pictures-in-pages)).
-- `jumps` is the numbered contents of a long page (Methods), as cards with a render, a number, a name and one line:
-  `{{< jumps "Single patients|#single-patients|One line.|images/renders/lead-closeup.jpg; Tools|#tools" >}}`
-  (the line and the render, a file under `assets/`, are optional); the build stops on an anchor the page lacks.
-  With the page's intro between its tags, the intro and the contents sit side by side on a desktop.
+- Place `{{< jumps >}}` below the introduction on Methods. Hugo builds the chapter links from the
+  page’s `##` headings. Edit the headings to rename links and retain their IDs for old bookmarks.
 - `button` labels may be long: they wrap on a phone.
 - A retired address is kept as `aliases:` in the front matter of the page that replaces it; Hugo writes a
   redirect page there (`layouts/alias.html`, marked `noindex`). When the content now lives in one section of
@@ -329,26 +322,8 @@ opens the page at its entry. Never change an existing `id`: it is the entry's ad
 when an id (of a group, an atlas or an older anchor under `also`) is used twice in one file, and when a group
 has no `{{% atlas-group %}}` line on its page.
 
-**An atlas page of its own** (DISTAL, FOCUS) opens with its summary box (Lead-OR and Lead Tutor have the same box after
-a one-line intro); a date in it is a `<time datetime="2018-02-05">` element and a version a `<span class="num">`, both
-set in medium weight as on the event pages;
-background and change-logs follow, longer parts folded:
-
-```markdown
-{{< summary >}}
-What
-: The structures it holds
-
-Space
-: MNI ICBM 2009b NLIN Asym
-
-Get it
-: Comes with Lead-DBS
-
-Version
-: <span class="num">1.1</span>, released <time datetime="2018-02-05">5 February 2018</time>
-{{< /summary >}}
-```
+**An atlas page of its own** (DISTAL, FOCUS; Lead-OR is built the same way) is an ordinary page: one sentence, its
+buttons in `<div class="btn-row">`, one picture, then the text; long background goes into folds.
 
 Such an atlas is also an entry in the catalogue, with `page:` pointing to its page.
 

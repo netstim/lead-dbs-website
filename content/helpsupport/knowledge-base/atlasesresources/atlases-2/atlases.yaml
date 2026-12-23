@@ -52,11 +52,12 @@ atlases:
   group: basal-ganglia
   name: FOCUS atlas
   ref: Friedrich 2026
-  covers: 95 structures and 82 fiber pathways at 100 µm; by the Lead-DBS team
+  covers: 180 structures and 77 fiber pathways at 100 µm; by the Lead-DBS team
+  preinstalled: true
   page: /helpsupport/knowledge-base/atlasesresources/focus-atlas
-  about: Made by the Lead-DBS team. A 100-micron atlas of the human subcortex from 7T ex vivo MRI, with 95 manually segmented gray and white matter structures and 82 curated fiber pathways, registered to MNI space.
+  about: Made by the Lead-DBS team. A 100-micron atlas of the human subcortex from 7T ex vivo MRI, with 180 manually segmented structures and 77 curated fiber pathways, registered to MNI space. For academic, noncommercial research.
   get:
-  - '[Request FOCUS](/helpsupport/knowledge-base/atlasesresources/focus-atlas/#download), for academic research only'
+  - '[focusatlas.org](https://www.focusatlas.org/#download)'
   cite:
   - friedrich2026
   image: focus-atlas-stn-tracts.jpg
@@ -448,6 +449,16 @@ atlases:
   - vanoort2018
   image: Picture3-300x226.png
   alt: 'Thalamic functional atlas (Kumar 2017): numbered thalamic parcels in 3D'
+- id: probabilistic-thalamus-atlas-iglesias-2018
+  group: thalamus
+  name: 'Probabilistic thalamus atlas'
+  ref: Iglesias 2018
+  covers: 'Thalamic nuclei from histology and ex vivo MRI'
+  preinstalled: true
+  about: 'A probabilistic atlas of the thalamic nuclei that combines ex vivo MRI with histology.'
+  get: []
+  cite:
+  - iglesias2018
 - id: accolla-2014-stn-functional-zones-atlas
   group: nuclei
   name: STN functional zones atlas
@@ -571,6 +582,26 @@ atlases:
   - levinson2023
   image: Levinson-300x175.png
   alt: 'Levinson-Bari limbic brainstem atlas: structures over a coronal histological section'
+- id: atlas-of-the-human-hypothalamus-neudorfer-2020
+  group: nuclei
+  name: 'Atlas of the human hypothalamus'
+  ref: Neudorfer 2020
+  covers: '13 hypothalamic and 12 neighboring structures'
+  preinstalled: true
+  about: 'A high-resolution in vivo MRI template with 13 hypothalamic and 12 extrahypothalamic gray and white matter structures.'
+  get: []
+  cite:
+  - neudorfer2020
+- id: harvard-ascending-arousal-network-atlas-v2-edlow-2024
+  group: nuclei
+  name: 'Harvard Ascending Arousal Network Atlas, version 2'
+  ref: Edlow 2024
+  covers: 'Brainstem arousal nuclei'
+  preinstalled: true
+  about: 'The second version of the atlas of the brainstem nuclei that sustain wakefulness. In Lead-DBS it is called *Harvard AAN Atlas V2 (Edlow 2023)*.'
+  get: []
+  cite:
+  - edlow2024
 - id: subcortical-white-matter-pathways-avecillas-2019
   group: tracts
   name: Subcortical white matter pathways
@@ -616,7 +647,7 @@ atlases:
   name: Brainstem Connectome Atlas
   ref: Tang 2018
   covers: 23 brainstem bundles
-  preinstalled: false
+  preinstalled: true
   about: A probabilistic atlas of 23 brainstem bundles from Human Connectome Project data, built only from scans that passed quality control for residual distortion.
   get:
   - 'Information: [brainstem atlas on NITRC](https://www.nitrc.org/projects/brainstem_atlas/)'
@@ -648,6 +679,16 @@ atlases:
   - middlebrooks2020
   image: image002-1030x801.png
   alt: 'DBS tractography atlas: color-coded fiber tracts around subcortical nuclei'
+- id: hyperdirect-pathway-atlas-treu-2020
+  group: tracts
+  name: 'Hyperdirect pathway atlas'
+  ref: Treu 2020
+  covers: 'Hyperdirect pathway'
+  preinstalled: true
+  about: 'The hyperdirect pathway, from the Lead Group paper on 51 patients with Parkinson’s disease and STN-DBS.'
+  get: []
+  cite:
+  - treu2020
 - id: stn-sweetspots-dembek-2019
   group: dbs-maps
   name: STN sweet spots
@@ -801,6 +842,86 @@ atlases:
   - hollunder2024
   image: Hollunder_et_al_fig1-300x245.png
   alt: 'Human Dysfunctome atlas: fiber tracts in a 3D brain, with an enlarged detail'
+- id: pd-non-motor-tracts-meyer-2025
+  group: dbs-maps
+  name: 'PD non-motor tracts'
+  ref: Meyer 2025
+  covers: 'Parkinson''s disease, non-motor outcomes'
+  preinstalled: true
+  about: 'Tracts whose stimulation was associated with changes in mood, cognition and behavior, from 56 patients with Parkinson’s disease and STN-DBS.'
+  get: []
+  cite:
+  - meyer2025
+- id: pd-depression-network-irmen-2020
+  group: dbs-maps
+  name: 'PD depression network'
+  ref: Irmen 2020
+  covers: 'Parkinson''s disease, depressive symptoms'
+  preinstalled: true
+  about: 'A connectivity map of changes in depressive symptoms under STN-DBS, from 116 patients with Parkinson’s disease at three centers.'
+  get: []
+  cite:
+  - irmen2020
+- id: cognitive-decline-network-atlas-reich-2022
+  group: dbs-maps
+  name: 'Cognitive decline network atlas'
+  ref: Reich 2022
+  covers: 'Parkinson''s disease, cognitive decline'
+  preinstalled: true
+  about: 'A connectivity map of STN stimulation sites associated with cognitive decline in Parkinson’s disease.'
+  get: []
+  cite:
+  - reich2022
+- id: pallidal-dyskinesia-atlas-tsuboi-2021
+  group: dbs-maps
+  name: 'Pallidal dyskinesia atlas'
+  ref: Tsuboi 2021
+  covers: 'Parkinson''s disease, dyskinesia under GPi-DBS'
+  preinstalled: true
+  about: 'Pallidal sites where stimulation caused dyskinesia, from 68 patients with Parkinson’s disease. In Lead-DBS it is called *Pallidal Dyskinesia Atlas (Tsuboi 2020)*.'
+  get: []
+  cite:
+  - tsuboi2021
+- id: fus-for-et-atlas-chua-2025
+  group: dbs-maps
+  name: 'FUS for ET atlas'
+  ref: Chua 2025
+  covers: 'Essential tremor, focused-ultrasound lesions'
+  preinstalled: true
+  about: 'Maps of focused-ultrasound lesions associated with tremor improvement and with side effects, from 351 thalamotomies at three hospitals.'
+  get: []
+  cite:
+  - chua2025
+- id: essential-tremor-lesion-network-atlas-joutsa-2018
+  group: dbs-maps
+  name: 'Essential tremor lesion network atlas'
+  ref: Joutsa 2018
+  covers: 'Essential tremor, lesion network mapping'
+  preinstalled: true
+  about: 'Regions in the thalamus and cerebellum connected to brain lesions that relieved tremor.'
+  get: []
+  cite:
+  - joutsa2018
+- id: alzheimer-response-network-rios-2022
+  group: dbs-maps
+  name: 'Alzheimer response network'
+  ref: Ríos 2022
+  covers: 'Alzheimer''s disease, fornix DBS'
+  preinstalled: true
+  about: 'Sites, tracts and networks associated with cognitive improvement under fornix DBS, from 46 patients with mild Alzheimer’s disease.'
+  get: []
+  cite:
+  - rios2022
+- id: cluster-headache-atlas-nowacki-2020
+  group: dbs-maps
+  name: 'Cluster headache atlas'
+  ref: Nowacki 2020
+  covers: 'Chronic cluster headache, stimulation map'
+  preinstalled: true
+  about: 'A probabilistic stimulation map from 40 patients with chronic cluster headache in four cohorts.'
+  get: []
+  cite:
+  - nowacki2020
 - id: melbourne-subcortex-atlas-tian-2020
   group: functional
   name: Melbourne Subcortex Atlas
@@ -871,7 +992,7 @@ atlases:
   name: Cerebellar functional networks
   ref: Buckner 2011
   covers: Cerebellum by resting-state fMRI
-  preinstalled: false
+  preinstalled: true
   about: From resting-state fMRI of 1,000 young healthy adults, registered with nonlinear deformation of the cerebellum and surface-based alignment of the cortex.
   get:
   - 'Information: [Buckner 2011 cerebellum parcellation in the FreeSurfer wiki](https://www.freesurfer.net/fswiki/CerebellumParcellation_Buckner2011)'

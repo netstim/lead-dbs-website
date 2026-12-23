@@ -49,7 +49,7 @@ To begin the analysis, open the Lead Connectome settings by selecting the **Sett
 
 ![Lead Connectome settings for whole-brain fMRI assessment and graph-theory metrics](manual/dd07d0dd18658595.png "Lead Connectome settings for whole-brain fMRI assessment and graph-theory metrics.")
 
-Lead-DBS Connectome will now calculate the connectivity matrix and export the grey-matter time series from your rs-fMRI acquisition. Files will be written into {{< manual-path "patient_folder/connectomics/Name_of_selected_parcellation/" >}}.
+Lead-DBS Connectome will now calculate the connectivity matrix and export the gray-matter time series from your rs-fMRI acquisition. Files will be written into {{< manual-path "patient_folder/connectomics/Name_of_selected_parcellation/" >}}.
 
 Advanced parameters, such as whether you wish to perform global signal regression, may be changed by editing the `ea_prefs.m` file inside your Lead-DBS installation folder. Look for entries in the `prefs.lc.func` struct.
 

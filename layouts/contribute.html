@@ -1,10 +1,9 @@
 {{ define "main" }}
 {{- /* Contribute (content/develop/index.md, front matter layout: contribute), drawn in the manner of the
-       download page and First steps (their .dl- and .fs- styles): the page's text as one opening line
-       with its buttons, the three ways to contribute as plain rows (a title, a sentence, its links), the
-       set-up for development as rows with commands to copy, what an atlas needs, and the facts as link
-       cells. All of it comes from the page's front matter: actions, ways (id, title, text, actions),
-       setup, setup_note, atlas, facts.
+       download page (its .dl- styles): the page's text as one opening line
+       with its buttons, the ways to contribute as plain rows (a title, a sentence, its links) and the
+       set-up for development as rows with commands to copy. All of it comes from the page's front matter: actions, ways (id, title, text, actions),
+       setup, setup_note.
        The ids #how-to-contribute and #add-your-atlas-or-dataset are linked from other pages: keep them. */ -}}
 {{- $page := . -}}
 <main id="top" class="page dl fs">
@@ -35,39 +34,16 @@
   <section class="wrap dl-sec" id="setup" aria-labelledby="setup-h">
     <div class="dl-sec__head">
       <h2 id="setup-h">Set up for development</h2>
-      <p>To work on the code, clone the Lead-DBS repository from GitHub.</p>
     </div>
     <ol class="fs-fixes co-setup">
       {{- range $n, $s := . }}
       <li><span><i>{{ add $n 1 }}</i>{{ $s.text | $page.RenderString }}</span>
-        {{- with $s.command }}<code>{{ replace (. | htmlEscape) "/" "/<wbr>" | safeHTML }}</code><button type="button" class="fs-copy" data-copy-text="{{ . }}" hidden>Copy<span class="sr-only"> {{ . }}</span></button>{{ end -}}
+        {{- with $s.command }}<code>{{ replace (. | htmlEscape) "/" "/<wbr>" | safeHTML }}</code><button type="button" class="fs-copy" data-copy-text="{{ . }}" hidden><span data-copy-label>Copy</span><span class="sr-only"> {{ . }}</span></button>{{ end -}}
         {{- with $s.link }}<span class="co-setup__link">{{ partial "contribute-link.html" (dict "a" . "page" $page "class" "link") }}</span>{{ end -}}
       </li>
       {{- end }}
     </ol>
     {{ with $page.Params.setup_note }}<p class="co-note">{{ . | $page.RenderString }}</p>{{ end }}
-  </section>
-  {{- end }}
-
-  {{- with .Params.atlas }}
-  <section class="wrap dl-sec" id="atlas" aria-labelledby="atlas-h">
-    <h2 id="atlas-h">What an atlas or dataset needs</h2>
-    <dl class="dl-grid dl-grid--3">
-      {{- range . }}
-      {{ partial "fact.html" (dict "label" .label "value" .value "text" (.text | $page.RenderString)) }}
-      {{- end }}
-    </dl>
-  </section>
-  {{- end }}
-
-  {{- with .Params.facts }}
-  <section class="wrap dl-sec" id="source-code-and-licence" aria-labelledby="facts-h">
-    <h2 id="facts-h">Source code and license</h2>
-    <ul class="dl-grid {{ if eq (len .) 3 }}dl-grid--3{{ else }}dl-grid--os{{ end }}">
-      {{- range . }}{{ $ext := hasPrefix .url "http" }}
-      <li><a class="dl-os co-fact" href="{{ if $ext }}{{ .url }}{{ else }}{{ partial "resolve-url.html" (dict "url" .url "page" $page) }}{{ end }}"><span class="dl-os__name">{{ .name }}{{ if $ext }}<span class="sr-only"> (another site)</span>{{ end }}</span><span class="dl-os__note">{{ .text }}</span><span class="link-cells__arrow" aria-hidden="true">{{ if $ext }}↗{{ else }}›{{ end }}</span></a></li>
-      {{- end }}
-    </ul>
   </section>
   {{- end }}
 

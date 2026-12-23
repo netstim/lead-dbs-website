@@ -10,8 +10,6 @@
 }
 ---
 
-Set up imaging to use the Lead-OR platform.
-
 ## Requirements
 
 1. **3D Slicer:** [3D Slicer](https://download.slicer.org/) (v >= 5.2.2) together with the SlicerNetstim, SlicerOpenIGTLink and SlicerIGT extensions should be installed.
@@ -19,13 +17,9 @@ Set up imaging to use the Lead-OR platform.
 
 ## Loading sample ORScene
 
-A sample ORScene is included to test the platform. To load it, follow these steps:
-
 1. Open Slicer.
 2. Switch to the **Sample Data** module.
 3. Scroll down and select **STN Planning**.
-
-See the following screenshots as reference:
 
 ![Step 2: Switch to Sample Data module.](manual/b89a3b90a855b011.png "Step 2: Switch to Sample Data module.")
 

@@ -18,7 +18,7 @@ pull request by `.github/workflows/checks.yml` and before every deploy):
 
 A value that has to break a rule says why on its line: `/* design-exempt: <reason> */`.
 `.github/scripts/check-copy.py` reads the built pages' text and fails on template leftovers, text that
-describes the interface, and spelling outside the house style (fibre, colour, modelling, centre, email).
+describes the interface, and spelling outside the house style. Use fiber, color, modeling, center and email.
 
 The styles are the site's own, one file per component in `assets/css/`, each with its tablet and phone
 rules next to it (there are no separate phone sheets). `layouts/_partials/head.html` serves them as a few
@@ -39,7 +39,7 @@ the page's **family** (`layouts/_partials/page-family.html` decides which):
   - `page.css`: an inner page's head and breadcrumb, the documentation text (also the manual's), its tables
     and pictures, the sidebar and the table of contents;
   - `components.css`: what several families share: captions, the citation box, buttons in text, videos and
-    the video popup, form notes, the notice, "Related" and "More in …", a clip's pause button;
+    the video popup, form notes, the notice, "Related", a clip's pause button;
   - `search.css` (the dialog, /search/, the 404 page's doors) and `footer.css`;
 - the families, loaded after the shell:
   - `home.css`: the home page alone, its sections in the order of the page;
@@ -47,7 +47,7 @@ the page's **family** (`layouts/_partials/page-family.html` decides which):
   - `gallery.css`: the gallery alone;
   - `content.css`: every other page: the content building blocks (catalogues, cells, hub sections, papers,
     quotes, video cards…) and the pages built from them (news, contributors, community); after it
-    `events.css` on the events pages, `download.css` on Download, First steps and Contribute, and
+    `events.css` on the events pages, `download.css` on Download and Contribute, and
     `features.css` on a page with the showcase shortcodes (`jumps`, `chapter`, `capabilities`, `tools`).
 
 A rule for a component goes in its file, never in another family's; a rule a second family starts to need
@@ -60,7 +60,7 @@ itself). Hugo (`js.Build`, no npm) bundles them from the entries in `assets/js/b
 style families; `layouts/baseof.html` loads `main.js` on every page and the family's bundle where there is one,
 minified, fingerprinted and deferred:
 
-- `main.js`: `header.js` (the menu sheet, the panels, the header over black), `theme.js` (light and dark),
+- `main.js`: `input.js` (keyboard or pointer), `header.js` (the menu sheet, the panels, the header over black), `theme.js` (light and dark),
   `page.js` (the table of contents, links into folds, paper rows, citation tabs, the old forum's addresses),
   `search.js` and `clipboard.js` (copy buttons and page-link copying);
 - `home.js`: `home.js` (the hero's entrance and clip, the figure grid, the quotes, the globe's loader),
@@ -79,14 +79,13 @@ catalogue also loads `atlas-filter.js`.
 - **The header over black**: while one of the home page's black bands or the Download page's black head
   lies under it, the header is black (clear over the hero on a desktop) with white words; past it, the
   light bar returns (`main/header.js` sets `.is-dark` on `.nav` for any element marked `data-nav-dark`).
-- **An inner page opens with its title and its task.** The breadcrumb, the title, then the content. Only
-  pages one comes to look around carry their menu group's render in a wide rounded black panel under the
-  title: page types hub and showcase, First steps (and Download, whose head is the one black band).
-  Front matter `headRender: true` or `false` overrides that for one page
-  (`layouts/_partials/page-head-render.html`). Event pages open with the title, the facts as hairline rows,
-  the actions and the real flyer beside them (under them on a phone).
-- **One group of links ends a page, never two**: its curated "Related" (front matter `next`) when it has
-  one, else "More in …", the other pages of its menu group. A long doc page has only "On this page" in its
+- **Page openings.** Start with a title and a short introduction. Only nested pages need a
+  breadcrumb. On a phone, show the nearest parent above the title. About pairs its introduction
+  with a fiber render on wide screens. Methods and Atlases open directly onto
+  the content. Use `headRender: false` to omit the default group image on a hub or showcase
+  (`layouts/_partials/page-head-render.html`). Download keeps its dark header. Event pages put
+  the flyer beside the facts and actions on desktop and below them on a phone.
+- **"Related" ends a page only where there is a real next step** (front matter `next`). A long doc page has only "On this page" in its
   right rail, sticky, a fixed gap from the text.
 - **One short footer** (`layouts/_partials/footer.html`): the logo, Contact, the source code, News and its
   RSS feed, then the legal line (the institute, the research-use statement, Imprint, Privacy). It does not
@@ -97,24 +96,25 @@ catalogue also loads `atlas-filter.js`.
   Entries sit in one column aligned under the desktop menu; a group with more than six entries (Methods)
   uses two title-only columns. The band fades in (~200 ms) while the list settles down, crossfades the list
   without re-animating the band when switching between words, and fades out on close.
-- **Lists of pages are cards on the pages one comes to choose from, rows in running text**: the hubs (Docs,
-  About, Community) and the Methods chapters show their pages as a grid of rounded surface cards
-  (`link-card.html`, `.link-cards`): the title, one short line, an arrow, and a picture where the section has
-  them. "Related" and "More in …" at the end of a page are the same cards in small (the title and the arrow),
-  and hairline rows on a phone. Hairline rows stay for lists inside a text (`link-rows` without
-  `style="cards"`, the atlas catalogues, Contribute's three ways) and for News by year. Boxes with a hairline
-  and no fill are kept for facts (`cells`, the summary box). One arrow everywhere: the chevron that grows a
-  stem on hover.
-- **One weight for titles**: every heading is medium (500, `--display-weight` and `--title-weight` in
-  `site.css`); size and tracking carry the hierarchy, not weight. 600 stays for buttons and small pills.
+- **Say it once.** No boxed grid of facts above text that says the same, no line under a title that repeats it, no
+  second page for something the manual explains. A page about one tool or atlas (FOCUS, DISTAL, Lead-OR) is a page to
+  read: a sentence, its buttons, one picture, a paragraph.
+- **Catalogs** are lists of one-line rows; the whole row opens. Mark only the exceptions ("Not included").
+- **Page links.** Use illustrated cards for the three starting points on Docs. Their pictures
+  become thumbnails on phones. Chapter links, support options and external community resources
+  use rows separated by thin rules. About and related pages use compact cards. Methods pairs
+  expandable descriptions with the selected figure and links to the manual and original papers.
+  Every picture there fills the same 4:3 frame: one scene that reads at phone width, never a sheet
+  of panels shrunk to fit. Full journal figures belong in the gallery and on the page in depth.
+- **Shared styling.** Lead-DBS and NetStim share Inter, slate text, blue links, coral accents,
+  a 1280 px content width and pill buttons. Keep the 500 title and display weights in `site.css`.
 - **News** opens like every inner page (the shared `.page-head`), with one line under the title (front matter
   `lead`). Its three newest posts are cards: a landscape picture fills its frame, a portrait one (a flyer)
   stands whole on the surface colour; a post without a picture shows a render.
 - **The header switches to its menu sheet below 1024 px**, so the words, search and the button never
   collide. On a desktop the words sit right-aligned beside search, the theme toggle and the short
-  "Download" pill (white on the black bar, dark grey on the light one), using short names (`params.short`
-  in `hugo.toml`: "Docs", "Atlases"; breadcrumbs and the phone sheet keep the full names). GitHub is linked
-  from the menu sheet and the footer, not from the bar. A word's panel opens after a short hover delay
+  Download button. Each expandable phone menu starts with a link to the group overview.
+  GitHub is linked from the menu sheet and footer. A word's panel opens after a short hover delay
   (switching between open panels is immediate), or at once from keyboard focus via its chevron toggle or
   Down arrow, and closes with Escape. Panels move with CSS transitions, not keyframes, so one caught
   halfway turns around from where it is (the pointer coming back during the fade reopens it at once);
@@ -125,31 +125,32 @@ catalogue also loads `atlas-filter.js`.
   motion nothing moves.
 
 - Palette ("Blend", tokens at the top of `site.css`): white ground `#ffffff`, a grey surface `#f5f6f7`,
-  warm dark grey ink `#2f3437`, muted `#6a6f74`; one action colour, deep blue `#2b5c8a` (buttons, links,
+  ink `#2f3437`, muted `#62696e`; one action colour, deep blue `#2b5c8a` (buttons, links,
   focus); coral `#e0645a` as the one signal; periwinkle `#c6cdf7` and blush `#f4c6cf` as pale tints. The
   colours come from Wes Anderson films (The Darjeeling Limited, The Grand Budapest Hotel), the family of
-  the logo's wedges. The renders sit on black: in a rounded panel under the title of a hub or showcase, and
-  as the whole head of Download. No glow, grain or gradient is added to a render, on any screen size.
+  the logo's wedges. The renders sit on black, including the full header on Download.
+  Keep each render free of added glow, grain and gradients.
 - Main website font: Inter, one variable file per script (`@fontsource-variable/inter` 5.2.5, licence in
   `static/fonts/OFL-inter.txt`) with the weight and optical-size axes, self-hosted in `static/fonts/`, with a
   fallback `@font-face` sized to its metrics so nothing moves when it arrives: two, since Inter narrows at
-  large sizes (one for text, one for `--font-display`). Widths that must survive the swap are in `em`, not
+  large sizes (one for text, one for `--font-display`), each with a face for 400, 500 and 600. Widths that must survive the swap are in `em`, not
   `ch` (a `ch` is the width of the fallback's "0" until Inter arrives). The main website uses one face:
-  400 text, 500 the menu, labels, values and headings, 600 buttons, large headings tracked tighter.
-- Type scale at 1440 (tokens in `base.css`): 80 the hero, 48 home sections and page titles, 32 a page's
-  sections, the Features chapters and the smaller home sections ("Upcoming events", "Latest news"), 23
-  subsections and Features cards, 20 cards and the lead, 18 documentation text, 16 text elsewhere, 14 small
-  print. Labels ("Release", "Input", "Manual", table heads, chapter numbers) are 13 px, medium weight, muted
+  400 for text, 500 for navigation and titles, 600 for emphasis.
+- At 1440 px, the scale in `base.css` uses 72 px for the hero and overview titles, 48 for article
+  titles, 32 for Methods chapters, 23 for subsections, 20 for cards and introductions, 18 for
+  documentation, 16 for general text and 14 for small print. Labels such as “Release” and
+  table headings are 13 px, medium weight, muted
   and in sentence case, one rule in `site.css` (`--font-label`, `--label-*`). Every date and time is a
   `<time>` element and every version or count a `.num` span, with figures of equal width; where the value
   is a line or cell of its own it is also medium weight.
 - Text pages: 18 px on a desktop (17 on a phone), lines of about 70 characters.
-- Motion: the hero's entrance and clip, the electrode insertion in the localization section, and on the home
-  page the drifting quotes, the drifting grid of figures, the fan of covers and the globe. Each that moves by
-  itself has a pause button (or holds on hover and focus) and stands still under reduced motion; hover and
-  press feedback are short CSS transitions: colour and the arrow's nudge, no zooming pictures or lifting
-  cards. Anything opened from the keyboard (search, menus, dialogs) appears at once. A dialog closes on a
-  click outside only when the press also started outside.
+- The first phone sketch connects the introduction to localization. The four sketches
+  animate with the scroll and move with their chapters. Wider screens
+  share a single scroll-driven drawing. The globe and desktop figure strip
+  have pause controls and respect reduced motion. On touch screens the figures use native
+  horizontal scrolling, with no automatic movement. Readers swipe quotes or select a position in the pager.
+  Keyboard actions take effect immediately. A dialog closes on a click outside only when
+  the press also started outside.
 - Nothing loads from other servers (no web fonts, analytics or scripts from elsewhere); YouTube and Vimeo
   players load only when a visitor starts a video.
 - The research-use statement is a short line, not a feature: the hero's "Intended use", the
@@ -192,19 +193,40 @@ fonttools varLib.instancer /tmp/Inter.ttf wght=600 opsz=32 --output=assets/fonts
 The resulting glyph outlines and horizontal metrics match the checked-in instances. No font build
 runs in Hugo.
 
-Docs and First steps open with the title and the task, without a render: they are the
+The manual opens with the title and the task, without a render: it is the
 documentation entry, and an image there only delays the choice.
 Secondary actions stay plain links in both themes and at every breakpoint. A row without a
 `text` value uses the title-only layout and never reserves a description track.
 Supported browsers are current Chromium, Firefox and Safari with `:has()`, `:modal` and native
 `dialog`. Manual chapter navigation remains a native disclosure if its external script fails.
 
+## Motion and touch
+
+The rules come from Emil Kowalski's design-engineering skills (https://github.com/emilkowalski/skills).
+
+- **Every press answers.** The tap flash is off, so `base.css` gives a pressed button `scale: .97` and a pressed link,
+  row or summary `opacity: .6`. A button laid out as a row takes the class `press-row` and dims.
+- **Hover changes colour, never position**, and only under `(hover: hover) and (pointer: fine)`.
+- **Curves are tokens**: `--ease` for a colour or opacity in place, `--ease-out` for what enters or leaves,
+  `--ease-drawer` for a sheet from an edge. Interface motion stays under 300 ms.
+- **Dialogs** arrive in 220 ms and leave in 150 (the manual's drawer 300 and 200) with transitions and
+  `@starting-style`, one rule for all in `base.css`. What a key opens or closes doesn't move (`html.by-key`,
+  `main/input.js`), and the search never does. Focus goes to the dialog and back to what opened it.
+- **Pictures in a sideways scroller carry their own corner radius.** Do not wrap them in clipped boxes or put a
+  filter on them: iOS Safari can leave part of such a picture blank. The row runs to both screen edges.
+- **A drag follows the finger one to one** and lets go at its speed: the lightbox, the desktop figure strip, the
+  globe. The drifting strip is a transform, not `scrollLeft`, so it moves in steps finer than a pixel.
+- **Reduced motion** drops movement and scale and keeps colour and opacity.
+- **Nothing makes room late.** A control that needs script has the class `needs-js`: its room is there from the first
+  paint, and it is gone without script or when a script fails to arrive (`html.script-lost`, `head.html`). A button
+  whose label changes keeps its width.
+
 ## Phone hierarchy and touch
 
 Below 640px, actions use their intrinsic width and wrap as a pair; only explicitly block-sized
 controls and the menu's download action fill the width. Opening hub renders use 16:9 so the
 page's introduction is visible sooner. Page heads use 16px top spacing, and introductions
-avoid stacking desktop-sized margins. Download mirrors are plain links, not competing pills.
+avoid stacking desktop-sized margins. The download page has one button; the other servers and the standalone builds are in folds.
 Small CTA and playback controls retain at least 44px touch height (with a coarse pointer, also the
 citation tabs, copy buttons, paper/code pills and the dialogs' close and arrow buttons). There is no grey
 tap flash; links that are cards dim while pressed, and long-pressing a control doesn't select its label.
@@ -227,9 +249,9 @@ At widths below 640px the inventory is deliberately small:
 | Navigation/content | Rounded cards and rows | Hairline rows for steps, events, manual section/previous/next links and related pages; quiet text actions for copy/edit |
 | Code/citation | Unrelated panels | 12px radius, neutral hairline; panels retained because they contain copyable documents rather than navigation |
 | Render | Inset rounded black rectangles | Opening renders edge-to-edge, 16:9, no radius; atlas catalogue omits its duplicated decorative opening render; catalogue thumbnails remain illustrations attached to entries |
-| Contents | Short pages get large disclosure | At least four sections and 600 words; sticky 44px disclosure on ordinary pages, Chapters/contents bar in manual |
+| Contents | Short pages get large disclosure | At least four sections and 600 words; 44px disclosure that closes on selection, Chapters/contents bar in manual |
 | Filters | Wrapped chips | Single horizontal scroll strip, 44px targets, snap and trailing fade; no outlined pills |
-| Notice | Grey box and coloured stripe | Hairline text region; research-use wording unchanged |
+| Notice | Grey box and coloured stripe | Thin border on all sides, bold first line, muted 15 px text; research-use wording unchanged |
 | Tables/code | Wide technical content | Existing local scroll and code wrapping controls retained; no page-level horizontal scrolling |
 
 Shared changes intentionally affect desktop too: full arrows, 48px default primary,

@@ -1,6 +1,6 @@
 ---
 {
-  "title": "Converting NIfTI-images into BIDS",
+  "title": "Convert NIfTI images to BIDS",
   "linkTitle": "NIfTI to BIDS",
   "layout": "manual",
   "manual_group": "lead-dbs",
@@ -12,9 +12,7 @@
 
 ## Prepare NIfTI images {#toc95749082}
 
-In the following steps, Lead-DBS converts the legacy NIfTI images into Brain Imaging Data Structure (BIDS) images. BIDS is a data structure for neuroimaging and behavioural data used in the imaging domain.
-
-This step is necessary to ensure that Lead-DBS can work with the data. Moreover, using BIDS is an easy way to store and re-use the data between various toolboxes.
+Lead-DBS organizes existing NIfTI images in a [BIDS dataset](/manual/lead-dbs/step0-overview/#bids-structure).
 
 {{% manual-note "info" %}}
 - **Make sure that one folder stores all of your patient data, that data are in NIfTI format, and the file names do not contain any spaces or special characters.**

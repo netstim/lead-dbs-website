@@ -51,10 +51,10 @@ events:
     start: "2027-02-11T09:00"
     end: "2027-02-12"
     timezone: "Europe/Berlin"
-    where: "Cologne"
+    where: "University Hospital Cologne"
     host: "Institute for Network Stimulation and Uniklinik Köln"
-    text: "Two days of hands-on training with Lead-DBS, and a first look at Lead-DBS 4.0 in Python."
-    register_url: ""
+    text: "Two days of hands-on training, from raw images to group analyses. 30 places."
+    register_url: "https://docs.google.com/forms/d/e/1FAIpQLScu2eshFnYze7e3ignMl8sfxEyUjZ-A2ZOejShqG-ICGBOMzg/viewform"
     links:
       - {label: "Workshop details", url: "/events/hands-on-workshop-2027/"}
       - {label: "Past workshops", url: "/helpsupport/workshops/"}

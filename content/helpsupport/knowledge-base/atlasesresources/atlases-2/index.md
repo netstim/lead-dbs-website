@@ -1,6 +1,6 @@
 ---
 title: "Subcortical atlases"
-description: "Over 60 subcortical atlases in MNI space for Lead-DBS, filterable by name, structure or disease: what each covers, how to get it, what to cite."
+description: "Find subcortical atlases in MNI space by structure or disease, with access details and citations."
 linkTitle: "Subcortical atlases"
 date: "2014-06-17T17:32:39"
 lastmod: "2025-01-13T23:16:49"
@@ -8,17 +8,13 @@ weight: 1
 keywords: ["atlas", "atlases", "subcortical", "thalamus", "STN", "GPi", "sweet spot", "macaque", "MNI"]
 aliases: ["/helpsupport/knowledge-base/atlasesresources/atlases/"]
 # the picture shown when the page is shared (head.html)
-share: "distal_atlas-1030x1030.png"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/helpsupport/knowledge-base/atlasesresources/distal-atlas/"}
-  - {page: "/helpsupport/knowledge-base/atlasesresources/normative-connectomes/"}
+share: "images/renders/head-data.jpg"
 ---
-Atlases of the basal ganglia, thalamus, nuclei, and tracts in MNI space. Most are included with Lead-DBS; the rest can be downloaded separately.
+These atlases are in MNI space and come with Lead-DBS, except those marked “Not included”.
 
 {{< atlas-index >}}
 
-Looking for the cortex or whole-brain parcellations? See [Cortical parcellations](/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space/).
+For cortical and whole-brain maps, see [Cortical parcellations](/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space/).
 
 {{% atlas-group "basal-ganglia" %}}
 
@@ -34,6 +30,4 @@ Looking for the cortex or whole-brain parcellations? See [Cortical parcellations
 
 {{% atlas-group "macaque" %}}
 
-## Is an atlas missing?
-
-Missing an atlas, or want to include yours in Lead-DBS? [Get in touch](/contact/).
+Is an atlas missing? [Suggest it or submit your own](/contact/).

@@ -3,9 +3,8 @@
                     (partial sidebar.html; below 1024px it folds under the title)
          showcase   one tool or atlas: the full width
          hub        a menu group's own page: the full width; its body is the section's list
-       Every page but a hub ends with one group of links, never two: its curated "Related" (front matter
-       next, partial next-steps.html) when it has one, else the other pages of its menu group ("More in
-       …", partial section-nav.html). */ -}}
+       A page ends with "Related" (front matter next, partial next-steps.html) only where there is a real
+       next step; the header lists the section's other pages. */ -}}
 {{- /* Argument: the page, or dict "page" "body" (the rendered body of a type with its own template) "class". */ -}}
 {{ $p := . }}{{ $body := "" }}{{ $class := "" }}
 {{ if reflect.IsMap . }}{{ $p = .page }}{{ $body = .body }}{{ $class = .class }}{{ end }}
@@ -28,8 +27,7 @@
     <article class="prose">
       {{ if $toc }}{{ partial "toc.html" (dict "page" . "variant" "top") }}{{ end }}
       {{ $rendered | safeHTML }}
-      {{ $related := partial "next-steps.html" . | strings.TrimSpace }}
-      {{ if $related }}{{ $related | safeHTML }}{{ else if ne $t.name "hub" }}{{ partial "section-nav.html" (dict "page" . "variant" "end") }}{{ end }}
+      {{ partial "next-steps.html" . }}
     </article>
     {{ if $side }}<aside class="sidebar" aria-label="Page contents">{{ partial "sidebar.html" (dict "page" . "toc" $toc) }}</aside>{{ end }}
   </div>

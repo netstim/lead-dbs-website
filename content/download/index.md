@@ -29,18 +29,24 @@ mirrors:
   - {name: "OneDrive", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_onedrive"}
   - {name: "Sciebo", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_sciebo"}
   - {name: "Lead-DBS.org", url: "https://www.lead-dbs.org/release/download.php?id=latest"}
-  - {name: "BaiduPan", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_baidu"}
-size: "11 GB"
+  - {name: "BaiduPan", note: "for China", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_baidu"}
+size: "12 GB"
 # the standalone builds (their version: data/release.yaml, standalone)
 standalone:
-  - {name: "Linux", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_linux"}
-  - {name: "macOS Intel", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_mac_x86_64"}
-  - {name: "macOS Apple silicon", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_mac_arm64"}
-  - {name: "Windows", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_windows"}
-# the next version, in the black panel
+  - system: "Windows"
+    builds:
+      - {url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_windows"}
+  - system: "macOS"
+    builds:
+      - {name: "Apple silicon", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_mac_arm64"}
+      - {name: "Intel", url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_mac_x86_64"}
+  - system: "Linux"
+    builds:
+      - {url: "https://www.lead-dbs.org/release/download.php?id=leaddbs_standalone_linux"}
+# the next version, the sentence under "Without MATLAB"
 upcoming:
-  title: "Lead-DBS 4.0 is being rewritten in Python and will not require MATLAB."
-  link: {page: "/events/hands-on-workshop-2027/", text: "Preview it at the workshop, 11–12 February 2027"}
+  title: "We’re rewriting Lead-DBS 4.0 in Python, so it won’t need MATLAB."
+  link: {page: "/events/hands-on-workshop-2027/", text: "See it at the workshop"}
 # the terms of use, in the dialog the "Terms of use" button opens (text: Markdown; id: an anchor
 # other pages link to)
 terms:
@@ -57,9 +63,9 @@ share: "images/renders/cohort-front.jpg"
 searchEntries:
   - {title: "Standalone version: Windows, macOS, Linux", id: "standalone-version", keywords: "standalone no matlab without matlab compiled windows linux macos mac os mac apple silicon intel", description: "Experimental builds of Lead-DBS that run without MATLAB, for Windows, macOS (Intel and Apple silicon) and Linux."}
   - {title: "Release history", id: "releases", keywords: "release history release notes changelog change log changes what changed versions version history older versions", description: "Lead-DBS release dates, announcements and changes."}
-  - {title: "Lead-DBS 4.0", id: "lead-dbs-4", keywords: "4.0 v4 version 4 Python next version no MATLAB pre-release", description: "Lead-DBS 4.0 is being rewritten in Python and will not require MATLAB."}
+  - {title: "Lead-DBS 4.0", id: "lead-dbs-4", keywords: "4.0 v4 version 4 Python next version no MATLAB pre-release", description: "We’re rewriting Lead-DBS 4.0 in Python to run without MATLAB."}
 # "Related" at the end of the page (layouts/_partials/next-steps.html)
 next:
-  - {page: "/helpsupport/first-steps/"}
-  - {page: "/helpsupport/knowledge-base/lead-dbs-methods/"}
+  - {page: "/manual/lead-dbs/self-tutoring-with-lead-tutor/"}
+  - {page: "/manual/"}
 ---

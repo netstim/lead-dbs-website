@@ -34,7 +34,7 @@ We estimate the refine transform on interpolated and resliced data which is usua
 
 The subcortical refine step uses ANTs and you don't have the option to choose from a multitude of software. This is due to the fact that any software would probably get these transforms right since images should already be pretty much aligned at this point. We use a layered transform composed of rigid, affine \[and mask1, mask2 if masks are used] stages in this final ANTs registration step.
 
-As a side note, this processing step was completely implemented into Lead-DBS during the [2017 Brainhack Global event at MIT in Boston](https://brainhack-boston.github.io). Many thanks go out to the organizers of the event – as always at Brainhack, it was phenomenal.
+Lead-DBS added brain shift correction at the [2017 Brainhack Global event in Boston](https://brainhack-boston.github.io).
 
 [![Brainhack logo](manual/518f8cabd07856c8.png)](https://www.brainhack.org)
 
@@ -46,8 +46,6 @@ As a side note, this processing step was completely implemented into Lead-DBS du
 
 1. To run brainshift correction, you first go through rough coregistration and normalization to template space. Select the patient (arrow 1), tick **Brainshift correction** with a mask, **Check Results** and select **Run**.
 2. To estimate a transform, choose either **No Mask**, **Coarse Mask** or **Coarse + Fine Mask**. **No Mask** will just use the cropped images to estimate the transformation and is not recommended. By choosing **Coarse Mask**, a larger mask will be applied. If you choose to use both, select **Coarse + Fine Mask**. The coarse mask (blue mask in the Schönecker publication, Image 2 in [Why brainshift correction is needed](#context)) will be applied first, followed by the finer (yellow) mask.
-
-In our example, let's see the use of the **Coarse Mask**. This will produce the following result:
 
 ![Image 4. Example of brainshift correction using Coarse + Fine Mask.](manual/4fcebd5fa843fba5.png)
 
@@ -61,5 +59,5 @@ In our example, let's see the use of the **Coarse Mask**. This will produce the 
 - New normalization data will appear in the selected folder, under {{< manual-path "derivatives/leaddbs/patient_name/brainshift/" >}}. The `anat` folder contains results, the `checkreg` folder stores the images as `.png` files.
 
 {{% manual-note "info" %}}
-Brainshift correction may not be appropriate to use for SEEG electrode reconstructions. The default options use masks centred around the basal ganglia, meaning that the resulting correction may not accurately account for brainshift in cortical or other regions targeted by SEEG electrodes. You may choose to skip this step or, if using it, carefully review the results. Brainshift correction was not part of the legacy LeGUI pipeline.
+Brainshift correction may not be appropriate to use for SEEG electrode reconstructions. The default options use masks centered around the basal ganglia, meaning that the resulting correction may not accurately account for brainshift in cortical or other regions targeted by SEEG electrodes. You may choose to skip this step or, if using it, carefully review the results. Brainshift correction was not part of the legacy LeGUI pipeline.
 {{% /manual-note %}}

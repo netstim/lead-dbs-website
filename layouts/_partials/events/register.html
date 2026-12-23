@@ -1,16 +1,18 @@
 {{- /* How to take part in one event (argument: one entry of events/list.html, plus "page", "terse" (the
-       /events/ list: the button only) and "compact" (a link rather than a button)). While registration is
+       /events/ list: button or registration status) and "compact" (a link rather than a button)). While registration is
        closed the action is the site's one way to follow updates (partial updates.html). Never prints a
        meeting link: an online meeting's link is sent by its registration page. */ -}}
 {{- $e := .ev.e -}}
 {{- $up := partial "updates.html" .page -}}
-{{- $slack := "" }}{{ with site.GetPage "/helpsupport/slack-user-channel" }}{{ $slack = .RelPermalink }}{{ end -}}
+{{- $s := partial "support.html" .page -}}
 {{- if $e.register_url -}}
 {{- /* a registration page on another site (Zoom) ends in the site's ↗, as every link that leaves it */ -}}
 {{- $ext := strings.HasPrefix $e.register_url "http" }}
 <p class="event__register"><a class="{{ if .compact }}link{{ else }}btn btn--primary{{ end }}" href="{{ partial "resolve-url.html" (dict "url" $e.register_url "page" .page) }}">Register{{ if and (not .terse) (strings.Contains (lower $e.where) "zoom") }} on Zoom{{ end }}{{ if $ext }}<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>{{ end }}</a></p>
-{{- else if and $e.online (not .terse) -}}
-<p class="event__note">Registration opens soon. The meeting link comes by email after registering; until then it is shared in the <a href="{{ $slack }}">user Slack</a>.</p>
+{{- else if .terse -}}
+<p class="event__note">Registration not open yet</p>
+{{- else if $e.online -}}
+<p class="event__note">Registration opens soon. The meeting link comes by email after registering{{ if $s.slack }}; until then it is shared in the <a href="{{ $s.page.RelPermalink }}{{ if $s.forum }}#slack{{ end }}">user Slack</a>{{ end }}.</p>
 {{- else -}}
 <p class="event__register"><a class="{{ if .compact }}link{{ else }}btn btn--primary{{ end }}" href="{{ $up.href }}">{{ $up.label }}</a></p>
 {{- end -}}

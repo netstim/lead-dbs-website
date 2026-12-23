@@ -36,7 +36,7 @@ functional parcellations of the STN and GPi.
 Stimulation settings beyond monopolar stimulation need a model that estimates the spatial distribution
 of voltage with the finite element method (FEM). Such models have existed for some time but never made
 their way into open-source DBS software. Similar methods were published in EEG and MEG toolboxes such
-as [FieldTrip](http://www.fieldtriptoolbox.org/) and [SimBio](https://www.mrt.uni-jena.de/simbio/index.php/Main_Page).
+as [FieldTrip](http://www.fieldtriptoolbox.org/) and [SimBio](https://web.archive.org/web/20200816205627/https://www.mrt.uni-jena.de/simbio/index.php?title=Main_Page).
 
 The new model is the first open-source FEM-based VTA model. It works for constant voltage and constant
 current, models up to four combined sources and multiple cathodes in bipolar and monopolar settings,

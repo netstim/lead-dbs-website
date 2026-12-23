@@ -10,20 +10,19 @@ The main menu is grouped by what visitors come for and lists every page of its g
 
 | Menu | Page | Holds |
 |---|---|---|
-| Methods | `/helpsupport/knowledge-base/lead-dbs-methods/` ("Methods": what Lead-DBS does in four numbered chapters, listed 01–04 beside the intro (`{{< jumps >}}`): "Single patients" `#single-patients`, "Groups of patients" `#groups-of-patients`, "In the operating theatre" `#operating-theatre` and "Tools and modules" `#tools`. Each chapter (`{{% chapter %}}`) has a short heading and a one-line lede, then its capabilities as cards (`{{< capabilities >}}`), each with its name, a picture, its manual chapter and papers: renders three to a row, figures from papers two, each opening at full size; a chapter's last figure, and Lead-OR, is a wide row; the tools a table (Lead Group, Lead Connectome, OSS-DBS, Lead Tutor). The renders are credited once, at the end; figures from papers carry their licence under the text; full width, no sidebar) | The page's chapters: the anchors Single patients and Groups of patients, Lead-OR (the page `/about/lead-or/`, the one tool of chapter 03 "In the operating theatre"; the anchor `#operating-theatre` stays on Features) and the anchor Tools and modules; the anchors are listed in the header's panel only, not in the sidebar of the articles (`params.panelOnly`). Under the caption "In depth", the articles: DBS network mapping, subcortical electrophysiology mapping, AC/PC to MNI conversion (with the former article "DBS targets in MNI space" as its background section); then, after a line, Made with Lead-DBS (`/gallery/`). Each article has the same sections: what it does (with a figure), how to use it, what to cite; longer material is folded. The overview is the word "Features" itself, as every group's hub is its word; the tools are its chapter 04 (`#tools`), and the former "Lead tools" page `/about/tools/` forwards there |
-| Docs and help | `/helpsupport/` | First steps (step 1 links to the install steps on the download page), the manual (`/manual/`; on a phone a first-level word of the menu instead), Practice dataset (Lead Tutor) (the dataset's reference page; the exercise itself is step 2 of First steps), walkthrough videos (current recordings first, then "Older recordings"), get help (`/helpsupport/#get-help`, the one list of where to ask; the contact page sits under it) |
+| Methods | `/helpsupport/knowledge-base/lead-dbs-methods/` | Single-patient analysis (`#single-patients`), Group analysis (`#groups-of-patients`), In the operating room (`#operating-theatre`) and Tools (`#tools`). The header links to Lead-OR, three in-depth articles and the gallery. The old `/about/tools/` address redirects to the Tools section. |
+| Manual | `/manual/` | The one place for documentation: Start here (installation, practice with Lead Tutor, walkthrough videos), the workflows, reference and help ([manual.md](manual.md)). `/helpsupport/`, `/helpsupport/first-steps/` and `/helpsupport/learn-lead-dbs-yourself/` lead here. Don't write a second page for something a chapter explains |
 | Atlases and data | `/helpsupport/knowledge-base/atlasesresources/` | Three catalogues built alike (subcortical atlases with the macaque atlas, DISTAL and FOCUS; cortical parcellations; normative connectomes), then under the caption "By the Lead-DBS team" in the menu the two atlases by the Lead-DBS team, DISTAL and FOCUS (both with What it is, How to get it `#download`, What to cite and How it was built; DISTAL has the newer layout); "Choosing and using an atlas or connectome" (`#choosing` on the hub); under the caption "Background", the article "About the MNI spaces" (`/about-the-mni-spaces/`) |
-| Community | `/community/` | Events (with a page for each upcoming event that needs one, both with a summary box (when, where, hosted by, registration): the developer meeting `/events/developer-meeting/` (who it is for, how to register, the flyer), the Hands-on Lead-DBS Workshop 2027 `/events/hands-on-workshop-2027/` (while registration is closed its button is the site's one way to follow updates, `layouts/_partials/updates.html`: "Join Slack for updates" until the newsletter's form is live, then "Subscribe for updates"), the one place where the workshop's details grow; its news post only points there; and the past workshops), user Slack, Contribute (`/develop/`: code, atlases and datasets, bug reports; `/about/data-code-inclusion-philosophy/` forwards to its section `#add-your-atlas-or-dataset`), newsletter (with links to recent issues) |
+| Community | `/community/` | Events (with a page for each upcoming event that needs one, both with a summary box (when, where, hosted by, registration): the developer meeting `/events/developer-meeting/` (who it is for, how to register, the flyer), the Hands-on Lead-DBS Workshop 2027 `/events/hands-on-workshop-2027/` (while registration is closed its button is the site's one way to follow updates, `layouts/_partials/updates.html`: "Join Slack for updates" until the newsletter's form is live, then "Subscribe for updates"; docs/community.md), the one place where the workshop's details grow; its news post only points there; and the past workshops), "Ask a question" (`/helpsupport/ask/`: the forum and the Slack that are on), Contribute (`/develop/`: code, atlases and datasets, bug reports; `/about/data-code-inclusion-philosophy/` forwards to its section `#add-your-atlas-or-dataset`), newsletter (with links to recent issues) |
 | News | `/news/` | Releases and announcements (each post at `/<slug>/`); posts more than three calendar years older than the newest are listed under "Archive"; the RSS feed `/news/index.xml` |
 | About | `/about/` (a paragraph, cards for its pages, then deep brain stimulation, and history with recognition and funding; the history links the 2017 essay "Commercial vs. academic software", which keeps its address `/commercial-vs-academic-software/`, is kept for the record and is left out of the site search) | Cite Lead-DBS, publications (every paper of `data/papers.yaml`, the library of studies that used Lead-DBS, cover art, what other researchers write), contributors (who coordinates Lead-DBS today and who built it), dependencies (the software Lead-DBS builds on, OSS-DBS among them, with what to cite) |
 | Download | `/download/` (the header's button) | The current release, requirements and the install steps (`#install`, the only place they are written), standalone builds, licence (one line; the full terms with the research-use statement `#research-use` folded), release history (folded; versions before 3.0 folded again inside) |
 
 The footer's legal line lists Imprint and Privacy Policy (`[menus.footer]`); Contact is among its links.
 
-**One group of links ends a page.** A page with front matter `next` ends with that "Related" list (at most
-three); a page without it ends with "More in …", the other pages of its menu group
-(`layouts/_partials/content-page.html`, `section-nav.html`); a hub ends with neither, its body is the list. An
-event page without `next` ends with All events and the other upcoming events.
+**"Related" is the exception.** A page ends with it (front matter `next`, at most three) only where there is a
+real next step: Download, Ask a question, Normative connectomes, the gallery. News posts link their newer and older
+post.
 
 **The menu is the ordinary site pages' hierarchy.** The manual uses its own chapter tree in `data/manual.json`; see [manual.md](manual.md). Addresses stay those of the old site, so the folders in
 `content/` follow the old addresses, not the menu (the atlases live under
@@ -39,13 +38,12 @@ arrow wherever menus are drawn.
 title (the h1) and its browser title are the same words ("Contributors", "DISTAL atlas"). When you rename a
 page, change all of them; the address stays.
 
-**Hub pages** (Docs and help, Atlases and data, Community, About) list the pages of their menu group, in
+**Hub pages** (Atlases and data, Community, About) list the pages of their menu group, in
 menu order, with the entry's `params.card` line from `hugo.toml`. The header's band shows that line too,
-when present. Self-explanatory entries (the About pages, First steps and Walkthrough videos) have no
+when present. Self-explanatory entries (the About pages and Walkthrough videos) have no
 `params.card`: hubs and bands show the name alone. `params.bandLine = false` (Contact, Events,
-Newsletter, Made with Lead-DBS) hides the line in the band only; the hub keeps it. Docs, Atlases and About are of the type
-`hub` (full width, no sidebar) and place the list with a shortcode: Docs with `hub-section` and `link-rows`,
-Atlases with `atlas-hub` (picture tiles with counts), About with `resource-index`; Community has its own
+Newsletter, Made with Lead-DBS) hides the line in the band only; the hub keeps it. Atlases and About are of the type
+`hub` (full width, no sidebar) and place the list with a shortcode: Atlases with `atlas-hub` (picture tiles with counts), About with `resource-index`; Community has its own
 template (`layouts/community.html`). A page's `description` is the text search engines show; keep it to 155
 characters. A menu entry with `params.divider` gets a line above it in the
 header's panel; when the value is a text, that text is the caption over the entries from there on ("In
@@ -68,7 +66,7 @@ a page's front matter for words that visitors search for but the title does not 
 atlas catalogue is a result of its own that opens at its entry; so is each section a page lists in its
 front matter `searchEntries` (`{title, id, keywords, description}`; the build stops when the page has no
 anchor `id`): the tools on Features, "Lead-DBS 4.0" on the download page (`/download/#lead-dbs-4`, the one
-place that says what may be said about it), troubleshooting on First steps. Below the results (or in their place when
+place that says what may be said about it). Below the results (or in their place when
 there are none) a last line offers the manual, for questions about how to do something in Lead-DBS. Every manual chapter is indexed in full and labelled "Manual". Other results name the page above them as the breadcrumb does. Left out of the index: pages with `search: false`, redirect pages (`layout: redirect`) and the closed
 forum's page. A page marked `noindex` for search engines is still in the site search; `search: false` is what
 takes it out. The footer's pages (contact,
@@ -88,7 +86,7 @@ and `assets/js/main/theme.js` follow the reader's theme toggle). The share pictu
 `share:` (a file next to the page, or a path under `assets/` such as `images/renders/cohort-top.jpg`), else a news
 post's teaser (`image:`), else, on a manual page, a card made at build time (its title, its chapter group, the
 logo, in Inter: `assets/fonts/inter-share-*.ttf`, static instances of the site's Inter for Hugo's `images.Text`),
-else `assets/images/share.jpg`. A wide picture is cut to 1200 × 630 around its centre; a taller one (a flyer, a
+else a crop of `assets/images/renders/cohort-hero.jpg`. A wide picture is cut to 1200 × 630 around its centre; a taller one (a flyer, a
 square figure) stands whole on the right of that card. Its alt is front matter `shareAlt`, else a flyer's alt,
 else the page's title.
 A page without a `description` gets the start of its text, cut at 155 characters. The news list's later pages

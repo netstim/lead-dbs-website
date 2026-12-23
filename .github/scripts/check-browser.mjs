@@ -6,6 +6,7 @@
 //   - anything drawn past the screen's left or right edge (the page clips what is wider, so it would not
 //     scroll: the reader just never sees it), and text cut off inside its own box (a line that may not
 //     wrap and is wider than its box);
+//   - doubled article margins, inconsistent end navigation or undersized mobile controls;
 //   - a request to another server (nothing loads from elsewhere until a visitor starts a video).
 // Geometry is measured once the page's fonts are in (document.fonts.ready). The sweep runs with reduced motion;
 // check-interactions.mjs covers the pages with motion, without script and in WebKit.
@@ -131,8 +132,48 @@ function measure(okSelectors) {
     }
   }
   const style = [];
+  // Measure the actual gaps. Margins can collapse or stack with padding in a different template.
+  const checkGap = (above, below, expected, label) => {
+    if (!above || !below) return;
+    const gap = below.getBoundingClientRect().top - above.getBoundingClientRect().bottom;
+    if (Math.abs(gap - expected) > 1) style.push(`${label}: ${Math.round(gap)}px, expected ${expected}px`);
+  };
+  const phone = edge < 640;
+  if (phone) {
+    // The grid gap is the divider. Measure from the last line of text, since a
+    // link's touch target can extend well below the visible label.
+    for (const step of document.querySelectorAll('.dl-step + .dl-step')) {
+      const previous = step.previousElementSibling;
+      const end = previous.lastElementChild;
+      const text = document.createRange();
+      text.selectNodeContents(end.querySelector('a:last-child') || end);
+      const above = previous.getBoundingClientRect().bottom - text.getBoundingClientRect().bottom;
+      const below = step.firstElementChild.getBoundingClientRect().top - step.getBoundingClientRect().top;
+      if (Math.min(above, below) < 16 || Math.abs(above - below) > 8) {
+        style.push(`uneven step divider before ${step.querySelector('h2, h3').innerText.trim()}: ${Math.round(above)}px above, ${Math.round(below)}px below`);
+      }
+    }
+  }
+  const related = document.querySelector('main.page .next-steps');
+  if (related) {
+    const previous = related.previousElementSibling;
+    if (previous && shown(previous)) checkGap(previous, related, phone ? 48 : 64, 'before related links');
+    checkGap(related, document.querySelector('.footer'), phone ? 48 : edge < 1024 ? 72 : 96, 'after related links');
+  }
+  const opening = document.querySelector('.doc-layout > .prose > :is(.hub-section, .atlas-hero, .post-archive, .search):first-child');
+  if (opening) checkGap(document.querySelector('.page-head'), opening, parseFloat(getComputedStyle(opening.closest('.doc-layout')).paddingTop), 'article opening');
+  const archive = document.querySelector('.post-archive');
+  if (archive?.nextElementSibling && archive.nextElementSibling.getBoundingClientRect().top - archive.getBoundingClientRect().bottom < 15) {
+    style.push('archive notice touches the post');
+  }
+  if (matchMedia('(pointer: coarse)').matches) {
+    for (const el of document.querySelectorAll('main button, main summary, .dl-rel__links a')) {
+      if (shown(el) && el.getBoundingClientRect().height < 43.9) style.push(`short touch target: ${name(el)}`);
+    }
+  }
   const article = document.querySelector('.manual-prose');
   if (article) {
+    checkGap(document.querySelector('.manual-head'), article, 24, 'manual opening');
     const proseSize = getComputedStyle(article).fontSize;
     const intro = article.querySelector(':scope > p:first-child:not([class])');
     if (intro && getComputedStyle(intro).fontSize !== proseSize) style.push('global lead styles override the manual body size');
@@ -205,7 +246,7 @@ async function check(view, scheme) {
       const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && i.currentSrc && i.naturalWidth === 0).map((i) => i.currentSrc.replace(location.origin, '')));
       for (const o of r.out) note(`past the screen's edge: ${o}`);
       for (const c of r.cut) note(`text cut off in its box: ${c}`);
-      for (const issue of r.style) note(`manual style regression: ${issue}`);
+      for (const issue of r.style) note(`style regression: ${issue}`);
       for (const b of broken) note(`picture does not load: ${b}`);
       for (const s of slow) note(`picture did not finish loading: ${s}`);
       if (shots) {
@@ -357,17 +398,6 @@ async function checkManualInteractions() {
     await narrowCopy.click();
     await page.waitForFunction(() => document.querySelector('.manual-code__head [data-copy]')?.dataset.copyState === 'copied');
     require(await narrowCopy.locator('[data-icon="check"]').isVisible(), 'Icon-only copy has no visible success state');
-    await page.goto(manual);
-    require(await page.locator('.manual-terminal pre').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'Starter terminal overflows at 320px');
-    await page.getByRole('tab', { name: 'Lead Group', exact: true }).click();
-    require(await page.locator('.manual-launch__command').textContent() === 'lead group', 'Group tab shows the wrong command');
-    await page.getByRole('button', { name: 'Copy MATLAB command', exact: true }).click();
-    await page.waitForFunction(() => document.querySelector('.manual-terminal [data-copy-text]')?.dataset.copyState === 'copied');
-    require(await page.evaluate(() => navigator.clipboard.readText()) === 'lead group', 'Group tab copies a different command');
-    await page.getByRole('tab', { name: 'Lead Group', exact: true }).focus();
-    await page.keyboard.press('ArrowLeft');
-    require(await page.getByRole('tab', { name: 'Lead-DBS', exact: true }).getAttribute('aria-selected') === 'true', 'Keyboard cannot switch the command tab');
-    require(await page.locator('.manual-launch__command').textContent() === 'lead dbs', 'Keyboard tab selection did not update the command');
   } catch (e) {
     problems.push(`manual interactions: ${e.message.split("\n").slice(0, 4).join(" | ")}`);
   } finally {
@@ -396,7 +426,7 @@ async function checkManualLayout() {
   const page = await context.newPage();
   const manual = origin + basePath + 'manual/';
   const outlinedChapter = 'lead-dbs/step0-overview/';
-  const chapterWithoutOutline = 'lead-dbs/self-tutoring-with-lead-tutor/';
+  const chapterWithoutOutline = 'lead-dbs/step4-optional-surface-reconstruction/';
   const require = (ok, message) => { if (!ok) throw new Error(message); };
   const ready = () => page.evaluate(() => document.fonts.ready.then(() => null));
   const geometry = () => page.evaluate(() => {
@@ -416,7 +446,7 @@ async function checkManualLayout() {
     for (const width of [1279, 1280, 1440, 1920, 3000]) {
       await page.setViewportSize({ width, height: 1308 });
       let baseline;
-      for (const chapter of [outlinedChapter, chapterWithoutOutline, 'installation/', 'ways-to-contribute-to-lead-dbs/', 'lead-dbs/step2-image-import/']) {
+      for (const chapter of [outlinedChapter, chapterWithoutOutline, 'installation/', 'lead-dbs/step2-image-import/']) {
         await page.goto(manual + chapter);
         await ready();
         const box = await geometry();
@@ -449,12 +479,12 @@ async function checkManualLayout() {
     const before = await page.evaluate(() => {
       const rail = document.querySelector('.manual-nav');
       rail.scrollTop = 40;
-      return { scroll: rail.scrollTop, linkY: rail.querySelector('a[href$="/ways-to-contribute-to-lead-dbs/"]').getBoundingClientRect().y };
+      return { scroll: rail.scrollTop, linkY: rail.querySelector('a[href$="/lead-dbs/step0-overview/"]').getBoundingClientRect().y };
     });
     require(before.scroll > 0, 'The navigation stability check needs a scrolled rail');
     await Promise.all([
-      page.waitForURL(manual + 'ways-to-contribute-to-lead-dbs/'),
-      page.locator('.manual-nav a[href$="/ways-to-contribute-to-lead-dbs/"]').click(),
+      page.waitForURL(manual + 'lead-dbs/step0-overview/'),
+      page.locator('.manual-nav a[href$="/lead-dbs/step0-overview/"]').click(),
     ]);
     await ready();
     const after = await page.evaluate(() => ({

@@ -13,8 +13,8 @@
       <a class="manual-header__manual" href="{{ (site.GetPage "/manual").RelPermalink }}"{{ if eq . (site.GetPage "/manual") }} aria-current="page"{{ end }}>Manual</a>
     </div>
     <div class="manual-header__tools">
-      <a class="manual-header__search" href="{{ (site.GetPage "/search").RelPermalink }}?scope=manual" data-search-open aria-label="Search the Manual" aria-haspopup="dialog" aria-controls="site-search">
-        {{ partial "manual-icon.html" "search" }}<span>Search the Manual</span><kbd aria-hidden="true">/</kbd>
+      <a class="manual-header__search" href="{{ (site.GetPage "/search").RelPermalink }}?scope=manual" data-search-open aria-label="Search the manual" aria-keyshortcuts="/ Meta+k Control+k" aria-haspopup="dialog" aria-controls="site-search">
+        {{ partial "manual-icon.html" "search" }}<span>Search<span> the manual</span></span><kbd aria-hidden="true">/</kbd>
       </a>
       <span class="manual-header__theme">
         <button type="button" class="icon-button theme-toggle" data-theme-toggle aria-label="Switch to dark mode" hidden>

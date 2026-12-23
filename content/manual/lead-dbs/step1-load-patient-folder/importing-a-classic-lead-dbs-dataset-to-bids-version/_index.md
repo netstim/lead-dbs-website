@@ -10,11 +10,9 @@
 }
 ---
 
-We are happy to answer any questions related to BIDS migration in our Slack support channel.
+For data processed in Lead-DBS v2.6 or earlier, select **Add patient to dataset** and choose the classic patient folder. Lead-DBS starts the import automatically.
 
-If you have patient data processed using the classic version of Lead-DBS (<=v2.6), importing them into a BIDS dataset is quite easy. Select the **Add patient to dataset** button and choose the classic (or 'legacy') patient folder. This will automatically run the import process.
-
-In case you run into problems, here is a more detailed explanation of file types produced by the classic version of Lead-DBS and how they will be processed during the import.
+The sections below show how each file moves into the BIDS dataset. For migration questions, [ask the community](/helpsupport/ask/).
 
 ## Raw images and preprocessing files
 

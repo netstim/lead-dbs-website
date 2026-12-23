@@ -1,13 +1,13 @@
-# The web root's .htaccess for the Hugo site on www.lead-dbs.org (Apache 2.4, STRATO). NOT DEPLOYED.
+# The web root's .htaccess for the Hugo site on www.lead-dbs.org (Apache 2.4, Hetzner). NOT DEPLOYED.
 # tools/deploy.py package copies it into the package (filling in INLINE_SCRIPT_HASHES below), deploy puts it in
 # place at the switch and keeps the old one for a rollback (docs/launch.md).
 #
 # The Hugo site's files sit in the web root beside the WordPress installation, which stays for what only it
-# does: the newsletter (sign-up, confirmation, unsubscribe and archive links in sent emails are all
-# /?na=…), its admin, and its uploads (/wp-content/uploads/, linked from papers). Everything else is a
+# does: the newsletter (sign-up, confirmation, unsubscribe and archive links in sent emails: /?na=…,
+# /ajax.php?action=tnp&na=… and the page they end on, /newsletter/?nm=…), its admin, and its uploads (/wp-content/uploads/, linked from papers). Everything else is a
 # file of the Hugo build. /release/, /docs/ and /forms/ are folders of their own and are left alone.
 #
-# Any rule the old .htaccess had outside its "# BEGIN WordPress … # END WordPress" block (Andy knows) must be
+# Any rule the old .htaccess had outside its "# BEGIN WordPress … # END WordPress" block (Andreas knows) must be
 # copied in below before the switch. tests/test_launch_server.py runs this file on a local Apache.
 
 Options -Indexes -MultiViews
@@ -19,7 +19,7 @@ AddDefaultCharset utf-8
 # /.well-known/ (certificates, security.txt); Composer and npm metadata; config, environment and backup copies;
 # logs; the folders that hold dependencies, logs and backups; and PHP in WordPress's uploads. An <If> section is
 # applied after every other section, so a sub-folder's own .htaccess can't grant these again.
-<If "%{REQUEST_URI} =~ m#/\.(?!well-known/)# || %{REQUEST_URI} =~ m#/(vendor|node_modules|logs?|backups?)/#i || %{REQUEST_URI} =~ m#/(composer\.(json|lock)|auth\.json|package(-lock)?\.json|wp-config\.php.+|error_log|php_errorlog)$#i || %{REQUEST_URI} =~ m#(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|sql|sql\.gz|sqlite3?|db|log|ini|conf|cfg|inc|ya?ml)|~)$#i || %{REQUEST_URI} =~ m#^/wp-content/uploads/.*\.(php\d?|phtml|phar)$#i">
+<If "%{REQUEST_URI} =~ m#/\.(?!well-known/)# || %{REQUEST_URI} =~ m#/(vendor|node_modules|logs?|backups?)/#i || %{REQUEST_URI} =~ m#/(composer\.(json|lock)|auth\.json|package(-lock)?\.json|wp-config\.php.+|error_log|php_errorlog)$#i || %{REQUEST_URI} =~ m#(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|sql|sql\.gz|sqlite3?|db|log|ini|conf|cfg|inc|ya?ml)|~)$#i || %{REQUEST_URI} =~ m#^/(wp-content/uploads|storage)/.*\.(php\d?|phtml|phar)$#i">
   Require all denied
 </If>
 
@@ -54,7 +54,7 @@ AddDefaultCharset utf-8
   RewriteEngine On
   RewriteBase /
 
-  # The bare domain to www, http to https. Andy: drop these two if STRATO already does it in the domain
+  # The bare domain to www, http to https. Andreas: drop these two if Hetzner already does it in the domain
   # settings (a double redirect is harmless but slow). Direct TLS is the default; a trusted proxy requires
   # both explicit changes and the hosting checks in docs/launch.md, Server setup.
   RewriteCond %{HTTP_HOST} ^lead-dbs\.org$ [NC]
@@ -66,19 +66,32 @@ AddDefaultCharset utf-8
   # The retired forum (bbPress) and author archives: one permanent redirect each, old query strings dropped.
   # The build keeps redirect pages for the same addresses, for a server without these rules.
   RewriteRule ^forums(/.*)?$ /helpsupport/forum/ [R=301,L,QSD]
+  RewriteCond %{QUERY_STRING} (^|&)forum= [NC]
+  RewriteRule ^$ /helpsupport/forum/ [R=301,L,QSD]
   RewriteRule ^author/[^/]+(/.*)?$ /about/team/ [R=301,L,QSD]
+  # WordPress's archives by date (/2021/08/).
+  RewriteRule ^20\d\d(/\d\d){0,2}(/page/\d+)?/?$ /news/ [R=301,L,QSD]
 
   # The folders that are not part of the build: as they are, before any rule below.
   RewriteRule ^(release|docs|forms|wp-content)(/|$) - [L]
 
+  # The live site writes its uploads as /storage/… (the same security plugin): the pictures in sent newsletters.
+  RewriteRule ^storage/(.+)$ wp-content/uploads/$1 [L]
+
   # WordPress keeps what only it can do. The newsletter plugin answers on the home page with ?na=…; old
-  # links ?p=, ?page_id=, ?cat=, ?author= are turned by WordPress into the post's address (a Hugo page or
+  # links ?p=, ?page_id=, ?cat=, ?author= and the download buttons' ?sdm_process_download= are turned by WordPress into the post's address (a Hugo page or
   # its redirect). The admin, login, REST API and cron stay WordPress's.
-  RewriteCond %{QUERY_STRING} (^|&)(na|p|page_id|cat|author|attachment_id)= [NC]
+  RewriteCond %{QUERY_STRING} (^|&)(na|p|page_id|cat|author|attachment_id|sdm_process_download)= [NC]
   RewriteRule ^$ index.php [L]
   RewriteRule ^(wp-admin|wp-includes)(/|$) - [L]
   RewriteRule ^(wp-login|wp-cron|wp-comments-post|index)\.php$ - [L]
   RewriteRule ^wp-json(/.*)?$ index.php [L]
+  # The newsletter in full. A security plugin on this WordPress serves wp-admin/admin-ajax.php as /ajax.php,
+  # and the sign-up form and the links in sent newsletters use that address. What a link did is then said on
+  # the plugin's page /newsletter/?nm=…; without nm= that address is a redirect page of the build.
+  RewriteRule ^ajax\.php$ wp-admin/admin-ajax.php [L]
+  RewriteCond %{QUERY_STRING} (^|&)nm= [NC]
+  RewriteRule ^(newsletter/?)?$ index.php [L]
 
   # Never needed by the new site, a common attack target.
   RewriteRule ^xmlrpc\.php$ - [G,L]

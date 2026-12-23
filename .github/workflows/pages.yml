@@ -1,7 +1,7 @@
 # Builds the site and publishes it as a preview on GitHub Pages
 # (https://netstim.github.io/lead-dbs-website/) with an "under construction" banner and noindex.
 # Its checks (also on the nightly run) cover the static site only. The server side (forms, analytics, the
-# deploy tool and the .htaccess) is tested by backend.yml, and its acceptance on STRATO is a separate, manual
+# deploy tool and the .htaccess) is tested by backend.yml, and its acceptance on the server is a separate, manual
 # step (docs/launch.md).
 name: Preview on GitHub Pages
 

@@ -17,7 +17,7 @@
       <div class="ev-head__grid{{ if $flyer }} ev-head__grid--flyer{{ end }}">
         <div class="ev-head__main">
           <h1>{{ partial "nobreak.html" .Title }}</h1>
-          <div class="ev-head__text">{{ partial "nobreak-html.html" .Content }}</div>
+          <div class="ev-head__text">{{ partial "nobreak-html.html" (cond .Truncated .Summary .Content) }}</div>
           <dl class="ev-facts">
             <div class="ev-facts__row"><dt>Date</dt><dd><time datetime="{{ $ev.iso_start }}">{{ $ev.when }}</time>{{ if not $ev.over }}<span class="ev-countdown" data-ev-countdown="{{ $ev.start_unix }}" hidden></span>{{ end }}</dd></div>
             {{- with $ev.time_short }}
@@ -28,7 +28,7 @@
             <div class="ev-facts__row"><dt>Host</dt><dd>{{ if .url }}<a href="{{ .url }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</dd></div>
             {{- end }}
             {{- if not $ev.over }}
-            <div class="ev-facts__row" data-ev-live data-ev-ends="{{ $ev.iso_ends }}"><dt>Registration</dt><dd>{{ if $e.register_url }}Open{{ if $e.online }}: register with your email to receive the {{ if strings.Contains (lower $e.where) "zoom" }}Zoom {{ end }}link{{ end }}{{ else if $e.online }}Opens soon; until then the link is shared in <a href="{{ (site.GetPage "/helpsupport/slack-user-channel").RelPermalink }}">the user Slack</a>{{ else }}Not open yet{{ end }}</dd></div>
+            <div class="ev-facts__row" data-ev-live data-ev-ends="{{ $ev.iso_ends }}"><dt>Registration</dt><dd>{{ if $e.register_url }}Open{{ if $e.online }}: register with your email to receive the {{ if strings.Contains (lower $e.where) "zoom" }}Zoom {{ end }}link{{ end }}{{ else if $e.online }}Opens soon{{ if site.Params.slack }}; until then the link is shared in <a href="{{ (site.GetPage "/helpsupport/ask").RelPermalink }}{{ if site.Params.forum }}#slack{{ end }}">the user Slack</a>{{ end }}{{ else }}Not open yet{{ end }}</dd></div>
             {{- end }}
           </dl>
           <p class="ev-head__over"{{ if $ev.over }} id="register"{{ else }} hidden{{ end }} data-ev-over-note data-ev-ends="{{ $ev.iso_ends }}">This event took place on <time datetime="{{ $ev.iso_start }}">{{ $ev.when }}</time>.{{ with $events }} The next dates are on <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>.{{ end }}</p>
@@ -49,14 +49,11 @@
       </div>
     </div>
   </header>
-  {{- /* "Related": the page's own (front matter next), else All events and the other upcoming events */}}
-  {{- $items := slice }}
-  {{- if not .Params.next }}
-    {{- with $events }}{{ $items = $items | append (dict "href" .RelPermalink "name" "All events") }}{{ end }}
-    {{- range $all }}{{ if and (not .over) (ne .id $ev.id) (lt (len $items) 3) }}{{ $u := "" }}{{ with .e.links }}{{ $u = partial "resolve-url.html" (dict "url" (index . 0).url "page" $page) }}{{ end }}{{ $items = $items | append (dict "href" ($u | default (printf "%s#%s" $events.RelPermalink .id)) "name" .e.title) }}{{ end }}{{ end }}
-  {{- end }}
-  <div class="wrap ev-page__end">
-    <div class="prose">{{ if .Params.next }}{{ partial "next-steps.html" . }}{{ else }}{{ partial "next-steps.html" (dict "page" . "items" $items) }}{{ end }}</div>
+  {{- /* what follows <!--more--> in the page: program, fees and the like */}}
+  {{- if .Truncated }}
+  <div class="wrap doc-layout">
+    <article class="prose">{{ partial "nobreak-html.html" .ContentWithoutSummary }}</article>
   </div>
+  {{- end }}
 </main>
 {{ end }}

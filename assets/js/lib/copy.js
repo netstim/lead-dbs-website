@@ -14,11 +14,11 @@ export function wireCopyButton(button) {
   button.addEventListener('click', async () => {
     clearTimeout(timer);
     button.disabled = true;
+    button.style.minWidth = `${button.offsetWidth}px`; // a longer label than "Copied" keeps its width too
     status.textContent = '';
     try {
       const target = document.getElementById(button.dataset.copy);
-      const text = button.hasAttribute('data-copy-url') ? location.href
-        : button.hasAttribute('data-copy-text') ? button.dataset.copyText
+      const text = button.hasAttribute('data-copy-text') ? button.dataset.copyText
         : target?.hasAttribute('data-copy-verbatim') ? target.textContent : target?.innerText.trim();
       if (text == null) throw new Error('Missing copy target');
       await navigator.clipboard.writeText(text);

@@ -1,7 +1,7 @@
 ---
 title: "Contributors"
 linkTitle: "Contributors"
-description: "The people who build Lead-DBS: core and feature development, code, atlases and data, and testing; and who coordinates it today."
+description: "The developers, researchers and testers who contribute code, atlases and data to Lead-DBS."
 date: "2014-06-17T15:06:49"
 lastmod: "2026-11-12"
 weight: 4
@@ -123,11 +123,7 @@ aliases:
   - "/author/zhaoyu-lai/"
   - "/author/zhuxl/"
 # the picture shown when the page is shared (head.html)
-share: "images/renders/head-about.jpg"
-# "Related" at the end of the page (layouts/_partials/next-steps.html)
-next:
-  - {page: "/about/#history", name: "History of Lead-DBS"}
-  - {page: "/about/publications/"}
+share: "images/renders/stn-tracts.jpg"
 ---
 
 ## Core development
@@ -154,5 +150,5 @@ next:
 
 {{< people group="testing" >}}
 
-Want to help build Lead-DBS? [Contribute](/develop/)
+[Contribute to Lead-DBS](/develop/)
 {.contributors-join}

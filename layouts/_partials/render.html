@@ -1,8 +1,11 @@
 {{- /* One render or still from assets/images/renders/, as WebP in several widths.
-     Arguments: file (name in assets/images/renders/), alt, class (of the frame), sizes, eager (bool),
+     Arguments: file (name in assets/images/renders/), alt (defaults to the gallery description), class (of the frame), sizes, eager (bool),
      focus (optional: the part kept in a phone's tall crop, as an object-position like "30% 50%"). */ -}}
 {{ with resources.Get (printf "images/renders/%s" .file) }}
 {{ $src := . }}
+{{- $alt := $.alt -}}
+{{- with index hugo.Data.renders.renders $.file }}{{ $alt = $alt | default .alt }}{{ end -}}
+{{- if not $alt }}{{ errorf "render.html: missing alt text for %s" $.file }}{{ end -}}
 {{- /* 480 and 720 for a phone at 1× and 2×, 1080 for a phone at 3×, 1400 and 1920 for wider windows */ -}}
 {{ $widths := slice 480 720 1080 1400 1920 }}
 {{ $set := slice }}{{ $last := "" }}
@@ -10,7 +13,7 @@
 {{ if not $last }}{{ $last = $src.Resize (printf "%dx webp q80" $src.Width) }}{{ $set = $set | append (printf "%s %dw" $last.RelPermalink $last.Width) }}{{ end }}
 {{ $mid := $src.Resize "960x webp q80" }}
 <figure class="{{ $.class }}"{{ with $.focus }} style="--focus-phone: {{ . }}"{{ end }}>
-  <img class="frame__img" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ $.sizes | default "100vw" }}" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ $.alt }}"{{ if $.eager }} fetchpriority="high"{{ else }} loading="lazy" decoding="async"{{ end }} data-source="client" data-subject="Lead-DBS render">
+  <img class="frame__img" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ $.sizes | default "100vw" }}" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ $alt }}"{{ if $.eager }} fetchpriority="high"{{ else }} loading="lazy" decoding="async"{{ end }} data-source="client" data-subject="Lead-DBS render">
 </figure>
 {{ else }}
 {{ errorf "render.html: no file assets/images/renders/%s" .file }}

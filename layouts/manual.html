@@ -30,7 +30,7 @@
         {{ range $groups }}
         {{ $landing := site.GetPage (printf "/manual/%s" .id) }}
         <section class="manual-nav__group">
-          <h2>{{ if $landing }}<a href="{{ $landing.RelPermalink }}"{{ if eq $landing $p }} aria-current="page"{{ end }}>{{ .title }}</a>{{ else }}{{ .title }}{{ end }}</h2>
+          <h2>{{ if $landing }}<a href="{{ $landing.RelPermalink }}"{{ if eq $landing $p }} aria-current="page"{{ end }}>{{ .title }}{{ partial "manual-icon.html" "arrow" }}</a>{{ else }}{{ .title }}{{ end }}</h2>
           <ul>{{ partial "manual-tree.html" (dict "entries" .chapters "page" $p) }}</ul>
         </section>
         {{ end }}
@@ -53,8 +53,8 @@
     {{ end }}
     <header class="manual-head">
       <h1 id="manual-content" tabindex="-1">{{ .Title }}</h1>
-      {{ with .Params.manual_lead }}<p>{{ . }}</p>{{ end }}
-      {{ if not (or $home $isGroupPage) }}<div class="manual-actions"><button type="button" class="manual-copy" data-copy-url hidden aria-label="Copy page link">{{ partial "manual-icon.html" "link" }}<span data-copy-label>Copy link</span></button><a href="{{ $editURL }}">{{ partial "manual-icon.html" "edit" }}Edit on GitHub</a></div>{{ end }}
+      {{- /* a line under the title only on the overview pages: on a chapter it would repeat the title */}}
+      {{ if or $home $isGroupPage }}{{ with .Params.manual_lead }}<p>{{ . }}</p>{{ end }}{{ end }}
     </header>
     {{ if $showOutline }}
     <details class="manual-toc-fold toc--top">
@@ -65,7 +65,13 @@
     {{ if $home }}{{ partial "manual-start.html" . }}{{ end }}
     {{ if $isGroupPage }}{{ partial "manual-cards.html" $group.chapters }}{{ else }}
     {{ with .Content }}<article class="prose manual-prose">{{ . }}</article>{{ end }}
-    {{ with $children }}<section class="manual-section-pages" aria-labelledby="in-this-section"><h2 id="in-this-section">In this section</h2>{{ partial "manual-cards.html" . }}</section>{{ end }}
+    {{ with $children }}
+      {{ if $p.Content }}
+        <section class="manual-section-pages" aria-labelledby="in-this-section"><h2 id="in-this-section">In this section</h2>{{ partial "manual-cards.html" . }}</section>
+      {{ else }}
+        <div id="in-this-section">{{ partial "manual-cards.html" . }}</div>
+      {{ end }}
+    {{ end }}
     {{ end }}
     {{ if ge $index 0 }}<nav class="manual-pagination" aria-label="Previous and next chapter">
       {{ if gt $index 0 }}{{ with site.GetPage (index $order (sub $index 1)) }}<a class="manual-pagination__prev" href="{{ .RelPermalink }}"><span>{{ partial "manual-icon.html" "chevron" }}Previous</span><strong>{{ .LinkTitle }}</strong></a>{{ end }}{{ end }}
@@ -74,7 +80,7 @@
     <footer class="manual-footer">
       <div><a href="{{ site.Home.RelPermalink }}">Lead-DBS</a><span>For research use only, not for clinical use</span></div>
       <div>
-        <a href="{{ "helpsupport/slack-user-channel/" | relURL }}">Ask on Slack</a>
+        <a href="{{ "helpsupport/ask/" | relURL }}">Ask a question</a>
         <a href="https://github.com/netstim/leaddbs/issues">Report an issue</a>
         <a href="{{ $editURL }}">Suggest an edit</a>
       </div>

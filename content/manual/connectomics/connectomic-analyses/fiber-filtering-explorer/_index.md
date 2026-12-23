@@ -4,17 +4,13 @@
   "linkTitle": "Fiber Filtering Explorer",
   "layout": "manual",
   "manual_group": "connectomics",
-  "description": "Explore and filter fibre pathways in relation to stimulation and outcomes.",
+  "description": "Explore and filter fiber pathways in relation to stimulation and outcomes.",
   "source_url": "https://netstim.gitbook.io/leaddbs/connectomics/connectomic-analyses/fiber-filtering-explorer",
-  "manual_lead": "Explore and filter fibre pathways in relation to stimulation and outcomes."
+  "manual_lead": "Explore and filter fiber pathways in relation to stimulation and outcomes."
 }
 ---
 
-{{% manual-note "warning" %}}
-This page is currently under construction.
-{{% /manual-note %}}
-
-## How fibre filtering works {#context}
+## How fiber filtering works {#context}
 
 * Fiber Filtering Explorer serves to identify tracts associated with observed changes in clinical outcomes. Currently, the tool derives tracts from a structural connectome or using a pathway model.
 * The tool currently allows for three model setups: Stimulation volume based calculations, Electrical field based calculations and, the OSS-DBS approach for obtaining a pathway activation model.
@@ -22,35 +18,31 @@ This page is currently under construction.
   * The second strategy uses E-fields and correlation coefficients. The weight assigned to a streamline is a correlation coefficient of E-field vector magnitude and clinical improvement.
   * The OSS-DBS strategy also applies two-sample t-tests by calculating binary tract activation using OSS-DBS. Then, the streamlines are weighted by the clinical outcome of patients touching and not touching the streamline.
 
-{{% manual-note "info" %}}
-Fiber Filtering Explorer helps us understand which specific fibre tracts are associated with maximal clinical improvement.
-{{% /manual-note %}}
-
-## Set up a fibre-filtering analysis {#how-to}
+## Set up a fiber-filtering analysis {#how-to}
 
 ### User interface {#1-user-interface}
 
 ![Image 1. Fiber Filtering Explorer user interface.](manual/e69124389f4830d1.png "Image 1. Fiber Filtering Explorer user interface.")
 
-Fiber Filtering Explorer builds upon [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/). For this step, all the VTAs/E-fields have to be calculated (select the **Calculate stats & VTA** button in the Lead Group interface). Select the **Visualize 3D** button inside Lead Group and in the 3D viewer window, select the **Add fiber filtering analysis** button.
+Fiber Filtering Explorer uses the VTAs and electric fields from [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/). [Calculate the fields and volumes](/manual/lead-group/calculate-vta-and-stats/) for all patients, then select **Visualize 3D**. In the viewer, select **Add fiber filtering analysis**.
 
-{{< manual-toolbar-icon src="manual/2409508a5131f058.png" width="56" alt="The toolbar button that adds a fibre filtering analysis" >}}
+{{< manual-toolbar-icon src="manual/2409508a5131f058.png" width="56" alt="The toolbar button that adds a fiber filtering analysis" >}}
 
-A new window with Fiber Filtering Explorer user interface pops up. In the first step, you can choose the connectome of your choice from the drop-down selection and select **Calculate** (Image 1). To ensure that the Fiber Filtering Explorer detects your connectome of choice, place it inside a folder called `connectomes` within the leaddbs package.
+In Fiber Filtering Explorer, choose a connectome and select **Calculate** (Image 1). The explorer looks for connectomes in the `connectomes` folder of the Lead-DBS installation.
 
 {{% manual-note "info" %}}
 In this analysis stream, you have to first calculate tract metrics for the normative connectome. After this calculation, you can explore the results interactively.
 {{% /manual-note %}}
 
 {{% manual-note "info" %}}
-The time it takes to calculate connected fibre tracts depends on your sample size, normative connectome, and the available RAM on your computer.
+The time it takes to calculate connected fiber tracts depends on your sample size, normative connectome, and the available RAM on your computer.
 {{% /manual-note %}}
 
 ### Model setup {#2-model-setup}
 
 ![Image 2. Fiber Filtering Explorer Interactive Model Setup options window.](manual/270e40354d35232d.png "Image 2. Fiber Filtering Explorer Interactive Model Setup options window.")
 
-**Model Setup** (Image 2, arrow 1) allows you to define methods and parameters to generate the computational model. For example, you can choose the Correlations/E-field method of calculating tracts that correlate with the variable of interest (Image 2, arrow 2). The variable of interest must be defined in the Lead Group file previously. The rest of the arrows show the parameter space of the fibre filtering explorer. These are expanded below.
+**Model Setup** (Image 2, arrow 1) allows you to define methods and parameters to generate the computational model. For example, you can choose the Correlations/E-field method of calculating tracts that correlate with the variable of interest (Image 2, arrow 2). The variable of interest must be defined in the Lead Group file previously. The rest of the arrows show the parameter space of the fiber filtering explorer. These are expanded below.
 
 #### Model setup options {#21-model-setup-options}
 
@@ -62,8 +54,8 @@ The time it takes to calculate connected fibre tracts depends on your sample siz
 
 * In this method, the same is done for binary VTAs (which in the case of Lead-DBS are thresholded E-Fields).
 * Fig. 2.1 A: Each tract can either be connected or not connected to any VTA. Thus, each single tract splits the group of VTAs (in template space) into two sets.
-* Fig. 2.1 B: When calculating Two-sample T-tests between a clinical/behavioural variable (for example, %-UPDRS-III improvement) observed in the group of connected vs. unconnected VTAs, we will get a T-value for each tract.
-* Fig. 2.1 C: We can now use these values (T-scores) to colour-code and select tracts for visualization.
+* Fig. 2.1 B: When calculating Two-sample T-tests between a clinical/behavioral variable (for example, %-UPDRS-III improvement) observed in the group of connected vs. unconnected VTAs, we will get a T-value for each tract.
+* Fig. 2.1 C: Use the T-scores to color-code and select tracts for visualization.
 
 </details>
 
@@ -79,10 +71,10 @@ The time it takes to calculate connected fibre tracts depends on your sample siz
 
 ![Figure 2.2 Spearman's Correlations / E-Fields method](manual/c46612ee05533c0d.png "Figure 2.2 Spearman's Correlations / E-Fields method")
 
-* Each tract in the normative connectome is analysed separately. Panel A shows one example tract. Parts of this tract pass through some of the E-fields shown in yellow. They traverse less closely to the ones shown in blue but will still traverse through areas of those E-Fields that have a lower magnitude sum (remember that the E-Field is the estimated vector field denoting changes in voltage induced by the stimulation; its magnitude would be the absolute difference of voltage between two points).
+* Each tract in the normative connectome is analyzed separately. Panel A shows one example tract. Parts of this tract pass through some of the E-fields shown in yellow. They traverse less closely to the ones shown in blue but will still traverse through areas of those E-Fields that have a lower magnitude sum (remember that the E-Field is the estimated vector field denoting changes in voltage induced by the stimulation; its magnitude would be the absolute difference of voltage between two points).
 * Fig. 2.2 A: Each tract is represented as discrete points in space (N x 3 vector if N is the length of the tract; red dots in (A)). For each E-field, sample its values at the points along the tract, whether the field is shown in yellow or blue in panel A. Depending on the analysis, average or sum these values. Alternatively, you can simply use the peak value (more conforming to the "all or nothing" principle of action potentials) or the 5% peak values. This strategy will lead to one value for each pair of tract and E-Field (N x M if N is number of tracts and M is number of E-Fields; represented as `fibsval` for each hemisphere in the code).
-* Fig. 2.2 B: When calculating Spearman's correlations between this structure and a clinical/behavioural variable (for example, %-UPDRS-III improvement), we will get one Spearman's correlation coefficient for each tract.
-* Fig. 2.2 C: We can now use these coefficients (R) to colour-code and select tracts for visualization.
+* Fig. 2.2 B: When calculating Spearman's correlations between this structure and a clinical/behavioral variable (for example, %-UPDRS-III improvement), we will get one Spearman's correlation coefficient for each tract.
+* Fig. 2.2 C: Use the coefficients (R) to color-code and select tracts for visualization.
 
 </details>
 
@@ -128,7 +120,7 @@ If the **Mirror VTAs/Efields** box is selected (Image 2, arrow 9), VTAs/Efields 
 
 ![Image 3. Fiber Filtering Explorer Visualization & Thresholds window.](manual/6b28cf0727274a9c.png "Image 3. Fiber Filtering Explorer Visualization & Thresholds window.")
 
-The tool allows you to visualize the fibres, as it is essential to check whether they make sense anatomically. You can include only significant fibres in your analysis, by ticking **Consider Significant Fibers only** (Figure 3, arrow 1) and also the correction strategy (Figure 3, arrow 2). You can also select different types of thresholding for the fibres, set to **Show Negative Fibers** or **Show Positive Fibers** and also set **Fixed Amount** of positive and negative fibres (Figure 3, arrow 4).
+Review the fibers for anatomical plausibility. To restrict the analysis to significant fibers, select **Consider Significant Fibers only** (Figure 3, arrow 1) and choose a correction strategy (arrow 2). Use **Show Negative Fibers** or **Show Positive Fibers** to filter by sign. **Fixed Amount** sets the number of positive and negative fibers to display (arrow 4).
 
 The model you selected can also be exported: **Export as Atlas** or **Export Model** (Figure 3, arrow 6).
 
@@ -138,7 +130,7 @@ After you select all the settings, select **Refresh View** or alternatively, tic
 
 ![Image 4. Fiber Filtering Explorer Crossvalidation & Prediction window.](manual/627562c0dec25797.png "Image 4. Fiber Filtering Explorer Crossvalidation & Prediction window.")
 
-The final step across frameworks is **Crossvalidation & Prediction** (Image 1, red arrow 3). Use this step to assess model validity within cohorts and generalization across cohorts. Current validation strategies include permutation (Leave-Nothing-Out) based approaches, as well as Leave-One-Patient-Out, Leave-One-Cohort-Out, and k-fold (randomized) cross-validations (Image 4, arrow 1). You can also generate predictions for individual patients, predefined subcohorts, cohorts and sets (Image 4, arrow 2).
+The final step across frameworks is **Crossvalidation & Prediction** (Image 1, red arrow 3). Use this step to assess model validity within cohorts and generalization across cohorts. Current validation strategies include permutation (Leave-Nothing-Out) based approaches, as well as Leave-One-Patient-Out, Leave-One-Cohort-Out, and k-fold (randomized) cross-validations (Image 4, arrow 1). You can also generate predictions for individual patients, predefined subcohorts, cohorts and sets (Image 4, arrow 2). For what each strategy and the permutation *p* value mean, see [Read the results](/manual/lead-group/sweetspot-explorer/#cross-validation-results).
 
 **Model Normalization** allows you to select a z-score method or von Albada 2007 method (Figure 4, arrow 3).
 

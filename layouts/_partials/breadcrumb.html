@@ -5,6 +5,7 @@
 {{- $crumbs := partial "crumbs.html" . -}}
 {{- $post := and (eq .Section "news") .IsPage -}}
 {{- $n := len $crumbs -}}
+{{- if gt $n 2 }}
 <nav class="breadcrumb" aria-label="Breadcrumb">
   <ol>
     {{- range $i, $c := $crumbs }}
@@ -13,3 +14,4 @@
     {{- end }}
   </ol>
 </nav>
+{{- end }}

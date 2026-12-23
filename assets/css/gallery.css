@@ -4,16 +4,18 @@
    three sections, each laid out for its kind (below). Hover lifts the picture a little. A click opens
    the lightbox (.g-box): the picture large on black, its words under it. */
 .gallery-page-dark { background: var(--render); color: var(--on-render); --ink: var(--on-render); --muted: rgb(255 255 255 / .6); --line: rgb(255 255 255 / .16); --line-strong: rgb(255 255 255 / .28); --surface: rgb(255 255 255 / .08); }
-.gallery-page { padding: var(--s-7) 0 var(--s-9); }
+.gallery-page { padding: var(--s-7) 0 var(--band); }
 .g-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-6); margin-bottom: var(--s-6); }
 .g-pills { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 html:not(.js) .g-pills { display: none; }
 .g-pills[hidden] { display: none; }
-.g-pills button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: rgb(255 255 255 / .1); color: var(--on-render); font: 500 var(--t-label)/1 var(--font-text); cursor: pointer; transition: background-color var(--t-out) var(--ease); }
+.g-pills button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-4); border: 0; border-radius: var(--r-pill); background: rgb(255 255 255 / .1); color: var(--on-render); font: 500 var(--t-label)/1 var(--font-text); cursor: pointer; }
 .g-pills button span { color: rgb(255 255 255 / .55); font-weight: 400; }
-@media (hover: hover) { .g-pills button:hover { background: rgb(255 255 255 / .18); } }
+@media (hover: hover) and (pointer: fine) { .g-pills button:hover { background: rgb(255 255 255 / .18); } }
 .g-pills button[aria-pressed="true"] { background: var(--on-render); color: var(--render); }
 .g-pills button[aria-pressed="true"] span { color: rgb(0 0 0 / .5); }
+@media (pointer: coarse) { .g-pills button { min-height: 44px; } }
+.g-sec { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
 .g-sec + .g-sec { margin-top: var(--s-8); }
 .g-sec[hidden] { display: none; }
 .g-sec h2 { display: flex; align-items: baseline; gap: var(--s-3); margin: 0 0 var(--s-5); font-size: var(--t-sub); line-height: 1.2; }
@@ -50,11 +52,10 @@ html:not(.js) .g-pills { display: none; }
 .g-item__img--light { background: var(--on-render); }
 .g-item__info { display: none; }
 html:not(.js) .g-item__info { display: block; padding: var(--s-2) 0 var(--s-3); font-size: var(--t-label); color: rgb(255 255 255 / .7); }
-.gallery-page .next-steps { margin-top: var(--s-7); }
 /* the lightbox */
 .g-box { --fit-h: max(45dvh, calc(100dvh - 320px)); width: min(1200px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-lg); background: #0b0b0c; color: var(--on-render); overflow: auto; }
 .g-box::backdrop { background: rgb(0 0 0 / .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
-.g-box__stage { display: grid; place-items: center; padding: var(--s-6) var(--s-8) var(--s-4); }
+.g-box__stage { display: grid; place-items: center; overflow: hidden; touch-action: pan-y pinch-zoom; padding: var(--s-6) var(--s-8) var(--s-4); }
 .g-box__img { display: block; max-width: 100%; max-height: var(--fit-h); width: min(100%, var(--fit-h) * var(--ratio, 1.5)); height: auto; aspect-ratio: var(--ratio, auto); border-radius: var(--r-sm); background: var(--on-render); }
 .g-box__info { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-7); padding: var(--s-2) var(--s-8) var(--s-6); text-align: left; }
 @media (min-width: 768px) { .g-box__info { grid-template-columns: minmax(0, 1fr) auto; align-items: start; } }
@@ -72,7 +73,7 @@ html:not(.js) .g-item__info { display: block; padding: var(--s-2) 0 var(--s-3); 
 .g-info__licence { max-width: 34ch; font-size: var(--t-xs); line-height: 1.5; color: rgb(255 255 255 / .45); }
 .g-box__info .g-info__licence a { color: rgb(255 255 255 / .7); }
 .g-box__close, .g-box__nav { position: absolute; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .1); color: var(--on-render); cursor: pointer; z-index: 1; }
-@media (hover: hover) { .g-box__close:hover, .g-box__nav:hover { background: rgb(255 255 255 / .2); } }
+@media (hover: hover) and (pointer: fine) { .g-box__close:hover, .g-box__nav:hover { background: rgb(255 255 255 / .2); } }
 .g-box__close { top: var(--s-3); right: var(--s-3); }
 .g-box__nav { top: 40%; }
 .g-box__nav--prev { left: var(--s-3); }
@@ -84,6 +85,8 @@ html:not(.js) .g-item__info { display: block; padding: var(--s-2) 0 var(--s-3); 
 .g-item__src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .35); }
 
 @media (max-width: 639px) {
-  .g-pills { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; max-width: 100%; scroll-snap-type: x proximity; padding-bottom: var(--s-2); mask-image: linear-gradient(to right, var(--ink) calc(100% - 1rem), transparent); }
-  .g-pills button { flex: none; min-height: 2.75rem; scroll-snap-align: start; }
+  .gallery-page { padding-top: var(--s-5); }
+  .g-pills { display: flex; gap: var(--s-1); width: 100%; }
+  .g-pills button { flex: 1 0 auto; justify-content: center; padding-inline: var(--s-2); min-height: 44px; }
+  .g-box__close, .g-box__nav { width: 44px; height: 44px; }
 }

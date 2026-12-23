@@ -94,14 +94,12 @@ import { closeOnBackdrop } from './lib/backdrop.js';
     const run = async () => {
       const request = ++generation;
       const q = input.value.trim();
-      list.replaceChildren();
-      fallback.hidden = true;
       if (start) start.hidden = !!q;
       doors.forEach((d) => { d.hidden = !!q; });
-      if (!q) { list.replaceChildren(); status.textContent = ''; return; }
-      status.textContent = 'Searching…';
+      if (!q) { list.replaceChildren(); fallback.hidden = true; status.textContent = ''; return; }
+      if (!list.children.length) status.textContent = 'Searching…';
       let rows;
-      try { rows = await load(); } catch { if (request === generation) { status.textContent = 'Search is unavailable. Try again or browse the manual.'; fallback.hidden = false; } return; }
+      try { rows = await load(); } catch { if (request === generation) { list.replaceChildren(); status.textContent = 'Search is unavailable. Try again or browse the manual.'; fallback.hidden = false; } return; }
       if (request !== generation || input.value.trim() !== q) return;
       const all = rank(scope === 'manual' ? rows.filter((row) => row.u.startsWith(MANUAL)) : rows, q);
       const hits = all.slice(0, SHOWN);
@@ -117,10 +115,9 @@ import { closeOnBackdrop } from './lib/backdrop.js';
     };
     input.addEventListener('input', () => {
       ++generation;
-      list.replaceChildren();
-      fallback.hidden = true;
+      // The last results stay until the next ones are in, so the list doesn't collapse at every letter.
       if (start) start.hidden = !!input.value.trim(); // before "Searching…" shows, so nothing drops
-      status.textContent = input.value.trim() ? 'Searching…' : '';
+      if (input.value.trim() && !list.children.length) status.textContent = 'Searching…';
       clearTimeout(timer);
       timer = setTimeout(run, 120);
     });
