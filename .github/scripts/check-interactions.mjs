@@ -285,6 +285,19 @@ await journey('atlas filter: a word narrows the catalogue, an empty box shows it
   if (await shown() !== all) fail(`an empty box shows ${await shown()} of ${all} entries`);
 });
 
+await journey('studies filter: accents and co-authors, and years without a match go', desktop, async (page, fail) => {
+  await page.goto(url('about/studies/'), { waitUntil: 'load' });
+  const input = page.locator('[data-atlas-filter]');
+  if (!(await input.isVisible())) { fail('no visible filter on /about/studies/'); return; }
+  const shown = () => page.locator('[data-atlas-entry]:visible').count();
+  await input.fill('kuhn dystonia');
+  const plain = await shown();
+  await input.fill('Kühn dystonia');
+  if (!plain || await shown() !== plain) fail(`"kuhn" finds ${plain} studies, "Kühn" ${await shown()}`);
+  const empty = await page.evaluate(() => [...document.querySelectorAll('[data-atlas-group]')].filter((l) => l.offsetParent && !l.querySelector('[data-atlas-entry]:not([hidden])')).length);
+  if (empty) fail(`${empty} years without a match still show`);
+});
+
 await journey('dialog by keyboard: "Terms of use" opens with Enter, closes with Escape', desktop, async (page, fail) => {
   await page.goto(url(DOWNLOAD), { waitUntil: 'load' });
   const button = page.locator('[data-terms-open]');

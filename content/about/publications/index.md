@@ -15,9 +15,9 @@ share: "images/renders/stn-tracts.jpg"
 
 ## Studies that used Lead-DBS {#applications}
 
-If your study is missing from the public Zotero library, [let us know](/contact/).
+{{% studies limit="5" %}}
 
-{{< button href="https://www.zotero.org/groups/5193749/lead-dbs-publications/library" >}}Browse studies on Zotero{{< /button >}}
+{{< button href="/about/studies/" >}}All {{% studies "count" %}} studies{{< /button >}}
 
 {{% fold title="Early studies that used Lead Connectome (2014 to 2017)" id="lead-connectome-applications" %}}
 

@@ -26,6 +26,26 @@ invite someone. This section is for whoever looks after the setup, `.pages.yml`.
 - **A release** changes three things that must agree: Current release, a new first row in Release history (same
   version, date and announcement) and the news post; see [Cut a release](#cut-a-release).
 
+## What keeps itself current
+
+Nobody needs to start any of this; each can be run at once with "Run workflow" under
+[Actions](https://github.com/netstim/lead-dbs-website/actions).
+
+| What | Where it comes from | When | How |
+|---|---|---|---|
+| The studies on `/about/studies/` and the newest five on Publications | the lab's Zotero library [Lead-DBS-publications](https://www.zotero.org/groups/5193749/lead-dbs-publications/library) | every night | `keep-current.yml`, `tools/bibliography.py studies` |
+| Authors, title and journal of a paper added with only its DOI | Crossref | after the edit | `keep-current.yml`, `tools/bibliography.py papers` |
+| The next event, dates | `data/events.yaml` | every night | the rebuild in `pages.yml` and `deploy-dev.yml` |
+| The live site, once it is switched on | every version that passed the checks | after each edit | `deploy-live.yml`, see [launch.md](launch.md#automatic-deploys) |
+
+- **Studies.** Zotero is the source: never edit `data/studies.json`. The run's summary lists the entries it leaves out
+  (no author, no date, second copies), with links, so that they can be put right in Zotero. An unreachable or suddenly much smaller
+  library changes nothing.
+- **What goes stale.** Every Monday `weekly-check.yml` looks for a new Lead-DBS version the site does not know, retracted
+  papers and preprints that were published, events without a next date, and dead links. The result is in the run's
+  summary. To get it as a GitHub issue (GitHub then emails whoever watches the repository), set the repository variable
+  `WEEKLY_ISSUE` to `on` under Settings → Secrets and variables → Actions → Variables.
+
 ## Pictures in pages
 
 Put the file next to the page's `index.md` and write `![alt](file.png)`; add a title in quotes to put
@@ -262,7 +282,10 @@ Text on the left …
   links one by its short name ("Ewert 2019", as in the tools table on Features), `{{< paper ewert2019 "full" >}}`
   prints its citation box (Cite, Lead-OR, Lead Tutor, method articles), and `{{% papers %}}` lists them all by group
   (Publications). A paper added there appears on Publications by itself, unless its group is `cited` (the
-  papers the atlas, connectome and dependency pages ask you to cite, `listed: false`).
+  papers the atlas, connectome and dependency pages ask you to cite, `listed: false`). An entry with only `doi` and `group`
+  is filled in by `python3 tools/bibliography.py papers`, or by itself after a push.
+- **Studies by others that used Lead-DBS** are not written by hand: `{{% studies %}}` prints the whole list,
+  `{{% studies limit="5" %}}` the newest, `{{% studies "count" %}}` their number.
 - The download page has its own template, `layouts/download.html` (front matter `layout: download`): what Lead-DBS
   needs and how to install it come from `data/release.yaml` and `data/install.yaml`, the servers and the standalone
   builds from the page's front matter.

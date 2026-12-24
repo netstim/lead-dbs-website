@@ -3,10 +3,15 @@
        paper has an unknown field or type, lacks one of short, group, authors or title, lacks the journal of a listed group's article, has a DOI
        that is not of the form 10.xxxx/…, has a url without a site to name it, or names a group that is not
        under "groups": Publications prints only those groups, so the paper would vanish from it without a
-       word. Returns dict "groups" (the list) and "papers" (id -> paper). */ -}}
+       word. A paper that so far has only its DOI (added in the browser editor) is left out with a warning, until
+       tools/bibliography.py fills in the rest a few minutes later. Returns dict "groups" (the list) and "papers" (id -> paper). */ -}}
 {{- $d := hugo.Data.papers -}}
 {{- $papers := dict -}}
+{{- $complete := slice -}}
 {{- range $d.papers -}}
+  {{- if and .doi (not (and .id .short .authors .title)) }}{{ warnf "data/papers.yaml: %s is left out until tools/bibliography.py papers has filled it in" .doi }}{{ else }}{{ $complete = $complete | append . }}{{ end -}}
+{{- end -}}
+{{- range $complete -}}
   {{- if not .id }}{{ errorf "data/papers.yaml: %q has no id" .title }}{{ else if isset $papers .id }}{{ errorf "data/papers.yaml: two papers have the id %s" .id }}{{ end -}}
   {{- $papers = merge $papers (dict .id .) -}}
 {{- end -}}

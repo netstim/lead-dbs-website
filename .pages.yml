@@ -320,13 +320,7 @@ content:
             list:
               collapsible: {collapsed: true, summary: "{short} · {title}"}
             fields:
-              - name: id
-                label: Short name
-                type: string
-                required: true
-                pattern: {regex: "^[a-z0-9]+$", message: "Lowercase letters and digits only, such as horn2017."}
-                description: "First author and year (horn2017; add a letter or word if it is taken). Pages cite the paper by it: never change it."
-              - {name: short, label: Short form, type: string, required: true, description: "e.g. Horn 2017"}
+              - {name: doi, label: DOI, type: string, description: "The DOI and the group are enough: the rest is filled in by itself within a few minutes.", pattern: {regex: "^10\\.\\d{4,9}/\\S+$", message: "Only the DOI, such as 10.1016/j.neuroimage.2023.119862."}}
               - name: group
                 label: Group
                 type: select
@@ -339,14 +333,19 @@ content:
                     - {value: tools, label: Tools and connectomes}
                     - {value: origins, label: Earlier work Lead-DBS builds on}
                     - {value: cited, label: "Only cited on a page, not on Publications"}
-              - {name: authors, label: Authors, type: text, required: true, description: "Horn, A., Li, N., Dembek, T. A., & Kühn, A. (up to six, then: et al.)"}
+              - name: id
+                label: Short name
+                type: string
+                pattern: {regex: "^[a-z0-9]+$", message: "Lowercase letters and digits only, such as horn2017."}
+                description: "Pages cite the paper by it (horn2017): never change it."
+              - {name: short, label: Short form, type: string, description: "e.g. Horn 2017"}
+              - {name: authors, label: Authors, type: text, description: "Horn, A., Li, N., Dembek, T. A., & Kühn, A. (up to six, then: et al.)"}
               - {name: year, label: Year, type: number}
-              - {name: title, label: Title, type: text, required: true}
+              - {name: title, label: Title, type: text}
               - {name: journal, label: Journal, type: string}
               - {name: volume, label: Volume, type: string}
               - {name: issue, label: Issue, type: string}
               - {name: pages, label: Pages, type: string}
-              - {name: doi, label: DOI, type: string, pattern: {regex: "^10\\.\\d{4,9}/\\S+$", message: "Only the DOI, such as 10.1016/j.neuroimage.2023.119862."}}
               - {name: note, label: Note, type: string, description: "e.g. preprint"}
               - {name: type, label: Type, type: select, description: Leave empty for an article., options: {values: [article, inproceedings, book, misc]}}
               - {name: edition, label: Edition, type: string}

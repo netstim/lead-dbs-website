@@ -16,7 +16,8 @@ You need no GitHub account and no technical knowledge. The editor is called Page
 | Add an event or change its date | News and events → Events |
 | Change a manual chapter or add one | Manual → Manual chapters |
 | Move a chapter in the sidebar | Manual → Order of chapters |
-| Add a paper | Publications and figures → Publications |
+| Add a paper about Lead-DBS | Publications and figures → Publications: enter the **DOI** and pick a group. Authors, title and journal appear by themselves within a few minutes |
+| Add a study that used Lead-DBS | not here: add it to the lab's [Zotero library](https://www.zotero.org/groups/5193749/lead-dbs-publications/library), and it is on the website the next day |
 | Add a figure, journal cover or quote | Publications and figures |
 | Change another page (Contact, Cite, FOCUS, …) | Website pages |
 

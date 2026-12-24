@@ -27,7 +27,7 @@
   {{- range $scripts }}
   {{ with resources.Get (printf "js/bundles/%s.js" .) | js.Build (dict "targetPath" (printf "js/%s.js" .)) | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
   {{- end }}
-  {{ if .HasShortcode "atlas-index" }}{{ with resources.Get "js/atlas-filter.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}{{ end }}
+  {{ if or (.HasShortcode "atlas-index") (.HasShortcode "studies") }}{{ with resources.Get "js/atlas-filter.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}{{ end }}
   {{- /* the home page's globe (assets/js/globe.js and its libraries) is not loaded here: main/home.js adds its
          script when the section comes near the screen (layouts/home.html, data-globe-src) */}}
 </body>

@@ -1,0 +1,68 @@
+# Fetches what the site would otherwise need typing (tools/bibliography.py):
+#   every night        the studies that used Lead-DBS, from the lab's Zotero library (data/studies.json)
+#   after an edit      papers added with nothing but their DOI get their authors, title and journal (data/papers.yaml)
+# A change is committed to main. The nightly one goes online with the nightly rebuild an hour later; after an edit the
+# previews are rebuilt at once. If a source does not answer, everything stays as it was.
+name: Keep the literature current
+
+on:
+  schedule:
+    - cron: "11 1 * * *"
+  push:
+    branches: [main]
+    paths: [data/papers.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-current
+  cancel-in-progress: false
+
+jobs:
+  literature:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write  # the commit
+      actions: write   # starting the two builds: a commit made with this token starts none by itself
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Studies from Zotero
+        id: studies
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python3 tools/bibliography.py studies --report "$GITHUB_STEP_SUMMARY"
+      - name: Papers from their DOI
+        id: papers
+        continue-on-error: true
+        run: python3 tools/bibliography.py papers --report "$GITHUB_STEP_SUMMARY"
+      - name: Commit what changed
+        id: commit
+        run: |
+          git add data/studies.json data/papers.yaml
+          if git diff --cached --quiet; then exit; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -m "content: update the literature from Zotero and Crossref"
+          # someone may have saved an edit meanwhile
+          for try in 1 2 3; do
+            git push -q origin HEAD:main && { echo "changed=true" >> "$GITHUB_OUTPUT"; exit; }
+            git pull -q --rebase origin main
+          done
+          exit 1
+      - name: Rebuild the previews
+        if: steps.commit.outputs.changed == 'true' && github.event_name != 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main -f words=true
+          gh workflow run deploy-dev.yml --repo "$GITHUB_REPOSITORY" --ref main -f words=true
+      - name: Say so when something could not be fetched
+        if: steps.studies.outcome == 'failure' || steps.papers.outcome == 'failure'
+        run: |
+          echo "::error::Something could not be fetched. The summary of this run says what; the site keeps what it had."
+          exit 1

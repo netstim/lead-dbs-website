@@ -9,6 +9,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      words:
+        description: Only words changed (skip the browser tests)
+        type: boolean
+        default: false
   # Nightly rebuild, so the "next event" (data/events.yaml) and every date that depends on the
   # build day stay current without a push. 02:17 UTC, off the full hour that most jobs share.
   # GitHub pauses scheduled runs after 60 days without activity in the repository: see docs/editing.md, Events.
@@ -36,7 +41,7 @@ jobs:
           fetch-depth: 0
       - id: scope
         name: Is this only about words? (.github/scripts/scope.sh)
-        env: {EVENT: "${{ github.event_name }}", BEFORE: "${{ github.event.before }}"}
+        env: {EVENT: "${{ inputs.words && 'words' || github.event_name }}", BEFORE: "${{ github.event.before }}"}
         run: |
           .github/scripts/scope.sh "$EVENT" "${BEFORE:-none}" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
           mkdir -p "$RUNNER_TEMP/report"

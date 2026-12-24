@@ -1,0 +1,28 @@
+{{- /* The studies that used Lead-DBS (data/studies.json, from the lab's Zotero library by
+       tools/bibliography.py; never edit that file by hand). Call it with % so its headings are Markdown:
+         {{% studies %}}              all of them by year, newest first, with a filter box (assets/js/atlas-filter.js)
+         {{% studies limit="5" %}}    the newest five, on Publications
+         {{% studies "count" %}}      how many there are */ -}}
+{{- $all := hugo.Data.studies -}}
+{{- if not $all }}{{ errorf "%s: data/studies.json is missing or empty (tools/bibliography.py studies)" .Page.File.Path }}{{ end -}}
+{{- if and (not .IsNamedParams) (eq (.Get 0) "count") -}}
+{{ len $all }}
+{{- else if .Get "limit" -}}
+<ol class="paper-rows">{{ range first (int (.Get "limit")) $all }}{{ partial "paper/study.html" (dict "study" . "year" true) }}{{ end }}</ol>
+{{- else -}}
+<div class="atlas-index" data-atlas-index>
+<div class="atlas-filter needs-js">
+<label class="sr-only" for="study-filter">Filter the {{ len $all }} studies</label>
+<input id="study-filter" type="search" placeholder="Filter by title, author, journal or year" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false" data-atlas-filter>
+<p class="atlas-filter__count" aria-live="polite" data-atlas-count></p>
+</div>
+<p class="atlas-filter__none" hidden data-atlas-none>No matches. Try another search term, or <a href="{{ (site.GetPage "/contact").RelPermalink }}">tell us about a missing study</a>.</p>
+</div>
+{{- $years := slice }}{{ range $all }}{{ $years = $years | append (int .year) }}{{ end -}}
+{{- range uniq $years }}{{ $y := . }}
+
+## {{ $y }} {#y{{ $y }}}
+
+<ol class="paper-rows paper-rows--year" data-atlas-group="y{{ $y }}">{{ range where $all "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol>
+{{ end -}}
+{{- end -}}

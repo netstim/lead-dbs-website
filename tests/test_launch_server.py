@@ -1,7 +1,7 @@
 """The switch, rehearsed on this computer: a fake lead-dbs.org web root (WordPress stubs, /release/, /docs/,
 /forms/, uploads, WordPress's .htaccess), tools/deploy.py putting the Hugo build in, server/apache/htaccess
 answering on a local Apache, and a rollback that leaves the web root exactly as it was. Never talks to
-STRATO.
+the real server.
 
 Needs hugo, and Apache for the second half (macOS /usr/sbin/httpd, Debian/Ubuntu apache2); skipped without
 them (failed with LEAD_REQUIRE_INTEGRATION=1). Set LEAD_TEST_BUILD to a production build folder to skip the
@@ -222,6 +222,37 @@ class DeployTests(unittest.TestCase):
         self.assertFalse((self.web / 'gallery' / 'index.html').exists())
         self.assertEqual((self.web / 'index.html').read_text(), 'NEW HOME')
         run('rollback', self.web, '--state', self.state)
+        self.assertUnchanged()
+
+    def test_automatic_updates_start_only_after_the_first_deploy_by_hand(self):
+        """tools/live_update.sh, as .github/workflows/deploy-live.yml starts it on the server"""
+        home = Path(self.tmp, 'home')
+        home.mkdir()
+
+        def update(n):
+            stage = Path(self.tmp, 'stage', 'lead-dbs-site-%d' % n)
+            shutil.copytree(self.site, stage / 'site')
+            Path(stage, 'site/index.html').write_text('version %d' % n)
+            seal(stage / 'site')
+            shutil.copyfile(ROOT / 'tools/deploy.py', stage / 'deploy.py')
+            package = home / (stage.name + '.tar.gz')
+            subprocess.run(['tar', '-czf', package, '-C', stage.parent, stage.name], check=True)
+            os.utime(package, (n, n))
+            return subprocess.run(['bash', ROOT / 'tools/live_update.sh', package, self.web, home],
+                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, universal_newlines=True)
+
+        first = update(1)
+        self.assertEqual(first.returncode, 3, first.stdout)
+        self.assertUnchanged()
+        run('deploy', self.site, self.web, '--state', home / 'state')
+        for n in range(2, 7):
+            result = update(n)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(Path(self.web, 'index.html').read_text(), 'version %d' % n)
+            time.sleep(1.1)    # the folders are told apart by their time
+        self.assertEqual(sorted(p.name for p in (home / 'releases').iterdir()), ['lead-dbs-site-4', 'lead-dbs-site-5', 'lead-dbs-site-6'])
+        self.assertEqual(list(home.glob('*.tar.gz')), [home / 'lead-dbs-site-1.tar.gz'])
+        run('rollback', self.web, '--state', home / 'state')
         self.assertUnchanged()
 
     def test_replaced_fingerprinted_files_stay_for_open_pages_until_the_grace_period_ends(self):

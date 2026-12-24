@@ -446,6 +446,8 @@
 @media (hover: hover) and (pointer: fine) { .prose .paper-row__link:hover .paper-row__title { color: var(--action); } }
 @media (max-width: 639px) { .prose .paper-row { grid-template-columns: 3rem minmax(0, 1fr); gap: var(--s-3); } }
 .paper-row__year.is-repeat { color: transparent; }
+/* {{% studies %}}: the same rows under a heading per year, so without the year's column */
+.prose .paper-rows--year .paper-row { grid-template-columns: minmax(0, 1fr); }
 /* Keep all three catalogues together. The two featured atlases have room for a full figure. */
 .prose .atlas-hub { margin-top: 0; }
 .prose ul.atlas-tiles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); max-width: none; margin: 0; padding: 0; }

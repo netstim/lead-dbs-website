@@ -28,7 +28,7 @@ jobs:
       - name: Install PHP (CLI, SQLite, mbstring), Composer and Apache
         run: |
           sudo apt-get update
-          sudo apt-get install -y php-cli php-sqlite3 php-mbstring composer apache2 openssl
+          sudo apt-get install -y php-cli php-sqlite3 php-mbstring composer apache2 openssl python3-yaml
       # what server/forms/README.md and server/analytics/README.md require of the host
       - name: PHP 8.2+, mbstring, pdo_sqlite, SQLite 3.35+ (RETURNING)
         run: |
@@ -45,7 +45,7 @@ jobs:
           sudo dpkg -i "$deb"
       - name: The importers' packages (tools/requirements-import.txt, hash-pinned)
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv"
+          python3 -m venv --system-site-packages "$RUNNER_TEMP/venv"  # with python3-yaml from above
           "$RUNNER_TEMP/venv/bin/python" -m pip install --require-hashes --only-binary :all: -r tools/requirements-import.txt
       # the lock file must match composer.json, and no locked package may have a published advisory
       - name: Composer lock file and advisories

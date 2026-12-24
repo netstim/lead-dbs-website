@@ -532,7 +532,7 @@ papers:
     authors: "Xiao, Y., Fonov, V., Chakravarty, M. M., Bériault, S., Al-Subaie, F., Sadikot, A., et al."
     year: 2017
     title: "A dataset of multi-contrast population-averaged brain MRI atlases of a Parkinson’s disease cohort"
-    journal: "NeuroImage"
+    journal: "Data in Brief"
     volume: "12"
     pages: "370–379"
     doi: "10.1016/j.dib.2017.04.013"
@@ -739,11 +739,12 @@ papers:
     group: "cited"
     authors: "Xiao, Y., Lau, J. C., Anderson, T., DeKraker, J., Collins, D. L., Peters, T., & Khan, A. R."
     year: 2019
-    title: "Bridging micro and macro: accurate registration of the BigBrain dataset with the MNI PD25 and ICBM152 atlases"
-    journal: "bioRxiv"
-    volume: "4"
-    pages: "561118"
-    doi: "10.1101/561118"
+    title: "An accurate registration of the BigBrain dataset with the MNI PD25 and ICBM152 atlases"
+    journal: "Scientific Data"
+    volume: "6"
+    issue: "1"
+    pages: "210"
+    doi: "10.1038/s41597-019-0217-0"
 
   - id: ahsan2007
     short: "Ahsan 2007"
@@ -1034,9 +1035,9 @@ papers:
     year: 2017
     title: "Magnetic resonance diffusion tensor imaging for the pedunculopontine nucleus: proof of concept and histological correlation"
     journal: "Brain Structure and Function"
-    volume: "12"
-    issue: "1"
-    pages: "26"
+    volume: "222"
+    issue: "6"
+    pages: "2547–2558"
     doi: "10.1007/s00429-016-1356-0"
 
   - id: dasilva2016
@@ -1046,7 +1047,8 @@ papers:
     year: 2016
     title: "A diffusion-based connectivity map of the GPi for optimised stereotactic targeting in DBS"
     journal: "NeuroImage"
-    pages: "1–9"
+    volume: "144"
+    pages: "83–91"
     doi: "10.1016/j.neuroimage.2016.06.018"
 
   - id: edlow2012
@@ -1208,7 +1210,9 @@ papers:
     year: 2016
     title: "Human Connectome-Based Tractographic Atlas of the Brainstem Connections and Surgical Approaches"
     journal: "Neurosurgery"
-    pages: "1–18"
+    volume: "79"
+    issue: "3"
+    pages: "437–455"
     doi: "10.1227/NEU.0000000000001224"
 
   - id: meola2015
@@ -1218,7 +1222,9 @@ papers:
     year: 2015
     title: "The nondecussating pathway of the dentatorubrothalamic tract in humans: human connectome-based tractographic study and microdissection validation"
     journal: "Journal of Neurosurgery"
-    pages: "1–7"
+    volume: "124"
+    issue: "5"
+    pages: "1406–1412"
     doi: "10.3171/2015.4.JNS142741"
 
   - id: tang2018
@@ -1262,9 +1268,11 @@ papers:
     group: "cited"
     authors: "Dembek, T. A., Roediger, J., Horn, A., Reker, P., Oehrn, C., Dafsari, H. S., Li, N., Kühn, A. A., Fink, G. R., Visser-Vandewalle, V., Barbe, M. T., & Timmermann, L."
     year: 2019
-    title: "Probabilistic Sweetspots Predict Motor Outcome for DBS in Parkinson’s Disease"
+    title: "Probabilistic sweet spots predict motor outcome for deep brain stimulation in Parkinson disease"
     journal: "Annals of Neurology"
-    pages: "ana.25567–35"
+    volume: "86"
+    issue: "4"
+    pages: "527–538"
     doi: "10.1002/ana.25567"
 
   - id: elias2020
@@ -1274,7 +1282,9 @@ papers:
     year: 2020
     title: "Probabilistic Mapping of Deep Brain Stimulation: Insights from 15 Years of Therapy"
     journal: "Annals of Neurology"
-    pages: "ana.25975–48"
+    volume: "89"
+    issue: "3"
+    pages: "426–443"
     doi: "10.1002/ana.25975"
 
   - id: boutet2021
@@ -1354,11 +1364,15 @@ papers:
       - {label: "Preprint", url: "https://www.medrxiv.org/content/10.1101/2021.07.28.21261289v1"}
 
   - id: neudorfer2022
-    short: "Neudorfer under review"
+    short: "Neudorfer 2022"
     group: "cited"
     authors: "Neudorfer, C., Kroneberg, D., Al-Fatly, B., Goede, L., Kübler, D., Faust, K., van Rienen, U., Tietze, A., Picht, T., Herrington, T. M., Middlebrooks, E. H., Kühn, A., Schneider, G.-H., & Horn, A."
+    year: 2022
     title: "Personalizing Deep Brain Stimulation Using Advanced Imaging Sequences"
     journal: "Annals of Neurology"
+    volume: "91"
+    issue: "5"
+    pages: "613–628"
     doi: "10.1002/ana.26326"
     links:
       - {label: "Preprint", url: "https://www.medrxiv.org/content/10.1101/2021.10.04.21264488v1"}
@@ -1371,7 +1385,9 @@ papers:
     year: 2022
     title: "Probabilistic Mapping Reveals Optimal Stimulation Site in Essential Tremor"
     journal: "Annals of Neurology"
-    pages: "ana.26324"
+    volume: "91"
+    issue: "5"
+    pages: "602–612"
     note: "published online March 3, 2022"
     doi: "10.1002/ana.26324"
 
@@ -1382,6 +1398,9 @@ papers:
     year: 2017
     title: "A localized pallidal physiomarker in cervical dystonia"
     journal: "Annals of Neurology"
+    volume: "82"
+    issue: "6"
+    pages: "912–924"
     doi: "10.1002/ana.25095"
 
   - id: boutet2018
@@ -1725,7 +1744,9 @@ papers:
     year: 2017
     title: "Local-Global Parcellation of the Human Cerebral Cortex from Intrinsic Functional Connectivity MRI"
     journal: "Cerebral Cortex"
-    pages: "1–20"
+    volume: "28"
+    issue: "9"
+    pages: "3095–3114"
     doi: "10.1093/cercor/bhx179"
 
   - id: glasser2016
@@ -1824,7 +1845,9 @@ papers:
     year: 2017
     title: "A Template and Probabilistic Atlas of the Human Sensorimotor Tracts using Diffusion MRI"
     journal: "Cerebral Cortex"
-    pages: "1–15"
+    volume: "28"
+    issue: "5"
+    pages: "1685–1699"
     doi: "10.1093/cercor/bhx066"
 
   - id: diedrichsen2006

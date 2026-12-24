@@ -186,12 +186,10 @@ every answer, and two headers that are rolled out in steps:
   WordPress and copy it over by hand; don't rerun the importer, which overwrites edits. Other things to check:
   - The release data (`data/release.yaml`: 3.3) should still be current on the day.
   - The workshop's registration form (`data/events.yaml`) should open without a Google account.
-- **Edits must reach the live site by themselves** (Philip, Andreas). Edits made in the browser (docs/editors.md) go to the
-  two previews within minutes, but the live site only changes with a deploy. Automate it at the rehearsal: a workflow like
-  `deploy-dev.yml` that runs `tools/deploy.py package`, copies the package and runs `deploy.py deploy` over SSH.
-- **Rebuilds** (Philip, Andreas). The site's dates (the next event, countdowns) are fixed at build time. The
-  preview rebuilds nightly; Hetzner doesn't. Deploy again after every merge and at least weekly, or agree
-  on a scheduled job that runs `package` and `deploy`.
+- **Automatic deploys** (Philip, Andreas). Browser edits (docs/editors.md) reach the previews within minutes, but the live site only
+  changes with a deploy. The workflow for that is ready and switched off: see [Automatic deploys](#automatic-deploys).
+  Switch it on after the switch day; until then deploy again after every merge and at least weekly, or the next event and
+  other dates, which are fixed at build time, grow old.
 - **Search Console** (Richard or Andreas). Confirm ownership, submit `https://www.lead-dbs.org/sitemap.xml`,
   and watch the coverage report and 404s for two weeks.
 - **Monitoring** (Andreas). Uptime and certificate expiry for the domain, and an alert if
@@ -257,6 +255,26 @@ button works. Andreas's full backup is the second line of defence.
 This goes back to WordPress. To go back to the previous version of the new site instead, deploy its package
 again: `python3 <previous package>/deploy.py deploy <previous package>/site <webroot> --state <the same state>`.
 `deployed.json` in the state folder lists the commits deployed (`history`).
+
+## Automatic deploys
+
+`.github/workflows/deploy-live.yml` puts every version that passed the preview's checks on www.lead-dbs.org: after an
+edit in the browser, a merge and every night. **It is off** and has never run on the server; `tools/live_update.sh`, the part that
+runs there, is rehearsed in `tests/test_launch_server.py`. It never makes the switch from WordPress: without the record of a first
+deploy by hand it stops and changes nothing.
+
+To turn it on, after the switch day (someone with admin rights on the repository):
+
+1. The first deploy's state folder must be called `state` and stand in a folder outside the web root, for example
+   `<home>/lead-site/state`. Python 3 must be on the server.
+2. Under Settings → Secrets and variables → Actions → Variables set `LIVE_WEBROOT` (the web root), `LIVE_HOME` (here
+   `<home>/lead-site`) and, last, `LIVE_DEPLOY` = `on`. The `HETZNER_*` secrets of the preview are used as they are.
+3. Run "Preview on GitHub Pages" by hand. "Live site" follows it, and at its end compares four live pages with what it
+   deployed.
+
+If a bad version went online: set `LIVE_DEPLOY` to `off`, then deploy an earlier package again
+([Rollback](#rollback)); the last three are in `LIVE_HOME/releases/`. A broken link in an edit does not hold a deploy back; it is
+reported in the issue "Website: an edit needs a hand".
 
 ## By hand (no SSH)
 

@@ -1,0 +1,84 @@
+# Puts every change on www.lead-dbs.org. OFF until the switch from WordPress has been made (docs/launch.md): it does
+# nothing unless the repository variable LIVE_DEPLOY is "on", and even then it stops on a server where the first
+# deploy was not made by hand (tools/live_update.sh).
+#
+# It runs after each successful "Preview on GitHub Pages", so after an edit in the browser, a merge and the nightly
+# rebuild, and only with a version that passed those checks. The way back: docs/launch.md, "Automatic deploys".
+#
+# Needs the HETZNER_* secrets of deploy-dev.yml and two repository variables:
+#   LIVE_WEBROOT   the web root of www.lead-dbs.org on the server
+#   LIVE_HOME      a folder outside it, with the state/ folder of the first deploy
+name: Live site
+
+on:
+  workflow_run:
+    workflows: ["Preview on GitHub Pages"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hetzner-live
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: vars.LIVE_DEPLOY == 'on' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      HUGO_VERSION: 0.169.0
+    steps:
+      # the full history: each page's last-modified date comes from git (hugo.toml, enableGitInfo)
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Install Hugo (checked against the release's checksums)
+        run: |
+          cd "$RUNNER_TEMP"
+          base="https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}"
+          deb="hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          curl -fsSL -O "$base/$deb" -O "$base/hugo_${HUGO_VERSION}_checksums.txt"
+          grep " $deb\$" "hugo_${HUGO_VERSION}_checksums.txt" | sha256sum -c -
+          sudo dpkg -i "$deb"
+      # links were checked by the Pages workflow, which reports an editor's broken link in an issue
+      - name: Build, check and pack
+        run: python3 tools/deploy.py package --links-may-break --out "$RUNNER_TEMP/dist"
+      - name: Deploy (tools/live_update.sh, on the server)
+        env:
+          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          HETZNER_USER: ${{ secrets.HETZNER_USER }}
+          HETZNER_PORT: ${{ secrets.HETZNER_PORT }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HETZNER_KNOWN_HOSTS: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+          LIVE_WEBROOT: ${{ vars.LIVE_WEBROOT }}
+          LIVE_HOME: ${{ vars.LIVE_HOME }}
+        run: |
+          for name in HETZNER_HOST HETZNER_USER HETZNER_SSH_KEY HETZNER_KNOWN_HOSTS LIVE_WEBROOT LIVE_HOME; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set."; exit 1; fi
+          done
+          case "$LIVE_WEBROOT$LIVE_HOME" in *[!A-Za-z0-9._/-]*) echo "::error::LIVE_WEBROOT and LIVE_HOME may hold only letters, digits and . _ / -"; exit 1;; esac
+          port="${HETZNER_PORT:-222}"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$HETZNER_SSH_KEY" > "$HOME/.ssh/hetzner_deploy"
+          chmod 600 "$HOME/.ssh/hetzner_deploy"
+          printf '%s\n' "$HETZNER_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          trap 'rm -f "$HOME/.ssh/hetzner_deploy"' EXIT
+          opts=(-i "$HOME/.ssh/hetzner_deploy" -o BatchMode=yes -o StrictHostKeyChecking=yes)
+          package="$(ls "$RUNNER_TEMP"/dist/lead-dbs-site-*.tar.gz)"
+          name="$(basename "$package")"
+          server="$HETZNER_USER@$HETZNER_HOST"
+          ssh "${opts[@]}" -p "$port" "$server" "mkdir -p '$LIVE_HOME'"
+          rsync -a -e "ssh ${opts[*]} -p $port" "$package" tools/live_update.sh "$server:$LIVE_HOME/"
+          ssh "${opts[@]}" -p "$port" "$server" "bash '$LIVE_HOME/live_update.sh' '$LIVE_HOME/$name' '$LIVE_WEBROOT' '$LIVE_HOME'"
+      # the live site must now answer with exactly the pages of this package
+      - name: Look at the live site
+        run: |
+          site="$(ls -d "$RUNNER_TEMP"/dist/lead-dbs-site-*/site)"
+          for path in "" about/publications/ manual/ news/index.xml; do
+            file="$path"; case "$path" in ""|*/) file="${path}index.html";; esac
+            curl -fsS --retry 3 "https://www.lead-dbs.org/$path" | cmp - "$site/$file" || { echo "::error::https://www.lead-dbs.org/$path is not the page that was deployed. The way back: docs/launch.md, Automatic deploys."; exit 1; }
+          done

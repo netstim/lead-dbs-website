@@ -6,6 +6,7 @@ path. Run it on the server (over SSH) or on a mounted copy. tests/test_launch_se
 fake web root on this machine.
 
     tools/deploy.py package [--out dist]                build, check and pack one commit (on any computer)
+                             [--links-may-break]        ... a broken link is printed, but does not stop it
     tools/deploy.py plan     SITE WEBROOT --state DIR    say what deploy would do, change nothing
                              [--inventory FILE]          ... and write the file lists for a deploy by hand
     tools/deploy.py deploy   SITE WEBROOT --state DIR    put the site in place (after a plan)
@@ -253,7 +254,7 @@ def export(repo, commit, dest):
         fail("commit {} is not on a branch or tag of {}".format(commit, repo))
 
 
-def package(out):
+def package(out, links_may_break=False):
     # absolute from here on: Hugo and the checks run in other folders than the caller's
     out = os.path.abspath(out)
     if git("status", "--porcelain", "--untracked-files=no"):
@@ -278,9 +279,9 @@ def package(out):
             htaccess = render_htaccess(f.read(), site)
         with open(os.path.join(site, ".htaccess"), "w") as f:
             f.write(htaccess)
-        for check in (["python3", ".github/scripts/check-site.py", site, "https://www.lead-dbs.org/"],
-                      ["python3", "tools/check_launch.py", site]):
-            subprocess.run(check, cwd=source, check=True)
+        subprocess.run(["python3", ".github/scripts/check-site.py", site, "https://www.lead-dbs.org/"], cwd=source,
+                       check=not links_may_break)
+        subprocess.run(["python3", "tools/check_launch.py", site], cwd=source, check=True)
         shutil.copyfile(os.path.join(source, "tools/deploy.py"), os.path.join(stage, "deploy.py"))
     manifest = {"commit": commit, "built": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "files": {rel: digest(os.path.join(site, rel)) for rel in walk(site)}}
@@ -593,6 +594,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("package")
     p.add_argument("--out", default=os.path.join(ROOT, "dist"))
+    p.add_argument("--links-may-break", action="store_true",
+                   help="for an edit of words: print what check-site.py finds and pack the site all the same")
     for name in ("plan", "deploy"):
         p = sub.add_parser(name)
         p.add_argument("site")
@@ -607,7 +610,7 @@ def main():
     p.add_argument("site")
     a = ap.parse_args()
     if a.cmd == "package":
-        package(a.out)
+        package(a.out, a.links_may_break)
     elif a.cmd == "plan":
         plan = make_plan(a.site, a.webroot, a.state)
         print_plan(plan)

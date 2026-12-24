@@ -7,6 +7,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      words:
+        description: Only words changed (skip the browser tests)
+        type: boolean
+        default: false
   # the nightly rebuild of pages.yml, so the next event stays current here too
   schedule:
     - cron: "17 2 * * *"
@@ -31,7 +36,7 @@ jobs:
           fetch-depth: 0
       - id: scope
         name: Is this only about words? (.github/scripts/scope.sh)
-        env: {EVENT: "${{ github.event_name }}", BEFORE: "${{ github.event.before }}"}
+        env: {EVENT: "${{ inputs.words && 'words' || github.event_name }}", BEFORE: "${{ github.event.before }}"}
         run: |
           .github/scripts/scope.sh "$EVENT" "${BEFORE:-none}" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
       - name: Install Hugo (checked against the release's checksums)

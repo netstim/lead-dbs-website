@@ -1,0 +1,39 @@
+# Once a week: what has gone out of date by itself (tools/weekly_check.py says what it looks at). The result is in the
+# run's summary. With the repository variable WEEKLY_ISSUE set to "on" it is also kept in one GitHub issue, "Website:
+# weekly check", which is rewritten every week and closed when nothing is left; GitHub then emails whoever watches the
+# repository about the new issue.
+name: Weekly check
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Look for what is out of date
+        run: python3 tools/weekly_check.py --report report.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep it in one issue
+        if: vars.WEEKLY_ISSUE == 'on'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "Website: weekly check"
+        run: |
+          open="$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title -q ".[] | select(.title == env.TITLE) | .number" | head -1)"
+          if [ ! -s report.md ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "Nothing is out of date any more."; fi
+            exit
+          fi
+          printf '\nRewritten every Monday by `.github/workflows/weekly-check.yml`; closes itself when nothing is left.\n' >> report.md
+          if [ -n "$open" ]; then gh issue edit "$open" --body-file report.md; else gh issue create --title "$TITLE" --body-file report.md; fi

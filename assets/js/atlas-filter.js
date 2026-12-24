@@ -1,8 +1,10 @@
 // The filter at the top of an atlas catalogue (layouts/_shortcodes/atlas-index.html). The entries on the
 // page (shortcode atlas-group) are the index: as you type, the page keeps the entries whose head (name,
 // paper, what it covers, "Not included") and description together hold every word typed, hides groups left empty,
-// and says how many match. ?atlas=word in the address fills the box. Without script the box stays hidden and every
-// entry shows. Loaded once per page by the atlas-index shortcode.
+// and says how many match. Accents don't matter ("Kuhn" finds Kühn). ?atlas=word in the address fills the box.
+// Without script the box stays hidden and every entry shows. The studies on /about/studies/ (shortcode studies)
+// use it too; what is searched there but not printed, the co-authors, is in the entry's data-words.
+const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 document.querySelectorAll('[data-atlas-index]').forEach((box) => {
   const input = box.querySelector('[data-atlas-filter]');
   if (!input) return; // a short list has no filter
@@ -10,7 +12,7 @@ document.querySelectorAll('[data-atlas-index]').forEach((box) => {
   const none = box.querySelector('[data-atlas-none]');
   const entries = [...document.querySelectorAll('[data-atlas-entry]')].map((el) => {
     const text = [...el.querySelectorAll('.atlas__head, .atlas__about')].map((part) => part.textContent).join(' ');
-    return [el, (text || el.textContent).toLowerCase()];
+    return [el, plain(`${text || el.textContent} ${el.dataset.words || ''}`)];
   });
   // a group: its list of entries, and the heading and intro line written before it
   const groups = [...document.querySelectorAll('[data-atlas-group]')].map((list) => {
@@ -19,7 +21,7 @@ document.querySelectorAll('[data-atlas-index]').forEach((box) => {
     return { list, parts: [list, heading, intro].filter(Boolean) };
   });
   const run = () => {
-    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = plain(input.value).split(/\s+/).filter(Boolean);
     let shown = 0;
     entries.forEach(([el, text]) => {
       const hit = words.every((w) => text.includes(w));
