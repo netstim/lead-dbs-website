@@ -7,7 +7,7 @@
 studies: the public Zotero library "Lead-DBS-publications" (group 5193749), in which the lab collects the studies
 that used Lead-DBS, becomes the list on /about/studies/. The library is the source: add and correct studies
 there, never in data/studies.json. Left out, and named in the report so that they can be put right in Zotero:
-entries without an author or a title, entries dated before 2014 (the first Lead-DBS paper), and second copies of
+entries without an author or a real title, entries dated before 2014 (the first Lead-DBS paper), and second copies of
 the same study (the same DOI or title). If Zotero does not answer, or answers with far fewer studies than last time,
 nothing is written and the command fails.
 
@@ -119,6 +119,8 @@ def study(item):
         return None, "not a paper"
     if not title or not authors:
         return None, "no author" if title else "no title"
+    if re.match(r"(https?://|www\.)", title):
+        return None, "a web address for a title"
     if year and int(year[0]) < FIRST_YEAR:
         return None, "dated {}, before Lead-DBS was published".format(year[0])
     doi = bare_doi(d.get("DOI"))

@@ -50,7 +50,7 @@ One reason I write this post is to highlight a thought that had not been obvious
 I hope this post could elaborate some pros and cons about commercial and academic software in the field of DBS imaging. It is not meant to discretize either/or – on the contrary, being a clinician and researcher myself, I am absolutely convinced that there is a strong need for both types of software. Still, I hope I could convince you about some issues in using either type of software for the wrong task. Needless to say, I’d love to hear your feedback or thoughts.
 
 ## Footnotes
-1. *to the best of our knowledge development discontinued but [still available for macaques](http://neuromod.umn.edu/downloads.html)*
+1. *to the best of our knowledge development discontinued but [still available for macaques](https://web.archive.org/web/20151004004609/http://neuromod.umn.edu/downloads.html)*
 2. *to the best of our knowledge development discontinued*
 3. *to the best of our knowledge*
 4. *referring to Boston Scientific GUIDE system, Medtronic OptiVize and the initial version of Medtronic SureTune*

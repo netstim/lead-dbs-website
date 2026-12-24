@@ -49,9 +49,9 @@ class StudiesTests(unittest.TestCase):
             item('Old', '10.1000/old', '2019'), item('New', '10.1000/new', '2026-11'),
             item('Court case', '10.1000/c', authors=()), item('Too early', '10.1000/e', '2010'),
             item('Code', '10.1000/z', kind='computerProgram'), item('No address', '', url='javascript:alert(1)'),
-            item('No date', '10.1000/n', '')])
+            item('No date', '10.1000/n', ''), item('https://a.org/b', '10.1000/u')])
         self.assertEqual([s['title'] for s in studies], ['New', 'Old'])
-        self.assertEqual({t for t, _, _ in left}, {'Court case', 'Too early', 'Code', 'No address', 'No date'})
+        self.assertEqual({t for t, _, _ in left}, {'Court case', 'Too early', 'Code', 'No address', 'No date', 'https://a.org/b'})
         self.assertEqual(set(studies[0]), {'title', 'authors', 'journal', 'year', 'url'})
 
     def test_a_study_is_listed_once_as_the_published_paper(self):
