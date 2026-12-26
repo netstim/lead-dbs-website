@@ -1,6 +1,5 @@
 {{- /* A dotted line drawing of real data (assets/js/main/line-drawing.js), as big as its box. Argument: dict
-         name    assets/data/<name>.bin, written by tools/line_drawings.py: tracts (fiber pathways), nuclei (the DBS targets) or distal (those from DISTAL Nano, and an electrode on either side); electrode (one in its coordinate system) needs no
-                 file. The cameras are set below
+         name    assets/data/<name>.bin, written by tools/line_drawings.py: tracts (fiber pathways), nuclei (the DBS targets) or distal (those from DISTAL Nano, and an electrode on either side). The cameras are set below
          alt     what it shows; "" for one that says nothing the words beside it don't
          class   of the figure
          quiet   it lies inside a link: a mouse doesn't turn it
@@ -9,11 +8,10 @@
 {{- $cameras := dict
   "tracts"    (dict "view" "332 8"  "center" "0 -4 14"  "span" "146 138" "step" "1.35" "alpha" ".62" "light" true)
   "nuclei"    (dict "view" "282 16" "center" "-2 -6 -2" "span" "66 40"   "step" ".5"   "alpha" ".6")
-  "distal"    (dict "view" "292 14" "center" "0 -8 4"   "span" "66 52"   "step" ".42"  "alpha" ".56" "shape" "placed")
-  "electrode" (dict "view" "304 17" "center" "6 2 11"   "span" "80 58"   "step" ".4"  "alpha" ".8"  "shape" "electrode") -}}
+  "distal"    (dict "view" "292 14" "center" "0 -8 4"   "span" "66 52"   "step" ".42"  "alpha" ".56" "shape" "placed") -}}
 {{- $c := index $cameras .name -}}
 {{- if not $c }}{{ errorf "line-drawing: unknown drawing %q" .name }}{{ end -}}
-{{- $data := resources.Get (printf "data/%s.bin" .name) }}{{/* the electrode has no file: it is computed */ -}}
+{{- $data := resources.Get (printf "data/%s.bin" .name) }}{{ if not $data }}{{ errorf "line-drawing: no data for %q" .name }}{{ end -}}
 {{ $still := (resources.Get (printf "images/drawings/%s.png" .name)).Resize "1200x webp q80" -}}
 <figure class="lines {{ .class }}" data-lines{{ with $c.shape }} data-shape="{{ . }}"{{ end }}{{ with $data }} data-src="{{ (. | fingerprint).RelPermalink }}"{{ end }} data-view="{{ $c.view }}" data-center="{{ $c.center }}" data-span="{{ $c.span }}" data-step="{{ $c.step }}" data-alpha="{{ $c.alpha }}"{{ if $c.light }} data-light{{ end }}{{ if .quiet }} data-quiet aria-hidden="true"{{ end }}>
   <img src="{{ $still.RelPermalink }}" width="{{ $still.Width }}" height="{{ $still.Height }}" alt="" loading="lazy" decoding="async">

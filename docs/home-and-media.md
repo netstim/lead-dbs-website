@@ -47,8 +47,8 @@ pathways of the DBS Tractography Atlas (Middlebrooks 2020) and the DBS targets o
 `assets/data/tracts.bin`, `nuclei.bin` and `distal.bin` (DISTAL Nano, as the thalamus of the larger versions hid the targets; its electrodes are
 computed in `line-drawing.js` and pass through no nucleus but the STN); the camera of each is set in
 `layouts/_partials/line-drawing.html`; `assets/js/main/line-drawing.js` draws them, and a mouse or a finger turns them. `assets/images/drawings/<name>.png` is the
-still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods carries
-`electrode`, one in its coordinate system, computed in `line-drawing.js` (no file). Atlases and data has none: its three catalogues are drawings and stand right under the title.
+still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods and
+Atlases and data have none: their pictures stand right under the title.
 
 ### The atlas pictures
 
@@ -98,6 +98,16 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
 - `data/renders.yaml` supplies alt text, gallery captions and references. Set
   `fullResolution: true` for a detailed render when its original file is suitable for
   the lightbox. The gallery grid still loads responsive WebP thumbnails.
+
+## The pictures of Methods
+
+`methods-patient-1.jpg` to `-4.jpg` (2688 × 1152 px) and `methods-group-1.jpg`, `-2.jpg` (1600 × 1000 px, all in `assets/images/renders/`) are one set, rendered in
+Blender in December 2026: one light, one palette (the scan and the glass of the nuclei gray and slate, coral only for what is stimulated or helps), black around
+it. The four of the patient come from one camera, so that the page can lay one over the other: the scan with STN and pallidum, the electrode, its electric field,
+the fibers through the field. They show real data: the 7 T brain of Edlow et al. (2019) at 100 µm, DISTAL Nano, the electrodes of the nine Lead Tutor cases, the
+field OSS-DBS computed for the right side of one of them (200 V/m), the DBS Tractography Atlas (Middlebrooks 2020), the Parkinson's sweet spot of the Human
+Dysfunctome Atlas (Hollunder 2024; coral fibers run through its better, pale ones through its worse places) and the cortex of the MNI template. A new picture on that page has to come from the
+same scene; one from another source, or in other colours, breaks the set. Dependencies names the data (`#drawings`).
 
 ## The three pictures of Atlases and data
 

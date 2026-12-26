@@ -1,33 +1,35 @@
-{{- /* A section of the Methods page, after superlogical.com/rex (content.css). From the page's front matter under the key given:
+{{- /* A section of the Methods page, after linear.app (content.css). From the page's front matter under the key given:
          sections:
-           groups: {id: "groups-of-patients", title: "Group analysis", second: "…", img: "images/renders/….jpg", crop: "1880x1440 Right", alt: "…"}
-         groups:
-           - {id: "group", name: "Sweet spot mapping", url: "/manual/…/", text: "…"}
-       One sentence, the title white and the rest gray, stands in the dark part of one large picture, under it the methods, each one link.
-       A published figure (img "gallery/<file>") is a panel of its own beside the words and is credited there. Without an img the methods
-       are four columns under the title. crop: one or more of Hugo's crops, one after the other. */ -}}
+           patients: {id: "single-patients", title: "Single-patient analysis", second: "…", steps: "images/renders/methods-patient", alt: "…"}
+         patients:
+           - {id: "localization", name: "Electrode localization", url: "/manual/…/", text: "…"}
+       A heading of two lines, the title white and the second gray, over one frame with equal cells, a cell per method, all of it one link.
+       steps: one picture over the cells that builds up with them, <steps>-1.jpg to <steps>-N.jpg, one for each method, from the same
+       camera (assets/js/main/steps.js). img and alt on a method: a picture of its own in its cell. Neither: cells of words.
+       also: a second anchor of a method (an old address). */ -}}
 {{- $key := .Get "key" -}}{{- $sec := index (.Page.Params.sections | default dict) $key -}}{{- $rows := index .Page.Params $key -}}
 {{- if not (and $sec $rows) }}{{ errorf "method-scenes: %s has no front matter for %q" .Page.File.Path $key }}{{ end -}}
-{{- $fig := false }}{{ range hugo.Data.gallery.figures }}{{ if eq (printf "gallery/%s" .file) $sec.img }}{{ $fig = . }}{{ end }}{{ end -}}
-{{- if and $sec.img (hasPrefix $sec.img "gallery/") (not $fig) }}{{ errorf "method-scenes: %s is not in data/gallery.yaml" $sec.img }}{{ end -}}
-<section class="method{{ if $fig }} method--panel{{ else if $sec.img }} method--picture{{ end }}" aria-labelledby="{{ $sec.id }}">
-{{- with $sec.img }}{{ $img := or ($.Page.Resources.GetMatch .) (resources.Get .) }}{{ if not $img }}{{ errorf "method-scenes: no picture %q" . }}{{ end }}{{ if not $sec.alt }}{{ errorf "method-scenes: %q needs an alt" . }}{{ end }}
-{{- with $sec.crop }}{{ range split . ", " }}{{ $img = $img.Crop (printf "%s jpg q95" .) }}{{ end }}{{ end }}
-{{- $set := slice }}{{ $mid := false }}{{ range slice 800 1280 1920 2560 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q84" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 1280 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
-<div class="method__picture"><img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ if $fig }}(min-width: 900px) 640px, 100vw{{ else }}(min-width: 900px) 1200px, 150vw{{ end }}" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ $sec.alt }}" loading="lazy" decoding="async"></div>
-{{- end }}
-<div class="method__words">
+{{- define "method-img" }}{{ $img := resources.Get .img }}{{ if not $img }}{{ errorf "method-scenes: no picture %q" .img }}{{ end }}
+{{- $set := slice }}{{ $mid := false }}{{ range slice 800 1280 1920 2560 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q84" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 1280 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end -}}
+<img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ .sizes }}" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">{{ end -}}
+<section class="method method--{{ if $sec.steps }}steps{{ else if (index $rows 0).img }}pictures{{ else }}words{{ end }}" aria-labelledby="{{ $sec.id }}">
 <h2 id="{{ $sec.id }}">{{ $sec.title }}{{ with $sec.second }}. <span>{{ partial "nobreak-html.html" (. | htmlEscape) }}</span>{{ end }}</h2>
+<div class="method__frame">
+{{- with $sec.steps }}{{ if not $sec.alt }}{{ errorf "method-scenes: %q needs an alt" . }}{{ end }}
+<div class="method__stage" data-steps="{{ len $rows }}">
+{{- range $i, $_ := $rows }}{{ $last := eq (add $i 1) (len $rows) }}
+{{ template "method-img" (dict "img" (printf "%s-%d.jpg" $sec.steps (add $i 1)) "alt" (cond $last $sec.alt "") "sizes" "(min-width: 900px) 1344px, 190vw") }}
+{{- end }}
+</div>
+{{- end }}
 <ul class="scenes">
 {{- range $rows }}
-<li class="scene" id="{{ .id }}"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
-<span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}{{ if hasPrefix .url "http" }}<span class="sr-only"> (another site)</span>{{ partial "ext-mark.html" . }}{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</span>
-<span class="scene__text">{{ partial "nobreak-html.html" (.text | htmlEscape) }}</span>
+<li class="scene" id="{{ .id }}">{{ with .also }}<span id="{{ . }}"></span>{{ end }}<a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
+{{- with .img }}<span class="scene__picture">{{ template "method-img" (dict "img" . "alt" "" "sizes" "(min-width: 900px) 672px, 100vw") }}</span>{{ end }}
+<span class="scene__words"><span><span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}.</span> {{ partial "nobreak-html.html" (.text | htmlEscape) }}</span>
+{{ if hasPrefix .url "http" }}<span class="sr-only"> (another site)</span>{{ partial "ext-mark.html" . }}{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</span>
 </a></li>
 {{- end }}
 </ul>
-{{- with $fig }}
-<p class="method__credit">Figure: <a href="{{ (site.GetPage "/gallery").RelPermalink }}#fig-{{ path.BaseName .file }}">{{ index (split .authors " ") 0 }} et al. {{ .year }}</a> ({{ .license }}{{ if $sec.crop }}, cropped{{ end }})</p>
-{{- end }}
 </div>
 </section>

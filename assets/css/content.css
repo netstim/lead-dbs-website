@@ -445,44 +445,39 @@
 }
 .prose .paper-rows.rows > li > a { min-height: 0; padding-block: var(--s-4); }
 /* ---------------------------------------------------------------- Methods ({{< method-scenes >}})
-   After superlogical.com/rex: a section is one sentence, its title white, the rest gray, in the dark part of one large picture that
-   runs out at the side, and small under it the methods. A published figure fills a panel beside the words. */
-.prose .method { position: relative; max-width: none; margin-top: var(--s-8); }
-.page--main .prose .method h2 { max-width: 24em; margin: 0; font-size: var(--t-sub); font-weight: 500; line-height: 1.35; letter-spacing: var(--display-tracking); text-wrap: pretty; }
-.method h2 > span { color: var(--muted); }
-.prose .method__picture img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; }
-.prose .method__credit { margin: var(--s-6) 0 0; color: var(--muted); font-size: var(--t-xs); }
-.prose .method__credit a { color: inherit; }
-.prose ul.scenes { list-style: none; display: grid; gap: var(--s-5) var(--gutter); max-width: none; margin: var(--s-6) 0 0; padding: 0; }
-.prose .scene { max-width: none; margin: 0; scroll-margin-top: calc(var(--nav) + var(--s-8)); }
-.prose .scene > a { display: grid; gap: var(--s-1); color: var(--ink); text-decoration: none; background-image: none; }
+   After linear.app: every section is a heading of two lines, white and gray, over one frame of equal cells whose words stand in line with
+   it. A cell is one link: a method's name in white and its sentence in gray, in one size. Over the four steps of a patient one picture
+   that builds up with them (assets/js/main/steps.js); the pictures of the cohort stand in their cells. */
+.prose .method { max-width: none; margin-top: var(--sec); }
+.prose .method:first-child { margin-top: var(--s-5); }
+.prose .method > h2 { max-width: none; margin: 0 0 var(--s-6); font-size: var(--t-section); text-wrap: balance; hyphens: none; }
+.method > h2 > span { display: block; color: var(--muted); }
+.method__frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.prose ul.scenes { list-style: none; display: grid; gap: 0; max-width: none; margin: 0; padding: 0; }
+.prose .scene { max-width: none; margin: 0; scroll-margin-top: calc(var(--nav) + var(--s-8)); box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
+.prose .scene > a { display: grid; grid-template-rows: 1fr; height: 100%; color: var(--muted); text-decoration: none; background-image: none; }
 .scene > a::after { content: none !important; }
-.scene__title { font-size: var(--t-note); font-weight: 500; white-space: nowrap;   /* the arrow stays with the last word */ line-height: var(--lh-statement); }
-.scene__title :is(.m-arrow, .ext-mark) { display: inline-block; vertical-align: -1px; margin-left: var(--s-2); color: var(--muted); transition: color var(--t-out) var(--ease); }
-.scene__text { max-width: 32ch; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); text-wrap: pretty; }
+.scene > a:focus-visible { outline-offset: -3px; }
+.scene__words { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); padding: var(--s-5); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
+.scene__title { color: var(--ink); font-weight: 500; }
+.scene__words > :is(.m-arrow, .ext-mark) { translate: 0 .35em; color: var(--muted); transition: color var(--t-out) var(--ease); }
+.method__stage { position: relative; aspect-ratio: 1; background: var(--render); }
+.scene__picture { display: block; aspect-ratio: 8 / 5; background: var(--render); }
+.prose .method__frame :is(.method__stage, .scene__picture) img { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; filter: none; }
+.prose .method__stage img { position: absolute; inset: 0; object-position: 54% 50%; transition: opacity 700ms var(--ease-out); }
+.prose .method__stage img.is-ahead { opacity: 0; }
+.scene__title, .scene__words { transition: color var(--t-in) var(--ease); }
+.method--steps[data-step] .scene:not(.is-on) .scene__title { color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--ink); } }
-/* narrow: the picture from edge to edge, the words under it, the methods as a list */
-@media (max-width: 56.1875em) {
-  .method__picture { aspect-ratio: 1; margin: 0 calc(-1 * var(--gut)) var(--s-5); }
-  .method--picture .method__picture { -webkit-mask: linear-gradient(transparent, var(--render) 14% 78%, transparent); mask: linear-gradient(transparent, var(--render) 14% 78%, transparent); }
-  .method--picture .method__picture img { object-position: var(--at, 74%) 50%; }
-  .method--panel .method__picture { aspect-ratio: 4 / 3; margin-inline: 0; overflow: hidden; border-radius: var(--r-lg); }
-  .prose ul.scenes { gap: 0; }
-  .prose .scene + .scene { border-top: 1px solid var(--line); }
-  .prose .scene > a { padding-block: var(--s-4); }
-  .scene__title { font-size: var(--t-body); } .scene__text { max-width: 40ch; font-size: var(--t-note); }
-}
 @media (min-width: 56.25em) {
-  .method--picture, .method--panel { display: grid; align-items: center; }
-  .prose .method--picture { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: clamp(520px, 46vw, 720px); margin-top: 0; }
-  .method--picture .method__words { position: relative; }
-  .method--picture .method__picture { position: absolute; inset: 0 calc(-1 * var(--gut)) 0 24%; -webkit-mask: linear-gradient(90deg, transparent 14%, var(--render) 42% 88%, transparent), linear-gradient(transparent, var(--render) 14% 78%, transparent); mask: linear-gradient(90deg, transparent 14%, var(--render) 42% 88%, transparent), linear-gradient(transparent, var(--render) 14% 78%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  .prose :is(.method--picture, .method--panel) ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .prose .method--panel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-8); }
-  .method--panel .method__picture { aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-lg); }
-  .prose .method:not(.method--picture, .method--panel) { margin-top: var(--sec); }
-  .prose .method:not(.method--picture, .method--panel) ul.scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); }
+  .method__stage { aspect-ratio: 7 / 3; }
+  .prose .method__stage img { object-position: 50% 50%; }
+  .method--steps ul.scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .method--pictures ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .method--words ul.scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scene__words { padding: var(--s-5) var(--s-6) var(--s-6); }
 }
+@media (min-width: 80em) { .method__frame { margin-inline: calc(-1 * var(--s-6)); } .method--pictures .scene__words { font-size: var(--t-doc); } }
 
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)
    {{% video-grid %}} of {{% video-card %}}: the video on top, a small tag, the title, a sentence; the first

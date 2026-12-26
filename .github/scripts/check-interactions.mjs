@@ -147,13 +147,11 @@ async function methodTiles(page, fail) {
     const issues = [];
     const methods = [...document.querySelectorAll('.scenes > li')];
     if (methods.length < 15) issues.push('methods missing');
-    for (const method of methods) if (method.querySelectorAll('.scene__title, .scene__text').length !== 2) issues.push(method.id + ' is incomplete');
-    // a section's picture is large, and its words stand in its dark part or beside it, never on a bright one
-    const pictures = [...document.querySelectorAll('.method__picture')];
-    if (pictures.length !== 3) issues.push(pictures.length + ' pictures');
-    for (const picture of pictures) if (picture.offsetWidth < Math.min(innerWidth, 1280) * .45) issues.push('a small picture');
-    const panel = document.querySelector('.method--panel'), figure = panel.querySelector('img').getBoundingClientRect(), words = panel.querySelector('.method__words').getBoundingClientRect();
-    if (words.left < figure.right && words.top < figure.bottom) issues.push('the words lie on the Lead-OR figure');
+    for (const method of methods) if (!method.querySelector('.scene__title') || method.querySelector('.scene__words').textContent.trim().length < 30) issues.push(method.id + ' is incomplete');
+    // the picture that builds up has a state for each step, and each frame is as wide as the text or wider
+    const stage = document.querySelector('.method__stage');
+    if (stage.querySelectorAll('img').length !== stage.closest('.method').querySelectorAll('.scene').length) issues.push('not one state for each step');
+    for (const frame of document.querySelectorAll('.method__frame')) if (frame.offsetWidth < Math.min(innerWidth - 48, 1280)) issues.push('a narrow frame');
     // old addresses and the site search lead to these anchors
     for (const id of ['single-patients', 'groups-of-patients', 'operating-theatre', 'tools', 'normalization', 'localization', 'stimulation',
       'visualization', 'connectivity', 'acpc', 'group', 'network-mapping', 'sem', 'lead-or', 'lead-group', 'lead-connectome', 'oss-dbs', 'lead-tutor'])
@@ -164,6 +162,18 @@ async function methodTiles(page, fail) {
   await page.locator('#localization a').click();
   await page.waitForURL(url('manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/'));
 }
+await journey('Methods: the picture builds up once, then follows the pointer', desktop, async (page, fail) => {
+  await page.goto(url(METHODS));
+  const shown = () => page.evaluate(() => document.querySelectorAll('.method__stage img:not(.is-ahead)').length);
+  await page.locator('.method__stage').scrollIntoViewIfNeeded();
+  if (!await until(page, () => document.querySelector('.method--steps').dataset.step === '2')) fail('does not build up');
+  if (!await until(page, () => !document.querySelector('.method--steps').dataset.step)) fail('does not come to rest');
+  if (await shown() !== 4) fail('the whole picture should stay');
+  await page.locator('#localization a').hover();
+  if (await shown() !== 2) fail('the pointer on the second step should show two');
+  await page.mouse.move(2, 2);
+  if (await shown() !== 4) fail('the whole picture should come back');
+}, { motion: 'no-preference' });
 await journey('Methods: every method in sight, each a link', desktop, methodTiles);
 
 async function phoneNews(page, fail) {
@@ -706,7 +716,7 @@ async function visibleDrawings(page, fail) {
     HTMLCanvasElement.prototype.getContext = function (kind, options) { return getContext.call(this, kind, kind === 'webgl' ? { ...options, preserveDrawingBuffer: true } : options); };
   });
   for (const theme of ['dark', 'light']) {   // light on paper alone, but the drawings know both
-    for (const [path, part] of [['', '.story__stage canvas'], ['', '[data-globe]'], ['helpsupport/knowledge-base/lead-dbs-methods/', '.page-head__art canvas'],
+    for (const [path, part] of [['', '.story__stage canvas'], ['', '[data-globe]'],
       ['community/', '.page-head__art canvas'], [DOWNLOAD, '.page-head__art canvas']]) {
       await page.goto(url(path));
       if (!await drawn(page)) return;

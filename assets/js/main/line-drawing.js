@@ -1,5 +1,5 @@
 // The dotted drawings outside the home page ([data-lines], layouts/_partials/line-drawing.html): fiber pathways and outlines
-// of nuclei from the atlases of Lead-DBS (tools/line_drawings.py writes the files) and an electrode, drawn by lib/dots.js. A
+// of nuclei from the atlases of Lead-DBS (tools/line_drawings.py writes the files), drawn by lib/dots.js. A
 // drawing grows in
 // once and turns into place; after that it moves only with the reader: it turns a little as it scrolls through the window,
 // and a mouse or a finger turns it (lib/hand.js). With reduced motion it stands still. Without WebGL or script the still
@@ -48,29 +48,6 @@ const shapes = {
       }
     }
     return { reach, groups: [...groups, { group: pen.group(shaft), look: { tint: WHITE, strong: .5, rim: .75, size: .26 } }, { group: pen.group(contacts), look: { tint: WHITE, strong: 1.3, rim: .3, size: .36 } }] };
-  },
-  // an electrode in its coordinate system: a floor, the three axes with a mark every 10 mm, four contacts of 1.5 mm
-  electrode(pen, step) {
-    const floor = dots(9000), axes = dots(3000), shaft = dots(16000), contacts = dots(12000), SIZE = 34;
-    for (let i = -8; i <= 8; i++) for (let t = -SIZE; t <= SIZE; t += .7) for (const turned of [false, true]) {
-      const a = i * SIZE / 8, [x, y] = turned ? [t, a] : [a, t], far = Math.hypot(x, y) / SIZE;
-      if (far < 1) floor.at([x, y, 0], far * SIZE, { weight: 1 - far ** 1.5 });
-    }
-    for (const axis of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) for (let t = -30; t <= 30; t += .4) {
-      axes.at(axis.map((v) => v * t), Math.abs(t), { weight: 1 - Math.abs(t) / 34 });
-      if (Math.abs(t % 10) < .2 && Math.abs(t) > 5) for (let m = -1.2; m <= 1.2; m += .4) axes.at(axis.map((v, i) => v * t + (i === (axis[2] ? 0 : 2) ? m : 0)), Math.abs(t), { weight: 1 - Math.abs(t) / 34 });
-    }
-    const axis = unit([.62, .26, .74]), face = unit(cross(axis, [0, 0, 1])), aside = cross(axis, face), RADIUS = 1.9;
-    for (let h = -1.4; h < 50; h += step) {
-      const contact = h < 25 && h >= 1 && (h - 1) % 6.4 < 4.4, round = h < 0 ? Math.sqrt(1 - (h / 1.4) ** 2 * .96) : 1;
-      if (!contact && h > 26 && Math.round(h / step) % 2) continue;
-      for (let a = 0; a < 36; a++) {
-        const angle = (a + .5 * (Math.round(h / step) % 2)) * Math.PI / 18, out = add(face.map((v) => v * Math.cos(angle)), aside, Math.sin(angle));
-        (contact ? contacts : shaft).at(add(axis.map((v) => v * h), out, RADIUS * round), Math.max(0, h), { facing: out });
-      }
-    }
-    return { reach: 50, groups: [{ group: pen.group(floor), look: { tint: GREY, strong: .7, size: .3 } }, { group: pen.group(axes), look: { tint: BLUE, strong: 1, size: .42 } },
-      { group: pen.group(shaft), look: { tint: WHITE, strong: .5, rim: .75, size: .3 } }, { group: pen.group(contacts), look: { tint: CORAL, strong: .85, rim: .35, size: .42 } }] };
   },
 };
 

@@ -292,9 +292,9 @@ Text on the left …
 - The download page has its own template, `layouts/download.html` (front matter `layout: download`): what Lead-DBS
   needs comes from `data/release.yaml`, the releases from `data/releases.yaml`, the drawing, the steps, the servers, the standalone
   builds and what is said about the next version from the page's front matter.
-- On Methods, `{{< method-scenes key="patients" >}}` prints a section from the page's front matter: under `sections` its `id` (the anchor), `title`, `second` (the gray
-  rest of the sentence, a fact), its picture `img` with `alt` and if needed a `crop`; under the key its methods, each with `id`, `name`, `url` (its manual chapter or
-  page) and one short sentence of `text`. A figure from the gallery is credited by itself.
+- On Methods, `{{< method-scenes key="patients" >}}` prints a section from the page's front matter: under `sections` its `id` (the anchor), `title` and `second` (the gray
+  second line, a fact), and `steps` with `alt` for a picture that builds up with the methods; under the key its methods, each with `id`, `name`, `url` (its manual
+  chapter or page), one short sentence of `text`, and if it has one a picture `img`. `also` keeps an old anchor.
 - `copybox` holds a text to copy as a whole (the methods paragraph on `/about/citing_leaddbs/`; a paper to cite uses its citation box instead); the button
   copies it as plain text and is hidden where the browser cannot copy. All copy buttons use
   `assets/js/clipboard.js`: `data-copy` names an element ID; `data-copy-text` holds a literal command.
