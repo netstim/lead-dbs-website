@@ -26,6 +26,9 @@ html:not(.script-lost).js .story__logo { display: flex; align-items: center; gap
 .story__text > .btn-row { margin-top: var(--s-6); }
 .story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
 .story__lead strong { font-weight: 400; color: var(--ink); }
+/* the captions of the scenes: one sentence each, its first words white, the rest gray */
+.story__step:not(.story__step--first) :is(h2, .story__lead) { display: inline; margin: 0; font: 500 var(--t-sub)/1.35 var(--font-display); letter-spacing: var(--display-tracking); }
+.story__step:not(.story__step--first) h2::after { content: "."; }
 .story__step { display: grid; gap: var(--s-6); align-items: center; padding-block: calc(var(--sec) * .3); }
 .story__step--first { padding-top: calc(var(--nav) + var(--s-6)); }
 .story__still { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--render); aspect-ratio: 16 / 10; }
@@ -33,7 +36,6 @@ html:not(.script-lost).js .story__logo { display: flex; align-items: center; gap
 @media (min-width: 64em) { .story__step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); } }
 @media (max-width: 39.9375em) {
   .story h1 { font-size: var(--t-story); }
-  .story h2 { font-size: var(--t-h3); }
   .story__lead { max-width: none; font-size: var(--t-doc); }
   .story__text > * + * { margin-top: var(--s-3); }
   .story__text > .btn-row { margin-top: var(--s-5); gap: var(--s-3) var(--s-4); }

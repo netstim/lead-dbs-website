@@ -24,6 +24,8 @@ uses them; it does not bring its own.
 - **Logos of institutions take the colour of the words around them** (`layouts/_partials/institution-logo.html`), all with about the
   same area, whatever file there is. They are stencils. Filters with a blend mode, tried first, came out black on an iPhone.
 - **People stand in a list**, each with name and place, never as a running paragraph of names: nobody finds themselves in one.
+- **One sentence carries a section**, its first words white, the rest gray (`.sec__second`, the captions of the journey): the figures stand in it instead of a row of their own. Only where
+  the gray part says something; "News and events" has none. From linear.app, superlogical.com/rex and grok.com.
 - **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (Methods, the covers on the home page, the
   newest post on News); published figures keep their frame. Things that belong together share one panel instead of a panel each (the ways to contribute), short entries stand
   two in a row (people) or as rows without boxes (funders), and a list shows what one chooses by: News its headlines and dates, not the summaries. Looked up at Linear, Rex and

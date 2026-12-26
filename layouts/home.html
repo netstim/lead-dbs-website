@@ -14,8 +14,8 @@
   {{/* 1. What comes with it: the atlases and data */}}
   {{ $hub := site.GetPage "/helpsupport/knowledge-base/atlasesresources" }}
   <section class="wrap sec" aria-labelledby="atlases-h">
-    <div class="sec__head"><h2 id="atlases-h">{{ $hub.Title }}</h2><a class="link" href="{{ $hub.RelPermalink }}">Browse all resources{{ $arrow }}</a></div>
-    {{ partial "atlas/tiles.html" (dict "which" "catalogs" "labelledby" "atlases-h") }}
+    <div class="sec__head"><h2 id="atlases-h">{{ $hub.Title }}. <span class="sec__second">{{ range $n, $part := slice (slice "atlases-2" "atlases") (slice "cortical-atlas-parcellations-mni-space" "parcellations") (slice "normative-connectomes" "connectomes") }}{{ if $n }}{{ cond (eq $n 2) " and " ", " }}{{ end }}{{ len (partial "atlas/data.html" (site.GetPage (printf "/helpsupport/knowledge-base/atlasesresources/%s" (index $part 0)))).atlases }} {{ index $part 1 }}{{ end }}.</span></h2><a class="link" href="{{ $hub.RelPermalink }}">Browse all resources{{ $arrow }}</a></div>
+    {{ partial "atlas/tiles.html" (dict "which" "catalogs" "labelledby" "atlases-h" "count" false) }}
   </section>
 
   {{/* 2. Who relies on it: the globe (assets/js/globe.js), beside it the published studies (data/studies.json, a link to
@@ -89,7 +89,7 @@
   {{/* 4. For the reader's own study: how to cite Lead-DBS */}}
   {{ with $p.cite }}
   <section class="wrap sec closing" aria-labelledby="cite">
-    <div class="sec__head"><h2 id="cite">{{ partial "nobreak.html" .title }}</h2><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a></div>
+    <div class="sec__head"><h2 id="cite">{{ partial "nobreak.html" .title }}{{ with .second }} <span class="sec__second">{{ . }}</span>{{ end }}</h2><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a></div>
     {{ partial "cite-box.html" (dict "id" .paper "uid" "home") }}
   </section>
   {{ end }}
@@ -114,7 +114,7 @@
   {{ $updates := partial "updates.html" . }}
   <section class="wrap sec" id="events" aria-labelledby="events-h">
     <div class="sec__head">
-      <h2 id="events-h">{{ partial "nobreak.html" .title }}</h2>
+      <h2 id="events-h">{{ partial "nobreak.html" .title }}{{ with .second }} <span class="sec__second">{{ . }}</span>{{ end }}</h2>
       <p class="sec__links"><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a><a class="link" href="{{ partial "resolve-url.html" (dict "url" $p.news.link.url "page" $) }}">{{ $p.news.link.label }}{{ $arrow }}</a></p>
     </div>
     <ol class="pulse" data-ev-next-list data-ev-updates="{{ $updates.href }}" data-ev-updates-name="{{ $updates.name }}">

@@ -95,7 +95,8 @@ funders:
   title: "Supported by"
 
 cite:
-  title: "Cite Lead-DBS"
+  title: "Cite Lead-DBS."
+  second: "One paper, in every study that uses it."
   # the paper to cite now: its id in data/papers.yaml (the home page shows it as a reference and as BibTeX);
   # every paper to cite is on the page the link leads to
   paper: "neudorfer2023"
