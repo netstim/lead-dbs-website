@@ -5,25 +5,13 @@
        without script the bar stays hidden and the reference shows, to select by hand.
          {{ partial "cite-box.html" (dict "id" "neudorfer2023" "uid" "home") }}
        id: the paper. uid: makes the element ids unique on the page (an atlas's id, a shortcode's ordinal),
-       so several boxes can sit on one page. label (optional): a line above the box, e.g. "Amygdala".
-       compact (optional): without a box, the bar under the text (the atlas lists). */ -}}
+       so several boxes can sit on one page. label (optional): a line above the box, e.g. "Amygdala".  */ -}}
 {{- $p := index (partialCached "paper/data.html" "papers").papers .id -}}
 {{- if not $p }}{{ errorf "cite-box: no paper %q in data/papers.yaml" .id }}{{ end -}}
 {{- $base := printf "cite-%s-%s" (.uid | default "x") .id | anchorize -}}
-<div class="cite-snip{{ if .compact }} cite-snip--compact{{ end }}">
+<div class="cite-snip">
   {{- with .label }}<p class="cite-snip__label">{{ . }}</p>{{ end }}
   <div class="cite-snip__box">
-    {{- if not .compact }}{{ partial "inline/cite-bar.html" $base }}{{ end }}
-    <p class="cite-snip__text" id="{{ $base }}-ref" data-fmt="ref">{{ partial "paper/full.html" $p }}</p>
-    <pre class="cite-snip__text cite-snip__bib" id="{{ $base }}-bib" data-fmt="bib" data-copy-verbatim hidden>{{ partial "paper/bibtex.html" (dict "id" .id "paper" $p) }}</pre>
-    {{- with $p.links }}
-    <p class="cite-snip__links">{{ range $i, $l := . }}{{ if $i }} · {{ end }}<a href="{{ $l.url }}">{{ $l.label }}</a>{{ end }}</p>
-    {{- end }}
-    {{- if .compact }}{{ partial "inline/cite-bar.html" $base }}{{ end }}
-  </div>
-</div>
-{{- /**/ -}}
-{{- define "_partials/inline/cite-bar.html" }}{{ $base := . }}
     <div class="cite-snip__bar needs-js">
       <div class="cite-snip__tabs" role="group" aria-label="Citation format">
         <button type="button" class="cite-snip__tab" aria-pressed="true" data-show="ref">Reference</button>
@@ -31,4 +19,11 @@
       </div>
       <button type="button" class="cite-snip__copy" data-copy="{{ $base }}-ref" title="Copy the citation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path class="i-sheets" d="M5 15V6a2 2 0 0 1 2-2h8"/><path class="i-tick" d="m5 12.5 4.5 4.5L19 7.5"/></svg><span class="sr-only"><span data-copy-label>Copy</span> the citation</span></button>
     </div>
-{{- end -}}
+    <p class="cite-snip__text" id="{{ $base }}-ref" data-fmt="ref">{{ partial "paper/full.html" $p }}</p>
+    <pre class="cite-snip__text cite-snip__bib" id="{{ $base }}-bib" data-fmt="bib" data-copy-verbatim hidden>{{ partial "paper/bibtex.html" (dict "id" .id "paper" $p) }}</pre>
+    {{- with $p.links }}
+    <p class="cite-snip__links">{{ range $i, $l := . }}{{ if $i }} · {{ end }}<a href="{{ $l.url }}">{{ $l.label }}</a>{{ end }}</p>
+    {{- end }}
+  </div>
+</div>
+{{- /**/ -}}

@@ -265,9 +265,10 @@
   .atlas__body--fig .atlas__fig { grid-area: fig; align-self: start; }
 }
 .prose .atlas__label { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--muted); }
-/* Cite: a stack of compact citation boxes (components.css, .cite-snip), a line of text before them if needed */
+/* Cite: a stack of citation boxes (components.css, .cite-snip), a line of text before them if needed */
 .prose .atlas__cite > .cite-snip { margin: 0; max-width: none; }
-.prose .atlas__cite > .cite-snip + .cite-snip { margin-top: var(--s-4); }
+.prose .atlas__cite > .cite-snip + .cite-snip { margin-top: var(--s-3); }
+.prose .atlas__cite > .cite-snip + .cite-snip:has(> .cite-snip__label) { margin-top: var(--s-5); }
 .prose .atlas__about { font-size: var(--t-body); line-height: var(--lh-lead); }
 .prose .atlas__cite-note { margin: 0 0 var(--s-3); font-size: var(--t-note); line-height: 1.55; }
 .prose .atlas__fig { margin: 0; max-width: none; }
