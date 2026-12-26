@@ -88,8 +88,8 @@ html:not(.script-lost).js .story__logo { display: flex; align-items: center; gap
 }
 
 /* ---------------------------------------------------------------- around the world
-   A wireframe globe in the page's own ink (assets/js/globe.js), under it the line of time that runs it, beside it
-   three figures, and under both what a researcher says. The square is reserved before the map arrives; without script only the text is there. */
+   One sentence with its figures, the globe (assets/js/globe.js) and under it the line of time that runs it, and what a researcher says; in a
+   wide window the words stand beside the globe. The square is reserved before the map arrives; without script only the text is there. */
 .worldwide__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: center; }
 .worldwide__fig { margin: 0; display: none; }
 html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
@@ -99,22 +99,21 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .worldwide__tip { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--t-label); line-height: 1.4; white-space: nowrap; pointer-events: none; background: var(--p-ink); color: var(--p-bg); font-variant-numeric: tabular-nums; }
 .worldwide__tip span { opacity: .7; }
 /* the line of time in one row under the globe, as wide as its column */
-.worldwide__timeline { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-small); }
-.worldwide__since { color: var(--muted); }
-.worldwide__now { min-width: 5.5em; text-align: right; font-weight: 500; }
+.worldwide__timeline { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); color: var(--muted); font-size: var(--t-small); }
+.worldwide__timeline .round-button { margin-right: calc(-1 * var(--s-3)); background: none; color: inherit; }
+@media (hover: hover) and (pointer: fine) { .worldwide__timeline .round-button:hover { color: var(--ink); } }
+.worldwide__now { min-width: 5.5em; text-align: right; }
 .worldwide__bar { position: relative; flex: 1; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y; }
 .worldwide__bar::after { content: ""; position: absolute; inset: calc(-1 * var(--s-4)) 0; }   /* a 44px target */
 .worldwide__bar::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--line-strong); }
-.worldwide__fill { position: relative; display: block; width: 100%; height: 2px; background: var(--ink); transform-origin: left; transform: scaleX(1); }
+.worldwide__fill { position: relative; display: block; width: 100%; height: 1px; background: var(--ink); transform-origin: left; transform: scaleX(1); }
 /* the figures in one line, each over what it counts */
-.worldwide__side { display: grid; gap: var(--s-6); min-width: 0; }
-.worldwide__stats { display: flex; justify-content: space-between; gap: var(--s-4); margin: 0; }
-.worldwide__stats > div { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: var(--s-1); min-width: 0; }
-.worldwide__stats dd { margin: 0; font: 500 var(--t-h3)/1.1 var(--font-display); letter-spacing: var(--display-tracking-xl); font-variant-numeric: tabular-nums; }
-.worldwide__stats dt { color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); transition: color var(--t-out) var(--ease); }
-.worldwide__stats a { display: inline-flex; align-items: center; gap: var(--s-2); color: inherit; }
-.worldwide__stats a::after { content: ""; position: absolute; inset: calc(-1 * var(--s-2)) 0; }
-@media (hover: hover) and (pointer: fine) { .worldwide__stats dt:has(a:hover) { color: var(--ink); } }
+.worldwide__side { min-width: 0; }
+/* the figures count over an unseen copy with the last ones, so the lines hold still */
+.worldwide__count { display: grid; }
+.worldwide__count > span { grid-area: 1 / 1; }
+.worldwide__count > :first-child { visibility: hidden; }
+.worldwide__head { margin: 0; }
 /* What researchers say, under the figures: one quote at a time in a panel that leads to all of them, all in the same place, so
    that it is as high as the longest. The one before is gone when the next one comes (assets/js/main/quotes.js). */
 .voices { position: relative; display: grid; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); transition: background-color var(--t-out) var(--ease); }
@@ -128,22 +127,23 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 /* on the first line of the quote, without a ground of its own */
 .voices .round-button { position: absolute; top: calc(var(--s-5) + .5 * var(--lh-lead) * var(--t-card)); right: var(--s-2); translate: 0 -50%; background: none; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } .voices .round-button:hover { color: var(--ink); } }
-@media (max-width: 22.4375em) { .worldwide__stats > div { flex: none; width: min-content; } .worldwide__stats .m-arrow { display: none; } }   /* room for the three words */
-/* a phone: the globe as wide as the window; the empty rim of its square lies under the title and the line of time */
+/* a phone: the globe wider than the window, its lower part goes into the dark, where the line of time stands */
 @media (max-width: 39.9375em) {
-  .worldwide__stage { width: 108vw; margin: calc(-1 * var(--s-5)) calc(50% - 54vw) calc(-1 * var(--s-4)); }
-  .worldwide__grid { gap: var(--s-5); }
-  .worldwide__stats { gap: var(--s-3); }
-  .worldwide__stats dt { font-size: var(--t-label); }
+  .worldwide__stage { height: 100vw; aspect-ratio: auto; margin: calc(-1 * var(--s-6)) calc(-1 * var(--gut)) 0; overflow: hidden; -webkit-mask: linear-gradient(var(--render) 62%, transparent 96%); mask: linear-gradient(var(--render) 62%, transparent 96%); }
+  .worldwide__stage canvas { inset: 0 -12vw auto; width: 124vw; max-width: none; height: 124vw; }
+  .worldwide__timeline { margin-top: 0; }
 }
-@media (min-width: 64em) { html.js .worldwide:not(.is-unavailable) .worldwide__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); } }
-@media (min-width: 75em) { .worldwide__side { gap: var(--s-7); } }
+@media (min-width: 64em) {
+  html.js .worldwide:not(.is-unavailable) .worldwide__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--s-8); row-gap: 0; }
+  html.js .worldwide:not(.is-unavailable) .worldwide__fig { grid-area: 1 / 1 / -1; }
+  html.js .worldwide:not(.is-unavailable) .worldwide__head { grid-area: 2 / 2; display: grid; gap: var(--s-4); }
+  html.js .worldwide:not(.is-unavailable) .worldwide__side { grid-area: 3 / 2; margin-top: var(--s-8); }
+}
 
 /* ---------------------------------------------------------------- made with Lead-DBS: one photograph of the journals in a row, on black to
    its edges; the whole section is its link */
 .made { position: relative; isolation: isolate; }
 .made picture { position: relative; z-index: -1; display: block; }   /* its mask would lift it over the link while that is pressed */
-.made__second { display: block; color: var(--muted); }
 .made .link::before { content: ""; position: absolute; inset: 0; }
 .made__row { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--render); }
 @media (hover: hover) and (pointer: fine) { .made:hover .link { color: var(--ink); } }

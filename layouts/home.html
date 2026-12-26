@@ -27,8 +27,11 @@
   {{ $studies := dict }}{{ range hugo.Data.studies }}{{ $y := string .year }}{{ $studies = merge $studies (dict $y (add 1 (index $studies $y | default 0))) }}{{ end }}
   {{ $figures := dict "countries" $d.countries "months" $d.months "studies" $studies | jsonify | resources.FromString "data/downloads.json" | fingerprint }}
   <section class="wrap sec worldwide" id="worldwide" aria-labelledby="worldwide-h" data-map="{{ $map.RelPermalink }}" data-downloads="{{ $figures.RelPermalink }}">
-    <div class="sec__head"><h2 id="worldwide-h">{{ partial "nobreak.html" $w.title }}<span class="sr-only">: {{ lang.FormatNumber 0 $d.total }} download requests from {{ len $d.countries }} countries since {{ substr $d.from 0 4 }}</span></h2></div>
     <div class="worldwide__grid">
+      {{/* one sentence says it: its figures count along with the globe, over an unseen copy with the last ones, which holds the lines */}}
+      {{ $total := lang.FormatNumber 0 $d.total }}{{ $since := substr $d.from 0 4 }}{{ $said := printf $w.second $total (string (len $d.countries)) $since }}
+      <div class="sec__head worldwide__head"><h2 id="worldwide-h">{{ partial "nobreak.html" $w.title }} <span class="sr-only">{{ $said }}</span><span class="sec__second worldwide__count num" aria-hidden="true"><span>{{ $said }}</span><span>{{ printf $w.second (printf "<span data-globe-total>%s</span>" $total) (printf "<span data-globe-countries>%d</span>" (len $d.countries)) $since | safeHTML }}</span></span></h2>
+      {{ with site.GetPage "/about/studies" }}<a class="link" href="{{ .RelPermalink }}"><span class="num">{{ printf $w.studies (printf "<span data-globe-studies>%d</span>" (len hugo.Data.studies)) | safeHTML }}</span>{{ $arrow }}</a>{{ end }}</div>
       {{/* the globe and, under it, the line of time that runs it */}}
       <figure class="worldwide__fig">
         <div class="worldwide__stage">
@@ -42,13 +45,8 @@
           <button class="round-button needs-js" type="button" aria-label="Play the globe" disabled data-globe-pause><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg></button>
         </div>
       </figure>
-      {{/* beside it one short column: three figures in a line, which count along with the globe (the studies by their year), and a quote */}}
+      {{/* what researchers say */}}
       <div class="worldwide__side">
-      <dl class="worldwide__stats">
-        <div><dt>Download requests</dt><dd class="num" data-globe-total>{{ lang.FormatNumber 0 $d.total }}</dd></div>
-        <div><dt>Countries</dt><dd class="num" data-globe-countries>{{ len $d.countries }}</dd></div>
-        {{ with site.GetPage "/about/studies" }}<div><dt><a href="{{ .RelPermalink }}">{{ $w.studies }}{{ $arrow }}</a></dt><dd class="num" data-globe-studies>{{ len hugo.Data.studies }}</dd></div>{{ end }}
-      </dl>
       {{/* What researchers say: the quotes of data/quotes.yaml with a place on the home page (home) in one panel, one after the other
            (assets/js/main/quotes.js); without script the first. The panel leads to all of them. The logo stands for the institution. */}}
       {{ with $p.voices }}
@@ -80,7 +78,7 @@
   {{ $tall := resources.Get .image_tall }}{{ if not $tall }}{{ errorf "home: research.image_tall: no picture %q" .image_tall }}{{ end }}
   {{ $set := slice }}{{ range slice 1000 1700 2560 }}{{ $w := math.Min . $img.Width | int }}{{ $x := $img.Resize (printf "%dx webp q86" $w) }}{{ $set = $set | append (printf "%s %dw" $x.RelPermalink $w) }}{{ end }}{{ $mid := $img.Resize "1700x webp q86" }}
   <section class="wrap sec made" id="research" aria-labelledby="research-h">
-    <div class="sec__head"><h2 id="research-h">{{ partial "nobreak.html" .title }} <span class="made__second">{{ printf .second (len (partial "covers.html" 0)) }}</span></h2><a class="link" href="{{ (site.GetPage "/gallery").RelPermalink }}#covers">{{ .link_label }}{{ $arrow }}</a></div>
+    <div class="sec__head"><h2 id="research-h">{{ partial "nobreak.html" .title }} <span class="sec__second">{{ printf .second (len (partial "covers.html" 0)) }}</span></h2><a class="link" href="{{ (site.GetPage "/gallery").RelPermalink }}#covers">{{ .link_label }}{{ $arrow }}</a></div>
     <picture>
       <source media="(max-width: 39.9375em)" srcset="{{ with $tall.Resize "800x webp q86" }}{{ .RelPermalink }} 800w{{ end }}, {{ with $tall.Resize "1200x webp q86" }}{{ .RelPermalink }} 1200w{{ end }}" sizes="100vw" width="{{ $tall.Width }}" height="{{ $tall.Height }}">
       <img class="made__row" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="min(100vw, 1280px)" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">

@@ -44,8 +44,9 @@ features:
 
 # Lead-DBS around the world (the globe; figures from data/downloads.json, see docs/home-and-media.md, "Download figures").
 worldwide:
-  title: "Lead-DBS worldwide"
-  studies: "Published studies"   # under their number, which comes from data/studies.json
+  title: "Used around the world."
+  second: "%s download requests from %s countries since %s."   # the gray sentence; its figures count along with the globe
+  studies: "%s published studies"   # the link; the number comes from data/studies.json
 
 # The next version, the last of three under "News and events": promise no release date.
 next:

@@ -6,7 +6,7 @@
 // the end, still. Without WebGL or the data the section shows its words (.is-unavailable).
 // The land: assets/data/globe.json (tools/globe.py). The downloads: data/downloads.json (tools/downloads.py), published by
 // layouts/home.html. Both are fetched when the section comes near the screen.
-import { dotter, dots, add, clamp, BLUE, CORAL, GREY, WHITE } from './lib/dots.js';
+import { dotter, dots, add, clamp, CORAL, GREY, MIST, WHITE, between } from './lib/dots.js';
 import { hand } from './lib/hand.js';
 import { showPlayState } from './lib/play-state.js';
 
@@ -64,8 +64,14 @@ function start(section, map, downloads) {
   let asked = null, project = null, eye = null;
 
   // ---------------------------------------------------------------- a picture
+  const lamp = [-.12, .5, .86];   // where the light comes from, as the eye sees it: from the left, from above, from the front
   function light(now) {
     let glowing = false;
+    const [azimuth, elevation] = view(), front = at(azimuth, elevation), right = at(azimuth + 90, 0), top = at(azimuth, elevation + 90);
+    const sun = front.map((x, c) => lamp[0] * right[c] + lamp[1] * top[c] + lamp[2] * x);
+    const facing = (up, way) => up[0] * way[0] + up[1] * way[1] + up[2] * way[2];
+    // soft light on a ball: bright towards the lamp, dark away from it, and quiet at the rim, where the dots crowd
+    const shade = (up) => clamp(-.08 + 1.15 * facing(up, sun)) * clamp(.12 + 1.8 * facing(up, front));
     flash.length = stems.length = tips.length = 0;
     for (const country of countries) {
       const requests = upTo(country.sum, clock);
@@ -80,11 +86,11 @@ function start(section, map, downloads) {
       const tall = (3.5 + 11.5 * country.share) * grown;
       for (let h = STEM; h < tall - 1; h += STEM) stems.at(country.up.map((x) => x * (RADIUS + h)));
       country.tip = country.up.map((x) => x * (RADIUS + tall));
-      tips.at(country.tip, 0, { weight: (.62 + .38 * country.share) * country.lit });
+      tips.at(country.tip, 0, { weight: (.35 + .65 * country.share) * country.lit * clamp(.15 + 1.1 * shade(country.up)) });
     }
     for (let i = 0; i < count; i++) {
       const country = of.get(owner[i]), lit = country?.lit || 0;
-      bytes[i * STRIDE + 15] = 255 * (lit ? .45 + lit * (.1 + .45 * country.share) : .45);
+      bytes[i * STRIDE + 15] = 255 * shade(places[i]) * (lit ? .26 + lit * (.14 + .6 * country.share) : .26);
       bytes[i * STRIDE + 22] = 255 * lit;
       if (lit && country.glow) flash.at(places[i].map((x) => x * RADIUS), 0, { weight: country.glow });
     }
@@ -92,16 +98,17 @@ function start(section, map, downloads) {
     for (const [name, list] of Object.entries({ flash, stems, tips })) groups[name] = pen.group(list, groups[name]);
     return glowing;
   }
+  const view = () => [WEST + SWEEP * (1 - turning(clock / months)) + held.turned[0], NORTH + held.turned[1]];
   function draw() {
-    const azimuth = WEST + SWEEP * (1 - turning(clock / months)) + held.turned[0], elevation = NORTH + held.turned[1];
+    const [azimuth, elevation] = view();
     eye = at(azimuth, elevation);
     project = pen.frame({ target: [0, 0, 0], dist: FAR, azimuth, elevation, scale: radius() * Math.sqrt(FAR * FAR - RADIUS * RADIUS) / RADIUS });
     const look = { far: RADIUS, behind: .1, least: 1.2 };
-    pen.draw(groups.sea, { ...look, tint: GREY, size: .8, alpha: .22 });
-    pen.draw(groups.land, { ...look, tint: GREY, hot: BLUE, size: 1.3, alpha: 1.35 });
+    pen.draw(groups.sea, { ...look, tint: GREY, size: .8, alpha: .14 });
+    pen.draw(groups.land, { ...look, tint: GREY, hot: between(WHITE, MIST, .55), size: 1.25, alpha: 1.9 });
     pen.draw(groups.flash, { ...look, tint: CORAL, size: 1.25, alpha: .8 });
-    pen.draw(groups.stems, { ...look, tint: WHITE, size: .62, alpha: .6, behind: .04 });
-    pen.draw(groups.tips, { ...look, tint: CORAL, size: 2.1, least: 3.2, alpha: 1, behind: .06 });
+    pen.draw(groups.stems, { ...look, tint: WHITE, size: .5, alpha: .3, behind: 0 });
+    pen.draw(groups.tips, { ...look, tint: CORAL, size: 1.7, least: 2.6, alpha: 1, behind: 0 });
   }
   const radius = () => pen.width * .43;   // of the globe, in px
 
@@ -180,8 +187,8 @@ function start(section, map, downloads) {
     tip.firstChild.textContent = country.name;
     tip.lastChild.textContent = `${number.format(requests)} request${requests === 1 ? '' : 's'} by ${names[Math.min(months - 1, Math.floor(clock))]}`;
     tip.hidden = false;
-    const beyond = Math.max(0, (pen.width - document.documentElement.clientWidth) / 2 + 8);   // on a phone the canvas is wider than the window
-    tip.style.transform = `translate(${clamp(x + 14, beyond, pen.width - tip.offsetWidth - beyond)}px, ${Math.max(0, y - 40)}px)`;
+    const room = canvas.parentElement.clientWidth - tip.offsetWidth - 8;   // on a phone the canvas is wider than its frame
+    tip.style.transform = `translate(${clamp(x + canvas.offsetLeft + 14, 8, room)}px, ${Math.max(0, y - 40)}px)`;
   }
   function ask(event) {
     const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top, country = project && find(x, y);

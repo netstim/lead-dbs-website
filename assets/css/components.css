@@ -9,6 +9,8 @@
 :is(.sec, .sec__head h2, .sec--side h2, .year > h2)[id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
 .sec__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-5); margin-bottom: var(--s-5); }
 .sec__head h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
+/* the gray sentence after a section's name */
+.sec__second { display: block; color: var(--muted); }
 /* the link beside a name is quieter than one in the text: its arrow is enough */
 .sec__head .link { color: var(--muted); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .sec__head .link:hover { color: var(--ink); } }
