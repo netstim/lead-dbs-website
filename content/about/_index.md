@@ -13,7 +13,7 @@ share: "images/renders/stn-tracts.jpg"
 history:
   - {year: 2012, title: "Work begins at Charité Berlin", text: "[Andrea Kühn’s Movement Disorders Unit](https://neurologie.charite.de/forschung/arbeitsgruppen/bewegungsstoerungen_andrea_kuehn)"}
   - {year: 2015, title: "First paper and Max Rubner Prize", text: "[Horn & Kühn, NeuroImage 2015](https://doi.org/10.1016/j.neuroimage.2014.12.002) · prize of [Stiftung Charité](https://www.stiftung-charite.de/)"}
-  - {year: 2016, title: "The project expands beyond Charité", text: "Exploratory Ventures Grant of the [Radcliffe Institute](https://www.radcliffe.harvard.edu/), Harvard"}
+  - {year: 2016, title: "Exploratory Ventures Grant", text: "[Radcliffe Institute](https://www.radcliffe.harvard.edu/), Harvard"}
   - {year: 2017, title: "Robert Koch Prize of Charité", text: "Essay: [Commercial vs. academic software](/commercial-vs-academic-software/)"}
   - {year: 2019, title: "Lead-DBS v2", text: "[Horn, Li et al., NeuroImage 2019](https://doi.org/10.1016/j.neuroimage.2018.08.068)"}
   - {year: 2023, title: "Lead-DBS v3.0", text: "[Neudorfer et al., NeuroImage 2023](https://doi.org/10.1016/j.neuroimage.2023.119862)"}
@@ -26,7 +26,7 @@ citation:
   - {name: "Dependencies", text: "Open-source tools and their citations", url: "/about/lead-dbs-dependencies/"}
 layout: "hub"
 # the line under the title, its first words in the ink (layouts/_partials/page-head.html)
-lead: "**Lead-DBS is free, open-source software for deep brain stimulation research.** Work on it began in Berlin in 2012; today it is coordinated from Cologne."
+lead: "**Lead-DBS is free, open-source software for deep brain stimulation research.**"
 ---
 {{< studies-chart >}}**published studies have used Lead-DBS** to locate electrodes on brain scans and relate the networks they stimulate to outcomes in Parkinson’s disease, dystonia and other disorders.{{< /studies-chart >}}
 

@@ -41,7 +41,7 @@ events:
     also_in: "America/New_York"
     where: "Online (Zoom)"
     online: true
-    text: "Monthly on Zoom, for contributors and anyone following development."
+    text: "Monthly, open to anyone following development."
     # Zoom's registration page: people leave their email address and Zoom sends them the link
     register_url: "https://uni-koeln.zoom.us/meeting/register/UiZRfHxiRHyyxCMEM0iSPg"
     links:
@@ -55,7 +55,7 @@ events:
     where: "University Hospital Cologne"
     city: "Cologne"
     host: "Institute for Network Stimulation and Uniklinik Köln"
-    text: "Two days of hands-on training, from raw images to group analyses. 30 places."
+    text: "From raw images to group analyses. 30 places."
     register_url: "https://docs.google.com/forms/d/e/1FAIpQLScu2eshFnYze7e3ignMl8sfxEyUjZ-A2ZOejShqG-ICGBOMzg/viewform"
     links:
       - {label: "Workshop details", url: "/events/hands-on-workshop-2027/"}

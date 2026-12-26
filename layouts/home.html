@@ -29,8 +29,8 @@
   <section class="wrap sec worldwide" id="worldwide" aria-labelledby="worldwide-h" data-map="{{ $map.RelPermalink }}" data-downloads="{{ $figures.RelPermalink }}">
     <div class="worldwide__grid">
       {{/* one sentence says it: its figures count along with the globe, over an unseen copy with the last ones, which holds the lines */}}
-      {{ $total := lang.FormatNumber 0 $d.total }}{{ $since := substr $d.from 0 4 }}{{ $said := printf $w.second $total (string (len $d.countries)) $since }}
-      <div class="sec__head worldwide__head"><h2 id="worldwide-h">{{ partial "nobreak.html" $w.title }} <span class="sr-only">{{ $said }}</span><span class="sec__second worldwide__count num" aria-hidden="true"><span>{{ $said }}</span><span>{{ printf $w.second (printf "<span data-globe-total>%s</span>" $total) (printf "<span data-globe-countries>%d</span>" (len $d.countries)) $since | safeHTML }}</span></span></h2>
+      {{ $total := lang.FormatNumber 0 $d.total }}{{ $since := substr $d.from 0 4 }}{{ $said := printf "%s <span class=\"sec__second\">%s</span>" (printf $w.title $total) (printf $w.second (string (len $d.countries)) $since) | safeHTML }}
+      <div class="sec__head worldwide__head"><h2 id="worldwide-h"><span class="sr-only">{{ $said }}</span><span class="worldwide__count num" aria-hidden="true"><span>{{ $said }}</span><span>{{ printf $w.title (printf "<span data-globe-total>%s</span>" $total) | safeHTML }} <span class="sec__second">{{ printf $w.second (printf "<span data-globe-countries>%d</span>" (len $d.countries)) $since | safeHTML }}</span></span></span></h2>
       {{ with site.GetPage "/about/studies" }}<a class="link" href="{{ .RelPermalink }}"><span class="num">{{ printf $w.studies (printf "<span data-globe-studies>%d</span>" (len hugo.Data.studies)) | safeHTML }}</span>{{ $arrow }}</a>{{ end }}</div>
       {{/* the globe and, under it, the line of time that runs it */}}
       <figure class="worldwide__fig">
@@ -148,7 +148,7 @@
   {{ with $p.finish }}
   {{ $dl := "" }}{{ range site.Menus.main }}{{ if eq .Identifier "download" }}{{ $dl = .URL }}{{ end }}{{ end }}
   <section class="wrap sec finish" aria-labelledby="finish-h">
-    <h2 id="finish-h">{{ .title }} <span>{{ .second }}</span></h2>
+    <h2 id="finish-h">{{ .title }}{{ with .second }} <span>{{ . }}</span>{{ end }}</h2>
     <div class="btn-row">
       <a class="btn btn--primary" href="{{ $dl }}">{{ $p.hero.primary.label }}<span class="sr-only"> Lead-DBS</span>{{ $arrow }}</a>
       <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" $p.hero.secondary.url "page" $) }}">{{ $p.hero.secondary.label }}</a>

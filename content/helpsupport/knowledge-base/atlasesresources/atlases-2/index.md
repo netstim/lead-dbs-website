@@ -30,4 +30,4 @@ For cortical and whole-brain maps, see [Cortical parcellations](/helpsupport/kno
 
 {{% atlas-group "macaque" %}}
 
-Is an atlas missing? [Suggest it or submit your own](/contact/).
+[Suggest an atlas or submit your own](/contact/).

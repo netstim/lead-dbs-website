@@ -234,7 +234,7 @@ enableGitInfo = true
     pageRef = "/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space"
     weight = 2
     [menus.main.params]
-      card = "Cortical regions for connectivity analysis"
+      card = "Anatomical, histological and functional"
   [[menus.main]]
     parent = "data"
     name = "Normative connectomes"

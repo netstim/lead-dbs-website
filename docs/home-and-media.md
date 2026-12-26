@@ -106,7 +106,9 @@ Blender in December 2026: one light, one palette (the scan and the glass of the 
 it. The four of the patient come from one camera, so that the page can lay one over the other: the scan with STN and pallidum, the electrode, its electric field,
 the fibers through the field. They show real data: the 7 T brain of Edlow et al. (2019) at 100 µm, DISTAL Nano, the electrodes of the nine Lead Tutor cases, the
 field OSS-DBS computed for the right side of one of them (200 V/m), the DBS Tractography Atlas (Middlebrooks 2020), the Parkinson's sweet spot of the Human
-Dysfunctome Atlas (Hollunder 2024; coral fibers run through its better, pale ones through its worse places) and the cortex of the MNI template. A new picture on that page has to come from the
+Dysfunctome Atlas (Hollunder 2024; coral fibers run through its better, pale ones through its worse places) and the cortex of the MNI template. The objects of Tools, `tool-<name>.jpg` (1344 × 896 px), come from it too, without the scan: microelectrodes through the STN (Lead-OR), the cohort, a glass brain
+with the fibers of a seed, nuclei with an electrode, sites along the electrodes with the better places of the sweet spot map in coral (a drawing of the method, not of recordings), the way from the
+midcommissural point to the target, the field at 120, 200 and 400 V/m, an electrode. A new picture on that page has to come from the
 same scene; one from another source, or in other colours, breaks the set. Dependencies names the data (`#drawings`).
 
 ## The three pictures of Atlases and data

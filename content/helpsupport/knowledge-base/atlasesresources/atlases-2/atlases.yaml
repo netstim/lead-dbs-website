@@ -47,7 +47,7 @@ atlases:
   - chakravarty2006
   image: distal_atlas-1030x1030.png
   alt: DISTAL atlas structures in 3D with three DBS electrodes
-  caption: Subsection of the DISTAL atlas visualized with three typical DBS electrodes
+  caption: DISTAL atlas with three DBS electrodes
 - id: focus-atlas-friedrich-2026
   group: basal-ganglia
   name: FOCUS atlas
@@ -82,7 +82,7 @@ atlases:
   ref: Alkemade 2020
   covers: Basal ganglia from 7T MRI
   preinstalled: true
-  about: AHEAD provides freely available multimodal 7 T MRI data and submillimeter subcortical atlases. Subcortical resolution was obtained with a multi-echo extension of the second gradient echo imaging of MPRAGE sequences. Its basal ganglia probability maps are based on more than 1,000 manual delineations; the imaging data are also available for further analysis.
+  about: AHEAD provides freely available multimodal 7 T MRI data and submillimeter subcortical atlases. Subcortical resolution was obtained with a multi-echo extension of the second gradient echo imaging of MPRAGE sequences. Its basal ganglia probability maps are based on more than 1,000 manual delineations.
   get:
   - 'Information: [the AHEAD paper in NeuroImage](https://www.sciencedirect.com/science/article/pii/S1053811920306868)'
   cite:
@@ -171,7 +171,7 @@ atlases:
   ref: He 2020
   covers: Basal ganglia and thalamus, structural and functional
   preinstalled: true
-  about: This atlas was generated in a hybrid manner using both structural and functional information. Components of the basal ganglia were first defined structurally with the “[atlas of the basal ganglia](https://www.nitrc.org/projects/atag/)” ([ATAG](https://www.nitrc.org/projects/atag/); Keuken et al., 2014), including the striatum, globus pallidus externus (GPe) and internus (GPi), subthalamic nucleus (STN), and substantia nigra (SN). We also localized the spatial extent of the thalamus based on the Morel atlas (Morel et al., 1997; Krauth et al., 2010). Due to the relatively small size of the GPi, GPe, STN, and SN, these components were kept consistent with ATAG without any additional processing. For the striatum and thalamus, we then performed a masked independent component analysis (ICA) based functional parcellation (Moher Alsady et al., 2016) to divide them into functionally distinctive subdivisions.
+  about: Components of the basal ganglia were first defined structurally with the “[atlas of the basal ganglia](https://www.nitrc.org/projects/atag/)” ([ATAG](https://www.nitrc.org/projects/atag/); Keuken et al., 2014), including the striatum, globus pallidus externus (GPe) and internus (GPi), subthalamic nucleus (STN), and substantia nigra (SN). The extent of the thalamus follows the Morel atlas (Morel et al., 1997; Krauth et al., 2010). Because of their small size, the GPi, GPe, STN and SN were taken over unchanged from ATAG. The striatum and thalamus were subdivided by function with a masked independent component analysis (ICA; Moher Alsady et al., 2016).
   get: []
   cite:
   - he2020
@@ -210,12 +210,10 @@ atlases:
     The original version was registered to the MNI Colin space, whereas Lead-DBS uses the MNI152 ICBM 2009b space. [These spaces are similar](/about-the-mni-spaces/), and a 2009b version of the same data is part of the DISTAL atlas (see above). The same data was also used for the MNI PD25 atlas, which uses a template space built from patients with Parkinson’s disease (see below).
   get:
   - 'Information: from its [author](http://cobralab.ca/members/commander/)'
-  - The histological labels are the basis of both the DISTAL and MNI PD25 atlases.
   cite:
   - chakravarty2006
   image: Chakravarty_Atlas-300x300.png
   alt: 'Chakravarty atlas: labeled nuclei outlined on a histological section'
-  caption: 2D slice visualization of the atlas
 - id: atag-atlas
   group: basal-ganglia
   name: ATAG atlas
@@ -276,7 +274,7 @@ atlases:
   ref: Makris 2006
   covers: Common subcortical structures; no STN
   preinstalled: false
-  about: A widely used atlas of subcortical structures. It does not divide the pallidum or thalamus and has no subthalamic nucleus. For DBS, it can show the whole pallidum, thalamus, nucleus accumbens and subcallosal cortex.
+  about: It does not divide the pallidum or thalamus and has no subthalamic nucleus. For DBS, it can show the whole pallidum, thalamus, nucleus accumbens and subcallosal cortex.
   get:
   - 'Included as a whole-brain parcellation; see [Cortical parcellations](/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space/#harvard-oxford-corticalsubcortical-atlases-makris-2006)'
   - 'Distributed with [FSL](http://fsl.fmrib.ox.ac.uk/fsl/fslwiki/); description: [FSL atlases page](http://fsl.fmrib.ox.ac.uk/fsl/fslwiki/Atlases)'
@@ -287,7 +285,7 @@ atlases:
   - goldstein2007
   image: HarvardOxford-261x300.png
   alt: 'Harvard-Oxford atlas: subcortical structures in 3D'
-  caption: Exemplary use of the HO-Atlas – target structures for DBS in depression.
+  caption: DBS targets in depression.
 - id: mida-model
   group: basal-ganglia
   name: MIDA model
@@ -310,7 +308,7 @@ atlases:
   preinstalled: false
   about: An atlas from MRI.
   get:
-  - Information about this atlas used to be available on a website of the National University of Singapore (www.bioeng.nus.edu.sg), which can no longer be reached.
+  - The atlas page of the National University of Singapore is offline.
   cite:
   - qiu2010
   image: cfa_corticalshapeatlas-212x300.png
@@ -351,7 +349,7 @@ atlases:
 
     Continuous series of thalamic nuclear maps in three stereotactic planes obtained from a single brain plus the original series of sagittal histological sections and a set of sagittal MRIs from the same brain are available at the site humanmotorthalamus.com.
 
-    In this set of images, the motor-related nuclei are outlined based on an immunocytochemical marker specific for terminal zone of each motor-related subcortical afferent system such as cerebellar, pallidal and nigral. These territories are shown within the Talairach coordinate system and their correspondence to Hassler’s parcellations of the motor related nuclei as well as Jones-Morel outlines is discussed in an accompanying manuscript Ilinsky et al., 2018, available at the site referenced below. The manuscript also compares them with DTI tractography.
+    The motor-related nuclei are outlined based on an immunocytochemical marker specific for terminal zone of each motor-related subcortical afferent system such as cerebellar, pallidal and nigral. These territories are shown within the Talairach coordinate system and their correspondence to Hassler’s parcellations of the motor related nuclei as well as Jones-Morel outlines is discussed in an accompanying manuscript (Ilinsky et al., 2018). The manuscript also compares them with DTI tractography.
   get:
   - 'Information: [humanmotorthalamus.com](http://www.humanmotorthalamus.com/)'
   cite:
@@ -609,7 +607,7 @@ atlases:
   covers: Thalamocortical, mesocorticolimbic, cerebellothalamic
   preinstalled: true
   about: |-
-    Tractograms from targeted tractography of the main trajectories of three subcortical white matter systems:
+    Tractograms of three subcortical white matter systems:
 
     1. The thalamocortical system from the associative (Brodmann areas 8, 9, 10, 46, and 47) and limbic cortical regions (Brodmann areas 11, 12, and 32, ventral part of areas 24 and 25) [1] to the thalamus [2–5].
     2. The mesocorticolimbic system. Connections of the associative (Brodmann areas 8, 9, 10, 46, and 47) and limbic cortical regions (Brodmann areas 11, 12, and 32, ventral part of areas 24 and 25) to the midbrain nuclei: substantia nigra compacta and reticulata and the ventral tegmental area [2–5].
@@ -786,7 +784,7 @@ atlases:
   preinstalled: true
   about: Beta power recorded in more than 50 patients with Parkinson’s disease, mapped to the subthalamic nucleus.
   get:
-  - 'The method behind it: [Subcortical electrophysiology mapping (SEM)](/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/)'
+  - 'Method: [Subcortical electrophysiology mapping (SEM)](/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/)'
   cite:
   - horn2017hbm
   image: betaatlas-1-1030x592.png
@@ -800,7 +798,7 @@ atlases:
   about: Theta power recorded in 27 patients with dystonia, mapped to the internal pallidum, with comparable sweet spots from the literature.
   get:
   - 'Information: [the newsletter that introduced the GPi atlas](https://us8.campaign-archive.com/?u=a5b93846a3a2a714edbcce8ef&id=5d0c76f0df)'
-  - 'The method behind it: [Subcortical electrophysiology mapping (SEM)](/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/)'
+  - 'Method: [Subcortical electrophysiology mapping (SEM)](/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/)'
   cite:
   - neumann2017
   image: thetaatlas-1030x586.png
@@ -811,7 +809,7 @@ atlases:
   ref: Horn 2017
   covers: Literature targets for nine diseases
   preinstalled: true
-  about: 'DBS targets for nine diseases in MNI space: targets from a systematic literature search in AC/PC coordinates, warped to MNI space through an age-matched cohort.'
+  about: 'DBS targets for nine diseases from a systematic literature search, warped from AC/PC coordinates to MNI space through an age-matched cohort.'
   get:
   - 'Current version: v1.1 (v1.0 can no longer be downloaded separately)'
   cite:

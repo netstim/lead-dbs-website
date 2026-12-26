@@ -69,5 +69,5 @@ searchEntries:
 steps:
   - {art: "folder", title: "Unzip the folder.", text: "Any path works, as long as it has no spaces."}
   - {art: "path", title: "Add it to the MATLAB path.", text: "Lead-DBS with its subfolders, [SPM12](https://www.fil.ion.ucl.ac.uk/spm/software/spm12/) on its own."}
-  - {art: "command", title: "Start it in MATLAB.", text: "New here? [Practice with Lead Tutor](/manual/lead-dbs/self-tutoring-with-lead-tutor/) first.", command: "lead dbs"}
+  - {art: "command", title: "Start it in MATLAB.", text: "[Practice with Lead Tutor](/manual/lead-dbs/self-tutoring-with-lead-tutor/) first.", command: "lead dbs"}
 ---

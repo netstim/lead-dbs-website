@@ -1,7 +1,7 @@
 ---
 title: "Hands-on Lead-DBS workshop in Cologne, 11–12 February 2027"
 linkTitle: "Hands-on Lead-DBS Workshop, 11–12 February 2027"
-description: "Two days of hands-on training, from raw images to group analyses. Registration is open."
+description: "From raw images to group analyses. Registration is open."
 date: 2026-11-10
 slug: "hands-on-lead-dbs-workshop-cologne-2027"
 image: "workshop-2027-flyer.png"

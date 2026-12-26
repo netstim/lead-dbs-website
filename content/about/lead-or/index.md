@@ -25,7 +25,7 @@ It is an open-source extension for [3D Slicer](https://www.slicer.org/), for res
 {{% video-grid %}}
 {{< youtube id="lDMc-4L1tTU" title="Lead-OR in action" >}}
 
-{{< youtube id="COd2iOWoykI" title="Lead-OR walkthrough tutorial" >}}
+{{< youtube id="COd2iOWoykI" title="Lead-OR walkthrough" >}}
 {{% /video-grid %}}
 
 ## What to cite

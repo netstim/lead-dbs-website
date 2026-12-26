@@ -18,7 +18,7 @@ Open the *AC/PC to MNI conversion tool* from the Tools menu of Lead-DBS.
 
 ![Lead-DBS Tools menu with the entry for AC/PC to MNI coordinate conversion](lead_acpc-1030x884.png)
 
-![The AC/PC vs. MNI conversion tool window](acpc_mni_conversion_tool-1030x481.png "The conversion tool. The warps come from subjects or patients that you have normalized with Lead-DBS, or from the IXI dataset, from which Lead-DBS selects subjects matched for age.")
+![The AC/PC vs. MNI conversion tool window](acpc_mni_conversion_tool-1030x481.png "The warps come from scans you normalized with Lead-DBS or from the IXI dataset.")
 
 ### The IXI reference data {#ixi}
 
@@ -36,7 +36,7 @@ Slides from a short talk on the method at AAN 2017 ([PDF](https://www.lead-dbs.o
 
 In two DBS cohorts with known coordinates, conversions using age-matched healthy brains gave similar results to conversions using the patients’ own brains. Researchers then mapped published DBS targets to MNI space to compare them with atlases and connectomes.
 
-![DBS targets for several diseases mapped on MNI template slices](fig_3.png "DBS targets defined in MNI space, each mapped with a healthy cohort age-matched to the cohort in which its AC/PC coordinate was defined. The atlases available in MNI space help to interpret the anatomy.")
+![DBS targets for several diseases mapped on MNI template slices](fig_3.png "DBS targets defined in MNI space, each mapped with a healthy cohort age-matched to the cohort in which its AC/PC coordinate was defined.")
 
 {{% fold title="From the 2017 article “DBS targets in MNI space”" %}}
 
@@ -46,7 +46,7 @@ In two DBS cohorts with known coordinates, conversions using age-matched healthy
 
 Coordinates relative to the anterior commissure (AC), the posterior commissure (PC) or their midpoint,
 the midcommissural point (MCP), are also called "functional coordinates", since they are used in
-functional neurosurgery, the field largely shaped by DBS surgery.
+functional neurosurgery.
 
 The system was popularized by two surgical atlases, Schaltenbrand-Wahren
 (1977)
@@ -86,9 +86,9 @@ Conversions between Talairach and MNI space have been studied in depth (for exam
 [work of Lancaster and colleagues](https://www.brainmap.org/icbm2tal/)). The term "MNI space" itself
 covers several templates: see [About the MNI spaces](/about-the-mni-spaces/).
 
-### Surgical coordinates are not Talairach coordinates
+### Surgical coordinates are not always Talairach coordinates {#surgical-coordinates-are-not-talairach-coordinates}
 
-At least not always. Depending on the target and their preference, surgeons report coordinates relative
+Depending on the target and their preference, surgeons report coordinates relative
 to the AC, the PC or the MCP, most often in millimeters **lateral**, **anterior** and **below** the MCP,
 but sometimes, for example, **lateral**, **posterior** and **above** the AC. Talairach coordinates, in
 contrast, are always relative to the AC, and their signs say where a point lies (a negative x is in the
@@ -105,8 +105,7 @@ to the coordinates of the neurosurgical literature.
   too.
 - With a conversion, **findings from neurosurgery and from functional imaging can be combined**.
 - MNI space comes with detailed **3D templates** and **nonlinear deformation algorithms**, refined over
-  some 15 years of fMRI research, that warp single brains into it and back. Whatever is defined in MNI
-  space can be carried into any other space, more or less accurately.
+  some 15 years of fMRI research, that warp single brains into it and back.
 
 ### How the conversion works
 
@@ -140,7 +139,7 @@ atlas common in the neurosurgical literature: for example with the
 or [Chakravarty](https://www.ncbi.nlm.nih.gov/pubmed/16406816) atlases, both based on histology and
 available in MNI space.
 
-### One target, many resources: essential tremor
+### Essential tremor {#one-target-many-resources-essential-tremor}
 
 The study combined atlases and connectivity data in MNI space to characterize the DBS target for
 essential tremor, commonly placed in the ventral intermediate nucleus of the thalamus (VIM), an
@@ -149,7 +148,7 @@ names: *VIM/Vim* in the Walker and Ohye notations, *Vimi* in those of Hassler an
 Borke, *vim* in Dewulf's; in the Jones and Hirai-Jones notations VLpv or VPM correspond best, and in
 those of Ilinsky/Kultas-Ilinsky and of Percheron the VL and LI/LIL nuclei.
 
-So the same nucleus has different names and slightly different borders from atlas to atlas. Moreover,
+Its borders also differ slightly between atlases. Moreover,
 the effective target for essential tremor has been reported below the thalamus, in the subthalamic
 area or dorsal zona incerta, and the dentatorubrothalamic tract seems to play a crucial role in the
 therapeutic effect.

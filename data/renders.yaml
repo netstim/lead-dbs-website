@@ -33,7 +33,7 @@ renders:
     sources: [tutor, distal]
   pathway-activation.jpg:
     alt: "Example analysis on the Lead Tutor dataset: two electrodes with modeled stimulation volumes in blue and predicted fiber pathway activation in red and white"
-    caption: "Example Lead Tutor analysis with illustrative settings: modeled stimulation volumes (blue) and predicted fiber pathway activation."
+    caption: "Lead Tutor analysis with illustrative settings: modeled stimulation volumes (blue) and predicted fiber pathway activation."
     sources: [tutor]
   pathway-activation-2.jpg:
     alt: "Close-up of predicted pathway activation in an example Lead Tutor analysis"
@@ -46,5 +46,5 @@ renders:
   stn-tracts.jpg:
     fullResolution: true
     alt: "Red, amber and gold fibers fan out from both subthalamic nuclei above an axial MRI slice."
-    caption: "Motor and prefrontal pathways of the subthalamic nuclei. Colors distinguish anatomical bundles."
+    caption: "Motor and prefrontal pathways of the subthalamic nuclei."
     sources: [tracts, distal, mri]

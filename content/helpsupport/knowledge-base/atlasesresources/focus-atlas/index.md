@@ -21,7 +21,7 @@ art: {img: "focus-structures-and-tracts.webp", whole: true, beside: true}
 
 ## What is FOCUS? {#what-it-is}
 
-FOCUS is a 3D map of the deep brain: the basal ganglia, thalamus, midbrain, cerebellum and the fiber pathways between them, including fine ones that conventional MRI often cannot show. It is aligned to MNI space, so you can map it onto individual MRI scans.
+FOCUS maps the deep brain in 3D: the basal ganglia, thalamus, midbrain, cerebellum and the fiber pathways between them, including fine ones that conventional MRI often cannot show. It is aligned to MNI space, so you can map it onto individual MRI scans.
 
 It was drawn on a 7 T MRI scan of a whole human brain, published by Brian Edlow and colleagues, and checked against stained tissue and fiber dissections. [See how it was made](/meet-focus/).
 
@@ -33,4 +33,4 @@ Helen Friedrich and colleagues, December 2026. Please cite this paper when you u
 
 ## In Lead-DBS {#download}
 
-FOCUS comes with [Lead-DBS 3.3](/download/) and later, so there is nothing else to install. It is free for academic, noncommercial research under the [MGB Open Access License 1.0](https://github.com/MGB-Open-Science-Program-Office/open-science-license-library/blob/main/Open-Access-License-1.0/mgb-open-access-license-1.0.md).
+FOCUS comes with [Lead-DBS 3.3](/download/) and later. It is free for academic, noncommercial research under the [MGB Open Access License 1.0](https://github.com/MGB-Open-Science-Program-Office/open-science-license-library/blob/main/Open-Access-License-1.0/mgb-open-access-license-1.0.md).

@@ -10,7 +10,7 @@ aliases: ["/five-new-publications-using-lead-dbs/"]
 share: "images/renders/stn-tracts.jpg"
 ---
 
-The papers behind Lead-DBS, and the newest of the {{% studies "count" %}} studies that used it. For your own paper, see [how to cite Lead-DBS](/about/citing_leaddbs/).
+For your own paper, see [how to cite Lead-DBS](/about/citing_leaddbs/).
 
 {{% papers "toolbox" %}}
 

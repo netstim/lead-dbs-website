@@ -28,8 +28,7 @@ pictures:
 
 **5th International Lead-DBS Workshop** · 22–23 February 2020 · [Customs House](https://customshouse.com.au/), Brisbane · [Program (PDF)](https://www.lead-dbs.org/docs/workshops/Lead-DBS_Workshop2020_Programme_BRIS.pdf)
 
-An overview of Lead-DBS and its research applications, with hands-on sessions on electrode localization,
-multispectral normalization and brain shift correction.
+Hands-on sessions on electrode localization, multispectral normalization and brain shift correction.
 
 {{% fold "Flyer" %}}
 
@@ -64,7 +63,7 @@ Neurosurgery Society (DGNC).
 
 **2nd International Lead-DBS Workshop** · 18–19 September 2018 · Fudan University, Shanghai · [Recordings of the talks](/helpsupport/knowledge-base/walkthrough-videos/#workshop-recordings)
 
-Over 45 participants from around the world attended sessions on preprocessing, electrode localization, VTA
+Over 45 participants attended sessions on preprocessing, electrode localization, VTA
 modeling and connectomic DBS. A satellite symposium of the TRDBS meeting, hosted by Prof. Shouyan Wang.
 
 {{% fold "Group photo" %}}

@@ -22,7 +22,6 @@ groups:
   title: Functional and multimodal parcellations
 - id: data-driven
   title: Fine-grained and voxelwise parcellations
-  intro: Random, clustered and voxelwise schemes for connectivity matrices.
 - id: motor-cerebellum
   title: Motor areas and the cerebellum
 atlases:
@@ -32,7 +31,7 @@ atlases:
   ref: Klein 2012
   covers: Cortex, Desikan protocol
   preinstalled: true
-  about: 101 brain images labeled by hand, largely following the Desikan protocol. Its group-level parcellation is included in Lead-DBS for connectomic analyses.
+  about: 101 brain images labeled by hand, largely following the Desikan protocol. Lead-DBS includes the group-level parcellation.
   get:
   - 'Information: [Mindboggle data](https://mindboggle.info/data.html)'
   cite:
@@ -45,7 +44,6 @@ atlases:
   ref: Neuromorphometrics
   covers: Whole brain, manual labels
   preinstalled: true
-  about: The dataset of the MICCAI 2012 Multi-Atlas Labeling Workshop and Challenge.
   get:
   - 'Information: [Neuromorphometrics](http://www.neuromorphometrics.com/)'
   cite: []
@@ -57,7 +55,7 @@ atlases:
   ref: Tzourio-Mazoyer 2002
   covers: Whole brain; AAL2 update
   preinstalled: true
-  about: "One of the most widely used cortical parcellations in connectomics. The updated AAL2 was released on 7 August 2015."
+  about: "The updated AAL2 was released on 7 August 2015."
   get:
   - 'Information: [AAL at GIN, CNRS](http://www.gin.cnrs.fr/AAL)'
   - 'The update: [AAL2 at GIN, CNRS](http://www.gin.cnrs.fr/AAL2)'
@@ -71,7 +69,7 @@ atlases:
   ref: Makris 2006
   covers: Cortex and subcortex
   preinstalled: true
-  about: A frequently applied cortical atlas motivated by macroanatomical boundaries.
+  about: Based on macroanatomical boundaries.
   get:
   - 'Information: [Center for Morphometric Analysis, MGH](http://www.cma.mgh.harvard.edu/)'
   - Also described on the [FSL atlases page](http://fsl.fmrib.ox.ac.uk/fsl/fslwiki/Atlases)
@@ -134,7 +132,7 @@ atlases:
   preinstalled: false
   about: A cortical parcellation model based on macroanatomical information.
   get:
-  - More information about this atlas used to be available at www.meca-brain.org, but that page no longer exists.
+  - The website of the atlas is offline.
   cite:
   - auzias2016
   - auzias2013
@@ -146,7 +144,7 @@ atlases:
   ref: Eickhoff 2005
   covers: Cyto- and myeloarchitectonic areas
   preinstalled: true
-  about: A probabilistic atlas averaged from multi-subject post-mortem cyto- and myeloarchitectonic segmentations, by the teams of Karl Zilles and Katrin Amunts in Jülich and Düsseldorf. Cytoarchitectonic areas were analyzed in sections of ten brains. Area borders are defined by image analysis and statistical criteria. Published maps are available to the scientific community.
+  about: A probabilistic atlas averaged from multi-subject post-mortem cyto- and myeloarchitectonic segmentations, by the teams of Karl Zilles and Katrin Amunts in Jülich and Düsseldorf. Cytoarchitectonic areas were analyzed in sections of ten brains. Area borders are defined by image analysis and statistical criteria.
   get:
   - 'Information: [JuBrain at Forschungszentrum Jülich](http://www.fz-juelich.de/inm/inm-1/EN/Forschung/JuBrain/Jubrain_Webtools/Jubrain_Webtools_node.html)'
   cite:
@@ -163,7 +161,7 @@ atlases:
   ref: Pijnenburg 2021
   covers: Six classical atlases (e.g. Brodmann)
   preinstalled: true
-  about: Digital versions of six classical human brain atlases in common MRI space. The cortical atlases represent a range of modalities, including cyto- and myeloarchitecture (Campbell, Smith, Brodmann and Von Economo), myelogenesis (Flechsig), and mappings of symptomatic information in relation to the spatial location of brain lesions (Kleist).
+  about: Digital versions of six classical human brain atlases in common MRI space. They cover cyto- and myeloarchitecture (Campbell, Smith, Brodmann and Von Economo), myelogenesis (Flechsig), and mappings of symptomatic information in relation to the spatial location of brain lesions (Kleist).
   get:
   - Released by the [Dutch Connectome Lab](http://www.dutchconnectomelab.nl)
   cite:
@@ -191,7 +189,6 @@ atlases:
   preinstalled: true
   about: The Cortical Area Parcellation from Resting-State Correlations dataset consists of 333 cortical patches segmented using resting-state fMRI (Gordon 2014).
   get:
-  - Information about the atlas used to be available at www.nil.wustl.edu/labs/petersen, which can no longer be reached.
   cite:
   - gordon2016
   image: gordon2014-845x684.png
@@ -326,9 +323,9 @@ atlases:
   ref: Lead-DBS
   covers: Three voxelwise schemes for connectivity matrices
   preinstalled: true
-  about: Three voxelwise parcellations (35,000, 15,000 and 8,000 nodes) come with Lead-DBS. They give standardized connectivity matrices in which connections between homologous regions of the two hemispheres appear as lines parallel to the main diagonal. Combined with normalization methods such as multimodal ANTs or DARTEL, these schemes support connectomic analyses comparable across studies.
+  about: Three voxelwise parcellations (35,000, 15,000 and 8,000 nodes) come with Lead-DBS. They give standardized connectivity matrices in which connections between homologous regions of the two hemispheres appear as lines parallel to the main diagonal.
   get: []
-  cite_note: "Parcellation schemes are not described in a separate publication. Please cite Lead-DBS software including version and webpage to describe the data used in a reproducible fashion."
+  cite_note: "Parcellation schemes are not described in a separate publication. Cite Lead-DBS, including the version and website."
   cite:
   - neudorfer2023
   image: voxelwiseleaddbs-289x300.png

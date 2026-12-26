@@ -21,7 +21,7 @@ Use a normative connectome to estimate connectivity in MNI space when a patient�
 
 Tractography can [include false-positive connections](https://www.nature.com/articles/s41467-017-01285-x)
 and [miss small bundles](https://www.sciencedirect.com/science/article/abs/pii/S0896627319308323), and resting-state fMRI connectivity can
-[reflect indirect connections](https://www.ncbi.nlm.nih.gov/pubmed/23583357). Inclusion supports reproducibility and does not imply endorsement. Check the original paper before using a connectome.
+[reflect indirect connections](https://www.ncbi.nlm.nih.gov/pubmed/23583357). Inclusion does not imply endorsement. Check the original paper before using a connectome.
 
 {{% /notice %}}
 
@@ -42,7 +42,7 @@ and averaged across the group.
 
 - **2014:** a [first structural-functional MNI connectome](https://doi.org/10.1016/j.neuroimage.2013.09.069), led by [Felix Blankenburg](https://scholar.google.de/citations?user=-QOB8EoAAAAJ), with a small [data article](https://doi.org/10.1016/j.dib.2015.08.035).
 - **2016:** results [replicated](https://doi.org/10.1016/j.neuroimage.2015.08.048) in a much larger cohort, validating normative connectomes by reproducing connectomic studies in template space.
-- **2017:** connectivity combined with [electrophysiological recordings](https://doi.org/10.1002/hbm.23594) of the subcortex (led by [Andrea A Kühn](https://scholar.google.de/citations?user=3sSXEQwAAAAJ)), on the high-quality multishell diffusion data of the [Human Connectome Project](https://www.humanconnectome.org/) ([Setsompop 2013](https://doi.org/10.1016/j.neuroimage.2013.05.078)); [connectivity profiles of DBS targets](https://doi.org/10.1016/j.neuroimage.2017.02.004) (led by [Michael D Fox](https://scholar.google.co.uk/citations?user=d9kqMj0AAAAJ)) with the 1000-subject functional connectome of the [Brain Genomics Superstruct Project](https://www.neuroinfo.org/gsp/), preprocessed by [Thomas Yeo](https://scholar.google.com/citations?user=BOUzsU8AAAAJ) ([Yeo 2011](https://doi.org/10.1152/jn.00338.2011)); and structural and functional connectomes of patients with Parkinson's disease from the [PPMI](https://www.ppmi-info.org/) ([Horn 2017](https://doi.org/10.1002/ana.24974)).
+- **2017:** connectivity combined with [electrophysiological recordings](https://doi.org/10.1002/hbm.23594) of the subcortex (led by [Andrea A Kühn](https://scholar.google.de/citations?user=3sSXEQwAAAAJ)), on the multishell diffusion data of the [Human Connectome Project](https://www.humanconnectome.org/) ([Setsompop 2013](https://doi.org/10.1016/j.neuroimage.2013.05.078)); [connectivity profiles of DBS targets](https://doi.org/10.1016/j.neuroimage.2017.02.004) (led by [Michael D Fox](https://scholar.google.co.uk/citations?user=d9kqMj0AAAAJ)) with the 1000-subject functional connectome of the [Brain Genomics Superstruct Project](https://www.neuroinfo.org/gsp/), preprocessed by [Thomas Yeo](https://scholar.google.com/citations?user=BOUzsU8AAAAJ) ([Yeo 2011](https://doi.org/10.1152/jn.00338.2011)); and structural and functional connectomes of patients with Parkinson's disease from the [PPMI](https://www.ppmi-info.org/) ([Horn 2017](https://doi.org/10.1002/ana.24974)).
 
 Normative connectomes do not replace a patient's own connectivity, but help where it cannot be measured:
 after **DBS surgery**, when MRI is restricted (Horn [2017a](https://onlinelibrary.wiley.com/doi/10.1002/ana.24974/abstract), [b](https://www.ncbi.nlm.nih.gov/pubmed/28163141), [c](https://onlinelibrary.wiley.com/doi/10.1002/hbm.23594/abstract));
@@ -52,4 +52,4 @@ and in **large retrospective databases** ([Horn 2017a](https://onlinelibrary.wil
 
 {{% /fold %}}
 
-Is a connectome missing? [Suggest it or submit your own](/contact/).
+[Suggest a connectome or submit your own](/contact/).

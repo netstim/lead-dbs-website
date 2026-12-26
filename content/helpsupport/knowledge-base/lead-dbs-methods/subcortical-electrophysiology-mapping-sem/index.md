@@ -18,7 +18,7 @@ Subcortical electrophysiology mapping (SEM) combines DBS recordings across patie
 
 ## Use it in Lead-DBS
 
-Run SEM in [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/), the group analysis module.
+Run SEM in [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/).
 
 ## What to cite
 
@@ -77,7 +77,7 @@ some of them with modeled stimulation volumes.
 
 From the study [Toward an electrophysiological “sweet spot” for deep brain stimulation in the subthalamic nucleus](https://doi.org/10.1002/hbm.23594) (*Human Brain Mapping*, 2017): in recordings from 54 patients with Parkinson’s disease, beta power was highest in the dorsolateral (motor) part of the STN, alpha power in a more ventromedial part. The resulting beta atlas comes with Lead-DBS.
 
-{{% fold title="Read the worked example: question, methods, results" %}}
+{{% fold title="Read the worked example" %}}
 
 In Parkinson’s disease, beta activity correlates with motor symptoms such as bradykinesia. Elevated beta activity falls with levodopa [[Geng et al., 2017](https://www.sciencedirect.com/science/article/pii/S096999611630287X); [Kühn et al., 2006a](https://www.ncbi.nlm.nih.gov/pubmed/16364953), [2006b](https://www.ncbi.nlm.nih.gov/pubmed/16623853), [2009](https://www.ncbi.nlm.nih.gov/pubmed/19070616)] and during DBS [[Eusebio et al., 2011](https://www.ncbi.nlm.nih.gov/pubmed/20935326); [Kühn et al., 2008](https://www.ncbi.nlm.nih.gov/pubmed/18550758)] in parallel with improvement of motor symptoms.
 
@@ -101,7 +101,7 @@ The method has been applied to signals recorded at rest and during tasks. The [f
 
 ### Two limitations
 
-Earlier studies found higher beta power in the dorsolateral STN. This pattern offered a test of the method, with two sources of uncertainty.
+Earlier studies found higher beta power in the dorsolateral STN. This pattern offered a test of the method.
 
 > Baseline electrophysiological activity may vary across patients.
 >
@@ -109,7 +109,7 @@ Earlier studies found higher beta power in the dorsolateral STN. This pattern of
 
 ### Results
 
-![Maps of beta and alpha power in the STN, in axial, coronal and sagittal views](betavsalpha.png "Fig. 3: Main results of the study – significantly higher beta (top) activity was recorded from the dorsolateral (motor) STN; significantly higher alpha (bottom) activity was recorded from a more ventromedial part of the STN.")
+![Maps of beta and alpha power in the STN, in axial, coronal and sagittal views](betavsalpha.png "Fig. 3: Significantly higher beta (top) activity was recorded from the dorsolateral (motor) STN; significantly higher alpha (bottom) activity was recorded from a more ventromedial part of the STN.")
 
 > In this cohort, electrode localization and normalization were precise enough to distinguish the spatial distributions of pooled alpha and beta power.
 
@@ -125,7 +125,7 @@ The two regions had slightly different connectivity profiles, largely consistent
 
 ### The beta atlas
 
-Given the importance of the beta rhythm in Parkinson’s disease, the study proposed that the beta atlas could guide DBS programming (and potentially targeting), pending prospective validation in follow-up studies. The atlas is available in Lead-DBS and on [Neurovault](https://neurovault.org/collections/2418/).
+The study proposed that the beta atlas could guide DBS programming (and potentially targeting), pending prospective validation. The atlas is available in Lead-DBS and on [Neurovault](https://neurovault.org/collections/2418/).
 
 ![DBS electrode in the STN with the beta peak and a volume of tissue activated](fig_7.png "Fig. 6: The beta-power peak (yellow) relative to a hypothetical electrode and modeled stimulation volume.")
 

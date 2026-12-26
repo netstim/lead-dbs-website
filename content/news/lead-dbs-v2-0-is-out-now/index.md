@@ -1,6 +1,6 @@
 ---
 title: "Lead-DBS 2.0 released"
-description: "Lead-DBS 2.0: the DISTAL atlas, a FEM-based VTA model, PaCER, microelectrode recordings, the Human Motor Thalamus atlas and new workflows."
+description: "Lead-DBS 2.0: the DISTAL atlas, a FEM-based VTA model, PaCER, microelectrode recordings and the Human Motor Thalamus atlas."
 date: "2017-09-09T20:19:44"
 lastmod: "2026-11-12"
 slug: "lead-dbs-v2-0-is-out-now"

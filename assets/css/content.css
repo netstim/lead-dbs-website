@@ -445,17 +445,17 @@
 }
 .prose .paper-rows.rows > li > a { min-height: 0; padding-block: var(--s-4); }
 /* ---------------------------------------------------------------- Methods ({{< method-scenes >}})
-   After linear.app: every section is a heading of two lines, white and gray, over one frame of equal cells whose words stand in line with
-   it. A cell is one link: a method's name in white and its sentence in gray, in one size. Over the four steps of a patient one picture
-   that builds up with them (assets/js/main/steps.js); the pictures of the cohort stand in their cells. */
+   After linear.app: every section is a heading over one frame of equal cells whose words stand in line with it. A cell is one link: a method's name in white and its sentence in gray, in one size. Over the four steps of a patient one picture
+   that builds up with them (assets/js/main/steps.js); the pictures of the cohort stand in their cells, and each tool has a small object of the same glass. */
 .prose .method { max-width: none; margin-top: var(--sec); }
 .prose .method:first-child { margin-top: var(--s-5); }
 .prose .method > h2 { max-width: none; margin: 0 0 var(--s-6); font-size: var(--t-section); text-wrap: balance; hyphens: none; }
 .method > h2 > span { display: block; color: var(--muted); }
 .method__frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); }
-.prose ul.scenes { list-style: none; display: grid; gap: 0; max-width: none; margin: 0; padding: 0; }
-.prose .scene { max-width: none; margin: 0; scroll-margin-top: calc(var(--nav) + var(--s-8)); box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); }
-.prose .scene > a { display: grid; grid-template-rows: 1fr; height: 100%; color: var(--muted); text-decoration: none; background-image: none; }
+.prose ul.scenes { list-style: none; display: grid; gap: 0; max-width: none; margin: -1px 0 0 -1px; padding: 0; }
+.prose .scene { max-width: none; margin: 0; position: relative; scroll-margin-top: calc(var(--nav) + var(--s-8)); }
+.scene::after { content: ""; position: absolute; inset: 0; box-shadow: inset 1px 1px 0 var(--line); pointer-events: none; }   /* over the pictures; the outermost lines lie under the frame */
+.prose .scene > a { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; height: 100%; color: var(--muted); text-decoration: none; background-image: none; }
 .scene > a::after { content: none !important; }
 .scene > a:focus-visible { outline-offset: -3px; }
 .scene__words { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); padding: var(--s-5); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
@@ -466,6 +466,8 @@
 .prose .method__frame :is(.method__stage, .scene__picture) img { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: cover; filter: none; }
 .prose .method__stage img { position: absolute; inset: 0; object-position: 54% 50%; transition: opacity 700ms var(--ease-out); }
 .prose .method__stage img.is-ahead { opacity: 0; }
+.method--objects ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.method--objects .scene__picture { aspect-ratio: 3 / 2; }
 .scene__title, .scene__words { transition: color var(--t-in) var(--ease); }
 .method--steps[data-step] .scene:not(.is-on) .scene__title { color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--ink); } }
@@ -474,10 +476,12 @@
   .prose .method__stage img { object-position: 50% 50%; }
   .method--steps ul.scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .method--pictures ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .method--words ul.scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .method--objects ul.scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .scene__words { padding: var(--s-5) var(--s-6) var(--s-6); }
 }
 @media (min-width: 80em) { .method__frame { margin-inline: calc(-1 * var(--s-6)); } .method--pictures .scene__words { font-size: var(--t-doc); } }
+
+@media (max-width: 39.9375em) { .method--objects .scene__words { display: block; padding: 0 var(--s-4) var(--s-5); font-size: var(--t-small); } .method--objects :is(.m-arrow, .ext-mark) { display: none; } }
 
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)
    {{% video-grid %}} of {{% video-card %}}: the video on top, a small tag, the title, a sentence; the first

@@ -17,8 +17,6 @@ These recordings show earlier releases. For current instructions, see the [manua
 {{% video-card tag="March 2022 · for experienced users" lead="true" %}}
 ## Refresher course {#lead-dbs-refresher}
 
-Organize your data and check your results.
-
 {{< youtube id="pHKlTbkxz3o" title="Lead-DBS refresher course (March 2022)" >}}
 {{% /video-card %}}
 {{% video-card tag="March 2022" %}}
@@ -42,8 +40,6 @@ Sweet spots, fiber filtering and [network mapping](/helpsupport/knowledge-base/l
 {{% video-grid cols="3" %}}
 {{% video-card tag="January 2018 · Lead-DBS v2" %}}
 ### General walkthrough {#general-walkthrough-video}
-
-One patient, from raw files to group analysis.
 
 {{< vimeo id="253289453" title="General walkthrough of Lead-DBS v2 (January 2018)" >}}
 

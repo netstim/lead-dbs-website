@@ -43,8 +43,8 @@ features:
 
 # Lead-DBS around the world (the globe; figures from data/downloads.json, see docs/home-and-media.md, "Download figures").
 worldwide:
-  title: "Used around the world."
-  second: "%s download requests from %s countries since %s."   # the gray sentence; its figures count along with the globe
+  title: "%s download requests"
+  second: "from %s countries since %s."   # the gray half of the sentence; its figures count along with the globe
   studies: "%s published studies"   # the link; the number comes from data/studies.json
 
 # The next version, the last of three under "News and events": promise no release date.
@@ -84,10 +84,9 @@ voices:
 
 
 # Where to get help, beside how to cite Lead-DBS (cite).
-# The last words of the page; under them the buttons of the opening (hero).
+# The last words of the page (a gray second line only if it says something new: second); under them the buttons of the opening (hero).
 finish:
   title: "Free and open source."
-  second: "Ready for your next study."
 
 # The funders' logos in one row (data/funders.yaml).
 funders:

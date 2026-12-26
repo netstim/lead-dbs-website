@@ -25,4 +25,4 @@ For deep nuclei, see [Subcortical atlases](/helpsupport/knowledge-base/atlasesre
 
 {{% atlas-group "motor-cerebellum" %}}
 
-Is a parcellation missing? [Suggest it or submit your own](/contact/).
+[Suggest a parcellation or submit your own](/contact/).

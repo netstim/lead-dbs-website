@@ -146,7 +146,7 @@ async function methodTiles(page, fail) {
   const issues = await page.evaluate(() => {
     const issues = [];
     const methods = [...document.querySelectorAll('.scenes > li')];
-    if (methods.length < 15) issues.push('methods missing');
+    if (methods.length !== 14) issues.push('methods missing');
     for (const method of methods) if (!method.querySelector('.scene__title') || method.querySelector('.scene__words').textContent.trim().length < 30) issues.push(method.id + ' is incomplete');
     // the picture that builds up has a state for each step, and each frame is as wide as the text or wider
     const stage = document.querySelector('.method__stage');

@@ -5,7 +5,6 @@ description: "Join a Lead-DBS workshop or developer meeting, ask a question or c
 # the picture shown when the page is shared (head.html)
 share: "images/renders/head-community.jpg"
 # the line under the title, its first words in the ink (layouts/_partials/page-head.html)
-lead: "**Meet other Lead-DBS users** at workshops, or ask them and the developers a question."
 # the drawing beside it (layouts/_partials/line-drawing.html): its caption, with a link to the atlas it shows
 drawing:
   name: "tracts"
