@@ -8,7 +8,7 @@ weight: 1
 keywords: ["atlas", "atlases", "subcortical", "thalamus", "STN", "GPi", "sweet spot", "macaque", "MNI"]
 aliases: ["/helpsupport/knowledge-base/atlasesresources/atlases/"]
 # the picture shown when the page is shared (head.html)
-share: "images/renders/head-data.jpg"
+share: "images/renders/catalog-subcortex.jpg"
 ---
 These atlases are in MNI space and come with Lead-DBS, except those marked “Not included”.
 

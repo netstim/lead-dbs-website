@@ -101,6 +101,13 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
   `fullResolution: true` for a detailed render when its original file is suitable for
   the lightbox. The gallery grid still loads responsive WebP thumbnails.
 
+## The three pictures of Atlases and data
+
+`catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, `assets/images/renders/`) are one set, rendered in Blender (Cycles) in December 2026 with
+the material, light and muted colours of the DISTAL render: the basal ganglia, thalamus, hippocampus and amygdala of the MNI PD25 atlas (Xiao 2017), the template's left cortex
+with the regions of the Desikan-Killiany annotation in Lead-DBS, and streamlines of the DBS Tractography Atlas (Middlebrooks 2020). They are the `share` pictures of the three catalogues, which
+the home page and Atlases and data show large. Before, three pictures of different origin and colour stood there, on a phone as small thumbnails.
+
 ## Who uses it, and the last words
 
 After the journey come the atlases and data, then who uses Lead-DBS: the globe, the number of published studies (counted from `data/studies.json`, a link to the list), the

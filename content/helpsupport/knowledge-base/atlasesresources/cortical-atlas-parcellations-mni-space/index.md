@@ -7,7 +7,7 @@ linkTitle: "Cortical parcellations"
 date: "2016-05-29T15:28:14"
 lastmod: "2026-11-11"
 # the picture shown when the page is shared (head.html)
-share: "CAREN-1-1030x761.png"
+share: "images/renders/catalog-cortex.jpg"
 ---
 These parcellations for connectivity analyses are in MNI space and come with Lead-DBS, except those marked “Not included”.
 
