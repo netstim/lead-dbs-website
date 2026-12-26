@@ -201,9 +201,9 @@ async function phoneAtlasHub(page, fail) {
 await journey('phone Methods: every method in sight, each tile a link', phone, methodTiles);
 await journey('phone News keeps the current year visible', phone, phoneNews);
 await journey('phone atlas directory', phone, phoneAtlasHub);
-await journey('phone: the catalogues on the home page are one row to swipe', phone, async (page, fail) => {
+for (const [what, part] of [['catalogues', '.tiles--swipe'], ['news and events', '.pulse']]) await journey(`phone: the ${what} on the home page are one row to swipe`, phone, async (page, fail) => {
   await page.goto(url(''));
-  const row = page.locator('.tiles--swipe');
+  const row = page.locator(part);
   await row.scrollIntoViewIfNeeded();
   const [high, tops, next, wide] = await row.evaluate((el) => { const boxes = [...el.children].map((tile) => tile.getBoundingClientRect()); return [el.offsetHeight, new Set(boxes.map((box) => Math.round(box.top))).size, boxes[1].left, document.documentElement.scrollWidth > innerWidth]; });
   if (tops !== 1 || high > .5 * phone.height) fail(`${tops} rows, ${high} px high`);
