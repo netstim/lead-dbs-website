@@ -294,10 +294,9 @@ Text on the left …
   builds and what is said about the next version from the page's front matter.
 - On Methods, start each section with a Markdown `##` heading and a stable
   anchor such as `{#single-patients}`, and put `{{< method-scenes key="patients" >}}` under it. The methods are in the
-  page's front matter under that key: `id` (the anchor), `name`, `url` (its manual chapter or page), `img`, `shape`
-  (`seven`, `five` or `six` of the twelve parts of a row, or `full`), if needed a `crop` or `focus`, and one
-  sentence of `text`. Keep the sentence to two lines on a phone. A figure from the gallery is credited by itself.
-  The smaller tools are rows of `link-rows key="tools"`; a row may have an `id` too.
+  page's front matter under that key: `id` (the anchor), `name`, `url` (its manual chapter or page), `img` (a render or a published figure, if needed with a `crop`) and one
+  sentence of `text`. Keep the sentence to two lines. Without an `img` the cells are words only, as under Tools; fill rows of four.
+  `{{% scene-pair %}}` puts two sections side by side in a wide window.
 - `copybox` holds a text to copy as a whole (the methods paragraph on `/about/citing_leaddbs/`; a paper to cite uses its citation box instead); the button
   copies it as plain text and is hidden where the browser cannot copy. All copy buttons use
   `assets/js/clipboard.js`: `data-copy` names an element ID; `data-copy-text` holds a literal command.

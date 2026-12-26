@@ -1,31 +1,28 @@
-{{- /* The methods of a section of the Methods page as tiles of one grid (content.css), each a render with its name and one line under
-       it, from the page's front matter under the key given:
+{{- /* The methods or tools of a section of the Methods page as the cells of one frame (content.css): a picture, a name and one line, or
+       only the name and the line, from the page's front matter under the key given:
          groups:
-           - {id: "group", name: "Sweet spot mapping", url: "/manual/…/", img: "images/renders/….jpg", shape: "six", text: "…"}
-       shape: seven, five or six of the twelve parts of the width, or full (the words beside the picture); a row adds up to twelve.
-       crop: one or more of Hugo's crops, "1880x1440 Right"; focus: what stays in view where the tile cuts the picture ("50% 40%").
-       img: a file under assets/ or next to the page. The whole tile is one link. A published figure ("gallery/<file>") is credited in its corner, with a link to its entry in
-       the gallery. */ -}}
+           - {id: "group", name: "Sweet spot mapping", url: "/manual/…/", img: "images/renders/method-….jpg", text: "…"}
+       The cells of a frame are equal, up to four in a row; on a phone those with a picture are one row to swipe, the others a list.
+       The whole cell is one link. img: a render under assets/ or a published figure "gallery/<file>", which is credited under the frame.
+       crop: one or more of Hugo's crops, "1880x1440 Right"; the cell shows 4:3. */ -}}
 {{- $rows := index .Page.Params (.Get "key") -}}
 {{- if not $rows }}{{ errorf "method-scenes: %s has no front matter %q" .Page.File.Path (.Get "key") }}{{ end -}}
-{{- $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
-<ul class="scenes">
-{{- range $rows }}
-{{- $s := . }}{{ $img := or ($.Page.Resources.GetMatch .img) (resources.Get .img) }}{{ if not $img }}{{ errorf "method-scenes: %q: no picture %q" .name .img }}{{ end -}}
-{{- $shapes := slice (.shape | default "six") }}{{ range $shapes }}{{ if not (in (slice "seven" "five" "six" "full") .) }}{{ errorf "method-scenes: %q: unknown shape %q" $s.name . }}{{ end }}{{ end -}}
-{{- $fig := false }}{{ range hugo.Data.gallery.figures }}{{ if eq (printf "gallery/%s" .file) $s.img }}{{ $fig = . }}{{ end }}{{ end -}}
-{{- if and (hasPrefix .img "gallery/") (not $fig) }}{{ errorf "method-scenes: %q: %s is not in data/gallery.yaml" .name .img }}{{ end -}}
-{{- with .crop }}{{ range split . ", " }}{{ $img = $img.Crop (printf "%s jpg q95" .) }}{{ end }}{{ end -}}
-{{- $set := slice }}{{ $mid := false -}}
-{{- range slice 480 800 1280 1920 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q82" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 800 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
-<li class="scene{{ range $shapes }} scene--{{ . }}{{ end }}{{ if $fig }} scene--figure{{ end }}" id="{{ .id }}"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
-<span class="scene__media"><img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 1440px) {{ cond (in $shapes "full") "860px" "760px" }}, (min-width: 900px) {{ cond (in $shapes "full") "67vw" "58vw" }}, 100vw"{{ with .focus }} style="object-position: {{ . }}"{{ end }} width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="" loading="lazy" decoding="async"></span>
-<span class="scene__words"><span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}{{ if hasPrefix .url "http" }}<span class="sr-only"> (another site)</span>{{ partial "ext-mark.html" . }}{{ else }}{{ $arrow }}{{ end }}</span>
-<span class="scene__text">{{ partial "nobreak-html.html" (.text | htmlEscape) }}</span></span>
-</a>
-{{- with $fig }}{{ $first := index (split .authors " ") 0 }}
-<p class="scene__credit">Figure: <a href="{{ (site.GetPage "/gallery").RelPermalink }}#fig-{{ path.BaseName .file }}">{{ $first }} et al. {{ .year }} · {{ .license }}</a></p>
+{{- $pictures := isset (index $rows 0) "img" -}}
+{{- $n := cond $pictures (math.Min 4 (len $rows)) 4 -}}
+{{ $credits := slice }}<ul class="scenes scenes--{{ $n }}{{ if not $pictures }} scenes--words{{ end }}">
+{{- range $rows }}{{ $ext := hasPrefix .url "http" }}
+<li class="scene" id="{{ .id }}"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
+{{- if $pictures }}{{ $img := or ($.Page.Resources.GetMatch .img) (resources.Get .img) }}{{ if not $img }}{{ errorf "method-scenes: %q: no picture %q" .name .img }}{{ end }}
+{{- with .crop }}{{ range split . ", " }}{{ $img = $img.Crop (printf "%s jpg q95" .) }}{{ end }}{{ end }}
+{{- if hasPrefix .img "gallery/" }}{{ $src := .img }}{{ $fig := false }}{{ range hugo.Data.gallery.figures }}{{ if eq (printf "gallery/%s" .file) $src }}{{ $fig = . }}{{ end }}{{ end }}{{ with $fig }}{{ $credits = $credits | append . }}{{ else }}{{ errorf "method-scenes: %q: %s is not in data/gallery.yaml" .name .img }}{{ end }}{{ end }}
+{{- $set := slice }}{{ $mid := false }}{{ range slice 480 800 1280 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q84" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 800 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
+<span class="scene__media{{ if hasPrefix .img "gallery/" }} scene__media--figure{{ end }}"><img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 1440px) {{ div 1280 $n }}px, (min-width: 900px) {{ div 100 $n }}vw, (min-width: 640px) 50vw, 78vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="" loading="lazy" decoding="async"></span>
 {{- end }}
-</li>
+<span class="scene__words"><span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}{{ if $ext }}<span class="sr-only"> (another site)</span>{{ partial "ext-mark.html" . }}{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</span>
+<span class="scene__text">{{ partial "nobreak-html.html" (.text | htmlEscape) }}</span></span>
+</a></li>
 {{- end }}
 </ul>
+{{- with $credits }}
+<p class="scenes__credit">Figure: {{ range $i, $f := . }}{{ if $i }}, {{ end }}<a href="{{ (site.GetPage "/gallery").RelPermalink }}#fig-{{ path.BaseName .file }}">{{ index (split .authors " ") 0 }} et al. {{ .year }}</a> ({{ .license }}, cropped, darkened){{ end }}</p>
+{{- end }}

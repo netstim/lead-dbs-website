@@ -29,7 +29,7 @@ uses them; it does not bring its own.
   logo is not there: it has the name in it and waits in the header.
 - **One sentence carries a section**, its first words white, the rest gray (`.sec__second`, the captions of the journey): the figures stand in it instead of a row of their own. Only where
   the gray part is a fact (figures, what something does); "News and events" and "Cite Lead-DBS" have none, and none is written to fill the pattern. From linear.app, superlogical.com/rex and grok.com.
-- **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (Methods, the covers on the home page, the
+- **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (the covers on the home page, the
   newest post on News); published figures keep their frame. Things that belong together share one panel instead of a panel each (the ways to contribute), short entries stand
   two in a row (people) or as rows without boxes (funders), and a list shows what one chooses by: News its headlines and dates, not the summaries. Looked up at Linear, Rex and
   Grok in December 2026.
@@ -48,7 +48,7 @@ uses them; it does not bring its own.
 - **A year is written one way** (`.year` in `.years`, `components.css`): small beside a thin line, with a dot on it (coral: the current one), and
   what belongs to it as open rows, without a panel. It stays in view while they are read, so the dot travels down the line. News, Studies and the
   history on About. Before, large years stood beside panels: they shouted, and most of the panels held one entry.
-- **Tiles of one grid** (Methods, the funders on About): side by side and close together, a picture or logo, a name, one line; the whole tile is the link.
+- **Tiles of one grid** (the funders on About): side by side and close together, a picture or logo, a name, one line; the whole tile is the link.
 - **Things with the same parts are rows with straight columns**, parted by hairlines: the credits on Contributors, the
   lists on Download. On a phone the parts of a row stand under one another.
 - **The DBS targets have the hues of Lead-DBS** (DISTAL): STN orange, GPi green, GPe blue, red nucleus red, but in the drawings of nuclei (Download, Community) as calm as in the
@@ -160,9 +160,10 @@ catalogue also loads `atlas-filter.js`.
   read: a sentence, its buttons (front matter `lead`, `actions`), beside them one drawing or picture, a paragraph. One that has a website of its own (FOCUS) has one button, which leads there, and a few answers: what it is, where it is published, how it comes
   with Lead-DBS as one column beside its picture (front matter `art`, `beside: true`). No second door to the same place.
 - **Catalogs** are lists of one-line rows; the whole row opens. Mark only the exceptions ("Not included").
-- **Methods** shows every method as a tile: a render that fades towards its name and one line; the whole of it is one
-  link. Nothing there opens, slides or repeats. One scene per picture that reads at phone width, never a sheet of
-  panels, and no two of nearly the same view. Full journal figures belong in the gallery and on the page in depth.
+- **Methods** is one frame per section with hairlines between equal cells (`method-scenes`), as on linear.app: a picture, the name, one line; the
+  whole cell is the link. Four steps for one patient in a row, group analysis and the operating room side by side, the tools as cells without
+  pictures. On a phone the frame goes: the pictures are a row to swipe, the tools a list. The pictures are real results on black (renders, a
+  published figure with its credit under the frame), never drawings: line drawings were tried here in December 2026 and sent back.
 - **Shared styling.** Lead-DBS and NetStim share Inter, slate text, blue links, coral accents,
   a 1280 px content width and pill buttons. Keep the 500 title and display weights in `site.css`.
 - **News**: the three newest posts are cards: a landscape picture fills its frame, a portrait one (a flyer)

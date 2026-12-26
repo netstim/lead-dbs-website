@@ -445,45 +445,53 @@
 }
 .prose .paper-rows.rows > li > a { min-height: 0; padding-block: var(--s-4); }
 /* ---------------------------------------------------------------- Methods ({{< method-scenes >}})
-   A grid of tiles, side by side and close together: the render fills the tile and fades towards the words at its foot, the name
-   and one line; the whole tile is the link. Seven and five parts of the width by turns, six and six, or the full width with the
-   words beside the picture. */
-.prose ul.scenes { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: none; margin: 0; padding: 0; }
-.prose .scene { position: relative; display: grid; max-width: none; margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--render); box-shadow: inset 0 0 0 1px var(--line); scroll-margin-top: calc(var(--nav) + var(--s-5)); }
-.prose ul.scenes + p { margin-top: var(--s-7); }
-.prose .scene > a { display: grid; grid-template-rows: auto 1fr; color: var(--on-render); text-decoration: none; background-image: none; }
+   One frame per section, hairlines between its equal cells: a picture, the name, one line; the whole cell is the link. Group
+   analysis and the operating room stand side by side (.scene-pair), the tools are cells without a picture. */
+.prose ul.scenes { list-style: none; display: grid; gap: 1px; max-width: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--line); }
+.prose .scene { display: grid; max-width: none; margin: 0; background: var(--bg); scroll-margin-top: calc(var(--nav) + var(--s-8)); }
+.prose .scene > a { display: grid; grid-template-rows: auto 1fr; color: var(--ink); text-decoration: none; background-image: none; }
 .scene > a::after { content: none !important; }
-.scene__media { display: block; overflow: hidden; aspect-ratio: 16 / 11; -webkit-mask: linear-gradient(var(--render) 72%, transparent); mask: linear-gradient(var(--render) 72%, transparent); }
-.prose .scene__media img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; transition: scale 700ms var(--ease-out); }
-.scene__words { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-2) var(--s-5) var(--s-5); }
-.scene__title { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); font-size: var(--t-card); font-weight: 500; line-height: 1.35; text-wrap: balance; }
-.scene__title :is(.m-arrow, .ext-mark) { flex: none; color: var(--muted); transition: color var(--t-out) var(--ease); }
-.scene__title .ext-mark { width: 14px; height: 14px; }
-.scene__text { max-width: 40ch; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
-.prose .scene__credit { max-width: none; margin: calc(-1 * var(--s-3)) 0 0; padding: 0 var(--s-5) var(--s-5); font-size: var(--t-xs); color: var(--muted); }
-.prose .scene__credit a { color: inherit; text-decoration: none; }
+.scene__media { display: block; aspect-ratio: 4 / 3; }
+.prose .scene__media img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; }
+.scene__words { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4) var(--s-5) var(--s-5); }
+.scene__title { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); font-weight: 500; line-height: var(--lh-statement); }
+.scene__title :is(.m-arrow, .ext-mark) { flex: none; align-self: start; margin-top: var(--s-1); color: var(--muted); transition: color var(--t-out) var(--ease); }
+.scene__text { max-width: 34ch; color: var(--muted); font-size: var(--t-note); line-height: var(--lh-lead); text-wrap: pretty; }
+/* renders of several years beside one another: a little calmer in colour */
+.scene__media { overflow: hidden; filter: saturate(.8); }
+.scene__media--figure { filter: brightness(.76) contrast(1.1); }
+.prose .scenes__credit { max-width: none; margin: var(--s-3) 0 0; color: var(--muted); font-size: var(--t-xs); }
+.prose .scenes__credit a { color: inherit; }
+.scenes--words .scene__words { padding-top: var(--s-5); }
 @media (hover: hover) and (pointer: fine) {
-  .prose .scene__credit a:hover, .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--on-render); }
-  .scene > a:hover img { scale: 1.025; }
+  .scene > a { transition: background-color var(--t-out) var(--ease); }
+  .scenes--words .scene > a:hover { background-color: var(--surface); }
+  .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--ink); }
 }
-/* a phone: the picture from edge to edge, its words under it on the page, no box around them; a published figure keeps its frame */
+.prose .scene-pair { display: grid; max-width: none; margin-top: var(--sec); }
+.page--main .prose .scene-pair > h2 { margin: 0 0 var(--s-6); font-size: var(--t-section); line-height: 1.1; letter-spacing: var(--display-tracking); }
+/* a phone: no frame; the pictures are one row to swipe, the next one peeking, the tools a list parted by hairlines */
 @media (max-width: 39.9375em) {
-  .prose ul.scenes { gap: var(--s-7); }
-  .prose .scene { overflow: visible; border-radius: 0; box-shadow: none; }
-  .scene:not(.scene--figure) .scene__media { margin-inline: calc(-1 * var(--gut)); aspect-ratio: 4 / 3; }
-  .scene--figure .scene__media { margin-bottom: var(--s-3); border-radius: var(--r-lg); -webkit-mask: none; mask: none; }
-  .scene__words { padding: var(--s-1) 0 0; }
-  .prose .scene__credit { margin-top: var(--s-2); padding: 0; }
+  .prose ul.scenes { overflow: visible; border: 0; border-radius: 0; background: none; }
+  .prose ul.scenes:not(.scenes--words) { grid-auto-flow: column; grid-auto-columns: 78vw; gap: var(--s-5); margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
+  .prose ul.scenes--1:not(.scenes--words) { grid-auto-columns: minmax(0, 1fr); }
+  .prose .scene { scroll-snap-align: start; }
+  .scene__media { border-radius: var(--r-lg); }
+  .scene__words { padding: var(--s-4) 0 0; }
+  .prose .scenes--words .scene + .scene { border-top: 1px solid var(--line); }
+  .scenes--words .scene__words { padding: var(--s-4) 0; }
+  .page--main .prose .scene-pair > h2 ~ h2 { margin-top: var(--sec); }
 }
-@media (min-width: 56.25em) {
-  .prose ul.scenes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-4); }
-  .scene--seven { grid-column: span 7; } .scene--five { grid-column: span 5; } .scene--six { grid-column: span 6; } .scene--full { grid-column: 1 / -1; }
-  .prose .scene:not(.scene--full) .scene__media { aspect-ratio: auto; height: clamp(300px, 27vw, 440px); }
-  .scene__words { padding: var(--s-2) var(--s-6) var(--s-6); }
-  .prose .scene--full > a { grid-template: 100% / minmax(0, 4fr) minmax(0, 8fr); }
-  .scene--full .scene__words { grid-area: 1 / 1; align-content: end; padding-top: var(--s-6); }
-  .prose .scene--full .scene__credit { position: absolute; z-index: 1; left: 0; top: var(--s-6); margin: 0; padding: 0 var(--s-6); }
-  .scene--full .scene__media { grid-area: 1 / 2; align-self: stretch; aspect-ratio: 16 / 9; -webkit-mask: linear-gradient(90deg, transparent, var(--render) 22%); mask: linear-gradient(90deg, transparent, var(--render) 22%); }
+@media (min-width: 40em) {
+  .prose ul:is(.scenes--2, .scenes--4) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page--main .prose .scene-pair > h2 ~ h2 { margin-top: var(--sec); }
+}
+@media (min-width: 40em) and (max-width: 74.9375em) { .prose .scenes--1 .scene > a { grid-template: auto / repeat(2, minmax(0, 1fr)); } .scenes--1 .scene__words { align-content: center; } }
+@media (min-width: 64em) { .prose ul.scenes--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .page--main .prose .scene-pair > h2 { margin-bottom: var(--s-7); } }
+@media (min-width: 75em) {
+  .prose .scene-pair > .scenes__credit { grid-column: 2; }
+  .prose .scene-pair { grid-template: auto auto / minmax(0, 2fr) minmax(0, 1fr); column-gap: var(--gutter); }
+  .page--main .prose .scene-pair > h2 ~ h2 { grid-area: 1 / 2; margin-top: 0; }
 }
 
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)

@@ -148,8 +148,9 @@ async function methodTiles(page, fail) {
     const tiles = [...document.querySelectorAll('.scenes > li')];
     if (tiles.length < 5) issues.push('methods missing');
     for (const tile of tiles) {
-      if (tile.querySelectorAll('.scene__media, .scene__title, .scene__text').length !== 3) issues.push(tile.id + ' is incomplete');
-      if (tile.querySelector('.scene__media').offsetWidth < 280) issues.push(tile.id + ': small picture');
+      const words = tile.closest('.scenes--words');   // the tools have no pictures
+      if (tile.querySelectorAll('.scene__media, .scene__title, .scene__text').length !== (words ? 2 : 3)) issues.push(tile.id + ' is incomplete');
+      if (!words && tile.querySelector('.scene__media').offsetWidth < 280) issues.push(tile.id + ': small picture');
     }
     // the words of a section never lie on its picture (the opening's heading may touch the fading brain)
     const box = s => document.querySelector(s).getBoundingClientRect();
