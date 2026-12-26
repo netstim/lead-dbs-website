@@ -824,29 +824,27 @@ await journey('home with motion: the opening words and actions show at once', de
   });
   for (const d of dim) fail(`500 ms after the page's HTML: ${d}`);
 }, { motion: 'no-preference' });
-// What researchers say: one quote at a time under the globe and its figures, whole, with who says it and the logos to pick from.
-await journey('every quote fits its place, with its name and the logos', desktop, async (page, fail) => {
+// What researchers say: one quote at a time in a panel under the figures beside the globe, each whole, in a panel that keeps its height.
+await journey('every quote fits its panel, with its name and logo', desktop, async (page, fail) => {
   await page.goto(url(''));
   await fonts(page);
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    const quotes = await page.evaluate(() => {
-      const place = document.querySelector('.voices').getBoundingClientRect(), logos = [...document.querySelectorAll('.voices__pick .inst-logo')].map((logo) => logo.getBoundingClientRect());
-      const apart = (a, b) => a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left;
-      return [...document.querySelectorAll('.voice')].map((voice) => {
-        const [words, who] = ['blockquote', 'figcaption'].map((part) => { const range = document.createRange(); range.selectNodeContents(voice.querySelector(part)); return range.getBoundingClientRect(); });
-        return { whole: [words, who, ...logos].every((box) => box.left >= place.left - 1 && box.right <= place.right + 1 && box.top >= place.top + 16 && box.bottom <= place.bottom + 1 && box.width > 20),
-          clear: who.top >= words.bottom && who.top - words.bottom < 40 && logos.every((logo, i) => logo.top >= who.bottom && logos.slice(i + 1).every((other) => apart(logo, other))) };
-      });
-    });
-    if (quotes.length < 5) fail(`${width}px: ${quotes.length} quotes`);
-    if (quotes.some((quote) => !quote.whole)) fail(`${width}px: a quote, its name or a logo is cut off`);
-    if (quotes.some((quote) => !quote.clear)) fail(`${width}px: a name stands far from its words, or the logos stand on something`);
+    const quotes = await page.evaluate(() => [...document.querySelectorAll('.voice')].map((voice) => {
+      const panel = voice.closest('.voices').getBoundingClientRect(), button = document.querySelector('[data-quotes-pause] svg').getBoundingClientRect();
+      const words = document.createRange(); words.selectNodeContents(voice.querySelector('blockquote'));
+      const parts = [words, voice.querySelector('b'), voice.querySelector('.inst-logo')].map((part) => part.getBoundingClientRect());
+      return { whole: parts.every((box) => box.left >= panel.left + 16 && box.right <= panel.right - 16 && box.top >= panel.top + 16 && box.bottom <= panel.bottom - 16 && box.width > 20),
+        under: parts[1].top >= parts[0].bottom && parts[2].top >= parts[0].bottom, clear: [...words.getClientRects()].every((line) => line.right < button.left || line.top > button.bottom) };
+    }));
+    if (quotes.length < 2) fail(`${width}px: ${quotes.length} quotes`);
+    if (quotes.some((quote) => !quote.whole || !quote.under)) fail(`${width}px: a quote is cut off, or its name and logo do not stand under it`);
+    if (quotes.some((quote) => !quote.clear)) fail(`${width}px: a quote runs under the round button`);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`${width}px: the page is wider than the window`);
   }
 });
 const said = () => [...document.querySelectorAll('.voice')].flatMap((voice, i) => (getComputedStyle(voice).visibility === 'visible' ? [i] : [])).join();
-await journey('the quotes take turns, hold under the mouse and stop at the one that is picked', desktop, async (page, fail) => {
+await journey('the quotes take turns, hold under the mouse and stop at the button', desktop, async (page, fail) => {
   await page.clock.install();
   await page.goto(url(''));
   await page.locator('[data-quotes]').scrollIntoViewIfNeeded();
@@ -856,19 +854,15 @@ await journey('the quotes take turns, hold under the mouse and stop at the one t
   if (await after(7500) !== '1') fail('no second quote after seven seconds');
   await page.locator('[data-quotes] .voice').nth(1).hover({ force: true, position: { x: 40, y: 40 } });
   if (await after(20000) !== '1') fail('they go on under the mouse');
+  await page.locator('[data-quotes-pause]').click();
+  if (await page.locator('[data-quotes-pause]').getAttribute('aria-label') !== 'Play the quotes') fail('the button does not say what it does next');
   await page.mouse.move(2, 2);
-  if (await after(7500) !== '2') fail('they do not go on when the mouse leaves');
-  await page.locator('.voices__pick label').first().click();
-  if (await after(100) !== '0') fail('a press on a logo does not bring its quote');
+  if (await after(20000) !== '1') fail('they go on after a press on the button');
+  await page.locator('[data-quotes-pause]').click();
+  if (await after(100) !== '2') fail('a second press does not bring the next one');
   await page.mouse.move(2, 2);
-  if (await after(20000) !== '0') fail('they go on after one is picked');
+  if (await after(28500) !== '0') fail('they do not go on, or do not start again after the last');
 }, { motion: 'no-preference' });
-await journey('without script the quotes can be picked too', desktop, async (page, fail) => {
-  await page.goto(url(''));
-  await page.locator('.voices__pick label').nth(1).click();
-  await page.waitForTimeout(700);
-  if (await page.evaluate(said) !== '1') fail('the second quote does not show');
-}, { script: false });
 await journey('with reduced motion the quotes stand', desktop, async (page, fail) => {
   await page.clock.install();
   await page.goto(url(''));

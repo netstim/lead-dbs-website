@@ -1,23 +1,30 @@
-// What researchers say (home page, under the globe): one quote at a time, the next one every seven seconds while they are in view and
-// neither a mouse nor the focus rests on them. Which one shows is a group of radio buttons (home.css); picking one ends the turns.
-// With reduced motion they stand.
+// What researchers say (home page, beside the globe): one quote at a time, the next one every seven seconds while the panel is in
+// view and neither a mouse nor the focus rests on it. The round button stops them and lets them go on. With reduced motion they
+// stand until it is pressed. How they change: home.css.
+import { showPlayState } from '../lib/play-state.js';
+
 const box = document.querySelector('[data-quotes]');
 if (box) {
-  const picks = [...box.querySelectorAll('input')], reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let picked = false, seen = false, held = false, timer = 0;
-  const next = () => { picks[(picks.findIndex((pick) => pick.checked) + 1) % picks.length].checked = true; };
+  const quotes = [...box.querySelectorAll('.voice')], button = box.querySelector('[data-quotes-pause]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reduced.matches, seen = false, held = false, timer = 0;
+  const next = () => {
+    const now = quotes.findIndex((quote) => quote.classList.contains('is-said'));
+    quotes.forEach((quote, i) => quote.classList.toggle('is-said', i === (now + 1) % quotes.length));
+  };
   const go = () => {
     clearInterval(timer);
-    if (!picked && !reduced.matches && seen && !held && !document.hidden) timer = setInterval(next, 7000);
+    if (playing && seen && !held && !document.hidden) timer = setInterval(next, 7000);
   };
-  const hold = (on) => { held = on; go(); };
-  // a press on the one that shows changes nothing, but it is a choice too
-  for (const type of ['change', 'click']) box.querySelector('fieldset').addEventListener(type, () => { picked = true; go(); });
-  box.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') hold(true); });
-  box.addEventListener('pointerleave', () => hold(false));
-  box.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) hold(true); });
-  box.addEventListener('focusout', () => hold(false));
+  const set = (on) => { playing = on; showPlayState(button, playing, 'the quotes'); go(); };
+  const hold = (on) => () => { held = on; go(); };
+  button.addEventListener('click', () => { set(!playing); if (playing) { next(); held = false; go(); } });
+  box.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') hold(true)(); });
+  box.addEventListener('pointerleave', hold(false));
+  box.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) hold(true)(); });
+  box.addEventListener('focusout', hold(false));
   new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; go(); }, { threshold: .5 }).observe(box);
   document.addEventListener('visibilitychange', go);
-  reduced.addEventListener('change', go);
+  reduced.addEventListener('change', () => set(!reduced.matches));
+  set(playing);
 }

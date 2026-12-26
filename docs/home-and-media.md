@@ -102,8 +102,8 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
 ## Who uses it, and the last words
 
 After the journey come the atlases and data, then who uses Lead-DBS: the globe, the number of published studies (counted from `data/studies.json`, a link to the list), the
-download figures and a quote. What belongs together stands together: the line of time under the globe it runs, the three figures as one list of even rows,
-the quote in large type on a line of its own, right under it who says it, then the logos to pick from over the whole width. All three figures count along with the globe; of a study only its year is known, so
+download figures and a quote. One view, one row: the globe with the line of time that runs it, beside it one short column with the three figures in a
+line and a quote in a panel. Three rows of large figures and a large quote with a row of logos under them were too much at once. All three figures count along with the globe; of a study only its year is known, so
 within a year they are spread evenly.
 The page ends with one sentence and the two actions of the opening (`finish` in `content/_index.md`).
 

@@ -75,8 +75,8 @@ research:
   alt: "Journals with cover art made with Lead-DBS, standing in a row: NeuroImage, Epilepsia, Annals of Neurology, Brain, Neuromodulation and others"
   link_label: "See all covers"
 
-# The quotes under the globe, one after the other: those of data/quotes.yaml with a place on the home page (home: 1, 2, 3 …).
-# The title is only read out by screen readers, the words are the link.
+# The quotes beside the globe, one after the other: those of data/quotes.yaml with a place on the home page (home: 1, 2, 3 …).
+# The title is only read out by screen readers, the panel is the link.
 voices:
   title: "What researchers say"
   link: {label: "All quotes", url: "/about/publications/#all-quotes"}
