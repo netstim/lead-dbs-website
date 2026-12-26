@@ -134,13 +134,14 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 @media (min-width: 75em) { .worldwide__side { gap: var(--s-7); } }
 
 /* ---------------------------------------------------------------- made with Lead-DBS: one photograph of the journals in a row, on black to
-   its edges; the whole section is its link. A phone shows the front of the row */
+   its edges; the whole section is its link */
 .made { position: relative; }
 .made__second { display: block; color: var(--muted); }
 .made .link::before { content: ""; position: absolute; inset: 0; }
-.made__row { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 74% 50%; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--render); }
+.made__row { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--render); }
 @media (hover: hover) and (pointer: fine) { .made:hover .link { color: var(--ink); } }
-@media (min-width: 48em) { .made__row { aspect-ratio: 12 / 5; } }
+/* a phone has a photograph of its own, upright, from edge to edge and without a frame: the titles stand over one another */
+@media (max-width: 39.9375em) { .made__row { width: calc(100% + 2 * var(--gut)); max-width: none; aspect-ratio: 4 / 5; margin-inline: calc(-1 * var(--gut)); border: 0; border-radius: 0; -webkit-mask: linear-gradient(transparent, var(--render) 14%, var(--render) 88%, transparent); mask: linear-gradient(transparent, var(--render) 14%, var(--render) 88%, transparent); } }
 
 /* ---------------------------------------------------------------- news and events: three pictures without a frame, under each when and
    what; on a phone rows with the picture at the right */

@@ -77,10 +77,14 @@
        covers"); the number comes from data/covers.yaml. The whole of it is one link, to the covers in the gallery. */}}
   {{ with $p.research }}
   {{ $img := resources.Get .image }}{{ if not $img }}{{ errorf "home: research.image: no picture %q" .image }}{{ end }}
+  {{ $tall := resources.Get .image_tall }}{{ if not $tall }}{{ errorf "home: research.image_tall: no picture %q" .image_tall }}{{ end }}
   {{ $set := slice }}{{ range slice 1000 1700 2560 }}{{ $w := math.Min . $img.Width | int }}{{ $x := $img.Resize (printf "%dx webp q86" $w) }}{{ $set = $set | append (printf "%s %dw" $x.RelPermalink $w) }}{{ end }}{{ $mid := $img.Resize "1700x webp q86" }}
   <section class="wrap sec made" id="research" aria-labelledby="research-h">
     <div class="sec__head"><h2 id="research-h">{{ partial "nobreak.html" .title }} <span class="made__second">{{ printf .second (len (partial "covers.html" 0)) }}</span></h2><a class="link" href="{{ (site.GetPage "/gallery").RelPermalink }}#covers">{{ .link_label }}{{ $arrow }}</a></div>
-    <img class="made__row" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 768px) min(100vw, 1280px), 240vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+    <picture>
+      <source media="(max-width: 39.9375em)" srcset="{{ with $tall.Resize "800x webp q86" }}{{ .RelPermalink }} 800w{{ end }}, {{ with $tall.Resize "1200x webp q86" }}{{ .RelPermalink }} 1200w{{ end }}" sizes="100vw" width="{{ $tall.Width }}" height="{{ $tall.Height }}">
+      <img class="made__row" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="min(100vw, 1280px)" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
+    </picture>
   </section>
   {{ end }}
 

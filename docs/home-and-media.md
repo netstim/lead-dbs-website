@@ -118,8 +118,8 @@ posters in three styles side by side were too much, and so was a line with dots 
 ## The journal covers
 
 `data/covers.yaml` lists them, newest first; the files are in the bundle of `/about/publications/`. The gallery shows them all as a grid. The home
-page shows a photograph of them, `assets/images/renders/covers-row.webp` (2560 × 1067 px): fifteen of the covers as printed magazines that stand in a row and go into the dark,
-made in Blender (Cycles) in December 2026 from the files above, the covers unchanged. A new cover joins the count at once and the picture when it is rendered again. Objects with depth and
+page shows a photograph of them, `assets/images/renders/covers-row.webp` (2560 × 1067 px), on a phone an upright one from higher up, `covers-row-tall.webp` (1200 × 1500 px), as a cut of the wide one lost most of the row: fifteen of the covers as printed magazines that stand in a row and go into the dark,
+made in Blender (Cycles) in December 2026 from the files above, the covers unchanged. A new cover joins the count at once and the pictures when they are rendered again. Objects with depth and
 light are what linear.app and superlogical.com/rex show; before, the flat covers stood on a turning shelf (too hectic), then one at a time beside a list (a form) and
 in a frame with the journals to pick from (a scan in an empty box).
 

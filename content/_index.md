@@ -72,6 +72,7 @@ research:
   second: "%d journal covers since 2015."
   # the photograph; a new cover needs a new one (docs/home-and-media.md, "The journal covers")
   image: "images/renders/covers-row.webp"
+  image_tall: "images/renders/covers-row-tall.webp"
   alt: "Journals with cover art made with Lead-DBS, standing in a row: NeuroImage, Epilepsia, Annals of Neurology, Brain, Neuromodulation and others"
   link_label: "See all covers"
 
