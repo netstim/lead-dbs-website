@@ -34,7 +34,7 @@ atlases:
   group: basal-ganglia
   name: DISTAL atlas
   ref: Ewert 2018
-  covers: DBS targets and surrounding structures; made for Lead-DBS
+  covers: DBS targets and surrounding structures
   preinstalled: true
   page: /helpsupport/knowledge-base/atlasesresources/distal-atlas
   also:
@@ -52,10 +52,10 @@ atlases:
   group: basal-ganglia
   name: FOCUS atlas
   ref: Friedrich 2026
-  covers: 180 structures and 77 fiber pathways at 100 µm; by the Lead-DBS team
+  covers: 180 structures and 77 fiber pathways
   preinstalled: true
   page: /helpsupport/knowledge-base/atlasesresources/focus-atlas
-  about: Made by the Lead-DBS team. A 100-micron atlas of the human subcortex from 7T ex vivo MRI, with 180 manually segmented structures and 77 curated fiber pathways, registered to MNI space. For academic, noncommercial research.
+  about: Made by the Lead-DBS team from 7T ex vivo MRI at 100 µm, segmented by hand and registered to MNI space. For academic, noncommercial research.
   get:
   - '[focusatlas.org](https://www.focusatlas.org/#download)'
   cite:

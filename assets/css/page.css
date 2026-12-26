@@ -277,7 +277,7 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
    event title, "Back to the filter") is a 44px target: vertical padding on the inline link widens the
    area a finger hits without moving a line of text. Text links in a paragraph keep their size. */
 @media (max-width: 63.9375em) {
-  .prose :is(ul, ol):not([class]) > li > a:not([class]), .prose :is(ul, ol):not([class]) > li > :is(strong, b) > a:not([class]), .prose :is(td, dd) > a:not([class]), .prose .atlas__more a, :is(.event__title, .news-item__title) > a { padding-block: calc(23px - .68em); }
+  .prose :is(ul, ol):not([class]) > li > a:not([class]), .prose :is(ul, ol):not([class]) > li > :is(strong, b) > a:not([class]), .prose :is(td, dd) > a:not([class]), :is(.event__title, .news-item__title) > a { padding-block: calc(23px - .68em); }
 }
 
 /* the table of contents: sticky in the sidebar on a desktop, a collapsible list on top below 1024 */

@@ -48,7 +48,7 @@
 }
 @media (min-width: 64em) { .page--main .sec__head, .home .sec__head { margin-bottom: var(--s-7); } }
 .panel { border-radius: var(--r-lg); background: var(--surface); }
-:is(.panel, .fold, .atlas-list, .notice, .manual-note, .copy-box) { --well: var(--bg); }
+:is(.panel, .fold, .notice, .manual-note, .copy-box) { --well: var(--bg); }
 /* rows of links in one panel: a small label or a short text beside the name, an arrow at the right end */
 .rows, .prose .rows { list-style: none; max-width: none; margin: 0; padding: var(--s-2) 0; border-radius: var(--r-lg); background: var(--surface); }
 .rows > li, .prose .rows > li { max-width: none; margin: 0; }
@@ -124,7 +124,7 @@
 .ext-mark { display: inline-block; flex: none; width: 11px; height: 11px; margin-left: .35em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
 /* the citation box (partial cite-box.html), the same wherever a paper is to be cited: a small
    panel, its bar (format tabs, copy) over the reference or its BibTeX, the paper's further links under it;
-   an optional label above. Compact: the stacked boxes of an atlas entry's Cite list. */
+   an optional label above. Compact (an atlas entry's Cite list): no box, the bar quiet under the text. */
 .cite-snip { align-self: stretch; }
 .cite-snip__label { margin: 0 0 var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--muted); }
 .cite-snip__box { border-radius: var(--r-md); background: var(--well); overflow: hidden; }
@@ -148,13 +148,18 @@
 .cite-snip__text a, .cite-snip__links a { color: var(--action); }
 .cite-snip__bib { font: var(--t-label)/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cite-snip__links { margin: 0; padding: 0 var(--s-4) var(--s-4); font-size: var(--t-small); color: var(--muted); }
-.cite-snip--compact .cite-snip__text { padding: var(--s-3); }
-.cite-snip--compact .cite-snip__links { padding: 0 var(--s-3) var(--s-3); }
+.cite-snip--compact .cite-snip__box { border-radius: 0; background: none; }
+.cite-snip--compact .cite-snip__text { padding: 0; color: var(--muted); font-size: var(--t-small); }
+.cite-snip--compact .cite-snip__links { padding: var(--s-1) 0 0; }
+.cite-snip--compact .cite-snip__bar { justify-content: flex-start; gap: var(--s-1) var(--s-4); padding: 0; border: 0; }
+.cite-snip--compact .cite-snip__tabs { gap: var(--s-4); }
+.cite-snip--compact .cite-snip__tab { padding: 0; background: none; }
+.cite-snip--compact .cite-snip__copy { justify-content: flex-start; }
 /* in an article: the box keeps to the text's measure; the article's paragraph and code styles stay out */
 .prose .cite-snip { max-width: var(--measure); margin: 0 0 1.4em; }
 .prose .cite-snip :is(.cite-snip__text, .cite-snip__label, .cite-snip__links) { max-width: none; margin: 0; }
 .prose .cite-snip .cite-snip__bib { padding: var(--s-4); border-radius: 0; background: none; font-size: var(--t-label); overflow-x: visible; }
-.prose .cite-snip--compact .cite-snip__bib.cite-snip__text { padding: var(--s-3); }
+.prose .cite-snip--compact .cite-snip__bib.cite-snip__text { padding: 0; }
 .prose .cite-snip .cite-snip__label { margin-bottom: var(--s-2); }
 /* button shortcode: long labels wrap, so no page is wider than a phone */
 .button-wrap { margin: 0 0 1.1em; }

@@ -302,6 +302,7 @@ papers:
     authors: "Ashburner, J."
     year: 2007
     title: "A fast diffeomorphic image registration algorithm"
+    journal: "NeuroImage"
     volume: "38"
     issue: "1"
     pages: "95–113"
@@ -313,6 +314,11 @@ papers:
     authors: "Ashburner, J."
     year: 2012
     title: "SPM: a history"
+    journal: "NeuroImage"
+    volume: "62"
+    issue: "2"
+    pages: "791–800"
+    doi: "10.1016/j.neuroimage.2011.10.025"
 
   - id: avants2008
     short: "Avants 2008"
@@ -387,6 +393,7 @@ papers:
     authors: "Reisert, M., Mader, I., Anastasopoulos, C., Weigel, M., Schnell, S., & Kiselev, V."
     year: 2011
     title: "Global fiber reconstruction becomes practical"
+    journal: "NeuroImage"
     volume: "54"
     issue: "2"
     pages: "955–962"
@@ -436,6 +443,7 @@ papers:
     authors: "Zalesky, A., Fornito, A., & Bullmore, E. T."
     year: 2010
     title: "Network-based statistic: identifying differences in brain networks"
+    journal: "NeuroImage"
     volume: "53"
     issue: "4"
     pages: "1197–1207"
@@ -957,6 +965,7 @@ papers:
     authors: "Behrens, T. E. J., Johansen-Berg, H., Woolrich, M. W., Smith, S. M., Wheeler-Kingshott, C. A. M., Boulby, P. A., et al."
     year: 2003
     title: "Non-invasive mapping of connections between human thalamus and cortex using diffusion imaging"
+    journal: "Nature Neuroscience"
     volume: "6"
     issue: "7"
     pages: "750–757"
@@ -1526,6 +1535,7 @@ papers:
     authors: "Tzourio-Mazoyer, N., Landeau, B., Papathanassiou, D., Crivello, F., Etard, O., Delcroix, N., et al."
     year: 2002
     title: "Automated anatomical labeling of activations in SPM using a macroscopic anatomical parcellation of the MNI MRI single-subject brain"
+    journal: "NeuroImage"
     volume: "15"
     issue: "1"
     pages: "273–289"
@@ -1652,6 +1662,7 @@ papers:
     authors: "Eickhoff, S. B., Stephan, K. E., Mohlberg, H., Grefkes, C., Fink, G. R., Amunts, K., & Zilles, K."
     year: 2005
     title: "A new SPM toolbox for combining probabilistic cytoarchitectonic maps and functional imaging data"
+    journal: "NeuroImage"
     volume: "25"
     issue: "4"
     pages: "1325–1335"
@@ -1663,6 +1674,7 @@ papers:
     authors: "Eickhoff, S. B., Jbabdi, S., Caspers, S., Laird, A. R., Fox, P. T., Zilles, K., & Behrens, T. E. J."
     year: 2010
     title: "Anatomical and functional connectivity of cytoarchitectonic areas within the human parietal operculum"
+    journal: "Journal of Neuroscience"
     volume: "30"
     issue: "18"
     pages: "6409–6421"

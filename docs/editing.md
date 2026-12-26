@@ -326,8 +326,8 @@ The subcortical atlases, the cortical parcellations and the normative connectome
 ```
 
 Every entry is drawn in the same order: a small thumbnail, name and paper, what it covers, "Preinstalled";
-then, folded away under "About, get it, cite" so the page stays short, a few lines, "Get it", "Cite" and the
-picture on a light mat. The entries are the index: the filter keeps those whose head matches every word
+then, folded away so the page stays short, the picture, a few lines, how to get it (a row each; a `get` line that is only a link becomes a row that leads there), "Cite" and the
+papers. The entries are the index: the filter keeps those whose head matches every word
 typed (`?atlas=word` in the address fills it in), and a link to an entry's `#id` opens it. The header of `atlases.yaml` lists the fields. To add an atlas,
 add an entry with a new `id` to the right group and put its picture next to the page; to add a group, add it
 under `groups` and a `{{% atlas-group %}}` line on the page. The site search finds every atlas by itself and

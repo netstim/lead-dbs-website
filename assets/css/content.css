@@ -233,18 +233,15 @@
 .prose .atlas-filter__count { margin: 0; min-height: 1.4em; font-size: var(--t-small); color: var(--muted); }
 /* a catalogue entry (atlases, parcellations, connectomes, dependencies): one row of a panel, which is the button that
    opens it: its thumbnail (if any), the name with the paper muted after it, one line on what it covers, and a plus */
-.prose .atlas-list { max-width: none; padding: var(--s-2) 0; border-radius: var(--r-lg); background: var(--surface); }
-.atlas { --pad: var(--s-5); }
-@media (min-width: 64em) { .atlas { --pad: var(--s-6); } }
-@media (max-width: 39.9375em) { .atlas { --pad: var(--s-4); } }
+.prose .atlas-list { max-width: none; border-block: 1px solid var(--line); }
 /* the buttons under a page's opening line, before its picture or text */
 .prose > .btn-row { margin: 0 0 var(--s-6); }
 .atlas { position: relative; scroll-margin-top: calc(var(--nav) + var(--s-3)); }
-.atlas:not(:first-child)::before { content: ""; position: absolute; inset: 0 var(--pad) auto; height: 1px; background: var(--line); }
+.atlas:not(:first-child)::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--line); }
 .atlas > span[id]:empty { position: absolute; top: 0; scroll-margin-top: calc(var(--nav) + var(--s-3)); }
 .atlas__head {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name mark" "meta mark";
-  align-items: center; gap: 0 var(--s-4); padding: var(--s-3) var(--pad); list-style: none; cursor: pointer;
+  align-items: center; gap: 0 var(--s-4); padding: var(--s-4) 0; list-style: none; cursor: pointer;
 }
 .atlas__head::-webkit-details-marker { display: none; }
 .atlas__head:has(> .atlas__thumb) { grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "thumb name mark" "thumb meta mark"; }
@@ -253,30 +250,45 @@
 .atlas__meta { grid-area: meta; align-self: start; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--t-small); line-height: var(--lh-lead); color: var(--muted); }
 .atlas__thumb { grid-area: thumb; display: block; width: 56px; height: 56px; overflow: hidden; border-radius: var(--r-sm); background: var(--bg); }
 .atlas__mark { grid-area: mark; }
-.atlas__body { padding: var(--s-2) var(--pad) var(--s-5); }
-@media (min-width: 40em) { .atlas__details:has(.atlas__thumb) > .atlas__body { padding-left: calc(var(--pad) + 56px + var(--s-4)); } }
+.atlas__body { padding: var(--s-2) 0 var(--s-7); }
+@media (min-width: 40em) { .atlas__details:has(.atlas__thumb) > .atlas__body { padding-left: calc(56px + var(--s-4)); } }
 .atlas__thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.atlas__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4) var(--s-5); }
+.atlas__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
 .atlas__about { max-width: var(--measure); overflow-wrap: break-word; }
 .atlas__about:empty { display: none; }
-.atlas__about > :last-child, .atlas__refs > :last-child { margin-bottom: 0; }
+:is(.prose, .page) .atlas__about > :last-child, .atlas__refs > :last-child { margin-bottom: 0; }
 .prose .atlas__refs > .atlas__label:first-child { margin-top: 0; }
 @media (min-width: 48em) {
-  .atlas__body--fig { grid-template-columns: minmax(0, 1fr) 240px; grid-template-areas: "about about" "refs fig"; }
+  .atlas__body--fig { grid-template-columns: minmax(0, 1fr) 240px; grid-template-areas: "about fig" "refs fig"; grid-template-rows: auto 1fr; column-gap: var(--s-6); }
   .atlas__body--fig .atlas__about { grid-area: about; }
   .atlas__body--fig .atlas__refs { grid-area: refs; }
   .atlas__body--fig .atlas__fig { grid-area: fig; align-self: start; }
 }
-.prose .atlas__label { margin: var(--s-4) 0 var(--s-1); font-size: var(--t-small); font-weight: 500; color: var(--muted); }
+.prose .atlas__label { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--muted); }
 /* Cite: a stack of compact citation boxes (components.css, .cite-snip), a line of text before them if needed */
 .prose .atlas__cite > .cite-snip { margin: 0; max-width: none; }
 .prose .atlas__cite > .cite-snip + .cite-snip { margin-top: var(--s-4); }
+.prose .atlas__about { font-size: var(--t-body); line-height: var(--lh-lead); }
 .prose .atlas__cite-note { margin: 0 0 var(--s-3); font-size: var(--t-note); line-height: 1.55; }
 .prose .atlas__fig { margin: 0; max-width: none; }
 .atlas__mat :is(img, video) { display: block; width: 100%; height: auto; max-height: 320px; border-radius: var(--r-md); object-fit: contain; }
 .atlas__mat picture { display: contents; }
 .prose .atlas__fig figcaption { margin-top: var(--s-2); font-size: var(--t-note); color: var(--muted); }
-.prose .atlas__more { margin-top: var(--s-3); }
+.prose .atlas__refs > h4.sr-only { margin: -1px; }
+/* how to get it: a row each; one that is only a link leads there, its arrow at the end */
+.prose .atlas__get { list-style: none; max-width: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.prose .atlas__get > li { display: flex; align-items: center; gap: var(--s-3); max-width: none; min-height: 48px; margin: 0; padding: var(--s-2) 0; border-bottom: 1px solid var(--line); font-size: var(--t-note); line-height: var(--lh-lead); }
+.prose .atlas__get > .is-link { padding: 0; }
+.prose .atlas__get > .is-link > a { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 48px; color: var(--ink); text-decoration: none; }
+.atlas__get :is(.m-arrow, .ext-mark) { flex: none; width: 14px; height: 14px; margin: 0; color: var(--muted); }
+.atlas__tick { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) and (pointer: fine) { .atlas__get > .is-link > a:hover :is(.m-arrow, .ext-mark) { color: var(--ink); } }
+/* a phone: the thumbnail gives way to the picture, which comes first */
+@media (max-width: 39.9375em) {
+  .atlas__details[open]:has(.atlas__fig) > .atlas__head { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name mark" "meta mark"; }
+  .atlas__details[open]:has(.atlas__fig) .atlas__thumb { display: none; }
+  .atlas__mat :is(img, video) { max-height: 360px; border-radius: var(--r-lg); }
+}
 /* reference lists (Publications, {.paper-refs}): on a phone a link that ends a reference often stands on a
    line of its own; padding gives it a 44px tall target without moving the text */
 @media (max-width: 39.9375em) {
