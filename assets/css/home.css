@@ -177,23 +177,12 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .home .event-empty a { color: var(--ink); text-decoration: var(--underline); }
 
 /* ---------------------------------------------------------------- citation, funders */
-/* the funders: a strip between two hairlines, the label at the left, the logos in one row; on a phone and a tablet the label stands above
-   them. Every logo has about the same weight, and they grow with the window, so a row breaks alike on every phone: three, then two */
-.funders { --logo-px: .8px; display: grid; gap: var(--s-5); }
-.funders::before, .funders::after { content: ""; height: 1px; background: var(--line); }
-.funders h2 { font: 400 var(--t-small)/1.4 var(--font-text); letter-spacing: 0; color: var(--muted); }
-.funders ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-5); margin: 0; padding: 0; }
-.funders :is(li, a) { display: flex; align-items: center; min-width: 0; min-height: 44px; }
-.funders .inst-logo { color: var(--muted); transition: color var(--t-out) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .funders a:hover .inst-logo { color: var(--ink); } }
-@media (max-width: 39.9375em) {
-  .funders { --all: calc(100vw - 2 * var(--gut)); --logo-px: calc(var(--all) / 560); }
-  .funders ul { justify-content: flex-start; gap: 0 calc(var(--all) * .1); }
-}
-@media (min-width: 64em) {
-  .funders { grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); align-items: center; }
-  .funders::before, .funders::after { grid-column: 1 / -1; }
-}
+/* the funders in one sentence, as the captions of the journey; the logos, of five shapes and with small print, are on About, where they have room */
+.funders :is(h2, p) { display: inline; margin: 0; font: 500 var(--t-sub)/1.35 var(--font-display); letter-spacing: var(--display-tracking); }
+.funders p { color: var(--muted); }
+.funders__said { max-width: 34em; text-wrap: pretty; }
+.funders .link { display: flex; width: fit-content; margin-top: var(--s-4); color: var(--muted); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .funders .link:hover { color: var(--ink); } }
 
 /* ---------------------------------------------------------------- the last words */
 .finish { display: grid; justify-items: center; gap: var(--s-6); padding-block: var(--sec) var(--s-8); text-align: center; }

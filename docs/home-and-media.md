@@ -116,6 +116,8 @@ linear.app do, with a link to the studies; its figures count along with the glob
 over a quote in a panel. A title, three figures in a row, a player with a filled button and a globe in two loud colours were five things at once. The globe is nearly without
 colour: soft light from above (`shade` in `globe.js`), coral only at the tips of the electrodes; on a phone its lower part goes into the dark. All three figures count along with the globe; of a study only its year is known, so
 within a year they are spread evenly.
+The funders stand in one sentence too (`said` in `data/funders.yaml`) and a link to About, which shows their logos: five logos of different shape and with small print never made one
+row on a phone, centered, wrapped or in a strip.
 The page ends with one sentence and the two actions of the opening (`finish` in `content/_index.md`).
 
 ## News and events
