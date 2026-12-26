@@ -102,11 +102,11 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
 
 ## The three pictures of Atlases and data
 
-`catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, `assets/images/renders/`) are one set, rendered in Blender in December 2026 as
-drawings in lines of light, in the blue and coral of the journey above them (coral: the STN, substantia nigra and red nucleus; the motor cortex; the motor fibers of the STN). Each surface is black and carries its outlines in slices: the basal ganglia, thalamus, hippocampus and amygdala of the MNI PD25 atlas (Xiao 2017), the template's left cortex
-with the regions of the Desikan-Killiany annotation in Lead-DBS, and streamlines of the DBS Tractography Atlas (Middlebrooks 2020). They are the `share` pictures of the three catalogues, which
-the home page and Atlases and data show; on a phone the home page has them in one row to swipe (stacked they filled two windows). Before, the same
-structures stood there as solid, coloured bodies: between two drawings of light they looked like clay.
+`catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, `assets/images/renders/`) are one set, drawn in December 2026 in dots of
+light, like the journey above them and the globe below: the DBS targets of DISTAL Nano (Ewert 2017; coral: the STN), the template's left cortex in sagittal slices
+(coral: the precentral gyrus of the Desikan-Killiany annotation in Lead-DBS) and streamlines of the DBS Tractography Atlas (Middlebrooks 2020; coral: the motor fibers of the STN). They are the `share` pictures of the three catalogues, which
+the home page and Atlases and data show; on a phone the home page has them in one row to swipe (stacked they filled two windows). Before, solid
+bodies (like clay) and drawings in contour lines stood there; neither belonged to the dots around them.
 
 ## Who uses it, and the last words
 
