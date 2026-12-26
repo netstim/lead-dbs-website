@@ -133,12 +133,12 @@
 
   {{ with $p.funders }}
   <section class="wrap sec funders" aria-labelledby="funders-h">
-    <div class="funders__said">
     <h2 id="funders-h">{{ .title }}</h2>
-    {{- $all := hugo.Data.funders }}{{ $last := sub (len $all) 1 }}
-    <p>{{ range $n, $f := $all }}{{ if $n }}{{ cond (eq $n $last) " and " ", " }}{{ end }}{{ $f.said }}{{ end }}.</p>
-    </div>
-    <a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a>
+    <div class="funders__row" data-funders><ul aria-labelledby="funders-h">
+      {{- range hugo.Data.funders }}
+      <li><a href="{{ .url }}">{{ partial "funder-logo.html" (dict "funder" . "name" true) }}</a></li>
+      {{- end }}
+    </ul></div>
   </section>
   {{ end }}
 

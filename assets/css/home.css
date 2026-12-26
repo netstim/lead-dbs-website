@@ -176,12 +176,20 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .home .event-empty a { color: var(--ink); text-decoration: var(--underline); }
 
 /* ---------------------------------------------------------------- citation, funders */
-/* the funders in one sentence, as the captions of the journey; the logos, of five shapes and with small print, are on About, where they have room */
-.funders :is(h2, p) { display: inline; margin: 0; font: 500 var(--t-sub)/1.35 var(--font-display); letter-spacing: var(--display-tracking); }
-.funders p { color: var(--muted); }
-.funders__said { max-width: 34em; text-wrap: pretty; }
-.funders .link { display: flex; width: fit-content; margin-top: var(--s-4); color: var(--muted); text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .funders .link:hover { color: var(--ink); } }
+/* the funders: a small label and their logos in one row, in the full ink. In a wide window the row goes from edge to edge of the page; elsewhere it
+   goes over the window's edges and passes by (main/funders.js; without it, it scrolls sideways) */
+.funders h2 { font: 400 var(--t-small)/1.4 var(--font-text); letter-spacing: 0; color: var(--muted); }
+.funders__row { margin: var(--s-5) calc(-1 * var(--gut)) 0; padding-inline: var(--gut); overflow-x: auto; scrollbar-width: none; }
+.funders ul { list-style: none; display: flex; align-items: center; gap: var(--s-7); width: max-content; margin: 0; padding: 0 var(--s-7) 0 0; }
+.funders li { flex: none; }
+.funders a { display: flex; align-items: center; min-height: 64px; color: var(--ink); transition: opacity 160ms var(--ease-out); -webkit-touch-callout: none; }
+.funders__row.is-running { overflow: clip; touch-action: pan-y; user-select: none; }
+.funders__track { display: flex; width: max-content; }
+@media (hover: hover) and (pointer: fine) { .funders ul:hover a:not(:hover) { opacity: .45; } }
+@media (min-width: 64em) {
+  .funders__row { margin-inline: 0; padding: 0; overflow: visible; }
+  .funders ul { justify-content: space-between; gap: var(--s-5); width: auto; padding: 0; }
+}
 
 /* ---------------------------------------------------------------- the last words */
 .finish { display: grid; justify-items: center; gap: var(--s-6); padding-block: var(--sec) var(--s-8); text-align: center; }

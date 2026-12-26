@@ -929,6 +929,28 @@ await journey('the photograph of the covers leads to all of them', phone, async 
   await page.waitForURL('**/gallery/#covers').catch(() => fail('a press on it does not open the covers'));
 });
 
+// The funders' logos pass by on a phone, hold under a finger and can be pulled; a wide window and reduced motion have them standing (main/funders.js).
+await journey('phone: the logos of the funders pass by and hold under a finger', phone, async (page, fail) => {
+  await page.goto(url(''));
+  await page.locator('.funders').scrollIntoViewIfNeeded();
+  const at = () => page.evaluate(() => Math.round(document.querySelector('.funders li').getBoundingClientRect().left)), wait = (ms) => page.waitForTimeout(ms);
+  await wait(500);
+  const first = await at(); await wait(900);
+  if (Math.abs(await at() - first) < 8) fail('they stand');
+  const box = await page.locator('.funders__row').boundingBox(), y = box.y + box.height / 2;
+  await page.mouse.move(300, y); await page.mouse.down(); await wait(80);
+  const held = await at(); await wait(600);
+  if (Math.abs(await at() - held) > 1) fail('they do not hold under a finger');
+  await page.mouse.move(220, y, { steps: 6 });
+  if (Math.abs(held - await at() - 80) > 3) fail(`pulled 80 px they moved ${held - await at()}`);
+  await page.mouse.up();
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail('the page got wider');
+}, { motion: 'no-preference' });
+await journey('phone: without motion the logos of the funders stand', phone, async (page, fail) => {
+  await page.goto(url(''));
+  if (await page.locator('.funders ul').count() !== 1 || await page.evaluate(() => { const row = document.querySelector('.funders__row'); return row.scrollWidth <= row.clientWidth; })) fail('no row to scroll by hand');
+});
+
 // The drawings move only with the reader (lib/hand.js, globe.js).
 const pull = async (page, x, y, by, { hold = 0 } = {}) => {
   await page.mouse.move(x, y);

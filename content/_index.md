@@ -89,10 +89,9 @@ finish:
   title: "Free and open source."
   second: "Ready for your next study."
 
-# The funders in one sentence (data/funders.yaml); their logos are on About.
+# The funders' logos in one row (data/funders.yaml).
 funders:
   title: "Supported by"
-  link: {label: "Funding", url: "/about/#recognition-and-funding"}
 
 cite:
   title: "Cite Lead-DBS"

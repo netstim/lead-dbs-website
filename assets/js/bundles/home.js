@@ -2,3 +2,4 @@
 import '../globe.js';
 import '../main/quotes.js';
 import '../main/events.js';
+import '../main/funders.js';
