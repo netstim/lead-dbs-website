@@ -48,24 +48,28 @@
         <div><dt>Countries</dt><dd class="num" data-globe-countries>{{ len $d.countries }}</dd></div>
         {{ with site.GetPage "/about/studies" }}<div><dt><a href="{{ .RelPermalink }}">{{ $w.studies }}{{ $arrow }}</a></dt><dd class="num" data-globe-studies>{{ len hugo.Data.studies }}</dd></div>{{ end }}
       </dl>
-      {{/* What researchers say: the quotes of data/quotes.yaml with a place on the home page (home), one at a time in large type, under it who
-           says it and the logo of where. They take turns until the arrow is pressed, which brings the next one (assets/js/main/quotes.js);
-           without script the first stands. The words lead to all quotes. */}}
+      {{/* What researchers say: the quotes of data/quotes.yaml with a place on the home page (home), one at a time in large type with who says
+           it, and under them the logos of all of them to pick from: radio buttons, as for the covers, so it works without script. With it
+           they take turns until one is picked (assets/js/main/quotes.js). The words lead to all quotes. */}}
       {{ with $p.voices }}
-      {{ $chosen := slice }}{{ range hugo.Data.quotes.quotes }}{{ if .home }}{{ $chosen = $chosen | append . }}{{ end }}{{ end }}
-      <div class="voices" role="group" aria-label="{{ .title }}" data-quotes>
+      {{ $chosen := slice }}{{ range hugo.Data.quotes.quotes }}{{ if .home }}{{ $chosen = $chosen | append . }}{{ end }}{{ end }}{{ $chosen = sort $chosen "home" }}
+      <div class="voices" data-quotes>
         <div class="voices__said">
-          {{ range $n, $q := sort $chosen "home" }}{{ $who := partial "quote-source.html" . }}{{ $text := .short | default .text }}
+          {{ range $chosen }}{{ $who := partial "quote-source.html" . }}{{ $text := .short | default .text }}
           {{ if not (in .text $text) }}{{ errorf "quotes: the short text of %s is not in the quote word for word" $who.name }}{{ end }}{{ if gt (len $text) 170 }}{{ warnf "quotes: the one by %s is long for the home page: give it a short" $who.name }}{{ end }}
-          <figure class="voice{{ if not $n }} is-said{{ end }}">
+          <figure class="voice">
             <blockquote>“{{ replace $text "Lead DBS" "Lead\u00a0DBS" }}”</blockquote>
-            <figcaption><span><b>{{ $who.name }}</b> {{ $who.role }}</span>
-              {{ $scale := .scale }}{{ with .logo }}{{ $l := resources.Get . }}{{ if not $l }}{{ errorf "quotes: no logo %q" . }}{{ end }}{{ partial "institution-logo.html" (dict "img" $l "name" $who.place "area" 2800 "most" 34 "scale" $scale) }}{{ end }}</figcaption>
+            <figcaption><b>{{ $who.name }}</b> {{ $who.role }}</figcaption>
           </figure>
           {{ end }}
           <a class="voices__all" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}"><span class="sr-only">{{ .link.label }}</span></a>
         </div>
-        <button class="round-button needs-js" type="button" aria-label="Next quote" data-quotes-next>{{ $arrow }}</button>
+        <fieldset class="voices__pick">
+          <legend class="sr-only">{{ .title }}</legend>
+          {{ range $n, $q := $chosen }}{{ $who := partial "quote-source.html" . }}{{ $l := resources.Get .logo }}{{ if not $l }}{{ errorf "quotes: no logo %q" .logo }}{{ end }}
+          <label><input type="radio" name="voice"{{ if not $n }} checked{{ end }} aria-label="{{ $who.name }}, {{ $who.place }}">{{ partial "institution-logo.html" (dict "img" $l "area" 2800 "most" 36 "scale" .scale) }}</label>
+          {{ end }}
+        </fieldset>
       </div>
       {{ end }}
     </div>
