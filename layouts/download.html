@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{- /* The download page (content/download/index.md, front matter layout: download) opens as
-       every main page does: the title and one button beside a drawing in dots; under it, in cells, what one has to know. Then
+       every main page does: the title and one button beside a drawing in dots; under it, a row or a column each, what one has to know. Then
        the three steps to install it and the builds without MATLAB, by system. What only some readers look for is folded at the
        end, a row each: the requirements, the other servers, the releases. Where the content comes from:
          data/release.yaml    the current version, its date and notes, MATLAB, toolboxes, SPM12, memory
@@ -24,10 +24,10 @@
 {{- $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML -}}
 <main id="top" class="page page--main dl">
   {{- /* the opening, as on every main page: the title and the button, beside them a drawing in dots (front matter drawing); under it
-         the facts, a cell each */}}
+         the facts */}}
   {{ partial "page-head.html" (dict "page" . "title" (partial "inline/download-title.html" $r.version) "more" (partial "inline/download-main.html" (dict "page" . "release" $r "first" $first "icon" $dl "arrow" $arrow))) }}
   <div class="wrap">
-    <dl class="dl-box dl-cells">
+    <dl class="dl-cells">
       <div><dt>Version {{ $r.version }}</dt><dd><time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time></dd></div>
       <div><dt>{{ $r.systems }}</dt><dd>One ZIP file, {{ .Params.size }}</dd></div>
       <div><dt>MATLAB {{ $r.matlab }}</dt><dd>Or later, with {{ $r.needs }}</dd></div>
@@ -37,10 +37,10 @@
 
   <section class="wrap sec" id="install" aria-labelledby="install-h">
     <div class="sec__head"><h2 id="install-h">Install</h2></div>
-    {{- /* each step: a piece of the screen that goes into the dark, then one sentence. The first two pieces are pictures (hidden from screen
+    {{- /* each step: a piece of the screen on a panel, then one sentence. The first two pieces are pictures (hidden from screen
            readers, the sentence says the same); in the third the command can be copied */}}
     {{- $folder := `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 4.2c0-.7.5-1.2 1.2-1.2h3l1.4 1.6h6.2c.7 0 1.2.5 1.2 1.2v5.9c0 .7-.5 1.2-1.2 1.2H2.7c-.7 0-1.2-.5-1.2-1.2z" fill="currentColor"/></svg>` | safeHTML }}
-    <ol class="dl-box dl-steps">
+    <ol class="dl-steps">
       {{- range .Params.steps }}
       <li>
         {{- if eq .art "folder" }}

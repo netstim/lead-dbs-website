@@ -42,7 +42,7 @@ uses them; it does not bring its own.
 - **Tiles of one grid** (Methods, the funders on About): side by side and close together, a picture or logo, a name, one line; the whole tile is the link.
 - **Things with the same parts are rows with straight columns**, parted by hairlines: the credits on Contributors, the
   lists on Download. On a phone the parts of a row stand under one another.
-- **Nothing moves by itself.** A drawing grows in once, then it turns a little with the scroll, and a mouse or a finger turns it.
+- **Nothing moves by itself.** A drawing grows in once, then it turns a little with the scroll (less on a phone, where all of the turn is in view), and a mouse or a finger turns it.
   The globe replays the downloads once and rests. Rows of pictures wait to be moved. Why: what drifts or loops pulls the eye away
   from the text, costs a phone its battery and needs a button to stop it. The one exception is a silent clip in an article, which
   has that button.

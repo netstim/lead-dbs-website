@@ -29,7 +29,8 @@ The opening and the four things Lead-DBS does, each with its picture (`layouts/_
   scrolls with it. As it comes up, the electrode's dots leave the picture before, fall behind its caption and come together, and the rest grows around
   them. That follows the thumb; when it rests, the dots go all the way or back, and never hang between two pictures. The canvas is a window
   and a half high and rides on the page: it is moved on, and everything on it drawn for the new place in the same frame, only when the
-  window comes near one of its ends. Both work with the height the window has while the browser's bars are in view, so a bar that slides
+  window comes near one of its ends. A picture is half there when its upper end comes into view and whole when half of it is (`COMES`), so a thumb that flicks or
+  rests never leaves an empty half of the window; the camera moves little within a picture, so the nuclei keep their names in view. Both work with the height the window has while the browser's bars are in view, so a bar that slides
   away changes nothing. A turned phone changes from one way to the other and keeps its place.
 - It sways for a few seconds after the last scroll and then rests. With reduced motion the pictures stand still.
 - Without script, without WebGL or if a file does not arrive, each step shows a still beside its words: the electrode and the
@@ -148,10 +149,11 @@ really made with Lead-DBS.
 
 The download page opens as every main page: the title beside a drawing in dots, here the DISTAL nuclei with an electrode in the STN on either side, what one downloads Lead-DBS
 for. (The logo in glass and a DBS lead as a macro photograph stood there for an evening: good pictures, but the only page that opened with a photograph in a frame.) Under it stand the
-facts and three steps, a cell each, as superlogical.com/rex and linear.app show what a product does: above, a small true piece of the screen that goes into the
-dark (the folder, MATLAB's own menu "Add to Path", the Command Window with the command to copy), below it one sentence with its first words in white. They are drawn in HTML
+facts, a row each on a phone and a column each in a wide window, and three steps, as superlogical.com/rex and linear.app show what a product does: above, a small true piece of
+the screen on a panel (the folder, MATLAB's own menu "Add to Path", the Command Window with the command to copy), below it one sentence with its first words in white. They are drawn in HTML
 (`layouts/download.html`, `.ui` in `download.css`), so they stay sharp. The sentence says everything the picture shows, as screen readers skip the first two pictures. Gray bars
 with values in them stood there for an hour: they looked like fields of a form.
+Then the pieces had frames of their own inside a framed cell: on a phone that was a card in a card. A step is one panel, its words stand under it.
 
 ## Download figures (the globe on the home page)
 

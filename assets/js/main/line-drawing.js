@@ -79,12 +79,12 @@ function start(figure, buffer) {
   const [azimuth, elevation] = numbers(dataset.view), [across, high] = numbers(dataset.span), center = numbers(dataset.center);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0, last = 0, begun = 0, seen = false, lost = false, light = 0, clock = 0;
-  const leans = follow();
+  const leans = follow(), narrow = matchMedia('(max-width: 40em)');   // on a phone all of the turn is seen at once: less of it, or the drawing leaves its best side
 
   // how far it leans for its place in the window: straight at the top of the page, or in the middle of the window
   const lean = () => {
     const { top, height } = canvas.getBoundingClientRect();
-    return 26 * clamp(dataset.quiet === undefined ? scrollY / Math.max(1, top + scrollY + height) : (innerHeight - 2 * top - height) / innerHeight, -1, 1);
+    return (narrow.matches ? 12 : 26) * clamp(dataset.quiet === undefined ? scrollY / Math.max(1, top + scrollY + height) : (innerHeight - 2 * top - height) / innerHeight, -1, 1);
   };
   function draw(now) {
     const still = reduced.matches, passed = clamp((now - last) / 1000, 0, .05), grown = still ? 1 : clamp((now - begun) / BIRTH), to = still ? 0 : lean();

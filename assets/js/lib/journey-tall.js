@@ -10,10 +10,13 @@ import { follow } from './follow.js';
 
 const mix = (a, b, t) => a + (b - a) * t, ramp = (x, a, b) => clamp((x - a) / (b - a)), soft = (x, a, b) => { const t = ramp(x, a, b); return t * t * (3 - 2 * t); };
 // the journey's time (journey.js) in each picture as it passes from the lower end of the window to the upper
-const TIMES = [[0, .1], [.98, 1.5], [1.95, 2.28], [2.98, 3.28], [3.98, 4.42]];
-const COMES = [1.32, .86];   // where a picture's middle is in the window when it begins to come together and when it is whole (1: the lower end)
+const TIMES = [[0, .1], [.98, 1.2], [1.95, 2.28], [2.98, 3.28], [3.98, 4.42]];
+// Where a picture's middle is in the window when it begins to come together and when it is whole (1: the lower end). The first one
+// starts from the opening as soon as that moves; the others are half there when their upper end comes into view, so that a thumb
+// which rests or flicks never leaves an empty half of the window
+const COMES = [[], [1.28, .94], [1.5, 1.02], [1.5, 1.02], [1.5, 1.02]];
 const TURNS = 14;           // degrees it turns on its way through the window
-const SIZES = [1, 1.18, 1.4, .68, .85];   // each picture whole beside its neighbours: the camera of a wide window stands closer to the fibers
+const SIZES = [1, 1.1, 1.4, .68, .85];   // each picture whole beside its neighbours: the camera of a wide window stands closer to the fibers
 const SOFT = [1, 220, 130, 70, 70];  // px over which a picture fades in from its upper end: the first MRI rises out of the brain above it
 
 export function tall({ canvas, inner, steps, labels }) {
@@ -49,7 +52,7 @@ export function tall({ canvas, inner, steps, labels }) {
       let over = false, busy = false, before = null, spots = null;
       places.forEach((p, i) => {
         const stands = at(p), flight = flights[i];
-        const goal = i ? ramp(stands, ...COMES) : 1;
+        const goal = i ? ramp(stands, ...COMES[i]) : 1;
         if (still || flight.at > .995) flight.whole = true;
         if (!goal) { flight.whole = false; flight.jump(0); }
         const place = { time: still ? mix(...TIMES[i], .5) : mix(...TIMES[i], ramp(stands, .95, .1)), scale: p.scale, shift: [0, half - p.middle],

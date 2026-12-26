@@ -1,49 +1,48 @@
 /* The download page and Contribute (layouts/download.html, contribute.html), loaded on them alone. */
 /* ---------------------------------------------------------------- the download page */
-/* It opens as every main page (page-head.html); the facts under it and the steps stand in frames with cells */
+/* It opens as every main page (page-head.html); under it the facts, a row each on a
+   phone and a column each in a wide window, as the systems further down */
 .dl-icon { width: 18px; height: 18px; flex: none; }
 .dl [id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }   /* deep links land below the fixed bar */
 .sec a:not([class]) { color: var(--ink); text-decoration: var(--underline); }
 @media (hover: hover) and (pointer: fine) { .sec a:not([class]):hover { text-decoration-color: currentColor; } }
-.dl-box { overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); }
-.dl-cells, .dl-steps { display: grid; list-style: none; margin: 0; }
-.dl-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dl .page-head h1 { max-width: 6em; }
+@media (min-width: 64em) and (max-width: 79.9375em) { .dl .page-head--art .lines { left: 38%; width: 62%; } }   /* clear of the second button */
 .dl .page-lead a { color: var(--ink); text-decoration: var(--underline); }
-.dl-cells > div { padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); }
-.dl-cells dt { font-size: var(--t-note); line-height: var(--lh-lead); }
-.dl-cells dd { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
-.dl-cells button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: var(--underline); cursor: pointer; }
-@media (pointer: coarse) { .dl-cells button { min-height: 44px; } }
+.dl-cells { display: grid; margin: 0; border-top: 1px solid var(--line); }
+.dl-cells > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); min-height: 52px; padding-block: var(--s-3); border-bottom: 1px solid var(--line); line-height: var(--lh-lead); }
+.dl-cells dt { font-size: var(--t-note); }
+.dl-cells dd { margin: 0; color: var(--muted); font-size: var(--t-small); }
+.dl-cells button { position: relative; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: var(--underline); cursor: pointer; }
+.dl-cells button::after { content: ""; position: absolute; inset: -12px -8px; }   /* as large as a finger */
 @media (hover: hover) and (pointer: fine) { .dl-cells button:hover { color: var(--ink); } }
 
-/* the three steps to install, a cell each: a piece of the screen (.ui) that goes into the dark at its lower edge, under it one sentence, its
+/* the three steps to install: a piece of the screen on a panel, one layer and no frame in a frame, under it one sentence, its
    first words in the ink */
-.dl-steps > li { display: grid; grid-template-rows: auto 1fr; min-width: 0; box-shadow: 1px 0 var(--line), 0 1px var(--line); }
-.dl-art { position: relative; height: 260px; padding: var(--s-6) var(--s-5) 0; overflow: hidden; color: var(--muted); font-size: var(--t-label); user-select: none; }
-.dl-step { margin: 0; padding: var(--s-4) var(--s-5) var(--s-5); color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
+.dl-steps { display: grid; gap: var(--s-7) var(--s-5); list-style: none; margin: 0; padding: 0; }
+.dl-steps > li { min-width: 0; }
+.dl-art { display: grid; align-content: center; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); color: var(--muted); font-size: var(--t-small); user-select: none; }
+.dl-step { margin: var(--s-4) 0 0; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
 .dl-step strong { color: var(--ink); font-weight: 500; }
-.ui { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
-.ui__row { display: flex; align-items: center; gap: var(--s-2); height: 32px; padding-inline: var(--s-3); border-radius: var(--r-xs); white-space: nowrap; }
+.ui__row { display: flex; align-items: center; gap: var(--s-3); height: 36px; padding-inline: var(--s-3); border-radius: var(--r-sm); white-space: nowrap; }
 .ui__row.is-on { background: var(--line); color: var(--ink); }
-.ui__row svg { flex: none; width: 14px; height: 14px; opacity: .7; }
-.ui__line { display: block; height: 1px; margin: var(--s-1) var(--s-2); background: var(--line); }
-:is(.ui--files, .ui--command) { height: 100%; border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; -webkit-mask: linear-gradient(var(--render) 55%, transparent); mask: linear-gradient(var(--render) 55%, transparent); }
-.ui--files { padding: var(--s-2); }
+.ui__row svg { flex: none; width: 16px; height: 16px; opacity: .7; }
+.ui__line { display: block; height: 1px; margin: var(--s-1) var(--s-3); background: var(--line); }
+.ui--files { padding: var(--s-4); }
 .ui--files .ui__row { padding-left: calc(var(--s-3) + var(--in) * var(--s-5)); }
-.ui--menu { width: 168px; padding: var(--s-1); }
-.ui--menu .ui__row { justify-content: space-between; }
-/* the submenu: under its entry, at the right; beside it where the cell is wide enough */
-.ui--sub { position: absolute; top: calc(var(--s-6) + 146px); right: var(--s-5); width: max-content; box-shadow: 0 12px 32px var(--bg); }
-.ui__bar { display: flex; align-items: center; height: 36px; padding-inline: var(--s-4); border-bottom: 1px solid var(--line); }
-.dl-command { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-4); white-space: nowrap; user-select: text; }
+/* the menu and its submenu, which opens at the entry and lies over it */
+.dl-art:has(.ui--menu) { grid-template-columns: minmax(0, 320px); justify-content: center; padding: var(--s-6) var(--s-5); }
+.ui--menu { width: 168px; padding: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); }
+.ui--menu .ui__row { height: 32px; justify-content: space-between; border-radius: var(--r-xs); }
+.ui--sub { justify-self: end; width: max-content; margin-top: calc(-1 * var(--s-2)); box-shadow: 0 12px 32px var(--bg); }
+.dl-art:has(.ui--command) { align-content: start; }
+.ui__bar { display: flex; align-items: center; height: 44px; padding-inline: var(--s-5); border-bottom: 1px solid var(--line); }
+.dl-command { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-4) var(--s-5); white-space: nowrap; user-select: text; }
 .dl-command code { color: var(--ink); font: 400 var(--t-body)/var(--btn-h) var(--font-mono); }
 .dl-command code::before { content: ">> "; color: var(--muted); }
 .dl-command code::after { content: ""; display: inline-block; width: .55em; height: 1.15em; background: var(--ink); opacity: .7; vertical-align: -.22em; }
 .dl-command button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .dl-command button:hover { color: var(--ink); } }
-
-@media (min-width: 80em) { .ui--sub { top: calc(var(--s-6) + 106px); left: calc(var(--s-6) + 156px); right: auto; } }
 
 /* without MATLAB: a column for each system, a thin line between them */
 .dl-systems { display: grid; list-style: none; margin: 0 0 var(--s-6); padding: 0; border-top: 1px solid var(--line); }
@@ -55,7 +54,8 @@
 .dl-systems p svg { width: 16px; height: 16px; }
 @media (hover: hover) and (pointer: fine) { .dl-systems p a:hover { color: var(--ink); } }
 @media (min-width: 48em) {
-  .dl-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dl-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); padding-block: var(--s-5); border-bottom: 1px solid var(--line); }
+  .dl-cells > div { display: block; min-height: 0; padding: 0; border: 0; }
   .dl-systems { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
   .dl-systems li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0 var(--s-5); border: 0; }
   .dl-systems li:first-child { padding-left: 0; }
@@ -64,10 +64,8 @@
   .dl-systems p { justify-content: start; margin-top: var(--s-5); }
 }
 @media (min-width: 64em) {
-  .dl-cells > div { padding: var(--s-5); }
   .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .dl-art { padding-inline: var(--s-6); }
-  .dl-step { padding: var(--s-5) var(--s-6) var(--s-6); }
+  .dl-art { height: 256px; }
   .dl-systems li { padding-inline: var(--s-6); }
 }
 
