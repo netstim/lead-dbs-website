@@ -3,13 +3,17 @@
          {{% studies %}}              all of them by year, newest first, with a filter box (assets/js/atlas-filter.js); a year is
                                       written as on News and About: small beside a line, where it stays in view (.year)
          {{% studies limit="5" %}}    the newest five, on Publications
+         {{% studies pick="10.1073/…, 10.1016/…" %}}   the ones with these DOIs, on Publications
          {{% studies "count" %}}      how many there are */ -}}
 {{- $all := hugo.Data.studies -}}
 {{- if not $all }}{{ errorf "%s: data/studies.json is missing or empty (tools/bibliography.py studies)" .Page.File.Path }}{{ end -}}
 {{- if and (not .IsNamedParams) (eq (.Get 0) "count") -}}
 {{ len $all }}
-{{- else if .Get "limit" -}}
-{{- $new := first (int (.Get "limit")) $all }}{{ $years := slice }}{{ range $new }}{{ $years = $years | append (int .year) }}{{ end -}}
+{{- else if or (.Get "limit") (.Get "pick") -}}
+{{- $new := slice }}{{ with .Get "limit" }}{{ $new = first (int .) $all }}{{ end }}
+{{- with .Get "pick" }}{{ $dois := split (lower .) ", " }}{{ range $all }}{{ if in $dois (lower (strings.TrimPrefix "https://doi.org/" .url)) }}{{ $new = $new | append . }}{{ end }}{{ end }}
+{{- if ne (len $new) (len $dois) }}{{ warnf "%s: studies pick: %d of %d DOIs are in data/studies.json" $.Page.File.Path (len $new) (len $dois) }}{{ end }}{{ end -}}
+{{- $years := slice }}{{ range $new }}{{ $years = $years | append (int .year) }}{{ end -}}
 <div class="years">
 {{- range uniq $years }}{{ $y := . }}
 <section class="year"><h3>{{ $y }}</h3><ol class="rows rows--stacked paper-rows">{{ range where $new "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol></section>

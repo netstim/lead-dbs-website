@@ -187,7 +187,8 @@
 /* References are reading material, with a copy action for each entry. */
 .manual-references blockquote { margin-inline: 0; padding: 0; border: 0; }
 .manual-prose .manual-references :is(ol, ul) { padding-inline-start: var(--s-5); }
-.manual-references li { padding-block: var(--s-3); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.manual-references a { color: inherit; }   /* as in the citation box */
+.manual-references li { font-size: var(--t-note); padding-block: var(--s-3); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 .manual-references li:has(> button:not([hidden])) { position: relative; min-block-size: calc(var(--manual-toolbar-size) + var(--s-4)); padding-inline-end: calc(var(--manual-toolbar-size) + var(--s-2)); }
 .manual-references .manual-code__copy { position: absolute; inset-block-start: var(--s-2); inset-inline-end: 0; }
 

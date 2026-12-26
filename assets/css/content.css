@@ -290,11 +290,6 @@
   .atlas__details[open]:has(.atlas__fig) .atlas__thumb { display: none; }
   .atlas__mat :is(img, video) { max-height: 360px; border-radius: var(--r-lg); }
 }
-/* reference lists (Publications, {.paper-refs}): on a phone a link that ends a reference often stands on a
-   line of its own; padding gives it a 44px tall target without moving the text */
-@media (max-width: 39.9375em) {
-  .prose .paper-refs a { padding-block: 13px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-}
 .page-related { display: flow-root; padding-bottom: var(--band); }
 /* {{< chapters >}}: a video's chapters: the time in a small pill on the left (figures of equal width),
    the title beside it; no rules between the rows, two columns from 900px */
@@ -318,9 +313,6 @@
   .prose .summary-box dd { padding-block: var(--s-4); padding-left: var(--s-5); }
 }
 
-/* {{% papers %}}: the full references on Publications, one per row */
-.prose .paper-refs { list-style: none; padding: 0; margin: 0 0 var(--s-6); max-width: var(--measure); }
-.prose .paper-refs li { margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--line); font-size: var(--t-note); line-height: 1.55; overflow-wrap: break-word; }
 /* {{< funders >}} (About): a tile each, the logo large at its top, under it the funder and what the support was; the tile leads to
    the funder. Two in the first row, three in the second */
 .prose .funder-list { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: none; margin: 0; padding: 0; }
@@ -434,6 +426,7 @@
 /* what to cite: the paper's first page small beside the citation */
 
 /* {{% papers %}} and {{% studies %}}: a paper per row, under its year (.years) */
+.fold .years { --bg: var(--surface); }   /* the dots stand on the panel */
 .prose .paper-rows .rows__name { font-size: var(--t-body); line-height: 1.4; text-wrap: pretty; overflow-wrap: anywhere; }
 /* {{% papers "toolbox" %}}: the papers of Lead-DBS itself, a row each on a phone, side by side in a wide window */
 .prose .paper-lead { display: grid; list-style: none; max-width: none; margin: var(--s-7) 0 0; padding: 0; border-top: 1px solid var(--line); }

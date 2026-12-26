@@ -288,7 +288,7 @@ Text on the left …
   papers the atlas, connectome and dependency pages ask you to cite, `listed: false`). An entry with only `doi` and `group`
   is filled in by `python3 tools/bibliography.py papers`, or by itself after a push.
 - **Studies by others that used Lead-DBS** are not written by hand: `{{% studies %}}` prints the whole list,
-  `{{% studies limit="5" %}}` the newest, `{{% studies "count" %}}` their number.
+  `{{% studies limit="5" %}}` the newest, `{{% studies "count" %}}` their number, `{{% studies pick="DOI, DOI" %}}` single ones.
 - The download page has its own template, `layouts/download.html` (front matter `layout: download`): what Lead-DBS
   needs comes from `data/release.yaml`, the releases from `data/releases.yaml`, the drawing, the steps, the servers, the standalone
   builds and what is said about the next version from the page's front matter.

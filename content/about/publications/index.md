@@ -24,13 +24,9 @@ The papers behind Lead-DBS, and the newest of the {{% studies "count" %}} studie
 
 {{< button href="/about/studies/" >}}All {{% studies "count" %}} studies{{< /button >}}
 
-{{% fold title="Early studies that used Lead Connectome (2014 to 2017)" id="lead-connectome-applications" %}}
+{{% fold title="Early studies that used Lead Connectome (2014 to 2018)" id="lead-connectome-applications" %}}
 
-- Fox MD, Buckner RL, Liu H, Chakravarty MM, Lozano AM, Pascual-Leone A (2014) Resting-state networks link invasive and noninvasive brain stimulation across diverse psychiatric and neurological diseases. *PNAS*. [Abstract at PNAS](http://www.pnas.org/content/111/41/E4367.abstract)
-- Weigand A\*, Horn A\*, Caballero R, Cooke D, Stern AP, Taylor SF, Press D, Pascual-Leone A, Fox MD (2017) Prospective validation that subgenual connectivity predicts antidepressant efficacy of transcranial magnetic stimulation sites. Biological Psychiatry. [Article at ScienceDirect](http://www.sciencedirect.com/science/article/pii/S0006322317321583)
-- Darby R, Horn A, Cushman F, Fox MD (2017) Lesion network localization of criminal behavior. PNAS. [Article at PNAS](http://www.pnas.org/content/early/2017/12/12/1706587115.full)
-- Seo S, Mohr J, Li N, Horn A, Obermayer K (2015) Incremental Pairwise Clustering for Large Proximity Matrices. *IJCNN 2015.* [Paper at IEEE Xplore](https://ieeexplore.ieee.org/document/7280637/?reload=true&arnumber=7280637)
-{.paper-refs}
+{{% studies pick="10.1073/pnas.1405003111, 10.1016/j.biopsych.2017.10.028, 10.1073/pnas.1706587115, 10.1109/ijcnn.2015.7280637" %}}
 
 {{% /fold %}}
 

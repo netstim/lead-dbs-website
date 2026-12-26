@@ -92,7 +92,6 @@
 .dl-list .dl-text { grid-column: 1; margin: 0; }
 .dl-list > li > a > svg { grid-area: 1 / 2 / span 2; justify-self: end; color: var(--muted); transition: color var(--t-out) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .dl-list > li > a:hover > svg { color: var(--ink); } }
-.dl-more .years { --bg: var(--surface); }   /* the dots stand on the panel */
 .dl-more .dl-list.years > * + * { border-top: 0; }
 .dl-more .year .rows__name { font-variant-numeric: tabular-nums; }
 @media (min-width: 40em) {
