@@ -176,9 +176,15 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .funders :is(li, a) { display: flex; align-items: center; min-width: 0; min-height: 44px; }
 .funders .inst-logo { color: var(--muted); transition: color var(--t-out) var(--ease); }
 @media (hover: hover) and (pointer: fine) { .funders a:hover .inst-logo { color: var(--ink); } }
+/* a tablet and a phone: small and in the middle, as the words that end the page under them; in one row, on a phone three over two */
+@media (max-width: 63.9375em) {
+  .funders { text-align: center; }
+  .funders ul { justify-content: center; gap: var(--s-3) var(--s-6); }
+  .funders .inst-logo { zoom: .66; }
+}
 @media (max-width: 39.9375em) {
-  .funders ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
-  .funders .inst-logo { max-height: 40px; }
+  .funders h2 { margin-bottom: var(--s-4); }
+  .funders li:nth-child(n + 4) .inst-logo { zoom: .8; }   /* the two with small letters */
 }
 
 /* ---------------------------------------------------------------- the last words */
