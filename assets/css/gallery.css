@@ -36,10 +36,14 @@ html:not(.js) .g-pills { display: none; }
 /* the covers, first on the page: the three newest as large as posters, the others small under them; journal and date under each */
 .g-wall--covers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); }
 .g-wall--covers .g-item { grid-column: span 2; margin: 0; }
-.g-wall--covers .g-item:first-child { grid-column: 1 / -1; }
+/* a phone: three in a row; what would be left over at the end stands large at the top instead */
+@media (max-width: 39.9375em) {
+  .g-wall--covers .g-item:first-child:nth-last-child(3n + 1) { grid-column: 1 / -1; }
+  .g-wall--covers .g-item:first-child:nth-last-child(3n + 2), .g-wall--covers .g-item:first-child:nth-last-child(3n + 2) + .g-item { grid-column: span 3; }
+}
 .g-wall--covers .g-item__img { aspect-ratio: 3 / 4; border-radius: var(--r-sm); }
 .g-wall--covers .g-item__img img { height: 100%; object-fit: cover; object-position: top; transition: scale 500ms var(--ease-out); }
-.g-wall--covers b { display: block; color: var(--ink); font-weight: 500; }
+.g-wall--covers b { display: block; color: var(--ink); font-weight: 500; -webkit-hyphens: auto; hyphens: auto; overflow-wrap: break-word; }
 @media (hover: hover) and (pointer: fine) { .g-wall--covers .g-item__img:hover img { scale: 1.03; } }
 @media (min-width: 40em) {
   .g-wall--covers .g-item:nth-child(-n + 3) { grid-column: span 2; }

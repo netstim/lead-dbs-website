@@ -135,7 +135,8 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 
 /* ---------------------------------------------------------------- made with Lead-DBS: one photograph of the journals in a row, on black to
    its edges; the whole section is its link */
-.made { position: relative; }
+.made { position: relative; isolation: isolate; }
+.made picture { position: relative; z-index: -1; display: block; }   /* its mask would lift it over the link while that is pressed */
 .made__second { display: block; color: var(--muted); }
 .made .link::before { content: ""; position: absolute; inset: 0; }
 .made__row { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: cover; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--render); }

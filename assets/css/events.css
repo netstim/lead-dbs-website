@@ -20,6 +20,7 @@
 .prose .event__facts-list li { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; }
 .event__ic { width: 16px; height: 16px; margin-top: .15em; flex: none; fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .event__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-2); }
+.event-list--past .event__actions:not(:has(> :not(.event__upcoming-only))) { display: none; }
 .prose .event__actions p { margin: 0; color: var(--muted); font-size: var(--t-note); }
 .prose a.event__more { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: var(--t-note); font-weight: 500; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .prose :is(.event__more, .event__title-link):hover { text-decoration: underline 1px; } }

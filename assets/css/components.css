@@ -33,6 +33,12 @@
 .year .rows > li + li, .prose .year .rows > li + li { margin: 0; }
 .year .rows > li > a, .prose .year .rows > li > a { min-height: 0; margin-inline: 0; padding: var(--s-4) 0; }
 .year .rows__text { text-wrap: balance; }
+/* a phone: a year's last entry ends where the next year begins */
+@media (max-width: 39.9375em) {
+  .year, .prose .year { padding-bottom: var(--s-5); }
+  .year .rows > li:first-child > a, .prose .year .rows > li:first-child > a { padding-top: var(--s-2); }
+  .year .rows > li:last-child > a, .prose .year .rows > li:last-child > a { padding-bottom: var(--s-2); }
+}
 @media (min-width: 48em) {
   .year, .prose .year { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 9fr); column-gap: var(--gutter); align-items: start; padding: 0 0 0 var(--s-6); }
   .year > :is(h2, h3), .prose .year > :is(h2, h3) { top: calc(var(--nav) + var(--s-3)); padding-block: var(--s-4); background: none; }
@@ -130,7 +136,7 @@
 @media (pointer: coarse) {
   .cite-snip__tab, .cite-snip__copy { min-height: 44px; padding-inline: var(--s-2); }
   .cite-snip__copy { width: 44px; }
-  .cite-snip__bar { padding: var(--s-1); gap: var(--s-1); }
+  .cite-snip__bar { padding: var(--s-2); gap: var(--s-1); }
 }
 /* wide enough for "Copied", so its box holds still */
 .cite-snip__copy { justify-content: center; width: 36px; padding: 0; }   /* the icon alone; copied, a tick */

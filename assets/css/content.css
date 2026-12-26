@@ -38,6 +38,7 @@
   .years--dated .rows > li > a { grid-template-columns: minmax(0, 1fr); }
   .years--dated .rows > li > a .rows__label { grid-area: 3 / 1; margin-top: var(--s-1); }
   .years--dated .rows > li > a > :is(.m-arrow, .ext-mark) { display: none; }
+  .news-archive .rows > li > a .rows__text { display: none; }   /* a phone shows the headline and its date; the summary opens the post */
 }
 /* the newsletter's past issues, as the cards of News */
 .prose .issues { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--gutter); max-width: none; margin: 0; padding: 0; }
@@ -61,6 +62,7 @@
 @media (max-width: 47.9375em) {
   .news-featured { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); margin-top: var(--s-5); }
   .news-card--lead { grid-row: auto; }
+  .news-card--lead .news-card__image--render { margin-inline: calc(-1 * var(--gut)); border-radius: 0; }
   .news-card--lead h2 { max-width: 17ch; font-size: var(--t-h3); }
   .news-card:not(.news-card--lead) { grid-template-columns: 34% minmax(0, 1fr); column-gap: var(--s-4); align-content: center; }
   .news-card:not(.news-card--lead) .news-card__image { grid-row: 1 / span 2; margin: 0; aspect-ratio: 1; border-radius: var(--r-md); }
@@ -84,6 +86,14 @@
 .credits { display: grid; gap: var(--sec); }
 .prose .credits h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
 .prose .contributors-join { margin: var(--sec) 0 0; font-size: var(--t-body); line-height: 1.55; }
+/* a phone: two names side by side, without lines */
+@media (max-width: 39.9375em) {
+  .prose .people-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-4); }
+  .prose .people-list > li { align-content: start; min-height: 0; padding: 0; border: 0; }
+  .people-list__name { font-size: var(--t-body); }
+  .people-list__affiliation { font-size: var(--t-label); text-wrap: balance; }
+  .prose .sec--side > .people-list { margin-top: var(--s-5); }
+}
 @media (min-width: 48em) { .prose .people-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 75em) { .prose > .people-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Ask a question: what the place is, its action, then the small print. */
@@ -98,6 +108,15 @@
 .cm-line__all::after { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
 .cm-line__all > .m-arrow { color: var(--muted); transition: color var(--t-out) var(--ease); }
 .cm-grid, .cm-ways { display: grid; gap: var(--s-4); }
+/* a phone: the words of the event without its flyer, which says the same, and the ways to contribute as rows of one panel */
+@media (max-width: 39.9375em) {
+  .cm-grid .ev-panel__flyer { display: none; }
+  .cm-ways { gap: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); }
+  .cm-ways > .cm-way { padding-block: var(--s-4); border-radius: 0; background: none; }
+  .cm-ways > .cm-way + .cm-way::before { content: ""; position: absolute; top: 0; inset-inline: var(--s-5); height: 1px; background: var(--line); }
+  .cm-way > h3 { font-size: var(--t-card); }
+  .cm-way > p { font-size: var(--t-small); }
+}
 /* the next event as a panel with its flyer (Community, Events) */
 .ev-panel { display: grid; gap: var(--s-6); padding: var(--s-5); }
 .ev-panel__words { display: grid; gap: var(--s-4); justify-items: start; align-content: space-between; }
@@ -309,6 +328,14 @@
   .prose .funder-list > li { grid-column: span 2; min-height: 250px; padding: var(--s-6); }
   .prose .funder-list > li:nth-child(-n + 2) { grid-column: span 3; }
 }
+/* a phone: a row each, the logo at the left, no boxes */
+@media (max-width: 39.9375em) {
+  .prose .funder-list { gap: 0; }
+  .prose .funder-list > li { grid-template-columns: 7rem minmax(0, 1fr); align-items: center; align-content: center; gap: var(--s-5); min-height: 80px; padding: var(--s-4) 0; border-radius: 0; background: none; }
+  .prose .funder-list > li + li { border-top: 1px solid var(--line); }
+  .funder-list__logo .inst-logo { zoom: .56; }
+  .funder-list__name { font-size: var(--t-body); line-height: var(--lh-statement); }
+}
 /* the studies as dots, one each, a column per year (About, {{< studies-chart >}}): full rows as a repeated background, the
    rest of a year on top of them. On a wide screen the words stand over the low years, the high ones beside the title. */
 .prose > .studies-chart { --pitch: min(8px, (100vw - 2 * var(--gut)) / 43); position: relative; display: grid; gap: var(--s-6); max-width: none; margin: var(--s-6) 0 0; }
@@ -432,6 +459,15 @@
 @media (hover: hover) and (pointer: fine) {
   .prose .scene__credit a:hover, .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--on-render); }
   .scene > a:hover img { scale: 1.025; }
+}
+/* a phone: the picture from edge to edge, its words under it on the page, no box around them; a published figure keeps its frame */
+@media (max-width: 39.9375em) {
+  .prose ul.scenes { gap: var(--s-7); }
+  .prose .scene { overflow: visible; border-radius: 0; box-shadow: none; }
+  .scene:not(.scene--figure) .scene__media { margin-inline: calc(-1 * var(--gut)); aspect-ratio: 4 / 3; }
+  .scene--figure .scene__media { margin-bottom: var(--s-3); border-radius: var(--r-lg); -webkit-mask: none; mask: none; }
+  .scene__words { padding: var(--s-1) 0 0; }
+  .prose .scene__credit { margin-top: var(--s-2); padding: 0; }
 }
 @media (min-width: 56.25em) {
   .prose ul.scenes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-4); }

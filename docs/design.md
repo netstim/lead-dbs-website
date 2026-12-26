@@ -24,6 +24,10 @@ uses them; it does not bring its own.
 - **Logos of institutions take the colour of the words around them** (`layouts/_partials/institution-logo.html`), all with about the
   same area, whatever file there is. They are stencils. Filters with a blend mode, tried first, came out black on an iPhone.
 - **People stand in a list**, each with name and place, never as a running paragraph of names: nobody finds themselves in one.
+- **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (Methods, the covers on the home page, the
+  newest post on News); published figures keep their frame. Things that belong together share one panel instead of a panel each (the ways to contribute), short entries stand
+  two in a row (people) or as rows without boxes (funders), and a list shows what one chooses by: News its headlines and dates, not the summaries. Looked up at Linear, Rex and
+  Grok in December 2026.
 - **Lists of links are rows** in one panel (`.rows`, `layouts/_partials/link-row.html`): an optional small label, the name, an
   optional short line, an arrow. News, publications, the manual's chapters, "Related" and Community all use them.
 - **Pictures that lead somewhere are tiles** (`.tiles`, `layouts/_partials/atlas/tiles.html`): the picture, its name, one line.
