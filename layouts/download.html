@@ -28,7 +28,7 @@
   <div class="wrap">
     <dl class="dl-cells">
       <div><dt>Version {{ $r.version }}</dt><dd><time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time></dd></div>
-      <div><dt>{{ $r.systems }}</dt><dd>One ZIP file, {{ .Params.size }}</dd></div>
+      <div><dt>{{ $r.systems }}</dt><dd><span class="dl-here">One ZIP file, {{ .Params.size }}</span><a class="dl-there" href="{{ $first.url }}">One ZIP file, {{ .Params.size }}</a></dd></div>
       <div><dt>MATLAB {{ $r.matlab }}</dt><dd>Or later, with {{ $r.needs }}</dd></div>
       <div><dt>{{ $r.licence }}</dt><dd><button type="button" data-terms-open hidden>Terms of use</button><span data-terms-none>Terms at the end</span></dd></div>
     </dl>
@@ -173,7 +173,26 @@ Download <span class="nowrap">Lead-DBS<span class="sr-only"> {{ . }}</span></spa
 {{- $page := .page }}{{ $r := .release }}{{ $first := .first -}}
 <p class="page-lead"><strong>Free and open source, for research use only.</strong> Version {{ $r.version }} {{ $r.summary | strings.TrimSuffix "." | strings.FirstUpper | replaceRE "^Comes" "comes" }}. <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" $page) }}">What’s new</a></p>
 <p class="page-actions">
-  <a class="btn btn--primary" href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ $page.Params.size }}, from {{ $first.name }})">Download {{ $r.version }}{{ .icon }}</a>
+  <a class="btn btn--primary" data-dl-zip href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ $page.Params.size }}, from {{ $first.name }})">Download {{ $r.version }}{{ .icon }}</a>
   <a class="btn btn--secondary" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide</a>
 </p>
+{{- /* Lead-DBS cannot be installed on a phone or a tablet: there the button sends this page's address to the computer (the share sheet, or
+       else the clipboard), and the ZIP stays a link among the facts. In place, before anything is drawn, so the button does not change under a thumb */}}
+<script>
+(() => {
+  const { userAgent, maxTouchPoints } = navigator, zip = document.querySelector('[data-dl-zip]');
+  if (!/Android|iPhone|iPad/.test(userAgent) && !(/Macintosh/.test(userAgent) && maxTouchPoints > 1)) return;
+  if (!navigator.share && !navigator.clipboard) return;
+  document.documentElement.classList.add('dl-away');
+  const send = document.createElement('button'), url = location.origin + location.pathname;
+  Object.assign(send, { type: 'button', className: 'btn btn--primary', textContent: 'Send to computer' });
+  send.addEventListener('click', async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: document.title, url });
+      else { await navigator.clipboard.writeText(url); send.textContent = 'Link copied'; setTimeout(() => { send.textContent = 'Send to computer'; }, 2500); }
+    } catch (error) { /* the sheet was closed again */ }
+  });
+  zip.replaceWith(send);
+})();
+</script>
 {{- end -}}

@@ -313,6 +313,17 @@ await journey('Download shows the button and the steps; the rest is a row each, 
     if (!there) fail(`a link to #${id} does not open its row and show it`);
   }
 });
+await journey('Download on a phone sends the link to the computer; the ZIP stays a link', phone, async (page, fail) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)' });
+    navigator.share = (what) => { window.shared = what; return Promise.resolve(); };
+  });
+  await page.goto(url(`${DOWNLOAD}#install`));
+  await page.locator('.page-actions .btn--primary').click();
+  const shared = await page.evaluate(() => window.shared);
+  if (!shared?.url.endsWith(`/${DOWNLOAD}`)) fail(`it sends ${shared?.url}`);
+  if (await page.locator('[data-dl-zip]').count() || !await page.locator('.dl-there').isVisible()) fail('the ZIP is still the button, or is gone');
+});
 await journey('dialog by keyboard: "Terms of use" opens with Enter, closes with Escape', desktop, async (page, fail) => {
   await page.goto(url(DOWNLOAD), { waitUntil: 'load' });
   const button = page.locator('[data-terms-open]');

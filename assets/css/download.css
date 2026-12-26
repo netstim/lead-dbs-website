@@ -17,6 +17,11 @@
 @media (pointer: coarse) { .dl-cells button { min-height: 44px; margin-block: calc(-1 * var(--s-3)); } }   /* as high as a finger, the row stays as it is */
 @media (hover: hover) and (pointer: fine) { .dl-cells button:hover { color: var(--ink); } }
 
+/* on a phone, where the button sends the link to the computer, the ZIP is a link here */
+.dl-away .page-actions > button::after { content: none; }
+.dl-there, .dl-away .dl-here { display: none; }
+.dl-away .dl-there { display: inline; color: inherit; text-decoration: var(--underline); }
+
 /* the three steps to install: a piece of the screen on a panel, one layer and no frame in a frame, under it one sentence, its
    first words in the ink */
 .dl-steps { display: grid; gap: var(--s-7) var(--s-5); list-style: none; margin: 0; padding: 0; }
