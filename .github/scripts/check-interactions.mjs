@@ -201,6 +201,17 @@ async function phoneAtlasHub(page, fail) {
 await journey('phone Methods: every method in sight, each tile a link', phone, methodTiles);
 await journey('phone News keeps the current year visible', phone, phoneNews);
 await journey('phone atlas directory', phone, phoneAtlasHub);
+await journey('phone: the catalogues on the home page are one row to swipe', phone, async (page, fail) => {
+  await page.goto(url(''));
+  const row = page.locator('.tiles--swipe');
+  await row.scrollIntoViewIfNeeded();
+  const [high, tops, next, wide] = await row.evaluate((el) => { const boxes = [...el.children].map((tile) => tile.getBoundingClientRect()); return [el.offsetHeight, new Set(boxes.map((box) => Math.round(box.top))).size, boxes[1].left, document.documentElement.scrollWidth > innerWidth]; });
+  if (tops !== 1 || high > .5 * phone.height) fail(`${tops} rows, ${high} px high`);
+  if (next > phone.width - 24) fail('the next one is out of sight');
+  if (wide) fail('the page got wider');
+  await row.evaluate((el) => el.scrollTo({ left: 1e4, behavior: 'instant' }));
+  if (await row.evaluate((el) => el.lastElementChild.getBoundingClientRect().right > innerWidth)) fail('the last one cannot be seen whole');
+});
 
 await journey('phone article contents closes and reveals the chosen heading', phone, async (page, fail) => {
   await page.goto(url('about-the-mni-spaces/'));

@@ -106,7 +106,7 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
 `catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, `assets/images/renders/`) are one set, rendered in Blender (Cycles) in December 2026 with
 the material, light and muted colours of the DISTAL render: the basal ganglia, thalamus, hippocampus and amygdala of the MNI PD25 atlas (Xiao 2017), the template's left cortex
 with the regions of the Desikan-Killiany annotation in Lead-DBS, and streamlines of the DBS Tractography Atlas (Middlebrooks 2020). They are the `share` pictures of the three catalogues, which
-the home page and Atlases and data show large. Before, three pictures of different origin and colour stood there, on a phone as small thumbnails.
+the home page and Atlases and data show; on a phone the home page has them in one row to swipe (stacked they filled two windows). Before, three pictures of different origin and colour stood there, on a phone as small thumbnails.
 
 ## Who uses it, and the last words
 

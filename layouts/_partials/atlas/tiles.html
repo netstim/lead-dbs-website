@@ -1,13 +1,13 @@
 {{- /* The atlases and data of the main menu as large pictures: "which" is catalogs (the three catalogues, each with its
        count of entries from atlas/data.html) or featured (the atlases made for Lead-DBS, two wide pictures). Each has its
        page's share picture and one sentence: its name, then the menu's short line (params.card). On Atlases and data and the home page.
-       Argument: dict "which" "labelledby" (the id of the heading) "count" (false: without the counts, where the heading says them; with them a phone shows
+       Argument: dict "which" "labelledby" (the id of the heading) "count" (false: without the counts, where the heading says them, and on a phone in one row to swipe; with them a phone shows
        the catalogues as rows with a small picture, all in sight, as one comes there to pick). */ -}}
 {{- $which := .which -}}
 {{- $count := ne .count false }}{{ $menu := false -}}
 {{- range site.Menus.main }}{{ if eq .Identifier "data" }}{{ $menu = . }}{{ end }}{{ end -}}
 {{- if not $menu }}{{ errorf "atlas/tiles: no data menu" }}{{ end }}
-<ul class="tiles{{ if eq $which "featured" }} tiles--two{{ else if $count }} tiles--rows{{ end }}" aria-labelledby="{{ .labelledby }}">
+<ul class="tiles{{ if eq $which "featured" }} tiles--two{{ else if $count }} tiles--rows{{ else }} tiles--swipe{{ end }}" aria-labelledby="{{ .labelledby }}">
 {{- range $menu.Children }}
   {{- $pg := .Page }}{{ $n := len ((partial "atlas/data.html" $pg).atlases | default slice) -}}
   {{- $kind := cond (gt $n 0) "catalogs" (cond (ne (.Params.divider | default "") "Background") "featured" "") -}}
