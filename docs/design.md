@@ -178,7 +178,7 @@ catalogue also loads `atlas-filter.js`.
   is a line or cell of its own it is also medium weight.
 - Text pages: 18 px on a desktop (17 on a phone), lines of about 70 characters.
 - The journey on the home page is one drawing behind the words on a desktop; on a phone each of its pictures has its place in the page.
-  Of the covers on the home page one shows at a time, the reader picks which. The quotes on the home page stand on a line of their own under the globe and take turns every seven seconds (`main/quotes.js`): a mouse or the focus on them holds them, picking one by its logo ends the turns, with reduced motion they stand. The words lead to all quotes. Keep six logos or more in the row: four looked as if only those used Lead-DBS.
+  The quotes on the home page stand on a line of their own under the globe and take turns every seven seconds (`main/quotes.js`): a mouse or the focus on them holds them, picking one by its logo ends the turns, with reduced motion they stand. The words lead to all quotes. Keep six logos or more in the row: four looked as if only those used Lead-DBS.
   Keyboard actions take effect immediately. A dialog closes on a click outside only when
   the press also started outside.
 - Nothing loads from other servers (no web fonts, analytics or scripts from elsewhere); YouTube and Vimeo

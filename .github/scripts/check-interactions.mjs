@@ -395,7 +395,7 @@ async function phoneSpacing(page, fail) {
         if (Math.abs(box(section).top - box(before).bottom - 64) > 1) issues.push('section ' + i + ' stands ' + (box(section).top - box(before).bottom) + ' px after the one before');
         const head = section.querySelector('.sec__head');
         if (head && Math.abs(box(head).top - box(section).top) > 1) issues.push('section ' + i + ' does not start with its head');
-        if (Math.max(...[...section.querySelectorAll('a, p, li')].filter(el => el.offsetHeight && !el.closest('.made__covers')).map(el => box(el).bottom)) > box(section).bottom + 1) issues.push('section ' + i + ' overflows');
+        if (Math.max(...[...section.querySelectorAll('a, p, li')].filter(el => el.offsetHeight).map(el => box(el).bottom)) > box(section).bottom + 1) issues.push('section ' + i + ' overflows');
       }
       const tiles = document.querySelectorAll('.tiles a');
       if (tiles.length !== 3 || [...tiles].some(a => !a.querySelector('img')?.offsetWidth)) issues.push('catalogue previews');
@@ -919,37 +919,16 @@ async function logos(page, fail) {
 }
 await journey('the logos of institutions are drawn, in one colour', desktop, logos);
 
-// The journal covers on the home page: one at a time, the one that is picked in the list under it.
-async function theCovers(page, fail) {
+// The journal covers on the home page: one photograph, and all of it leads to the covers in the gallery.
+await journey('the photograph of the covers leads to all of them', phone, async (page, fail) => {
   await page.goto(url(''));
-  await page.locator('.made').scrollIntoViewIfNeeded();
-  const seen = () => page.evaluate(() => [...document.querySelectorAll('.made__cover')].flatMap((cover, i) => (getComputedStyle(cover).visibility === 'visible' ? [i] : [])).join());
-  const picked = () => page.evaluate(() => [...document.querySelectorAll('.made__list input')].findIndex((input) => input.checked));
-  const count = await page.locator('.made__list label').count();
-  if (count < 4 || count !== await page.locator('.made__cover').count()) return fail(`${count} journals for ${await page.locator('.made__cover').count()} covers`);
-  if (await seen() !== String(await picked())) fail('the cover shown at first is not the one picked in the list');
-  for (const i of [0, count - 1, 2]) {
-    await page.locator('.made__list label').nth(i).click();
-    await page.waitForTimeout(500);
-    if (await seen() !== String(i)) fail(`journal ${i} shows cover ${await seen()}`);
-  }
-  await page.locator('.made__list input:checked').focus();
-  await page.keyboard.press('ArrowDown');
-  await page.waitForTimeout(500);
-  if (await seen() !== '3') fail('the arrow keys do not go through the list');
-  const before = await seen();
-  await page.waitForTimeout(1500);
-  if (await seen() !== before) fail('the covers move by themselves');
-  await page.locator('.made__cover').nth(3).click();
-  await page.waitForURL('**/gallery/**').catch(() => fail('the cover does not lead to the gallery'));
-}
-await journey('the cover shown is the one picked in the list', desktop, theCovers, { motion: 'no-preference' });
-await journey('phone: the cover shown is the one picked in the list', phone, theCovers, { motion: 'no-preference' });
-await journey('without script the covers can be picked too', desktop, async (page, fail) => {
-  await page.goto(url(''));
-  await page.locator('.made__list label').first().click();
-  if (await page.locator('.made__cover').first().evaluate((cover) => getComputedStyle(cover).visibility) !== 'visible') fail('the first cover does not show');
-}, { script: false });
+  const picture = page.locator('.made__row');
+  await picture.scrollIntoViewIfNeeded();
+  if (!await until(page, () => { const img = document.querySelector('.made__row'); return img.complete && img.naturalWidth > 0; })) fail('the picture does not load');
+  const box = await picture.boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForURL('**/gallery/#covers').catch(() => fail('a press on it does not open the covers'));
+});
 
 // The drawings move only with the reader (lib/hand.js, globe.js).
 const pull = async (page, x, y, by, { hold = 0 } = {}) => {

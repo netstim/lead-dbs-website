@@ -116,11 +116,10 @@ posters in three styles side by side were too much, and so was a line with dots 
 ## The journal covers
 
 `data/covers.yaml` lists them, newest first; the files are in the bundle of `/about/publications/`. The gallery shows them all as a grid. The home
-page shows one at a time in a framed stage, large, whole and straight, in the light of its own colours (a few of its pixels, enlarged), and under it
-the journals to pick from: those with `home: true` (one per journal, about six; at most eight). They are radio buttons, so it needs no script
-(`home.css`, `.made`). The frame with cells is Linear's way to hold a picture and its choices together; a list of journals at the far side of the page read
-like a form. `research.open` in `content/_index.md` is the one shown at first. A file should be 1000 px high or more. Before, all covers stood turned on a shelf
-that moved with the page: nine at once, in every colour and with cut titles, were too hectic beside the journey and the globe.
+page shows a photograph of them, `assets/images/renders/covers-row.webp` (2560 × 1067 px): fifteen of the covers as printed magazines that stand in a row and go into the dark,
+made in Blender (Cycles) in December 2026 from the files above, the covers unchanged. A new cover joins the count at once and the picture when it is rendered again. Objects with depth and
+light are what linear.app and superlogical.com/rex show; before, the flat covers stood on a turning shelf (too hectic), then one at a time beside a list (a form) and
+in a frame with the journals to pick from (a scan in an empty box).
 
 The published figures stood here until December 2026: of all shapes, with labels too small to read, they said less at a glance than a cover.
 

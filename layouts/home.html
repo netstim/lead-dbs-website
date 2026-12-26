@@ -76,32 +76,14 @@
   </section>
   {{ end }}{{ end }}
 
-  {{/* 3. Made with Lead-DBS: one stage with one journal cover at a time, in the light of its own colours, and under it the journals to pick
-       from (data/covers.yaml, home: true). The journals are a group of radio buttons, so the browser does it all: the arrow keys work and
-       no script is needed (home.css). The cover leads to all of them in the gallery. */}}
+  {{/* 3. Made with Lead-DBS: the journals as a photograph, standing in a row that goes into the dark (docs/home-and-media.md, "The journal
+       covers"); the number comes from data/covers.yaml. The whole of it is one link, to the covers in the gallery. */}}
   {{ with $p.research }}
-  {{ $gallery := printf "%s#covers" (site.GetPage "/gallery").RelPermalink }}
-  {{ $all := partial "covers.html" 0 }}{{ $covers := where $all "home" true }}{{ $open := .open }}
-  {{ if or (lt (len $covers) $open) (lt $open 1) }}{{ errorf "home: research.open (%d) is no cover with home: true in data/covers.yaml" $open }}{{ end }}
+  {{ $img := resources.Get .image }}{{ if not $img }}{{ errorf "home: research.image: no picture %q" .image }}{{ end }}
+  {{ $set := slice }}{{ range slice 1000 1700 2560 }}{{ $w := math.Min . $img.Width | int }}{{ $x := $img.Resize (printf "%dx webp q86" $w) }}{{ $set = $set | append (printf "%s %dw" $x.RelPermalink $w) }}{{ end }}{{ $mid := $img.Resize "1700x webp q86" }}
   <section class="wrap sec made" id="research" aria-labelledby="research-h">
-    <div class="sec__head"><h2 id="research-h">{{ partial "nobreak.html" .title }} <span class="made__second">{{ printf .second (len $all) }}</span></h2><a class="link" href="{{ (site.GetPage "/gallery").RelPermalink }}">{{ .link_label }}{{ $arrow }}</a></div>
-    <div class="made__box">
-      <div class="made__covers">
-        {{ range $n, $c := $covers }}{{ $s := .large.Fill "456x600 webp q84 Top" }}{{ $l := $s }}{{ if ge .large.Height 1000 }}{{ $l = .large.Fill "760x1000 webp q84 Top" }}{{ end }}
-        {{ $light := .large.Fill "64x40 webp q60" | images.Filter (images.GaussianBlur 7) }}
-        <div class="made__stage">
-          <img class="made__light" src="{{ $light.RelPermalink }}" width="64" height="40" alt="" aria-hidden="true" decoding="async">
-          <a class="made__cover" href="{{ $gallery }}"><img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} {{ $s.Width }}w{{ if ne $l $s }}, {{ $l.RelPermalink }} {{ $l.Width }}w{{ end }}" sizes="(min-width: 768px) 420px, 240px" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async"></a>
-        </div>
-        {{ end }}
-      </div>
-      <fieldset class="made__list">
-        <legend class="sr-only">{{ .label }}</legend>
-        {{ range $n, $c := $covers }}
-        <label class="press-row"><input type="radio" name="cover"{{ if eq (add $n 1) $open }} checked{{ end }}><span>{{ .journal }}</span><span class="num">{{ index (findRE `\d{4}` .date) 0 }}</span></label>
-        {{ end }}
-      </fieldset>
-    </div>
+    <div class="sec__head"><h2 id="research-h">{{ partial "nobreak.html" .title }} <span class="made__second">{{ printf .second (len (partial "covers.html" 0)) }}</span></h2><a class="link" href="{{ (site.GetPage "/gallery").RelPermalink }}#covers">{{ .link_label }}{{ $arrow }}</a></div>
+    <img class="made__row" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 768px) min(100vw, 1280px), 240vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async">
   </section>
   {{ end }}
 

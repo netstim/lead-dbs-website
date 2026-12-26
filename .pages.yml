@@ -400,7 +400,6 @@ content:
               collapsible: {collapsed: true, summary: "{journal} · {date}"}
             fields:
               - {name: journal, label: Journal, type: string, required: true}
-              - {name: home, label: On the home page, type: boolean, description: "One cover per journal, about six in all."}
               - {name: issue, label: Issue, type: string, required: true, description: "e.g. volume 100, issue 5"}
               - {name: date, label: Date, type: string, description: "As printed, e.g. November 2026"}
               - {name: alt, label: Description, type: string, required: true, description: "e.g. Cover of Annals of Neurology, volume 100, issue 5, November 2026"}

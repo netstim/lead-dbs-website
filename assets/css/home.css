@@ -154,40 +154,14 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
   .voice blockquote { font-size: var(--t-h3); }
 }
 
-/* ---------------------------------------------------------------- made with Lead-DBS: one box. Its stage shows one journal cover, whole
-   and straight, in the light of its own colours (a few pixels of it, enlarged: no filter); under it stand the journals to pick from
-   (radio buttons, no script). Nothing moves by itself */
+/* ---------------------------------------------------------------- made with Lead-DBS: one photograph of the journals in a row, on black to
+   its edges; the whole section is its link. A phone shows the front of the row */
+.made { position: relative; }
 .made__second { display: block; color: var(--muted); }
-.made__box { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); }
-.made__covers { display: grid; }
-.made__stage { grid-area: 1 / 1; position: relative; display: grid; place-items: center; padding: var(--s-6) var(--s-4); opacity: 0; visibility: hidden; transition: opacity 420ms var(--ease), visibility 0s 420ms; }
-.made__light { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .42; -webkit-mask-image: radial-gradient(closest-side, var(--render), transparent); mask-image: radial-gradient(closest-side, var(--render), transparent); pointer-events: none; }
-.made__cover { position: relative; width: min(100%, 240px); overflow: hidden; border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-.made__cover:active { scale: .98; }
-.made__cover img { display: block; width: 100%; height: auto; scale: 1.02; }   /* the edges of a scan stay out */
-.made:has(.made__list label:nth-of-type(1) :checked) .made__stage:nth-child(1),
-.made:has(.made__list label:nth-of-type(2) :checked) .made__stage:nth-child(2),
-.made:has(.made__list label:nth-of-type(3) :checked) .made__stage:nth-child(3),
-.made:has(.made__list label:nth-of-type(4) :checked) .made__stage:nth-child(4),
-.made:has(.made__list label:nth-of-type(5) :checked) .made__stage:nth-child(5),
-.made:has(.made__list label:nth-of-type(6) :checked) .made__stage:nth-child(6),
-.made:has(.made__list label:nth-of-type(7) :checked) .made__stage:nth-child(7),
-.made:has(.made__list label:nth-of-type(8) :checked) .made__stage:nth-child(8) { opacity: 1; visibility: visible; transition: opacity 420ms var(--ease), visibility 0s; }
-.made__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); }
-.made__list label { position: relative; display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); color: var(--muted); font-size: var(--t-note); line-height: var(--lh-statement); cursor: pointer; transition: color var(--t-out) var(--ease); }
-.made__list label::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--ink); opacity: 0; transition: opacity 420ms var(--ease); }
-.made__list input { position: absolute; inset: 0; margin: 0; font-size: var(--t-body); opacity: 0; cursor: pointer; }
-.made__list .num { color: var(--muted); font-size: var(--t-small); }
-.made__list label:has(:checked) { color: var(--ink); }
-.made__list label:has(:checked)::before { opacity: 1; }
-.made__list label:has(:focus-visible) { outline: 2px solid var(--action); outline-offset: -4px; border-radius: var(--r-sm); }
-@media (hover: hover) and (pointer: fine) { .made__list label:hover { color: var(--ink); } }
-@media (min-width: 48em) {
-  .made__stage { padding-block: var(--s-8); }
-  .made__cover { width: clamp(280px, 38svh, 420px); }   /* the whole box fits the window */
-  .made__list { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
-}
-@media (min-width: 64em) { .made__list label { padding: var(--s-5); } }
+.made .link::before { content: ""; position: absolute; inset: 0; }
+.made__row { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; object-position: 74% 50%; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--render); }
+@media (hover: hover) and (pointer: fine) { .made:hover .link { color: var(--ink); } }
+@media (min-width: 48em) { .made__row { aspect-ratio: 12 / 5; } }
 
 /* ---------------------------------------------------------------- news and events: three pictures without a frame, under each when and
    what; on a phone rows with the picture at the right */

@@ -65,14 +65,15 @@ events:
 news:
   link: {label: "All news", url: "/news/"}
 
-# The journal covers, one at a time beside a list of journals: those with home: true in data/covers.yaml. second: the gray line after
-# the title, with the number of all covers. open: the one shown at first, counted from the top of the list.
+# The journal covers, as a photograph of the magazines in a row. second: the gray line after the title, with the number of all covers
+# (data/covers.yaml).
 research:
   title: "Made with Lead-DBS."
   second: "%d journal covers since 2015."
-  label: "Journal covers made with Lead-DBS"
-  open: 4
-  link_label: "Open the gallery"
+  # the photograph; a new cover needs a new one (docs/home-and-media.md, "The journal covers")
+  image: "images/renders/covers-row.webp"
+  alt: "Journals with cover art made with Lead-DBS, standing in a row: NeuroImage, Epilepsia, Annals of Neurology, Brain, Neuromodulation and others"
+  link_label: "See all covers"
 
 # The quotes under the globe, one after the other: those of data/quotes.yaml with a place on the home page (home: 1, 2, 3 …).
 # The title is only read out by screen readers, the words are the link.
