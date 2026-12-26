@@ -44,7 +44,7 @@
     </div>
     <div class="footer__legal">
       {{- /* on a phone the note of a preview stands here, not over the header (site.css) */}}
-      {{ if site.Params.preview }}<p class="footer__preview">Preview of the new website. The official site is <a href="{{ site.Params.liveSite }}">www.lead-dbs.org</a>.</p>{{ end }}
+      {{ if site.Params.preview }}<p class="footer__preview">Preview. Official site: <a href="{{ site.Params.liveSite }}">www.lead-dbs.org</a></p>{{ end }}
       <p>&copy; {{ now.Year }} <a class="footer__inst" href="{{ $inst.url }}">{{ $inst.name }}</a><span class="footer__sep" aria-hidden="true"> · </span><span class="footer__ruo">For research use only, not for clinical use</span></p>
       <ul class="footer__legal-links">
         {{ range site.Menus.footer }}<li><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
