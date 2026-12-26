@@ -1,7 +1,7 @@
 // The globe of the home page (#worldwide, "Lead-DBS worldwide"): the land in dots of light, like the journey and the other
 // drawings (lib/dots.js). It replays the downloads of Lead-DBS from November 2015 to now, in seven seconds: with its first
 // download a country lights up, coral for a moment and then blue, and grows a small electrode with a coral tip; both grow as
-// its downloads add up. The globe turns from Asia to the Atlantic meanwhile and comes to rest. The round button pauses it and plays it again, the
+// its downloads add up. The globe turns from Asia to Europe meanwhile and comes to rest. The round button pauses it and plays it again, the
 // bar goes to a month, a mouse or a finger turns it and asks a country for its downloads so far. With reduced motion it shows
 // the end, still. Without WebGL or the data the section shows its words (.is-unavailable).
 // The land: assets/data/globe.json (tools/globe.py). The downloads: data/downloads.json (tools/downloads.py), published by
@@ -11,7 +11,7 @@ import { hand } from './lib/hand.js';
 import { showPlayState } from './lib/play-state.js';
 
 const RADIUS = 100, FAR = 620, REPLAY = 7000;  // the globe's radius, the eye's distance; ms the replay takes: nobody waits longer, and the figures at its end are the ones that count
-const WEST = -34, NORTH = 34, SWEEP = 150, TILT = 44;   // where it looks at the end (the Atlantic); how far east of it it starts; how far it can be tilted
+const WEST = -1, NORTH = 37, SWEEP = 118, TILT = 44;   // where it looks at the end (Europe, where the electrodes stand closest, with America still at the rim); how far east of it it starts; how far it can be tilted
 const RAD = Math.PI / 180;
 const at = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
 // a turn that starts and stops softly and is even in between
@@ -180,7 +180,8 @@ function start(section, map, downloads) {
     tip.firstChild.textContent = country.name;
     tip.lastChild.textContent = `${number.format(requests)} request${requests === 1 ? '' : 's'} by ${names[Math.min(months - 1, Math.floor(clock))]}`;
     tip.hidden = false;
-    tip.style.transform = `translate(${clamp(x + 14, 0, pen.width - tip.offsetWidth)}px, ${Math.max(0, y - 40)}px)`;
+    const beyond = Math.max(0, (pen.width - document.documentElement.clientWidth) / 2 + 8);   // on a phone the canvas is wider than the window
+    tip.style.transform = `translate(${clamp(x + 14, beyond, pen.width - tip.offsetWidth - beyond)}px, ${Math.max(0, y - 40)}px)`;
   }
   function ask(event) {
     const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top, country = project && find(x, y);

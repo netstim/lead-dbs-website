@@ -128,7 +128,14 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 /* on the first line of the quote, without a ground of its own */
 .voices .round-button { position: absolute; top: calc(var(--s-5) + .5 * var(--lh-lead) * var(--t-card)); right: var(--s-2); translate: 0 -50%; background: none; color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } .voices .round-button:hover { color: var(--ink); } }
-@media (max-width: 39.9375em) { .worldwide__stats { gap: var(--s-3); } .worldwide__stats dt { font-size: var(--t-label); } }
+@media (max-width: 22.4375em) { .worldwide__stats > div { flex: none; width: min-content; } .worldwide__stats .m-arrow { display: none; } }   /* room for the three words */
+/* a phone: the globe as wide as the window; the empty rim of its square lies under the title and the line of time */
+@media (max-width: 39.9375em) {
+  .worldwide__stage { width: 108vw; margin: calc(-1 * var(--s-5)) calc(50% - 54vw) calc(-1 * var(--s-4)); }
+  .worldwide__grid { gap: var(--s-5); }
+  .worldwide__stats { gap: var(--s-3); }
+  .worldwide__stats dt { font-size: var(--t-label); }
+}
 @media (min-width: 64em) { html.js .worldwide:not(.is-unavailable) .worldwide__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); } }
 @media (min-width: 75em) { .worldwide__side { gap: var(--s-7); } }
 
