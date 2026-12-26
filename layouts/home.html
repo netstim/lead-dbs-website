@@ -89,7 +89,7 @@
   {{/* 4. For the reader's own study: how to cite Lead-DBS */}}
   {{ with $p.cite }}
   <section class="wrap sec closing" aria-labelledby="cite">
-    <div class="sec__head"><h2 id="cite">{{ partial "nobreak.html" .title }}{{ with .second }} <span class="sec__second">{{ . }}</span>{{ end }}</h2><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a></div>
+    <div class="sec__head"><h2 id="cite">{{ partial "nobreak.html" .title }}</h2><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a></div>
     {{ partial "cite-box.html" (dict "id" .paper "uid" "home") }}
   </section>
   {{ end }}
@@ -114,7 +114,7 @@
   {{ $updates := partial "updates.html" . }}
   <section class="wrap sec" id="events" aria-labelledby="events-h">
     <div class="sec__head">
-      <h2 id="events-h">{{ partial "nobreak.html" .title }}{{ with .second }} <span class="sec__second">{{ . }}</span>{{ end }}</h2>
+      <h2 id="events-h">{{ partial "nobreak.html" .title }}</h2>
       <p class="sec__links"><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a><a class="link" href="{{ partial "resolve-url.html" (dict "url" $p.news.link.url "page" $) }}">{{ $p.news.link.label }}{{ $arrow }}</a></p>
     </div>
     <ol class="pulse" data-ev-next-list data-ev-updates="{{ $updates.href }}" data-ev-updates-name="{{ $updates.name }}">

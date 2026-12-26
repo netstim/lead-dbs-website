@@ -27,7 +27,7 @@ uses them; it does not bring its own.
 - **An opening is a name, one gray line and two buttons**, the second a quiet gray pill (`.btn--secondary`), as on superlogical.com/rex: the home page had the name three times and
   a second line that the scenes below say again.
 - **One sentence carries a section**, its first words white, the rest gray (`.sec__second`, the captions of the journey): the figures stand in it instead of a row of their own. Only where
-  the gray part says something; "News and events" has none. From linear.app, superlogical.com/rex and grok.com.
+  the gray part is a fact (figures, what something does); "News and events" and "Cite Lead-DBS" have none, and none is written to fill the pattern. From linear.app, superlogical.com/rex and grok.com.
 - **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (Methods, the covers on the home page, the
   newest post on News); published figures keep their frame. Things that belong together share one panel instead of a panel each (the ways to contribute), short entries stand
   two in a row (people) or as rows without boxes (funders), and a list shows what one chooses by: News its headlines and dates, not the summaries. Looked up at Linear, Rex and
