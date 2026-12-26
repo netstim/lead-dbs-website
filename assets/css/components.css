@@ -9,6 +9,7 @@
 :is(.sec, .sec__head h2, .sec--side h2, .year > h2)[id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
 .sec__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-5); margin-bottom: var(--s-5); }
 .sec__head h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
+@media (max-width: 39.9375em) { .sec__head { flex-direction: column; align-items: flex-start; gap: var(--s-2); } }   /* a phone: the link always under the name */
 /* the gray sentence after a section's name */
 .sec__second { display: block; color: var(--muted); }
 /* the link beside a name is quieter than one in the text: its arrow is enough */
@@ -131,14 +132,18 @@
 .cite-snip { align-self: stretch; }
 .cite-snip__label { margin: 0 0 var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--muted); }
 .cite-snip__box { border-radius: var(--r-lg); background: var(--well); overflow: hidden; }
-.cite-snip__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--line); }
+.cite-snip__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-4) var(--s-4) 0; }
 .cite-snip__tabs { display: flex; gap: var(--s-1); }
 .cite-snip__tab, .cite-snip__copy { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-pill);
   background: none; font: 500 var(--t-small)/1 var(--font-text); color: var(--muted); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .cite-snip__tab:hover, .cite-snip__copy:hover { color: var(--ink); background: var(--line); } }
 @media (pointer: coarse) {
-  .cite-snip__tab, .cite-snip__copy { min-height: 44px; padding-inline: var(--s-2); }
+  /* as large as a finger, but it looks smaller: the pill is drawn inside it */
+  .cite-snip__bar { padding: var(--s-2) var(--s-3) 0; }
+  .cite-snip__tab, .cite-snip__copy { position: relative; isolation: isolate; min-height: 44px; }
   .cite-snip__copy { width: 44px; }
+  .cite-snip__tabs > .cite-snip__tab[aria-pressed="true"] { background: none; }
+  .cite-snip__tab[aria-pressed="true"]::before { content: ""; position: absolute; z-index: -1; inset: 6px 0; border-radius: inherit; background: var(--line); }
 }
 /* wide enough for "Copied", so its box holds still */
 .cite-snip__copy { justify-content: center; width: 36px; padding: 0; }   /* the icon alone; copied, a tick */
@@ -146,16 +151,20 @@
 .cite-snip__copy[data-copy-state="copied"] .i-tick { display: block; }
 .cite-snip__tab[aria-pressed="true"] { background: var(--line); color: var(--ink); }
 .cite-snip__copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cite-snip__text { margin: 0; padding: var(--s-4) var(--s-5) var(--s-5); font-family: var(--font-text); font-size: var(--t-note); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
-.cite-snip__text a, .cite-snip__links a { color: var(--action); }
+.cite-snip__text { margin: 0; padding: var(--s-3) var(--s-5) var(--s-5); font-family: var(--font-text); font-size: var(--t-note); line-height: 1.6; color: var(--muted); overflow-wrap: anywhere; }
+.cite-title { color: var(--ink); }
+:is(.cite-snip__text, .cite-snip__links) a { color: inherit; text-decoration: var(--underline); }
+@media (hover: hover) and (pointer: fine) { :is(.cite-snip__text, .cite-snip__links) a:hover { color: var(--ink); } }
 .cite-snip__bib { font: var(--t-label)/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cite-snip__links { margin: calc(-1 * var(--s-3)) 0 0; padding: 0 var(--s-5) var(--s-5); font-size: var(--t-small); color: var(--muted); }
 /* in an article: the box keeps to the text's measure; the article's paragraph and code styles stay out */
 .prose .cite-snip { max-width: var(--measure); margin: 0 0 1.4em; }
 .prose .cite-snip :is(.cite-snip__text, .cite-snip__label, .cite-snip__links) { max-width: none; margin: 0; }
-.prose .cite-snip .cite-snip__bib { padding: var(--s-4) var(--s-5) var(--s-5); border-radius: 0; background: none; font-size: var(--t-label); overflow-x: visible; }
+.prose .cite-snip :is(.cite-snip__text, .cite-snip__links) a { color: inherit; }
+.prose .cite-snip .cite-snip__bib { padding: var(--s-3) var(--s-5) var(--s-5); border-radius: 0; background: none; font-size: var(--t-label); overflow-x: visible; }
 .prose .cite-snip .cite-snip__label { margin-bottom: var(--s-2); }
 .prose .cite-snip .cite-snip__links { margin-top: calc(-1 * var(--s-3)); }
+@media (max-width: 39.9375em) { .cite-snip .cite-snip__text:not(.cite-snip__bib) { font-size: var(--t-small); line-height: var(--lh-lead); } }
 /* button shortcode: long labels wrap, so no page is wider than a phone */
 .button-wrap { margin: 0 0 1.1em; }
 /* a secondary button (a word and an arrow) starts on the text's edge */

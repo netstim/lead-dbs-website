@@ -4,14 +4,15 @@
          book           Authors (year). Title (edition ed.). Publisher, pages. link
          misc           Authors (year). Title (note). Publisher. link
        A field the paper does not have is left out with its punctuation. The DOI is the one link, as
-       "doi:10.…"; a paper without one links its url, named by site. Context: the paper's map. */ -}}
+       "doi:10.…"; a paper without one links its url, named by site. The title stands out in the citation box
+       (.cite-title). Context: the paper's map. */ -}}
 {{- $p := . -}}
 {{- $type := $p.type | default "article" -}}
 {{- $out := htmlEscape $p.authors -}}
 {{- with $p.year }}{{ $out = printf "%s (%v)." $out . }}{{ else }}{{ if not (findRE `\.$` $out) }}{{ $out = printf "%s." $out }}{{ end }}{{ end -}}
 {{- $title := htmlEscape $p.title -}}
 {{- if in (slice "book" "misc") $type }}{{ $title = printf "<em>%s</em>" $title }}{{ end -}}
-{{- $out = printf "%s %s" $out $title -}}
+{{- $out = printf `%s <span class="cite-title">%s</span>` $out $title -}}
 {{- if eq $type "book" }}{{ with $p.edition }}{{ $out = printf "%s (%s ed.)" $out (htmlEscape .) }}{{ end }}{{ end -}}
 {{- if and (eq $type "misc") $p.note }}{{ $out = printf "%s (%s)" $out (htmlEscape $p.note) }}{{ end -}}
 {{- if not (findRE `[.?!]$` $p.title) }}{{ $out = printf "%s." $out }}{{ end -}}
