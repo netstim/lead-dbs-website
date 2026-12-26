@@ -660,11 +660,13 @@ def committed_copy(dest):
     subprocess.run(['git', 'clone', '--quiet', '--no-checkout', str(ROOT), str(dest)], check=True)
     head = lines('rev-parse', 'HEAD')[0].strip()
     subprocess.run(['git', '-C', str(dest), 'checkout', '--quiet', '-B', 'under-test', head], check=True)
-    for rel in filter(None, lines('ls-files', '-z', '--modified', '--others', '--exclude-standard')):
+    # against HEAD, not the index: a file that is staged, moved or removed counts as it stands
+    changed = lines('diff', 'HEAD', '-z', '--name-only', '--no-renames') + lines('ls-files', '-z', '--others', '--exclude-standard')
+    for rel in filter(None, changed):
         if (ROOT / rel).is_file():
             (dest / rel).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / rel, dest / rel)
-    for rel in filter(None, lines('ls-files', '-z', '--deleted')):
+    for rel in filter(None, lines('diff', 'HEAD', '-z', '--name-only', '--no-renames', '--diff-filter=D')):
         (dest / rel).unlink()
     git = ['git', '-C', str(dest), '-c', 'user.name=t', '-c', 'user.email=t@example.org']
     subprocess.run(git + ['add', '--all'], check=True)

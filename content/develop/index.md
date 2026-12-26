@@ -31,7 +31,7 @@ ways:
       - {text: "Open the manual", page: "/manual/"}
   - id: "report-a-bug"
     title: "Report a bug"
-    text: "Include your Lead-DBS version, operating system and full error message. For usage questions, [ask the community](/helpsupport/ask/)."
+    text: "Include your Lead-DBS version, operating system and full error message. For usage questions, [ask a question](/helpsupport/ask/)."
     actions:
       - {text: "Open an issue", url: "https://github.com/netstim/leaddbs/issues"}
 # Working on the code: install Lead-DBS from GitHub instead of the download. A step is a line of text

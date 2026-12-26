@@ -22,7 +22,38 @@
 .news-card p { margin: 0; max-width: 52ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
 .news-card h2 a::after { content: ""; position: absolute; inset: 0; }
 @media (hover: hover) and (pointer: fine) { .news-card:hover h2 a { text-decoration: underline 1px; } }
-.news-archive { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); margin-top: var(--sec); padding-bottom: var(--band); }
+/* the older posts by year (.year, components.css): the title and its line, the day at the right */
+.years.news-archive { margin-top: var(--sec); margin-bottom: var(--sec); }
+.news-archive .rows > li > a .rows__name { grid-area: 1 / 1; }
+.news-archive .rows > li > a .rows__text { grid-area: 2 / 1; }
+@media (min-width: 40em) {
+  .news-archive .rows.rows--stacked > li > a:has(.rows__label) { grid-template-columns: minmax(0, 1fr) auto 12px; column-gap: var(--s-5); }
+  .news-archive .rows.rows--stacked > li > a:has(.rows__label) > .rows__name { grid-area: 1 / 1; }
+  .news-archive .rows.rows--stacked > li > a:has(.rows__label) > .rows__text { grid-area: 2 / 1; }
+  .news-archive .rows.rows--stacked > li > a:has(.rows__label) > .rows__label { grid-area: 1 / 2; }
+  .news-archive .rows.rows--stacked > li > a:has(.rows__label) > .m-arrow { grid-area: 1 / 3; }
+}
+@media (max-width: 39.9375em) {
+  .news-archive .rows > li > a { grid-template-columns: minmax(0, 1fr); }
+  .news-archive .rows > li > a .rows__label { grid-area: 3 / 1; margin-top: var(--s-1); }
+  .news-archive .rows > li > a > .m-arrow { display: none; }
+}
+/* the newsletter's past issues, as the cards of News */
+.prose .issues { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--gutter); max-width: none; margin: 0; padding: 0; }
+.prose .issues > li { max-width: none; margin: 0; }
+.prose .issues .news-card h3 { margin: 0; font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
+.prose .issues .news-card a { color: inherit; text-decoration: none; }
+.issues .news-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.issues .news-card__image img { border-radius: 0; }
+@media (max-width: 47.9375em) { .issues .news-card > .page-head__meta { align-self: end; margin: 0; } .prose .issues .news-card h3 { align-self: start; font-size: var(--t-card); } }
+@media (hover: hover) and (pointer: fine) { .prose .issues .news-card:hover h3 a { text-decoration: underline 1px; } }
+@media (min-width: 40em) { .prose .issues { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64em) { .prose .issues { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-7) var(--gutter); } }
+/* the newsletter, at the end of the list */
+.news-mail { display: grid; justify-items: start; gap: var(--s-3); margin-bottom: var(--band); padding: var(--s-6) var(--s-5); }
+.news-mail h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
+.news-mail p { margin: 0 0 var(--s-3); color: var(--muted); font-size: var(--t-lead); }
+@media (min-width: 48em) { .news-mail { padding: var(--s-7) var(--s-6); } }
 .news-preview { position: fixed; left: 0; top: 0; z-index: 30; width: 240px; aspect-ratio: 4 / 3; object-fit: contain; padding: var(--s-2); background: var(--surface); border-radius: var(--r-md); pointer-events: none;
   box-shadow: var(--shadow-3); opacity: 0; scale: .92; transition: opacity 150ms var(--ease-out), scale 150ms var(--ease-out); }
 .news-preview.is-on { opacity: 1; scale: 1; }
@@ -34,28 +65,26 @@
   .news-card:not(.news-card--lead) .news-card__image { grid-row: 1 / span 2; margin: 0; aspect-ratio: 1; border-radius: var(--r-md); }
   .news-card:not(.news-card--lead) time { align-self: end; }
   .news-card:not(.news-card--lead) h2 { align-self: start; font-size: var(--t-card); text-wrap: pretty; }
-  /* each year is the containing block for its heading: the next one pushes it off */
-  .news-archive { gap: var(--s-6); }
-  .sec--side { padding-top: 0; }
-  .sec--side > h2 { position: sticky; top: var(--nav); z-index: 1; padding-block: var(--s-4) var(--s-3); background: var(--bg); }
-  .sec--side .rows__link { scroll-margin-top: calc(var(--nav) + var(--s-9)); }
+  .year .rows__link { scroll-margin-top: calc(var(--nav) + var(--s-9)); }
 }
-/* Contributors: a section per group, its names in columns */
-.contributors-intro { display: grid; gap: var(--s-3); }
+/* Contributors: the credits: a group's name at the left (.sec--side), beside it a person a line, in two columns: the name and,
+   quieter, where they work. On About the core developers alone, in columns */
+.contributors-intro { display: grid; gap: var(--s-3); margin-bottom: var(--sec); }
 .prose .contributors-intro > p { margin: 0; }
 .prose .contributors-links { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); padding-top: var(--s-1); font-size: var(--t-small); }
-.prose .people-list + h3 { margin: var(--s-6) 0 var(--s-4); font-size: var(--t-note); font-weight: 500; color: var(--muted); line-height: 1.3; }
-.prose .people-list { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--s-5) var(--gutter); }
+.prose .people-list { list-style: none; margin: 0; padding: 0; max-width: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--gutter); }
 .prose > p + .people-list, .prose > .people-list + .button-wrap { margin-top: var(--s-6); }
-@media (min-width: 75em) { .prose .people-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.prose .people-list > li { display: flex; flex-direction: column; gap: 2px; margin: 0; max-width: none; padding: 0; line-height: 1.5; }
-.people-list__name { color: var(--ink); font-size: var(--t-body); line-height: 1.45; font-weight: 500; }
-.people-list__affiliation { color: var(--muted); font-size: var(--t-small); line-height: 1.45; }
+.prose .people-list > li { display: grid; align-content: center; gap: 2px; max-width: none; min-height: 72px; margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--line); line-height: 1.45; }
+.people-list__name { color: var(--ink); font-size: var(--t-card); }
+.people-list__affiliation { color: var(--muted); font-size: var(--t-small); }
 .people-list__name .people-link { display: inline; min-height: 0; padding: 0; font: inherit; color: inherit; background: none; text-decoration: none; }
 .people-list__name .people-link::after { content: none; }
 @media (hover: hover) and (pointer: fine) { .people-list__name .people-link:hover { text-decoration: underline 1px; } }
+.credits { display: grid; gap: var(--sec); }
+.prose .credits h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
 .prose .contributors-join { margin: var(--sec) 0 0; font-size: var(--t-body); line-height: 1.55; }
-@media (max-width: 39.9375em) { .prose .people-list { gap: var(--s-4); } }
+@media (min-width: 48em) { .prose .people-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 75em) { .prose > .people-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Ask a question: what the place is, its action, then the small print. */
 .prose .ask-lead { margin: 0 0 var(--s-4); max-width: 50ch; font-size: var(--t-lead); line-height: 1.55; }
 .prose .ask-note { margin: var(--s-4) 0 0; font-size: var(--t-small); color: var(--muted); }
@@ -259,21 +288,26 @@
 /* {{% papers %}}: the full references on Publications, one per row */
 .prose .paper-refs { list-style: none; padding: 0; margin: 0 0 var(--s-6); max-width: var(--measure); }
 .prose .paper-refs li { margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--line); font-size: var(--t-note); line-height: 1.55; overflow-wrap: break-word; }
-/* {{< funders >}} (About): the logo at the left, the funder, what the support was */
-.prose .funder-list { list-style: none; max-width: none; margin: 0; padding: 0; }
-.prose .funder-list > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); align-items: center; gap: 0 var(--s-5); max-width: none; min-height: 88px; margin: 0; padding-block: var(--s-4); line-height: var(--lh-lead); }
-.prose .funder-list > li + li { border-top: 1px solid var(--line); }
-.funder-list__logo { grid-row: 1 / span 2; color: var(--muted); }
-.funder-list__logo:has(+ .funder-list__name:last-child) { grid-row: 1; }
+/* {{< funders >}} (About): a tile each, the logo large at its top, under it the funder and what the support was; the tile leads to
+   the funder. Two in the first row, three in the second */
+.prose .funder-list { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: none; margin: 0; padding: 0; }
+.prose .funder-list > li { position: relative; display: grid; align-content: space-between; gap: var(--s-6); max-width: none; min-height: 190px; margin: 0; padding: var(--s-5); line-height: var(--lh-lead); transition: background-color var(--t-out) var(--ease); }
+.funder-list__logo { color: var(--ink); opacity: .86; transition: opacity var(--t-out) var(--ease); }
+.funder-list__logo .inst-logo { zoom: 1.35; }
 .funder-list__name { font-size: var(--t-card); text-wrap: balance; }
-.funder-list__text { grid-column: 2; color: var(--muted); font-size: var(--t-small); text-wrap: pretty; }
-.prose .funder-list a { color: inherit; }
-@media (min-width: 48em) {
-  .prose .funder-list > li { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); min-height: 104px; column-gap: var(--gutter); }
-  .funder-list__logo { grid-row: 1; }
-  .funder-list__text { grid-column: 3; }
+.prose .funder-list__name a { color: inherit; text-decoration: none; }
+.funder-list__name a::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-lg); }
+.funder-list__text { display: block; margin-top: var(--s-1); color: var(--muted); font-size: var(--t-small); text-wrap: pretty; }
+.prose .funder-list__text a { position: relative; z-index: 1; color: inherit; }
+@media (hover: hover) and (pointer: fine) {
+  .funder-list > li:has(.funder-list__name a):hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); }
+  .funder-list > li:hover .funder-list__logo { opacity: 1; }
 }
-.prose .milestone__text a { color: inherit; }
+@media (min-width: 48em) {
+  .prose .funder-list { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--gutter); }
+  .prose .funder-list > li { grid-column: span 2; min-height: 250px; padding: var(--s-6); }
+  .prose .funder-list > li:nth-child(-n + 2) { grid-column: span 3; }
+}
 /* the studies as dots, one each, a column per year (About, {{< studies-chart >}}): full rows as a repeated background, the
    rest of a year on top of them. On a wide screen the words stand over the low years, the high ones beside the title. */
 .prose > .studies-chart { --pitch: min(8px, (100vw - 2 * var(--gut)) / 43); position: relative; display: grid; gap: var(--s-6); max-width: none; margin: var(--s-6) 0 0; }
@@ -310,39 +344,21 @@
   @keyframes dots-rise { from { clip-path: inset(100% 0 0); } to { clip-path: inset(calc(-1 * var(--pitch)) 0 0); } }
   @keyframes count-rise { from { translate: 0 calc((var(--high) + 1) * var(--pitch)); } }
 }
-/* the project's history (About, {{< milestones >}}): a year, a headline, at most one line under it. With script (main/history.js)
-   the year being read stands large at the top of the window while the list goes on, and the small years go under it. */
-.milestones, .prose .milestones { list-style: none; display: grid; gap: var(--s-7); max-width: none; margin: 0; padding: 0; }
-.prose .milestones > li { display: grid; gap: var(--s-1) 0; max-width: none; margin: 0; line-height: var(--lh-lead); }
-.milestone__year { color: var(--muted); font-weight: 500; }
-.milestone__title { font: 500 var(--t-sub)/var(--lh-statement) var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
-.milestone__text { color: var(--muted); text-wrap: pretty; }
-.history { position: relative; }
-.history__year { display: none; }
-@media not print {
-  .history-live .history__year { display: flex; position: sticky; z-index: 1; top: var(--nav); margin: 0 calc(-1 * var(--gut)) calc(-1 * var(--s-4)); padding: var(--s-5) var(--gut) var(--s-6);
-    background: linear-gradient(var(--bg) calc(100% - 20px), transparent); font: 500 var(--t-figure)/var(--lh-h1) var(--font-display); letter-spacing: var(--display-tracking-xl); }
-  .history__year > span { display: inline-grid; }
-  .history__year > span > span { grid-area: 1 / 1; }
-  .history-live .milestone__year { transition: opacity var(--dur) var(--ease); }
-  .history-live .milestones > :is(.is-read, li:first-child) .milestone__year { opacity: 0; }   /* the large one says it */
-}
-@media (min-width: 48em) {
-  .prose .milestones { gap: 0; }
-  .prose .milestones > li { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); column-gap: var(--gutter); align-content: center; min-height: 112px; }
-  .milestone__year { font-size: var(--t-card); grid-row: span 2; align-self: center; }
-  .milestone__text { grid-column: 2; }
-}
-@media (min-width: 64em) {
-  .prose .milestones > li { grid-template-columns: minmax(0, 3fr) minmax(0, 4fr) minmax(0, 5fr); align-items: center; }
-  .milestone__year { grid-row: auto; }
-  .milestone__text { grid-column: 3; }
-}
-@media screen and (min-width: 48em) {
-  .history-live .history__year { align-items: center; top: calc(var(--nav) + var(--s-5)); width: calc((100% - var(--gutter)) / 3); height: 144px; margin: calc(-1 * var(--s-4)) 0 calc(-2 * var(--s-8)); padding: 0;
-    background: linear-gradient(transparent, var(--bg) 20px calc(100% - 20px), transparent); }
-}
-@media screen and (min-width: 64em) { .history-live .history__year { width: calc((100% - 2 * var(--gutter)) / 4); } }
+/* the project's history (About, {{< milestones >}}): a headline per year and at most one line, beside it in a wide window */
+.prose .milestone { display: grid; gap: 0 var(--gutter); }
+.prose .milestone > p { margin: 0; max-width: none; line-height: var(--lh-lead); }
+.prose .milestone > .milestone__title { font-size: var(--t-card); line-height: var(--lh-statement); text-wrap: balance; }
+.prose .milestone__text { color: var(--muted); font-size: var(--t-small); text-wrap: pretty; }
+.prose .milestone__text a { color: inherit; }
+@media (min-width: 48em) { .prose .milestone { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: baseline; padding-block: var(--s-4); } }
+/* the history runs from the first year on: its last dot is the current one */
+.milestones .year:first-child > h3::before { background: var(--muted); }
+.milestones .year:last-child > h3::before { background: var(--accent); }
+/* the studies: their years as a line to jump to, then the years */
+.prose .atlas-index + .years { margin-top: var(--s-6); }
+.year-jump { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin-top: var(--s-4); }
+.prose .year-jump a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .prose .year-jump a:hover { color: var(--ink); } }
 /* {{< quote-wall >}} (Publications): the quotes as plain text between hairlines, at the text's measure: the
    quote, its opening mark outside the text's edge, under it the name and role and at the right the institution's logo, as on the
    home page (home.css). The rest fold into "All N quotes" (native <details>). */
@@ -364,24 +380,6 @@
 @media (hover: hover) and (pointer: fine) { .qwall__more > summary:hover { color: var(--action); } }
 .qwall__more[open] > summary { margin-bottom: var(--s-2); }
 
-/* {{< cover-row >}}: the journal covers in one row that the reader moves (main/strip.js). It runs to both edges of the screen;
-   on a desktop, where it is as wide as the text, it fades out at the right */
-.prose .cover-row { max-width: none; margin: var(--s-6) calc(-1 * var(--gut)) var(--s-7); padding-inline: var(--gut); scroll-padding-inline: var(--gut); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; }
-.cover-row:focus-visible { outline-offset: -2px; }
-.prose .cover-row__track { list-style: none; display: flex; gap: var(--s-5); width: max-content; max-width: none; margin: 0; padding: 0; }
-.prose .cover-row__track li { width: max-content; margin: 0; scroll-snap-align: start; }
-.prose .cover-row a { display: block; width: max-content; border-radius: var(--r-xs); overflow: hidden; box-shadow: 0 0 0 1px var(--line); text-decoration: none; }
-.cover-row img { display: block; height: clamp(190px, 18vw, 230px); width: auto; }
-.cover-row li > span { display: grid; width: 0; min-width: 100%; margin-top: var(--s-2); font-size: var(--t-xs); line-height: 1.4; color: var(--muted); }
-.cover-row li > span b { font-weight: 500; color: var(--ink); }
-@media (min-width: 64em) {
-  .prose .cover-row { margin-inline: 0; padding-inline: 0 8%; scroll-padding-inline: 0; -webkit-mask-image: linear-gradient(90deg, var(--render) 92%, transparent); mask-image: linear-gradient(90deg, var(--render) 92%, transparent); }
-}
-@media (hover: hover) and (pointer: fine) {
-  .cover-row { cursor: grab; }
-  .prose .cover-row { scroll-snap-type: none; }
-  .cover-row.is-dragged, .cover-row.is-dragged a { cursor: grabbing; }
-}
 /* the folded rest of a video's chapters: a quiet "All n chapters" toggle with a chevron */
 .prose .chapters__more { margin: var(--s-2) 0 0; border: 0; padding: 0; background: none; }
 .prose .chapters__more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--s-2); margin-left: calc(-1 * var(--s-2)); border-radius: var(--r-sm); font-size: var(--t-small); font-weight: 500; color: var(--ink); cursor: pointer; list-style: none; }
@@ -400,57 +398,38 @@
 @media (max-width: 39.9375em) { .paper-rows .rows__label.is-repeat { display: none; } }
 .prose .paper-rows.rows > li > a { min-height: 0; padding-block: var(--s-4); }
 /* ---------------------------------------------------------------- Methods ({{< method-scenes >}})
-   Large pictures without a frame: on black their edges fade into the page; in the light theme each is a rounded
-   black picture. The first one stands beside the page's title. */
-.prose ul.scenes { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-9) 0; max-width: none; margin: 0; padding: 0; }
-.prose .scene { margin: 0; max-width: none; scroll-margin-top: calc(var(--nav) + var(--s-5)); }
-.scene a::after { content: none !important; }
-.prose .scene a { display: grid; gap: var(--s-4) var(--gutter); color: var(--ink); text-decoration: none; background-image: none; }
-.scene--wide { grid-column: 1 / -1; }
-.scene__media { display: block; }
-.scene__media img { display: block; width: 100%; height: auto; }
-:root:not([data-theme="light"]) .scene:not(.scene--figure) .scene__media img {
-  -webkit-mask: linear-gradient(90deg, transparent, var(--render) 9%, var(--render) 91%, transparent), linear-gradient(transparent, var(--render) 9%, var(--render) 91%, transparent);
-  mask: linear-gradient(90deg, transparent, var(--render) 9%, var(--render) 91%, transparent), linear-gradient(transparent, var(--render) 9%, var(--render) 91%, transparent);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-.scene__words { display: grid; gap: var(--s-3); align-content: center; justify-items: start; }
-.scene__title { font: 500 var(--t-h3)/var(--lh-statement) var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
-.scene__title .m-arrow { display: inline-block; margin-left: var(--s-2); vertical-align: middle; color: var(--muted); }
-.scene__text { max-width: 34ch; font-size: var(--t-lead); line-height: var(--lh-lead); color: var(--muted); text-wrap: balance; }
-.prose .scene__media img { border-radius: var(--r-lg); }
-.prose .scene__credit { max-width: none; margin: var(--s-3) 0 0; font-size: var(--t-label); color: var(--muted); }
-.prose .scene__credit a { display: inline; color: inherit; }
+   A grid of tiles, side by side and close together: the render fills the tile and fades towards the words at its foot, the name
+   and one line; the whole tile is the link. Seven and five parts of the width by turns, six and six, or the full width with the
+   words beside the picture. */
+.prose ul.scenes { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); max-width: none; margin: 0; padding: 0; }
+.prose .scene { position: relative; display: grid; max-width: none; margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--render); box-shadow: inset 0 0 0 1px var(--line); scroll-margin-top: calc(var(--nav) + var(--s-5)); }
+.prose ul.scenes + p { margin-top: var(--s-7); }
+.prose .scene > a { display: grid; grid-template-rows: auto 1fr; color: var(--on-render); text-decoration: none; background-image: none; }
+.scene > a::after { content: none !important; }
+.scene__media { display: block; overflow: hidden; aspect-ratio: 16 / 11; -webkit-mask: linear-gradient(var(--render) 72%, transparent); mask: linear-gradient(var(--render) 72%, transparent); }
+.prose .scene__media img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; filter: none; transition: scale 700ms var(--ease-out); }
+.scene__words { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-2) var(--s-5) var(--s-5); }
+.scene__title { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); font-size: var(--t-card); font-weight: 500; line-height: 1.35; text-wrap: balance; }
+.scene__title :is(.m-arrow, .ext-mark) { flex: none; color: var(--muted); transition: color var(--t-out) var(--ease); }
+.scene__title .ext-mark { width: 14px; height: 14px; }
+.scene__text { max-width: 40ch; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
+.prose .scene__credit { max-width: none; margin: calc(-1 * var(--s-3)) 0 0; padding: 0 var(--s-5) var(--s-5); font-size: var(--t-xs); color: var(--muted); }
+.prose .scene__credit a { color: inherit; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) {
-  .prose .scene__credit a:hover { color: var(--ink); }
-  .scene a:hover .scene__title { text-decoration: underline 1px; }
+  .prose .scene__credit a:hover, .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--on-render); }
+  .scene > a:hover img { scale: 1.025; }
 }
 @media (min-width: 56.25em) {
-  .prose .scene--wide a { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; }
-  .scene--wide .scene__media { order: 2; }
-  :root:not([data-theme="light"]) .scene--wide:not(.scene--figure) .scene__media { margin-right: calc(-1 * var(--gut)); }
-  .prose .scene--flip a { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
-  .scene--flip .scene__media { order: 0; }
-  :root:not([data-theme="light"]) .scene--flip:not(.scene--figure) .scene__media { margin: 0 0 0 calc(-1 * var(--gut)); }
-  .prose .scene__credit { padding-left: calc((100% - var(--gutter)) / 3 + var(--gutter)); }
+  .prose ul.scenes { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--s-4); }
+  .scene--seven { grid-column: span 7; } .scene--five { grid-column: span 5; } .scene--six { grid-column: span 6; } .scene--full { grid-column: 1 / -1; }
+  .prose .scene:not(.scene--full) .scene__media { aspect-ratio: auto; height: clamp(300px, 27vw, 440px); }
+  .scene__words { padding: var(--s-2) var(--s-6) var(--s-6); }
+  .prose .scene--full > a { grid-template: 100% / minmax(0, 4fr) minmax(0, 8fr); }
+  .scene--full .scene__words { grid-area: 1 / 1; align-content: end; padding-top: var(--s-6); }
+  .prose .scene--full .scene__credit { position: absolute; z-index: 1; left: 0; top: var(--s-6); margin: 0; padding: 0 var(--s-6); }
+  .scene--full .scene__media { grid-area: 1 / 2; align-self: stretch; aspect-ratio: 16 / 9; -webkit-mask: linear-gradient(90deg, transparent, var(--render) 22%); mask: linear-gradient(90deg, transparent, var(--render) 22%); }
 }
-/* two beside each other: the names start on one line, whatever the heights of the pictures */
-@media (min-width: 40em) {
-  .prose .scene--half a { grid-template-rows: 1fr auto; height: 100%; }
-  .scene--half .scene__media { align-self: end; }
-  .scene--half .scene__words { padding-right: var(--s-5); }
-  :root:not([data-theme="light"]) .scene--half:not(.scene--half + .scene--half) .scene__media { margin-left: calc(-1 * var(--gut)); }
-  [data-theme="light"] ul.scenes { column-gap: var(--gutter); }
-}
-@media (max-width: 39.9375em) {
-  .prose ul.scenes { grid-template-columns: minmax(0, 1fr); }
-  :root:not([data-theme="light"]) .scene--half .scene__media { margin-inline: calc(-1 * var(--gut)); }
-}
-@media (max-width: 56.1875em) {
-  .prose ul.scenes { gap: var(--s-8) 0; }
-  :root:not([data-theme="light"]) .scene--wide:not(.scene--figure) .scene__media { margin-inline: calc(-1 * var(--gut)); }
-  .scene__words { gap: var(--s-2); }
-}
+
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)
    {{% video-grid %}} of {{% video-card %}}: the video on top, a small tag, the title, a sentence; the first
    card (lead) spans the grid with its words beside the video. On a card the poster shows only the play

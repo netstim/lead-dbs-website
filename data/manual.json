@@ -11,7 +11,15 @@
           "page": "/manual/installation/"
         },
         {
-          "page": "/manual/common-questions/"
+          "page": "/manual/common-questions/",
+          "children": [
+            {
+              "page": "/manual/common-questions/vta-calculation/"
+            },
+            {
+              "page": "/manual/common-questions/fortran-dependencies/"
+            }
+          ]
         }
       ]
     },
@@ -197,17 +205,6 @@
           "children": [
             {
               "page": "/manual/appendix/acquiring-and-setting-atlases/customizing-atlas-visualization/"
-            }
-          ]
-        },
-        {
-          "page": "/manual/appendix/troubleshooting-specific-help/",
-          "children": [
-            {
-              "page": "/manual/appendix/troubleshooting-specific-help/adding-fortran-dependencies-for-vta-modeling/"
-            },
-            {
-              "page": "/manual/appendix/troubleshooting-specific-help/vta-calculation-troubleshoot/"
             }
           ]
         },

@@ -15,12 +15,12 @@ The opening and the four things Lead-DBS does, each with its picture (`layouts/_
 | Electrode localization | the left electrode among STN, GPi and red nucleus, on the MRI | DISTAL Minimal (Ewert 2017); the 7 T brain of Edlow et al. (2019) at z = -8.5 mm |
 | Stimulation modeling | the lines of a bipolar field between two contacts | computed on the page, a hypothetical setting |
 | Connectivity analysis | fibers, lit from where they pass the contacts | DBS Tractography Atlas (Middlebrooks 2020) |
-| Group analysis | the electrodes of nine patients; a contact is the redder, the better the outcome a map finds at its place | Lead Tutor; Parkinson's sweet spot of the Human Dysfunctome Atlas (Hollunder 2024) |
+| Group analysis | the electrodes of nine patients; a contact is the redder, the better the outcome a map finds at its place | Lead Tutor; Parkinson's sweet spot map of the Human Dysfunctome Atlas (Hollunder 2024): its sweet part in coral, its sour part in blue, and the fibers that pass them |
 
 - `assets/js/lib/journey.js` holds the scenes, the camera (`VIEWS`: where it looks, from how far, from which side) and what each
   scene shows (`draw`); `assets/js/story.js` runs them; `assets/js/lib/dots.js` draws. There are two ways through them:
 - **In a wide window** (`lib/journey-wide.js`) the drawing is as large as the window and stands still. The captions pass over it at the
-  page's own pace, one every `--gap` (`home.css`), and a scene is there when its caption is in the middle (`SCENES`). After the last one the camera draws back until the whole brain stands in the window; only then the drawing leaves with the page. In between the
+  page's own pace, one every `--gap` (`home.css`), and a scene is there when its caption is in the middle (`SCENES`). The last caption waits in the middle while the camera draws back; when the whole brain stands beside it, where it stood at the start, both leave with the page. In between the
   camera moves as much for every pixel of the scroll: it follows the way it has to come (`wayAt`, `timeAt` in `journey.js`), not the
   time. After a change of `VIEWS` keep the ways between two scenes alike, about 1.6 to the first and 1 between the others, or it
   rushes in one place and dawdles in another. The captions used to hold their place while a scene played: the page scrolled for five windows and
@@ -50,12 +50,18 @@ MNI PD25 atlas (Xiao 2017) and the DBS targets of DISTAL (Ewert 2017). `tools/li
 still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods carries
 `electrode`, one in its coordinate system, computed in `line-drawing.js` (no file).
 
+### The atlas pictures
+
+DISTAL and FOCUS each show the whole atlas on black, on their page and on their card under Atlases and data. FOCUS's picture is the team's. DISTAL's
+was rendered in December 2026 (Blender Cycles) from the files of *DISTAL (Ewert 2017)*: every structure of the left hemisphere but the cortex, striatum,
+claustrum, amygdala, optic tract, capsules, laminae and other white matter, with lightly smoothed surfaces. Coral is the STN in its three zones; the other colors only tell neighbors apart.
+A picture on black gets `whole: true` and no fade.
+
 ### The history on About
 
-A plain list, readable at a glance: a year, a headline and at most one line. The year being read stands large at the top of the
-window while the list goes on (`assets/js/main/history.js`); when the next milestone comes up, the figures that differ roll on to its year. Two
-versions before drew the year in dots, first as large as the window: too much. The milestones are front matter of `content/about/_index.md`
-(`history`): a new year needs no other change. Without script the list stands alone. `data-year` on the section names the year it shows.
+A headline per year and at most one line, the year beside a thin line as on News and Studies. The milestones are front matter of
+`content/about/_index.md` (`history`): a new year needs no other change. Until December 2026 one large year rolled along with the list: a third way
+to write a year on one site.
 
 ### The map of the workshops
 
@@ -93,21 +99,35 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
   `fullResolution: true` for a detailed render when its original file is suitable for
   the lightbox. The gallery grid still loads responsive WebP thumbnails.
 
+## Who uses it, and the last words
+
+After the journey come the atlases and data, then who uses Lead-DBS: the globe, the number of published studies (counted from `data/studies.json`, a link to the list), the
+download figures and a quote. What belongs together stands together: the line of time under the globe it runs, the three figures as one list of even rows,
+the quote in large type on a line of its own, under it who says it and the logo of where, in the same two columns. All three figures count along with the globe; of a study only its year is known, so
+within a year they are spread evenly.
+The page ends with one sentence and the two actions of the opening (`finish` in `content/_index.md`).
+
+## News and events
+
+Three pictures in the order of time: the latest news (its own `image`), the next event of `data/events.yaml` and the next version
+(`next` in `content/_index.md`, with the image of the post it leads to). An event on site shows the photo named under `events.photo`, not its flyer: three
+posters in three styles side by side were too much, and so was a line with dots over them. `focus` says what stays in view where a picture is cut. Newsletters are left out.
+
 ## The journal covers
 
-`data/covers.yaml` lists them, newest first; the files are in the bundle of `/about/publications/`. The home page shows them on a shelf, Publications
-in a row, the gallery as a grid. On the home page the scroll of the shelf says which
-cover is in the middle; `main/shelf.js` reckons from that where each one stands (`--x`, `--turn`, `--away`; `home.css` turns it), so that the last
-one on either side ends at the page's margin at every width. What the script itself moves it reckons in fractions of a cover: `scrollLeft`
-knows whole pixels only, and that showed as a tremble. `research.first` in `content/_index.md` is the one in the middle at first: choose one that is
-striking on white and on black. The shelf shows covers up to 440 px high, so a file should be 880 px high or more.
+`data/covers.yaml` lists them, newest first; the files are in the bundle of `/about/publications/`. The gallery shows them all as a grid. The home
+page shows one at a time in a framed stage, large, whole and straight, in the light of its own colours (a few of its pixels, enlarged), and under it
+the journals to pick from: those with `home: true` (one per journal, about six; at most eight). They are radio buttons, so it needs no script
+(`home.css`, `.made`). The frame with cells is Linear's way to hold a picture and its choices together; a list of journals at the far side of the page read
+like a form. `research.open` in `content/_index.md` is the one shown at first. A file should be 1000 px high or more. Before, all covers stood turned on a shelf
+that moved with the page: nine at once, in every colour and with cut titles, were too hectic beside the journey and the globe.
 
 The published figures stood here until December 2026: of all shapes, with labels too small to read, they said less at a glance than a cover.
 
 ## The gallery of published figures
 
-`/gallery/` has three sections: the lab's renders (listed by file in its front matter, the first shown large; what each shows, alt text and caption, is in `data/renders.yaml`, which the Features page reads too), the figures
-from open-access papers made with Lead-DBS, in the order of `data/gallery.yaml`, and the journal covers. Each figure is one block in that file, starting with `- file:`:
+`/gallery/` has three sections: the journal covers (the three newest large), the figures from papers and, last, the lab's renders (listed by file in its front matter, the first shown large; what each shows, alt text and caption, is in `data/renders.yaml`, which the Features page reads too), the figures
+from open-access papers made with Lead-DBS, in the order of `data/gallery.yaml`. Each figure is one block in that file, starting with `- file:`:
 
 - **To remove a figure**, delete its whole block and its file in `static/gallery/`. Nothing else
   refers to it.
@@ -123,6 +143,13 @@ from open-access papers made with Lead-DBS, in the order of `data/gallery.yaml`,
 Figures are shown whole (scaled to fit, never cropped) from resized WebP copies; the link under each
 opens the original file. Keep it to about a dozen figures, each understandable without context and
 really made with Lead-DBS.
+
+## The lead
+
+`assets/images/renders/lead-macro.webp` is the object on the download page's stage, as the app's icon is on linear.app/download: the tip of a directional DBS lead as a
+macro photograph, on black to its edges, 2560 × 960 px. It is a model, not a product of one maker: four levels of contacts, 1.5 mm long and 0.5 mm apart on a lead of
+1.3 mm, the two in the middle split into three segments, the wires wound inside clear tubing. One segment is on, in the site's coral. Modeled and rendered in Blender (Cycles) in
+December 2026. The logo in colored glass stood there for a day: large, bright and with letters on it, it looked like a toy and repeated the logo in the header.
 
 ## Download figures (the globe on the home page)
 

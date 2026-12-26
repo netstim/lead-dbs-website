@@ -160,7 +160,7 @@ async function phoneNews(page, fail) {
   await page.goto(url('news/'));
   await fonts(page);
   const pair = await page.evaluate(() => {
-    const groups = [...document.querySelectorAll('.news-archive .sec--side')];
+    const groups = [...document.querySelectorAll('.news-archive .year')];
     const header = document.querySelector('.nav').offsetHeight;
     return groups.slice(-2).map(group => {
       const label = group.querySelector('h2');
@@ -218,11 +218,12 @@ await journey('phone article contents closes and reveals the chosen heading', ph
   })) fail('the menu or header covers the target');
 });
 
-for (const how of ['the "/" key', 'the header\'s button']) {
+for (const how of ['the "/" key', 'the link in the footer', 'the manual\'s button']) {
   await journey(`search: ${how} opens it, a query finds pages, Escape closes it`, desktop, async (page, fail) => {
-    await page.goto(url(''), { waitUntil: 'load' });
+    const inManual = how.includes('manual'), door = inManual ? '.nav [data-search-open]' : '.footer [data-search-open]';
+    await page.goto(url(inManual ? MANUAL : ''), { waitUntil: 'load' });
     const dialog = page.locator('#site-search');
-    const opener = page.locator('.nav [data-search-open]');
+    const opener = page.locator(door);
     if (how.includes('/')) {
       // from a link in the page, which must have the focus again afterwards
       await page.locator('.nav__bar .site-logo').focus();
@@ -233,7 +234,7 @@ for (const how of ['the "/" key', 'the header\'s button']) {
     if (!(await until(page, () => document.getElementById('site-search')?.open))) { fail('the search dialog does not open'); return; }
     if (!(await page.evaluate(() => document.activeElement?.matches('#site-search .search__input')))) fail(`the focus is not in the search box (it is on ${await focused(page)})`);
     await page.keyboard.type('atlas');
-    if (!(await until(page, () => document.querySelectorAll('#site-search .search__results a.search__hit:not(.search__hit--manual)').length > 0))) {
+    if (!(await until(page, () => document.querySelectorAll('#site-search .search__results a.search__hit').length > 0))) {
       fail(`"atlas" lists no results (status: ${await dialog.locator('.search__status').textContent()})`);
     }
     // the box is a search field: in Chromium the first Escape empties it (the browser's own behaviour),
@@ -244,7 +245,7 @@ for (const how of ['the "/" key', 'the header\'s button']) {
       await page.keyboard.press('Escape');
     }
     if (!(await until(page, () => !document.getElementById('site-search').open))) { fail('Escape does not close the search dialog'); return; }
-    const back = how.includes('/') ? '.nav__bar .site-logo' : '.nav [data-search-open]';
+    const back = how.includes('/') ? '.nav__bar .site-logo' : door;
     if (!(await page.evaluate((s) => document.activeElement === document.querySelector(s), back))) fail(`after Escape the focus is not back on ${back} (it is on ${await focused(page)})`);
   });
 }
@@ -285,9 +286,9 @@ await journey('Download shows the button and the steps; the rest is a row each, 
   await page.goto(url(DOWNLOAD));
   if (!await page.locator('[data-copy-text="lead dbs"]').isVisible()) fail('no button to copy the command');
   const rows = await page.locator('.dl-more details').evaluateAll((all) => all.map((row) => ({ id: row.id, open: row.open, lines: row.querySelectorAll('.dl-list > *').length })));
-  if (rows.map(({ id }) => id).join() !== 'what-you-need,servers,standalone-version,releases') fail(`other rows than expected: ${rows.map(({ id }) => id)}`);
+  if (rows.map(({ id }) => id).join() !== 'what-you-need,servers,releases') fail(`other rows than expected: ${rows.map(({ id }) => id)}`);
   for (const { id, open, lines } of rows) if (open || lines < 4) fail(`#${id} ${open ? 'is open before anyone asked' : `holds only ${lines} lines`}`);
-  for (const [id, row] of [['what-you-need', 'what-you-need'], ['standalone-version', 'standalone-version'], ['lead-dbs-4', 'standalone-version'], ['releases', 'releases']]) {
+  for (const [id, row] of [['what-you-need', 'what-you-need'], ['standalone-version', ''], ['lead-dbs-4', ''], ['releases', 'releases']]) {
     await page.goto(url('contact/'));
     await page.goto(url(`${DOWNLOAD}#${id}`));
     const there = await until(page, ([id, row]) => {
@@ -333,7 +334,7 @@ for (const view of [tablet, phone]) {
 
 // A dialog over the page holds it: the wheel does not move the page behind, and closing returns to the same place.
 await journey('search dialog holds the page: no scrolling behind it, the same place after closing', desktop, async (page, fail) => {
-  await page.goto(url(''), { waitUntil: 'load' });
+  await page.goto(url(MANUAL + 'installation/'), { waitUntil: 'load' });
   await page.evaluate(() => scrollTo(0, 1500));
   await page.waitForTimeout(150);
   const y0 = await page.evaluate(() => scrollY);
@@ -353,7 +354,7 @@ await journey('search dialog holds the page: no scrolling behind it, the same pl
 for (const view of [desktop, phone]) {
   await journey(`gallery lightbox holds the page (${view.width}px)`, view, async (page, fail) => {
     await page.goto(url(GALLERY), { waitUntil: 'load' });
-    const first = page.locator('.g-item__img').first();
+    const first = page.locator('.g-wall--renders .g-item__img').first();
     await first.scrollIntoViewIfNeeded();
     await page.evaluate(() => scrollBy(0, 120));
     await page.waitForTimeout(150);
@@ -372,7 +373,7 @@ for (const view of [desktop, phone]) {
     if (!(await until(page, () => !document.querySelector('.g-box').open))) { fail('Escape does not close the lightbox'); return; }
     const y2 = await page.evaluate(() => scrollY);
     if (Math.abs(y2 - y0) > 1) fail(`after closing the lightbox the page is at ${y2}, not ${y0}`);
-    if (!(await page.evaluate(() => document.activeElement === document.querySelector('.g-item__img')))) fail(`the focus is not back on the picture (it is on ${await focused(page)})`);
+    if (!(await page.evaluate(() => document.activeElement === document.querySelector('.g-wall--renders .g-item__img')))) fail(`the focus is not back on the picture (it is on ${await focused(page)})`);
   });
 }
 
@@ -388,17 +389,14 @@ async function phoneSpacing(page, fail) {
       const issues = [];
       const box = el => el.getBoundingClientRect();
       const sections = [...document.querySelectorAll('.home > .sec')];
-      if (sections.length !== 6) issues.push(sections.length + ' sections');
+      if (sections.length !== 7) issues.push(sections.length + ' sections');
       for (const [i, section] of sections.entries()) {
         const before = i ? sections[i - 1] : document.querySelector('.story');
         if (Math.abs(box(section).top - box(before).bottom - 64) > 1) issues.push('section ' + i + ' stands ' + (box(section).top - box(before).bottom) + ' px after the one before');
         const head = section.querySelector('.sec__head');
         if (head && Math.abs(box(head).top - box(section).top) > 1) issues.push('section ' + i + ' does not start with its head');
-        if (Math.max(...[...section.querySelectorAll('a, p, li')].filter(el => el.offsetHeight && !el.closest('.shelf')).map(el => box(el).bottom)) > box(section).bottom + 1) issues.push('section ' + i + ' overflows');
+        if (Math.max(...[...section.querySelectorAll('a, p, li')].filter(el => el.offsetHeight && !el.closest('.made__covers')).map(el => box(el).bottom)) > box(section).bottom + 1) issues.push('section ' + i + ' overflows');
       }
-      const heads = [...document.querySelectorAll('.closing .sec__head')];
-      if (heads.length !== 2 || Math.abs(box(heads[1]).top - box(heads[0].parentElement).bottom - 64) > 1) issues.push('support and citation spacing');
-      if ([...document.querySelectorAll('.home .rows a')].some(link => link.offsetHeight < 44)) issues.push('small row');
       const tiles = document.querySelectorAll('.tiles a');
       if (tiles.length !== 3 || [...tiles].some(a => !a.querySelector('img')?.offsetWidth)) issues.push('catalogue previews');
       const links = [...document.querySelectorAll('#events a')].filter(el => el.offsetHeight);
@@ -409,7 +407,7 @@ async function phoneSpacing(page, fail) {
   }
   await page.goto(url('community/'));
   await fonts(page);
-  const tops = await page.evaluate(() => ['.page-head h1', '.page-lead', '.page-actions', '#next-event', '.ev-panel', '#ask', '#contribute', '#newsletter', '#follow-lead-dbs'].map(s => {
+  const tops = await page.evaluate(() => ['.page-head h1', '.page-lead', '.page-actions', '#next-event', '.ev-panel', '#ask', '#contribute', '#follow-lead-dbs'].map(s => {
     const { top, bottom } = document.querySelector(s).getBoundingClientRect();
     return { top, bottom };
   }));
@@ -433,7 +431,7 @@ async function phoneSpacing(page, fail) {
     });
     if (names) fail(`names on the map of the workshops are ${names} at ${width}`);
   }
-  if (await page.locator('.cm .rows li a').count() < 7 || await page.locator('.cm-way').count() < 4 || await page.locator('.ws-map__city a').count() < 6) fail('the community sections are missing links');
+  if (await page.locator('.cm .rows li a').count() < 4 || await page.locator('.cm-way').count() < 4 || await page.locator('.ws-map__city a').count() < 6) fail('the community sections are missing links');
   // the panel of the workshops leads to their page wherever it is pressed, a year on its map to that workshop
   const targets = await page.evaluate(() => {
     const panel = document.querySelector('.cm-line');
@@ -449,7 +447,6 @@ async function phoneSpacing(page, fail) {
   await page.mouse.click(map.x + map.width * .35, map.y + map.height * .75);
   await page.waitForURL('**/helpsupport/workshops/', { timeout: 5000 }).catch(() => fail('a click on the map does not open the workshops'));
   await page.goto(here);
-  if (await page.locator('.cm .rows a[href*="&amp;"]').count()) fail('a newsletter link is escaped twice');
   // the drawing: it runs, or its still picture stands in for it
   if (!await until(page, () => document.querySelector('.page-head__art').matches('.is-drawn, .is-still'))) fail('the drawing neither starts nor shows its still picture');
   else if (await page.locator('.page-head__art.is-still').count() && !await page.locator('.page-head__art img').evaluate((img) => img.offsetWidth)) fail('the still picture of the drawing is hidden');
@@ -560,7 +557,7 @@ async function theJourney(page, fail) {
   if (!await drawn(page)) return pictures(page, fail);
   if (!await page.locator('.story.is-live').waitFor({ timeout: 20000 }).then(() => true, () => false)) return fail('the drawing does not start');
   const still = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const stops = await holds(page), seenBefore = [];
+  const stops = await holds(page), seenBefore = [], beside = await page.evaluate(() => getComputedStyle(document.querySelector('.story__stage')).position === 'sticky');
   if (stops.length !== 5 || stops.some((y, i) => i && y <= stops[i - 1])) return fail('the steps are out of order: ' + stops);
   for (const i of [0, 1, 2, 3, 4, 2, 0]) {
     await go(page, stops[i]);
@@ -580,7 +577,8 @@ async function theJourney(page, fail) {
     }, i);
     if (words.covered) fail(`the words of step ${i} are covered`);
     if (words.opacity !== '1') fail(`the words of step ${i} are faded where they are read (${words.opacity})`);
-    if (Math.abs(words.moved - 40) > 1) fail(`the words of step ${i} do not scroll with the page (${words.moved} px)`);
+    // in a wide window the last caption waits for the whole brain; every other one scrolls with the page
+    if (!(beside && i === 4) && Math.abs(words.moved - 40) > 1) fail(`the words of step ${i} do not scroll with the page (${words.moved} px)`);
     if (still && apart(seen, await settled(page)) > .08) fail(`scene ${i} moves although the reader wants no motion`);
   }
   await page.evaluate(() => document.getElementById('atlases-h').scrollIntoView({ behavior: 'instant' }));
@@ -634,11 +632,19 @@ await journey('desktop: the journey is short and never stands still under the sc
     if (changed < .18) fail(`between ${Math.round(y)} and ${Math.round(y + .2 * high)} px the picture hardly changes (${changed.toFixed(3)})`);
     before = now;
   }
-  // before the page goes on, the whole brain is in the window: nothing of it at the sides or the upper edge
+  // before the page goes on, the whole brain stands where it stood at the start, beside the last caption, which then leaves with it
   await go(page, long);
   if (!await scene(page, 5)) return fail('the brain does not come back at the end');
-  const whole = await settled(page), edge = whole.filter((_, i) => i < 8 || i % 8 === 0 || i % 8 === 7);
-  if (sum(whole) < 20000 || sum(edge) > .02 * sum(whole)) fail(`the brain is not whole at the end (${Math.round(100 * sum(edge) / sum(whole))}% of its light at the edges)`);
+  const whole = await settled(page), caption = () => page.evaluate(() => { const box = [...document.querySelectorAll('.story__text')].at(-1).getBoundingClientRect(); return { middle: (box.top + box.bottom) / 2, seen: getComputedStyle([...document.querySelectorAll('.story__text')].at(-1)).opacity }; });
+  const waits = await caption();
+  if (sum(whole) < 20000 || sum(whole.slice(0, 8)) > .02 * sum(whole)) fail('the brain is not whole at the end');
+  if (Math.abs(waits.middle - high / 2) > 2 || waits.seen !== '1') fail(`the last caption does not wait beside the brain (${JSON.stringify(waits)})`);
+  await go(page, long + 100);
+  if (Math.abs(waits.middle - (await caption()).middle - 100) > 2) fail('the last caption does not leave with the brain');
+  await go(page, 0);
+  if (!await scene(page, 0)) return fail('the opening does not come back');
+  const opening = await settled(page), column = (cells) => Array.from({ length: 8 }, (_, x) => sum(cells.filter((_, i) => i % 8 === x))), middle = (cells) => column(cells).reduce((total, light, x) => total + light * x, 0) / sum(cells);
+  if (Math.abs(middle(opening) - middle(whole)) > .6) fail(`the brain lands ${(middle(whole) - middle(opening)).toFixed(1)} eighths of the window beside where it started`);
 }, { motion: 'no-preference' });
 
 // Every drawing in dots can be seen in both themes. A pixel brighter than its opacity allows is no valid one: some browsers show
@@ -649,13 +655,12 @@ async function visibleDrawings(page, fail) {
     const { getContext } = HTMLCanvasElement.prototype;
     HTMLCanvasElement.prototype.getContext = function (kind, options) { return getContext.call(this, kind, kind === 'webgl' ? { ...options, preserveDrawingBuffer: true } : options); };
   });
-  for (const theme of ['dark', 'light']) {
-    await page.goto(url('contact/'));
-    await page.evaluate((theme) => localStorage.setItem('theme', theme), theme);
+  for (const theme of ['dark', 'light']) {   // light on paper alone, but the drawings know both
     for (const [path, part] of [['', '.story__stage canvas'], ['', '[data-globe]'], ['helpsupport/knowledge-base/lead-dbs-methods/', '.page-head__art canvas'],
       ['helpsupport/knowledge-base/atlasesresources/', '.page-head__art canvas'], ['community/', '.page-head__art canvas']]) {
       await page.goto(url(path));
       if (!await drawn(page)) return;
+      await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);
       await page.locator(part).scrollIntoViewIfNeeded();
       const pixels = () => page.locator(part).evaluate((canvas) => {
         const gl = canvas.getContext('webgl'), { drawingBufferWidth: width, drawingBufferHeight: height } = gl, all = new Uint8Array(width * height * 4);
@@ -797,7 +802,7 @@ await journey('search keeps its results while the next letter is looked up', des
   await page.waitForTimeout(400);
   if (await page.evaluate(() => window.least) === 0) fail('the list emptied between letters');
 });
-await journey('Copy keeps its width when it says Copied', desktop, async (page, fail) => {
+await journey('Copy is an icon, says Copied to a screen reader and keeps its width', desktop, async (page, fail) => {
   await page.goto(url('about/citing_leaddbs/'));
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   const copy = page.locator('.cite-snip__copy:visible').first();
@@ -819,27 +824,29 @@ await journey('home with motion: the opening words and actions show at once', de
   });
   for (const d of dim) fail(`500 ms after the page's HTML: ${d}`);
 }, { motion: 'no-preference' });
-// What researchers say: one quote at a time in a panel under the globe's timeline, each whole, in a panel that keeps its height.
-await journey('every quote fits its panel, with its name and logo', desktop, async (page, fail) => {
+// What researchers say: one quote at a time under the globe and its figures, whole, with who says it, the logo and the arrow.
+await journey('every quote fits its place, with its name and logo', desktop, async (page, fail) => {
   await page.goto(url(''));
   await fonts(page);
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    const quotes = await page.evaluate(() => [...document.querySelectorAll('.voice')].map((voice) => {
-      const panel = voice.closest('.voices').getBoundingClientRect(), button = document.querySelector('[data-quotes-pause] svg').getBoundingClientRect();
-      const words = document.createRange(); words.selectNodeContents(voice.querySelector('blockquote'));
-      const parts = [words, voice.querySelector('b'), voice.querySelector('.inst-logo')].map((part) => part.getBoundingClientRect());
-      return { whole: parts.every((box) => box.left >= panel.left + 16 && box.right <= panel.right - 16 && box.top >= panel.top + 16 && box.bottom <= panel.bottom - 16 && box.width > 20),
-        under: parts[1].top >= parts[0].bottom && parts[2].top >= parts[0].bottom, clear: [...words.getClientRects()].every((line) => line.right < button.left || line.top > button.bottom) };
-    }));
-    if (quotes.length < 2) fail(`${width}px: ${quotes.length} quotes`);
-    if (quotes.some((quote) => !quote.whole || !quote.under)) fail(`${width}px: a quote is cut off, or its name and logo do not stand under it`);
-    if (quotes.some((quote) => !quote.clear)) fail(`${width}px: a quote runs under the round button`);
+    const quotes = await page.evaluate(() => {
+      const place = document.querySelector('.voices').getBoundingClientRect(), arrow = document.querySelector('[data-quotes-next]').getBoundingClientRect();
+      const apart = (a, b) => a.bottom <= b.top || b.bottom <= a.top || a.right <= b.left || b.right <= a.left;
+      return [...document.querySelectorAll('.voice')].map((voice) => {
+        const boxes = ['blockquote', 'figcaption > span', '.inst-logo'].map((part) => { const node = voice.querySelector(part), range = document.createRange(); range.selectNodeContents(node); return (node.matches('.inst-logo') ? node : range).getBoundingClientRect(); });
+        return { whole: boxes.every((box) => box.left >= place.left - 1 && box.right <= place.right + 1 && box.top >= place.top + 16 && box.bottom <= place.bottom + 1 && box.width > 20),
+          clear: boxes[1].top >= boxes[0].bottom && apart(boxes[2], boxes[0]) && apart(boxes[2], boxes[1]) && apart(boxes[2], arrow) && apart(boxes[0], arrow) };
+      });
+    });
+    if (quotes.length < 5) fail(`${width}px: ${quotes.length} quotes`);
+    if (quotes.some((quote) => !quote.whole)) fail(`${width}px: a quote, its name or its logo is cut off`);
+    if (quotes.some((quote) => !quote.clear)) fail(`${width}px: a quote, its name, its logo and the arrow stand on each other`);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`${width}px: the page is wider than the window`);
   }
 });
 const said = () => [...document.querySelectorAll('.voice')].flatMap((voice, i) => (getComputedStyle(voice).visibility === 'visible' ? [i] : [])).join();
-await journey('the quotes take turns, hold under the mouse and stop at the button', desktop, async (page, fail) => {
+await journey('the quotes take turns, hold under the mouse and stop at the arrow', desktop, async (page, fail) => {
   await page.clock.install();
   await page.goto(url(''));
   await page.locator('[data-quotes]').scrollIntoViewIfNeeded();
@@ -849,14 +856,12 @@ await journey('the quotes take turns, hold under the mouse and stop at the butto
   if (await after(7500) !== '1') fail('no second quote after seven seconds');
   await page.locator('[data-quotes] .voice').nth(1).hover({ force: true, position: { x: 40, y: 40 } });
   if (await after(20000) !== '1') fail('they go on under the mouse');
-  await page.locator('[data-quotes-pause]').click();
-  if (await page.locator('[data-quotes-pause]').getAttribute('aria-label') !== 'Play the quotes') fail('the button does not say what it does next');
   await page.mouse.move(2, 2);
-  if (await after(20000) !== '1') fail('they go on after a press on the button');
-  await page.locator('[data-quotes-pause]').click();
-  if (await after(100) !== '2') fail('a second press does not bring the next one');
+  if (await after(7500) !== '2') fail('they do not go on when the mouse leaves');
+  await page.locator('[data-quotes-next]').click();
+  if (await after(100) !== '3') fail('the arrow does not bring the next quote');
   await page.mouse.move(2, 2);
-  if (await after(14500) !== '0') fail('they do not go on, or do not start again after the last');
+  if (await after(20000) !== '3') fail('they go on after a press on the arrow');
 }, { motion: 'no-preference' });
 await journey('with reduced motion the quotes stand', desktop, async (page, fail) => {
   await page.clock.install();
@@ -866,6 +871,9 @@ await journey('with reduced motion the quotes stand', desktop, async (page, fail
   await page.clock.runFor(20000);
   await page.waitForTimeout(500);
   if (await page.evaluate(said) !== '0') fail('they move');
+  await page.locator('[data-quotes-next]').click();
+  await page.waitForTimeout(500);
+  if (await page.evaluate(said) !== '1') fail('the arrow does not bring the next one');
 });
 await journey('phone: the late globe does not displace the quotes', phone, async (page, fail) => {
   let release;
@@ -880,7 +888,7 @@ await journey('phone: the late globe does not displace the quotes', phone, async
   if (!await until(page, () => !document.querySelector('[data-globe-pause]').disabled)) fail('the globe does not start');
   if (Math.abs(await y() - before) > 1) fail('the late globe displaced the quotes');
 }, { motion: 'no-preference' });
-await journey('the panel of quotes opens them all where they start', phone, async (page, fail) => {
+await journey('the quotes lead to all of them, open and from the first', phone, async (page, fail) => {
   await page.goto(url(''));
   await page.locator('a[href$="#all-quotes"]').click();
   if (!await until(page, () => document.querySelector('.qwall__more')?.open)) return fail('the quotes stay folded');
@@ -908,32 +916,39 @@ async function logos(page, fail) {
 }
 await journey('the logos of institutions are drawn, in one colour', desktop, logos);
 
-// The shelf of journal covers (main/shelf.js): which cover is in the middle, and whether it stands still and faces the reader
-const inTheMiddle = (page) => page.evaluate(() => {
-  const shelf = document.querySelector('.shelf'), items = [...shelf.querySelectorAll('.shelf__item')], at = shelf.scrollLeft / items[0].offsetWidth, i = Math.round(at);
-  const box = items[i].querySelector('.shelf__cover').getBoundingClientRect(), top = document.elementFromPoint(innerWidth / 2, box.top + box.height / 2);
-  return { i, rests: Math.abs(at - i) < .06, faces: Math.abs(box.left + box.width / 2 - innerWidth / 2) < 14 && items[i].contains(top), turned: Number(items[i + 2]?.style.getPropertyValue('--turn')) };
-});
-const rested = async (page) => { let last, now = await page.evaluate(() => document.querySelector('.shelf').scrollLeft); do { last = now; await page.waitForTimeout(350); now = await page.evaluate(() => document.querySelector('.shelf').scrollLeft); } while (now !== last); return inTheMiddle(page); };
-await journey('phone: the covers follow a swipe, and one comes to rest in the middle', phone, async (page, fail) => {
+// The journal covers on the home page: one at a time, the one that is picked in the list under it.
+async function theCovers(page, fail) {
   await page.goto(url(''));
-  const shelf = page.locator('.shelf');
-  await shelf.scrollIntoViewIfNeeded();
-  const before = await rested(page), box = await shelf.boundingBox();
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: box.y + box.height / 2 }] : [] });
-  await touch('touchStart', 315);
-  for (let x = 300; x >= 60; x -= 20) await touch('touchMove', x);
-  await page.waitForTimeout(140);
-  await touch('touchEnd');
-  const after = await rested(page);
-  if (after.i <= before.i) fail('a swipe does not move the covers');
-  if (!after.rests || !after.faces) fail(`no cover faces the reader after a swipe (${JSON.stringify(after)})`);
-  const news = page.locator('.pulse');
-  if (await news.evaluate(el => el.scrollWidth > el.clientWidth + 1)) fail('news requires a second sideways scroll');
-}, { motion: 'no-preference' });
+  await page.locator('.made').scrollIntoViewIfNeeded();
+  const seen = () => page.evaluate(() => [...document.querySelectorAll('.made__cover')].flatMap((cover, i) => (getComputedStyle(cover).visibility === 'visible' ? [i] : [])).join());
+  const picked = () => page.evaluate(() => [...document.querySelectorAll('.made__list input')].findIndex((input) => input.checked));
+  const count = await page.locator('.made__list label').count();
+  if (count < 4 || count !== await page.locator('.made__cover').count()) return fail(`${count} journals for ${await page.locator('.made__cover').count()} covers`);
+  if (await seen() !== String(await picked())) fail('the cover shown at first is not the one picked in the list');
+  for (const i of [0, count - 1, 2]) {
+    await page.locator('.made__list label').nth(i).click();
+    await page.waitForTimeout(500);
+    if (await seen() !== String(i)) fail(`journal ${i} shows cover ${await seen()}`);
+  }
+  await page.locator('.made__list input:checked').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(500);
+  if (await seen() !== '3') fail('the arrow keys do not go through the list');
+  const before = await seen();
+  await page.waitForTimeout(1500);
+  if (await seen() !== before) fail('the covers move by themselves');
+  await page.locator('.made__cover').nth(3).click();
+  await page.waitForURL('**/gallery/**').catch(() => fail('the cover does not lead to the gallery'));
+}
+await journey('the cover shown is the one picked in the list', desktop, theCovers, { motion: 'no-preference' });
+await journey('phone: the cover shown is the one picked in the list', phone, theCovers, { motion: 'no-preference' });
+await journey('without script the covers can be picked too', desktop, async (page, fail) => {
+  await page.goto(url(''));
+  await page.locator('.made__list label').first().click();
+  if (await page.locator('.made__cover').first().evaluate((cover) => getComputedStyle(cover).visibility) !== 'visible') fail('the first cover does not show');
+}, { script: false });
 
-// The picture rows and the drawings move only with the reader (main/strip.js, lib/hand.js, globe.js).
+// The drawings move only with the reader (lib/hand.js, globe.js).
 const pull = async (page, x, y, by, { hold = 0 } = {}) => {
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -947,62 +962,7 @@ const flick = async (page, x, y, by) => {
   const send = (type, i) => cdp.send('Input.dispatchMouseEvent', { type, x: x + by * Math.min(i, 10) / 10, y, button: 'left', buttons: i > 10 ? 0 : 1, clickCount: 1, timestamp: start + i * .012 });
   await Promise.all([send('mousePressed', 0), ...Array.from({ length: 10 }, (_, i) => send('mouseMoved', i + 1)), send('mouseReleased', 11)]);
 };
-await journey('the covers turn as the page passes, with the buttons, a click and the mouse, and one always faces the reader', desktop, async (page, fail) => {
-  await page.route('**/data/globe.*.json', () => {});   // the globe above them stays blank: drawn in software it would slow the page
-  await page.goto(url(''), { waitUntil: 'load' });
-  const look = async (what, i) => {
-    const seen = await rested(page);
-    if (!seen.rests || !seen.faces || (i !== undefined && seen.i !== i)) fail(`${what}: ${JSON.stringify(seen)}${i === undefined ? '' : `, not ${i}`}`);
-    return seen.i;
-  };
-  await page.locator('.shelf').evaluate((el) => el.scrollIntoView({ block: 'end' }));
-  const low = await look('at the lower edge');
-  await page.locator('.shelf').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  const start = await look('in the middle of the window');
-  if (start <= low) fail('no cover goes by as the page passes');
-  if (Math.abs((await inTheMiddle(page)).turned) !== 1) fail('the covers beside it are not turned');
-  // between the page's margins like everything else, at every width, and also on the way from one cover to the next
-  const past = () => page.evaluate(() => {
-    const frame = document.querySelector('.shelf-frame'), { paddingLeft, paddingRight } = getComputedStyle(frame), box = frame.getBoundingClientRect();
-    const covers = [...document.querySelectorAll('.shelf__item')].filter((item) => item.style.visibility !== 'hidden').map((item) => item.querySelector('.shelf__cover').getBoundingClientRect());
-    return Math.max(box.left + parseFloat(paddingLeft) - Math.min(...covers.map(({ left }) => left)), Math.max(...covers.map(({ right }) => right)) - box.right + parseFloat(paddingRight));
-  });
-  for (const width of [2065, 1100, 820, 390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.waitForTimeout(200);
-    if (await past() > 1) fail(`at ${width}px the covers stand ${Math.round(await past())} px past the margins`);
-  }
-  await page.locator('.shelf').evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await look('back in the middle of the window', start);
-  const [back, on] = await page.locator('[data-shelf-controls] button').all();
-  for (let i = 0; i < 2; i++) await on.click();
-  await page.waitForTimeout(120);
-  if (await past() > 1) fail(`on the way the covers stand ${Math.round(await past())} px past the margins`);
-  await look('two quick presses', start + 2);
-  await back.click();
-  await look('one back', start + 1);
-  const box = await page.locator('.shelf').boundingBox(), y = box.y + 120, here = page.url();
-  await page.mouse.click(box.x + box.width * .8, y);
-  const clicked = await look('a click on a cover at the side');
-  if (clicked <= start + 1) fail('a click on a cover at the side does not bring it to the middle');
-  await pull(page, 700, y, 220, { hold: 300 });
-  if (await look('a drag') >= clicked) fail('a drag does not move the covers');
-  await flick(page, 700, y, -200);
-  await look('a flick');
-  if (page.url() !== here) fail('a drag or a click at the side opens a page');
-  await page.evaluate(() => scrollBy({ top: 200, behavior: 'instant' }));
-  const taken = await look('after the reader took hold');
-  await page.evaluate(() => scrollBy({ top: -400, behavior: 'instant' }));
-  await look('the page moves them although the reader took hold', taken);
-  await page.mouse.click(720, (await page.locator('.shelf').boundingBox()).y + 120);
-  await page.waitForURL('**/gallery/**').catch(() => fail('the cover in the middle does not lead to the gallery'));
-}, { motion: 'no-preference' });
-await journey('without motion the covers are a plain row', desktop, async (page, fail) => {
-  await page.goto(url(''));
-  const boxes = await page.evaluate(() => [...document.querySelectorAll('.shelf__cover')].map((cover) => cover.getBoundingClientRect()).map(({ left, right, width }) => ({ left, right, width })));
-  if (boxes.some((box, i) => i && box.left < boxes[i - 1].right)) fail('the covers stand over one another');
-});
-const globeSays = (page) => page.evaluate(() => ['total', 'countries', 'now'].map((name) => document.querySelector(`[data-globe-${name}]`).textContent).join(' · '));
+const globeSays = (page) => page.evaluate(() => ['total', 'countries', 'studies', 'now'].map((name) => document.querySelector(`[data-globe-${name}]`).textContent).join(' · '));
 await journey('the globe replays the downloads once, pauses, and answers a finger', phone, async (page, fail) => {
   await page.goto(url(''), { waitUntil: 'load' });
   const end = await globeSays(page), canvas = page.locator('[data-globe]'), button = page.locator('[data-globe-pause]');
@@ -1020,6 +980,8 @@ await journey('the globe replays the downloads once, pauses, and answers a finge
   await page.waitForTimeout(200);
   if ((await globeSays(page)).split(' · ')[1] !== end.split(' · ')[1]) fail(`the end of the bar says ${await globeSays(page)}, the page ${end}`);
   // a finger turns it without moving the page; an upward swipe is the page's
+  await canvas.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(400);
   const box = await canvas.boundingBox(), cdp = await page.context().newCDPSession(page), top = await page.evaluate(() => scrollY);
   const swipe = async (dx, dy) => {
     const at = (i) => [{ x: box.x + box.width / 2 + dx * i, y: box.y + box.height * .6 + dy * i }];
@@ -1300,25 +1262,66 @@ for (const [name, view] of [['rail', desktop], ['drawer', phone]]) {
   });
 }
 
-await journey('the site is dark until a reader turns it light, and the choice holds on the next page', desktop, async (page, fail) => {
+await journey('the site is dark; in the manual a reader can turn it light, and only there', desktop, async (page, fail) => {
   const ground = () => page.evaluate(() => {
     const colour = getComputedStyle(document.body).backgroundColor;
     return [document.documentElement.dataset.theme, colour, document.querySelector('meta[name="theme-color"]').content === colour];
   });
+  const dark = 'dark,rgb(0, 0, 0),true', light = 'light,rgb(255, 255, 255),true';
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto(url(''));
-  if (String(await ground()) !== 'dark,rgb(0, 0, 0),true') fail('the home page is not black: ' + await ground());
-  await page.locator('.site-header [data-theme-toggle]').click();
-  if (String(await ground()) !== 'light,rgb(255, 255, 255),true') fail('the button does not turn it light: ' + await ground());
   await page.goto(url(MANUAL));
-  if (String(await ground()) !== 'light,rgb(255, 255, 255),true') fail('the manual forgets the choice: ' + await ground());
+  if (String(await ground()) !== dark) fail('the manual does not start black: ' + await ground());
+  await page.locator('.site-header [data-theme-toggle]').click();
+  if (String(await ground()) !== light) fail('the button does not turn it light: ' + await ground());
+  await page.goto(url(MANUAL + 'installation/'));
+  if (String(await ground()) !== light) fail('the next chapter forgets the choice: ' + await ground());
   if (await page.locator('.site-header [data-theme-toggle]').getAttribute('aria-label') !== 'Switch to dark mode') fail('the button does not say what it does');
+  for (const path of ['', 'about/', 'news/']) {
+    await page.goto(url(path));
+    if (String(await ground()) !== dark) fail(`/${path} is not black: ` + await ground());
+    if (await page.locator('.site-header :is([data-theme-toggle], [data-search-open])').count()) fail(`/${path} has the manual's buttons in its header`);
+  }
+});
+await journey('the home page opens without its header; the scroll and the keyboard bring it', desktop, async (page, fail) => {
+  await page.goto(url(''), { waitUntil: 'load' });
+  const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('.nav__bar')).opacity === '1');
+  const hidden = () => page.evaluate(() => getComputedStyle(document.querySelector('.nav__bar')).opacity === '0');
+  if (!await hidden()) fail('the header stands over the opening');
+  if (!await page.locator('.story__logo').isVisible()) fail('the opening does not say whose page it is');
+  await page.evaluate(() => scrollTo({ top: innerHeight * .5, behavior: 'instant' }));
+  if (!await until(page, () => getComputedStyle(document.querySelector('.nav__bar')).opacity === '1')) fail('the scroll does not bring the header');
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  if (!await until(page, () => getComputedStyle(document.querySelector('.nav__bar')).opacity === '0')) fail('it stays at the top of the page');
+  await page.locator('.site-header .site-logo').focus();
+  await page.waitForTimeout(400);
+  if (!await shown()) fail('the keyboard does not bring the header');
+});
+await manualJourney('the manual fills a wide window: the rail at its edge, the outline beside the text', { width: 2000, height: 1100 }, async (page, fail) => {
+  await page.goto(url(MANUAL + 'installation/'));
+  const boxes = await page.evaluate(() => ['.manual-nav', '.manual-body', '.manual-outline', '.site-header .site-logo'].map((part) => document.querySelector(part).getBoundingClientRect()).map(({ left, right }) => ({ left, right })));
+  const [rail, text, outline, logo] = boxes;
+  if (rail.left > 1 || logo.left > 40) fail('the rail or the logo does not stand at the edge of the window');
+  if (text.left - rail.right < 80) fail('the text has no room beside the rail');
+  if (await page.locator('.desktop-nav').count()) fail('the menu of the website stands over the manual');
+  const doors = await page.evaluate(() => ['.site-section', '.manual-search', '.nav__ask'].map((part) => document.querySelector(`.nav__bar ${part}`)?.checkVisibility()));
+  if (!doors.every(Boolean)) fail(`the header misses the manual's own links: ${doors}`);
+  if (outline.left - text.right > 90 || outline.left < text.right) fail(`the outline stands ${Math.round(outline.left - text.right)} px from the text`);
+});
+await manualJourney('common questions: a press opens an answer, and a link to a question lands on its open answer', phone, async (page, fail) => {
+  await page.goto(url(MANUAL + 'common-questions/#the-vta-is-not-calculated'), { waitUntil: 'load' });
+  if (!await until(page, () => document.getElementById('the-vta-is-not-calculated').closest('details').open)) fail('a link to a question does not open it');
+  const first = page.locator('.question').first();
+  if (await first.evaluate((el) => el.open)) fail('the questions stand open');
+  await first.locator('summary').click();
+  if (!await until(page, () => document.querySelector('.question').open)) fail('a press does not open the answer');
+  const odd = await page.evaluate(() => [...document.querySelectorAll('.question h3')].map((h) => h.textContent.trim()).filter((text) => !text.endsWith('?')));
+  if (odd.length) fail('not a question: ' + odd.join(', '));
 });
 
-await manualJourney('manual breadcrumb contains all ancestors of a nested article', desktop, async (page, fail) => {
+await manualJourney('manual breadcrumb: every page above a nested article, except the manual, which the header names', desktop, async (page, fail) => {
   await page.goto(url(MANUAL + 'lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/automatic-algorithm/'));
   const crumbs = await page.locator('.manual-crumbs a').allTextContents();
-  if (crumbs.length !== 4 || crumbs[0] !== 'Manual') fail(`incomplete breadcrumb: ${crumbs.join(' / ')}`);
+  if (crumbs.length !== 3 || crumbs[0] !== 'Single-patient analysis') fail(`incomplete breadcrumb: ${crumbs.join(' / ')}`);
 });
 await manualJourney('manual rejected clipboard: explicit failure feedback', phone, async (page, fail) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denied')) } }));
@@ -1338,63 +1341,21 @@ for (const hash of ['#%', '#%E0%A4%A']) {
   });
 }
 
-// The history on About (assets/js/main/history.js): the large year is that of the milestone next to it, which has no small one then.
-const listed = (page) => until(page, () => !document.querySelector('.history__year').offsetHeight && [...document.querySelectorAll('.milestone__year')].every((year) => year.offsetHeight > 10 && getComputedStyle(year).opacity === '1'));
-// where to scroll to so that a milestone stands beside the large year, on a phone under it
-const years = (page) => page.evaluate(() => {
-  const large = document.querySelector('.history__year'), top = parseFloat(getComputedStyle(large).top), high = large.offsetHeight, beside = innerWidth >= 768;
-  return [...document.querySelectorAll('.milestones > li')].map((row) => {
-    const box = (beside ? row : row.querySelector('.milestone__title')).getBoundingClientRect();
-    return Math.round(scrollY + (beside ? box.top + box.height / 2 - top - high / 2 : box.top - top - high));
-  });
-});
-const year = (page, n) => until(page, (n) => {
-  const rows = [...document.querySelectorAll('.milestones > li')], small = rows.map((row) => row.querySelector('.milestone__year'));
-  const title = rows[n].querySelector('.milestone__title').getBoundingClientRect();
-  const places = [...document.querySelectorAll('.history__year > span')], large = places.map((place) => place.lastElementChild.textContent).join('');
-  return large === small[n].textContent.trim() && document.querySelector('.history').dataset.year === large && places.every((place) => place.children.length === 1) && rows[n].contains(document.elementFromPoint(title.left + 3, title.top + title.height / 2)) &&
-    small.every((year, i) => (getComputedStyle(year).opacity === '0') === (i === n || !i));
-}, n);
-async function theHistory(page, fail) {
-  await page.goto(url('about/'));
-  await fonts(page);
-  const stops = await years(page);
-  for (const i of [0, 1, 2, stops.length - 1, 2, 0]) {
-    await go(page, stops[i]);
-    if (!await year(page, i)) return fail(`milestone ${i} does not stand by its year (${await page.locator('.history__year').textContent()})`);
-  }
-  if (await page.locator('.history__year').evaluate((year) => year.offsetHeight < 60 || year.getBoundingClientRect().width < 100)) fail('the year is not large');
-}
-await journey('phone: the year of the history changes with the milestones, forwards and back', phone, theHistory, { motion: 'no-preference' });
-await journey('desktop: the year of the history without motion', desktop, theHistory);
-await journey('the large year belongs to the milestone next to it, wherever the page stands and however the phone is turned', phone, async (page, fail) => {
-  await page.goto(url('about/'));
-  await fonts(page);
-  for (const [width, height] of [[390, 844], [844, 390], [820, 1180], [390, 844]]) {
+// A year is written one way on News, Studies and About: beside its line, left of its entries in a wide window, over them on a phone.
+await journey('years look alike on News, Studies and About', desktop, async (page, fail) => {
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
     await page.setViewportSize({ width, height });
-    const [from, to] = await page.evaluate(() => { const { top, bottom } = document.querySelector('.history').getBoundingClientRect(); return [top + scrollY - 200, bottom + scrollY - 200]; });
-    for (let y = from; y < to; y += 137) {
-      await go(page, y);
-      const right = await until(page, () => {
-        const rows = [...document.querySelectorAll('.milestones > li')], { top, bottom } = document.querySelector('.history__year').getBoundingClientRect();
-        const n = rows.findIndex((row) => row.querySelector('.milestone__year').textContent.trim() === document.querySelector('.history').dataset.year);
-        const box = (i, part) => (part ? rows[i].querySelector(part) : rows[i]).getBoundingClientRect(), off = (i) => Math.abs((box(i).top + box(i).bottom - top - bottom) / 2);
-        if (innerWidth >= 768) return n >= 0 && rows.every((row, i) => off(n) <= off(i) + 2);
-        return n >= 0 && (!n || box(n, '.milestone__title').top < bottom + 84) && (n === rows.length - 1 || box(n + 1).top > bottom);
-      });
-      if (!right) fail(`${width} x ${height}, ${Math.round(y - from)} px down: "${await page.locator('.history').getAttribute('data-year')}" is not the year of what stands next to it`);
+    const looks = [];
+    for (const path of ['news/', 'about/studies/', 'about/']) {
+      await page.goto(url(path));
+      looks.push(await page.evaluate(() => {
+        const year = [...document.querySelectorAll('.year > :is(h2, h3)')].find((el) => /^\d{4}$/.test(el.textContent.trim())), { left, bottom } = year.getBoundingClientRect(), panel = year.nextElementSibling.getBoundingClientRect(), { fontSize, fontWeight, color } = getComputedStyle(year);
+        return [fontSize, fontWeight, color, Math.round(left), Math.round(panel.left - left), panel.top >= bottom - 1].join();
+      }));
     }
+    if (new Set(looks).size !== 1) fail(`at ${width}px: ${looks.join(' | ')}`);
   }
 });
-await journey('a failed script leaves the history a list', phone, async (page, fail) => {
-  await page.route('**/js/content*.js', route => route.abort());
-  await page.goto(url('about/'));
-  if (!await listed(page)) fail('the years do not stand in the list');
-});
-await journey('without script: the history is a list', phone, async (page, fail) => {
-  await page.goto(url('about/'), { waitUntil: 'load' });
-  if (!(await page.locator('.milestone__year').first().isVisible())) fail('no year is visible');
-}, { script: false });
 
 // Without script.
 await journey('a failed drawing bundle leaves the story readable', phone, async (page, fail) => {
@@ -1431,7 +1392,6 @@ if (wk) {
   await journey('WebKit: the drawing rides on the page and is never missing', phone, ridingCanvas, { motion: 'no-preference', engine: wk });
   await journey('WebKit: every drawing can be seen, dark and light', desktop, visibleDrawings, { motion: 'no-preference', engine: wk });
   await journey('WebKit: a turned phone keeps the scene of the journey', phone, turnedPhone, { motion: 'no-preference', engine: wk });
-  await journey('WebKit: the year of the history changes with the milestones, forwards and back', phone, theHistory, { motion: 'no-preference', engine: wk });
   await journey('WebKit: the logos of institutions are drawn, in one colour', phone, logos, { engine: wk });
   await journey('WebKit: a fold opens smoothly, turns around halfway, and opens at once from the keyboard', desktop, folds, { motion: 'no-preference', engine: wk });
   await journey('WebKit: the desktop menu opens under the pointer', desktop, async (page, fail) => {
@@ -1470,7 +1430,7 @@ if (wk) {
     if (!(await until(page, () => !document.getElementById('manual-image').open))) fail('the viewer could not be dismissed');
   }, { engine: wk });
   await journey('WebKit: the search opens and finds pages', desktop, async (page, fail) => {
-    await page.goto(url(''), { waitUntil: 'load' });
+    await page.goto(url(MANUAL), { waitUntil: 'load' });
     await page.locator('.nav [data-search-open]').click();
     if (!(await until(page, () => document.getElementById('site-search')?.open))) { fail('the search dialog does not open'); return; }
     await page.keyboard.type('atlas');

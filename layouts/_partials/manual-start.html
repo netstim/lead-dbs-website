@@ -14,8 +14,8 @@
   </ul>
   <h2 id="help">Help</h2>
   <ul class="rows">
-    {{- range slice "/manual/common-questions" "/manual/appendix/troubleshooting-specific-help" "/helpsupport/ask" }}{{ partial "inline/manual-row.html" (dict "path" .) }}{{ end }}
-    {{ partial "link-row.html" (dict "href" (printf "%s/issues" site.Params.github) "title" "Report a bug on GitHub" "ext" true) }}
+    {{- range slice "/manual/common-questions" "/helpsupport/ask" }}{{ partial "inline/manual-row.html" (dict "path" .) }}{{ end }}
+    {{ partial "link-row.html" (dict "href" (printf "%s/issues" site.Params.github) "title" "Report a bug" "ext" true) }}
   </ul>
   <aside class="manual-research-note" id="research-use" aria-label="Research use"><strong>For retrospective research only</strong><p>Do not use outputs for diagnosis, treatment planning, surgical targeting, DBS programming, patient management or any other individual clinical decision.</p><details><summary>Full research-use notice</summary><p>Lead-DBS is research software intended for retrospective scientific analysis of neuroimaging data, electrode locations and group-level associations in research studies. It is not intended for diagnosis, treatment planning, surgical targeting, DBS programming, patient management, or any other clinical decision concerning an individual patient. Outputs must not be used as a basis for clinical care.</p></details></aside>
 </div>

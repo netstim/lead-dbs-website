@@ -1,5 +1,6 @@
-/* The manual (layouts/manual.html) under the site's own header and footer: the chapters at the left, the article, its
-   outline at the right, in the same page margins as every other page. Headings, folds, rows and panels are the site's
+/* The manual (layouts/manual.html). In a wide window it fills the window, as documentation does elsewhere: the chapters in a rail at
+   its left edge, the text in the middle of what is left, with room around it, and its outline close beside it; the header and
+   the footer take the same edges. Headings, folds, rows and panels are the site's
    (page.css, components.css); here are the three columns, the rails, code, notes and the phone's drawers. */
 /* ---------------------------------------------------------------- tokens */
 :root { overflow-y: scroll; scrollbar-gutter: stable; overscroll-behavior-y: none; background: var(--bg); }
@@ -14,24 +15,28 @@
   font-size: var(--t-manual-body);
 }
 /* ---------------------------------------------------------------- layout */
-.manual { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 3.5rem; align-items: start; padding-top: var(--nav); }
-.manual-page { display: grid; grid-template-columns: minmax(0, 46rem); column-gap: var(--s-7); align-items: start; padding-bottom: var(--band); }
+.manual { padding-top: var(--nav); }
+.manual-page { display: grid; grid-template-columns: minmax(0, 44rem); column-gap: var(--s-8); justify-content: center; align-items: start; padding-bottom: var(--band); }
 @media (width >= 80em) {
   /* Reserve the outline track on every chapter so the reading column stays aligned. */
-  .manual-page { grid-template-columns: minmax(0, 46rem) minmax(11rem, 1fr); }
+  .manual-page { grid-template-columns: minmax(0, 44rem) 13rem; }
 }
+@media (width >= 64em) {
+  .section-manual { --rail: 17.5rem; --edge: var(--s-5); }
+  .section-manual :is(.header-inner, .footer .wrap, .manual) { width: 100%; }
+  .section-manual .header-inner { padding-inline: var(--edge); }
+  .section-manual .site-header { box-shadow: 0 1px var(--line); }
+  .section-manual .site-header::after { content: none; }
+  .section-manual .manual { padding-left: calc(var(--rail) + var(--s-7)); padding-right: var(--s-7); }
+  .section-manual .footer { margin-left: var(--rail); padding-inline: var(--s-7); }
+}
+@media (width >= 110em) { .section-manual { --rail: 19rem; } }
 .manual-body { min-width: 0; padding-top: var(--s-6); }
 .manual-body :is([id], .manual-code) { scroll-margin-top: var(--manual-anchor-offset); }
 
 /* ---------------------------------------------------------------- chapter rail */
-.manual-nav { position: sticky; top: var(--nav); height: calc(100dvh - var(--nav)); margin-left: calc(-1 * var(--s-2)); padding: 0 var(--s-2) var(--s-6) 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6.5rem var(--s-3); scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.manual-nav { position: fixed; z-index: 1; inset: var(--nav) auto 0 0; width: var(--rail); padding: var(--s-5) var(--s-3) var(--s-6) calc(var(--edge) - var(--s-2)); border-right: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: var(--s-5) var(--s-3); scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .manual-nav:is(:hover, :focus-within) { scrollbar-color: var(--line-strong) transparent; }
-/* the search of the manual, a pill as on /search/, stays above the chapters that scroll under it */
-.manual-nav__top { position: sticky; top: 0; z-index: 1; padding: var(--s-6) 0 var(--s-4) var(--s-2); background: linear-gradient(var(--bg) 80%, transparent); }
-.manual-search { display: flex; align-items: center; gap: var(--s-2); min-height: var(--manual-toolbar-size); padding-inline: var(--s-4) var(--s-3); border-radius: var(--r-pill); background: var(--surface); color: var(--muted); font-size: var(--t-small); }
-.manual-search svg { flex: none; width: 1rem; height: 1rem; }
-.manual-search kbd { display: grid; place-items: center; min-width: 1.4rem; min-height: 1.4rem; margin-inline-start: auto; border-radius: var(--r-xs); background: var(--line); font: 500 var(--t-xs)/1 var(--font-text); }
-@media (hover: hover) and (pointer: fine) { .manual-search:hover { color: var(--ink); } }
 .manual-nav__fold > summary { min-height: var(--manual-toolbar-size); align-content: center; cursor: pointer; }
 .manual-nav__tree { --chapter-toggle-size: 1.75rem; --chapter-toggle-inset: var(--s-1); }
 .manual-nav__tree ul { list-style: none; margin: 0; padding: 0; }
@@ -78,6 +83,21 @@
 .prose.manual-prose > :first-child { margin-top: 0; }
 .manual-body .rows { margin-top: var(--s-4); }
 
+/* ---------------------------------------------------------------- questions (front matter "questions", manual-questions.html):
+   a topic with its questions under it, one line each between hairlines; a press opens the answer under it */
+.question { border-top: 1px solid var(--line); }
+.question:not(:has(+ .question)) { border-bottom: 1px solid var(--line); }
+.question > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-4); cursor: pointer; list-style: none; }
+.question > summary::-webkit-details-marker { display: none; }
+.question > summary::after { content: ""; flex: none; width: 10px; height: 10px; margin-right: var(--s-1); border: solid var(--muted); border-width: 0 1.5px 1.5px 0; rotate: 45deg; translate: 0 -2px; transition: rotate var(--dur) var(--ease-out), translate var(--dur) var(--ease-out); }
+.question[open] > summary::after { rotate: 225deg; translate: 0 3px; }
+.manual-prose .question h3 { margin: 0; font: 500 var(--t-manual-body)/var(--lh-lead) var(--font-text); letter-spacing: 0; }
+.question > div { max-width: 40rem; padding-bottom: var(--s-5); color: var(--muted); }
+.question > div > :last-child { margin-bottom: 0; }
+.manual-prose:has(.question) > h2 { margin-bottom: var(--s-3); }
+.manual-prose:has(.question) > h2:not(:first-child) { margin-top: var(--s-8); }
+@media (hover: hover) and (pointer: fine) { .question > summary:hover::after { border-color: var(--ink); } }
+
 /* ---------------------------------------------------------------- steps
    A top-level ordered list is a procedure: small numbered markers joined by a line. */
 .manual-prose > ol { list-style: none; padding-left: 0; }
@@ -90,9 +110,8 @@
 
 /* ---------------------------------------------------------------- code */
 .manual-prose pre code{ font: inherit; }
-.manual-code { margin-block: var(--s-5); border-radius: var(--r-md); overflow: hidden; background: var(--well); }
-.manual-code__head, .manual-code__foot { min-height: var(--manual-toolbar-size); padding-inline: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); font-size: var(--t-label); color: var(--muted); }
-.manual-code__head { border-bottom: 1px solid var(--line); }
+.manual-code { margin-block: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--well); }
+.manual-code__head, .manual-code__foot { min-height: var(--manual-toolbar-size); padding-inline: var(--s-4) 0; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); font-size: var(--t-label); color: var(--muted); }
 .manual-code__label { display: inline-flex; align-items: center; gap: var(--s-1); }
 .manual-code__tools { display: flex; align-items: center; gap: var(--s-1); margin-inline-start: auto; }
 .manual-code__copy { display: inline-flex; align-items: center; justify-content: center; inline-size: var(--manual-toolbar-size); }
@@ -109,7 +128,7 @@
 .manual-code__copy[data-copy-state="error"] [data-icon="close"] { display: block; color: var(--p-accent-text); }
 .manual-code__overflow { color: var(--muted); }
 .manual-code .highlight { margin: 0; }
-.manual-code pre { margin: 0; border: 0; border-radius: 0; padding: var(--s-4); overflow-x: auto; color: var(--ink); background: none; font: 400 var(--t-manual-code)/var(--docs-leading) var(--font-mono); }
+.manual-code pre { margin: 0; border: 0; border-radius: 0; padding: var(--s-1) var(--s-4) var(--s-4); overflow-x: auto; color: var(--ink); background: none; font: 400 var(--t-manual-code)/var(--docs-leading) var(--font-mono); }
 .manual-code :is(.k, .kd, .kn, .kp, .kr, .kt) { color: var(--docs-code-keyword); }
 .manual-code :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss) { color: var(--docs-code-string); }
 .manual-code :is(.c, .c1, .cm, .cp, .cs) { color: var(--muted); }
@@ -255,8 +274,7 @@
 
 @media (width < 64em) {
   .manual { display: block; position: relative; }
-  .manual-nav__top { display: none; }   /* the header's button opens the same search */
-  .manual-nav { position: relative; top: auto; height: auto; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); border-bottom: 1px solid var(--line); overflow: visible; }
+  .manual-nav { position: relative; z-index: auto; inset: auto; width: auto; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
   .manual-ready .section-manual { --manual-toolbar-height: var(--manual-toolbar-size); }
   .manual-ready .manual-nav { position: sticky; top: var(--nav); z-index: 40; background: var(--bg); }
   .manual-ready .manual-mobile-bar { display: flex; }

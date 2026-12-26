@@ -30,8 +30,8 @@ This is a local copy, not a live synchronization with GitBook.
   published titles and software labels. Put interface labels in **bold** so the copy check
   recognizes them as literal text.
 
-The manual stands under the site's own header and footer. Search on its pages (the pill above the chapters, the header's
-button, `/` or Cmd/Ctrl+K) uses the shared index and lists manual pages only.
+The manual has the site's footer and a header of its own: the logo (back to the website), "Manual", the search, "Ask a question", the theme button and
+Download. Below 1024px the search is an icon and the site's menu button is there too. Search on its pages (the header's, `/` or Cmd/Ctrl+K) uses the shared index and lists manual pages only.
 
 ## Visual system
 

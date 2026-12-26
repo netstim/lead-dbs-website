@@ -1,6 +1,9 @@
-{{- /* The one header of every page, the manual's too (there the search covers the manual), following the NetStim header architecture:
+{{- /* The header of every page, following the NetStim header architecture:
      logo left, right-aligned main navigation (layouts/_partials/nav.html, from hugo.toml [menus.main]),
-     search, theme toggle, and the Download action at the right end.
+     and the Download action at the right end. The manual has its own: "Manual" beside the logo, and instead of the main
+     navigation its search, "Ask a question" and the theme toggle; the logo leads back to the website. On the other pages
+     the search is a link in the footer (and the key /), and the theme is dark. The home page opens without the bar: it comes in
+     with the first scroll (header.css, main/header.js).
      On narrow screens the links live in the full-screen <dialog id="phone-menu"> sheet. */ -}}
 {{ $dl := "" }}{{ range site.Menus.main }}{{ if eq .Identifier "download" }}{{ $dl = .URL }}{{ end }}{{ end }}
 {{ $manual := eq .Layout "manual" }}
@@ -16,19 +19,25 @@
     <a class="site-logo" href="{{ site.Home.RelPermalink }}" aria-label="Lead-DBS, home">
       {{ partial "logo.html" (dict "h" 34) }}<span class="site-logo__name">Lead-DBS</span>
     </a>
+    {{ if $manual }}
+    {{ with site.GetPage "/manual" }}<a class="site-section" href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>Manual</a>{{ end }}
+    {{ else }}
     <nav class="desktop-nav" aria-label="Main navigation">
       {{ partial "nav.html" (dict "page" . "id" "desktop") }}
     </nav>
+    {{ end }}
     <div class="header-actions">
-      {{ if $search }}
-      <a class="icon-button" href="{{ $search }}" data-search-open aria-label="{{ cond $manual "Search the manual" "Search this site" }}" title="Search (/)" aria-haspopup="dialog" aria-controls="site-search">
+      {{ if $manual }}{{ if $search }}
+      <a class="manual-search" href="{{ $search }}" data-search-open aria-label="Search the manual" aria-keyshortcuts="/ Meta+k Control+k" aria-haspopup="dialog" aria-controls="site-search">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+        <span>Search the manual</span><kbd aria-hidden="true">/</kbd>
       </a>
       {{ end }}
+      {{ with site.GetPage "/helpsupport/ask" }}<a class="nav__ask" href="{{ .RelPermalink }}">Ask a question</a>{{ end }}
       <button type="button" class="icon-button theme-toggle needs-js" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode">
         <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
         <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-      </button>
+      </button>{{ end }}
       {{ if $dl }}
       <a class="btn btn--primary nav__download" href="{{ $dl }}"><span>Download<span class="nav__dl-more"> Lead-DBS</span></span></a>
       {{ end }}

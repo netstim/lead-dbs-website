@@ -21,7 +21,6 @@
 {{ $editURL := printf "https://github.com/netstim/lead-dbs-website/edit/main/content/%s" .File.Path }}
 <main id="top" class="wrap manual{{ if $home }} manual--home{{ end }}">
   <aside class="manual-nav" aria-label="Manual chapters">
-    <div class="manual-nav__top"><a class="manual-search" href="{{ (site.GetPage "/search").RelPermalink }}?scope=manual" data-search-open aria-keyshortcuts="/ Meta+k Control+k" aria-haspopup="dialog" aria-controls="site-search">{{ partial "manual-icon.html" "search" }}<span>Search the manual</span><kbd aria-hidden="true">/</kbd></a></div>
     <div class="manual-mobile-bar">
       <button type="button" class="manual-menu" aria-haspopup="dialog" aria-controls="manual-drawer" aria-expanded="false">{{ partial "manual-icon.html" "menu" }}<span>Chapters</span></button>
       {{ if $showOutline }}<button type="button" class="manual-sections" aria-haspopup="dialog" aria-controls="manual-contents" aria-expanded="false">On this page {{ partial "manual-icon.html" "chevron" }}</button>{{ end }}
@@ -41,13 +40,12 @@
   </aside>
   <div class="manual-page">
   <div class="manual-body">
-    {{ if not $home }}
+    {{- /* the way up to the manual itself is in the header */}}
+    {{ $up := slice }}{{ range .Ancestors.Reverse }}{{ if and (eq .Section "manual") (ne . $manual) }}{{ $up = $up | append . }}{{ end }}{{ end }}
+    {{ with $up }}
     <nav aria-label="Breadcrumb">
       <ol class="manual-crumbs">
-        {{ range .Ancestors.Reverse }}
-        {{ if eq .Section "manual" }}
-        <li><a href="{{ .RelPermalink }}">{{ if eq . $groupPage }}{{ $group.title }}{{ else }}{{ .LinkTitle }}{{ end }}</a></li>
-        {{ end }}
+        {{ range . }}<li><a href="{{ .RelPermalink }}">{{ if eq . $groupPage }}{{ $group.title }}{{ else }}{{ .LinkTitle }}{{ end }}</a></li>
         {{ end }}
       </ol>
     </nav>
@@ -65,7 +63,7 @@
     {{ end }}
     {{ if $home }}{{ partial "manual-start.html" . }}{{ end }}
     {{ if $isGroupPage }}{{ partial "manual-cards.html" $group.chapters }}{{ else }}
-    {{ with .Content }}<article class="prose manual-prose">{{ . }}</article>{{ end }}
+    {{ with .Content }}<article class="prose manual-prose">{{ if $p.Params.questions }}{{ partial "manual-questions.html" . }}{{ else }}{{ . }}{{ end }}</article>{{ end }}
     {{ with $children }}
       {{ if $p.Content }}
         <section class="manual-section-pages" aria-labelledby="in-this-section"><h2 id="in-this-section">In this section</h2>{{ partial "manual-cards.html" . }}</section>
@@ -80,7 +78,7 @@
     </nav>{{ end }}
     <p class="manual-actions">
       <a href="{{ "helpsupport/ask/" | relURL }}">Ask a question</a>
-      <a href="{{ site.Params.github }}/issues">Report an issue</a>
+      <a href="{{ site.Params.github }}/issues">Report a bug</a>
       <a href="{{ $editURL }}">Suggest an edit</a>
     </p>
   </div>

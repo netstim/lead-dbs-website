@@ -10,16 +10,16 @@ const ramp = (x, a, b) => clamp((x - a) / (b - a)), soft = (x, a, b) => { const 
 const SCENES = [0, 1.1, 2.2, 2.95, 4.08, 5];   // the time of the journey (journey.js) when a caption stands in the middle; after the last one the whole brain
 
 export function wide({ root, stage, canvas, steps, labels, nav }) {
-  const veil = stage.querySelector('.story__veil'), clockwork = follow(14);
+  const clockwork = follow(14);
   let places = [], way, end, bar;   // where the page stands when a caption is in the middle and, last, when the brain is whole again; the camera's way there
 
   // the size of the scene and where its middle stands: right of the words
   const place = (time) => ({ time, scale: Math.min(canvas.clientWidth * .56, canvas.clientHeight * .96) / LENS,
-    shift: [canvas.clientWidth * .19 * (1 - .75 * soft(time, 4.45, 5)), -canvas.clientHeight * .02] });
+    shift: [canvas.clientWidth * .19, -canvas.clientHeight * .02] });
 
-  // a caption fades as it gives way to the next one, the last to the brain
+  // a caption fades as it gives way to the next one; the last waits for the whole brain and leaves with it
   const captions = (y) => places.slice(0, -1).forEach((at, i) => {
-    const next = y < at ? places[i - 1] : places[i + 1], see = next === undefined ? 1 : 1 - ramp((y - at) / (next - at), .36, .72), { style } = steps[i].text;
+    const next = y < at ? places[i - 1] : i < 4 ? places[i + 1] : undefined, see = next === undefined ? 1 : 1 - ramp((y - at) / (next - at), .36, .72), { style } = steps[i].text;
     style.setProperty('--seen', see.toFixed(3));
     style.pointerEvents = see < .3 ? 'none' : '';
   });
@@ -28,7 +28,11 @@ export function wide({ root, stage, canvas, steps, labels, nav }) {
     measure(scene, topOf) {
       canvas.style.transform = '';
       if (!scene.resize()) return false;
-      places = steps.map(({ text }, i) => { const box = text.getBoundingClientRect(); return i ? topOf(box) + (box.height - stage.clientHeight) / 2 : 0; });
+      root.style.setProperty('--tall', `${steps.at(-1).text.offsetHeight}px`);
+      places = steps.map(({ step, text }, i) => {   // from the step, as the last caption may be waiting
+        const first = topOf(step.getBoundingClientRect()), before = i === steps.length - 1 ? parseFloat(getComputedStyle(step).paddingTop) : (step.offsetHeight - text.offsetHeight) / 2;
+        return i ? first + before + (text.offsetHeight - stage.clientHeight) / 2 : 0;
+      });
       end = root.offsetHeight - stage.offsetHeight;   // from here on the drawing leaves with the page
       places.push(end);
       way = through(places, SCENES.map(wayAt));
@@ -48,7 +52,6 @@ export function wide({ root, stage, canvas, steps, labels, nav }) {
       const spots = scene.draw({ ...place(shown), sway }, { clock: clock * .25, born: Math.max(born, ramp(shown, 0, .3)),
         ends: [1e5, -.5 * canvas.clientHeight, 1] });   // it fades towards its lower edge, which comes into view at the end
       captions(y);
-      veil.style.opacity = (1 - soft(shown, 4.45, 5)).toFixed(3);
       const named = soft(shown, .8, 1) * (1 - soft(shown, 1.5, 1.7));
       labels.forEach((label) => {
         const [x, top] = spots[label.dataset.label];

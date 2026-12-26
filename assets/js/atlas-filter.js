@@ -18,7 +18,9 @@ document.querySelectorAll('[data-atlas-index]').forEach((box) => {
   const groups = [...document.querySelectorAll('[data-atlas-group]')].map((list) => {
     const heading = document.getElementById(list.dataset.atlasGroup);
     const intro = list.previousElementSibling !== heading ? list.previousElementSibling : null;
-    return { list, parts: [list, heading, intro].filter(Boolean) };
+    // the studies: a year with its panel
+    const part = list.closest('[data-atlas-part]');
+    return { list, parts: part ? [part] : [list, heading, intro].filter(Boolean) };
   });
   const run = () => {
     const words = plain(input.value).split(/\s+/).filter(Boolean);

@@ -29,12 +29,6 @@ share: "images/renders/stn-tracts.jpg"
 
 {{% /fold %}}
 
-## Cover art
-
-[All journal covers](/gallery/#covers)
-
-{{< cover-row >}}
-
 ## Researchers on Lead-DBS {#what-others-write}
 
 {{< quote-wall limit="1" >}}

@@ -1,6 +1,6 @@
 // ------------------------------------------------------------------ dark and light
-// The site is dark. The header's button turns it light and back and keeps the choice (localStorage "theme");
-// head.html sets html[data-theme] from it before the first paint. It changes at once: a fade with a view transition would
+// The site is dark. In the manual, where people read for long, the header's button turns it light and back and keeps the choice
+// (localStorage "theme"); head.html sets html[data-theme] from it before the first paint, on the manual's pages alone. It changes at once: a fade with a view transition would
 // swallow the clicks made meanwhile.
 (() => {
   const root = document.documentElement;

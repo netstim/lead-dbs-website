@@ -1,6 +1,7 @@
 ---
 title: "Studies that used Lead-DBS"
 linkTitle: "Studies"
+layout: "showcase"
 description: "Published studies that used Lead-DBS, by year, with a filter for authors, journals and topics."
 date: "2026-12-24"
 keywords: ["studies", "papers", "applications", "publications", "literature", "Zotero"]

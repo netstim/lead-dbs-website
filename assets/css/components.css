@@ -6,18 +6,39 @@
    (.sec__head; in a page's text the ## heading itself), no line and no mark. What it holds stands on the page's ground or
    in panels: rounded, a step lighter than the page, without an outline. Hairlines only part rows. */
 .sec { margin-top: var(--sec); }
-:is(.sec, .sec__head h2, .sec--side h2)[id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
+:is(.sec, .sec__head h2, .sec--side h2, .year > h2)[id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
 .sec__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-5); margin-bottom: var(--s-5); }
 .sec__head h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
 /* the link beside a name is quieter than one in the text: its arrow is enough */
 .sec__head .link { color: var(--muted); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .sec__head .link:hover { color: var(--ink); } }
 .page--main .sec__head h2, .home .sec__head h2 { font-size: var(--t-h2); line-height: 1.1; }
-/* a section whose name stands at the left of what it holds, and stays in view (the years of News) */
-.sec--side > h2 { font-size: var(--t-h2); line-height: 1.1; font-variant-numeric: tabular-nums; }
+/* a section whose name stands at the left of what it holds, and stays in view (the credits on Contributors) */
+.sec--side > h2, .prose .sec--side > h2 { margin: 0; }
 @media (min-width: 48em) {
   .sec--side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--gutter); align-items: start; }
   .sec--side > h2 { position: sticky; top: calc(var(--nav) + var(--s-5)); }
+}
+/* A year, written one way everywhere (News, Studies, the history on About): small beside a thin line, with a dot on it, coral for the current one. While its
+   entries are read it stays in view, so the dot travels down the line. The entries stand on the page, without a panel, parted by hairlines. */
+.years, .prose .years { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 0; }
+.year, .prose .year { position: relative; max-width: none; margin: 0; padding: 0 0 var(--s-6) var(--s-5); }
+.year::before { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.year:first-child::before { top: 1.6rem; }
+.year:last-child::before { background: linear-gradient(var(--line), transparent); }
+.year > :is(h2, h3), .prose .year > :is(h2, h3) { position: sticky; z-index: 1; top: var(--nav); margin: 0; padding-block: var(--s-4) var(--s-2); background: var(--bg); font: 500 var(--t-card)/var(--lh-statement) var(--font-text); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.year > :is(h2, h3)::before { content: ""; position: absolute; top: calc(var(--s-4) + .6em); left: calc(-1 * var(--s-5)); width: 9px; height: 9px; border-radius: 50%; background: var(--muted); box-shadow: 0 0 0 5px var(--bg); translate: 0 -50%; }
+.year:first-child > :is(h2, h3)::before { background: var(--accent); }
+.year .rows, .prose .year .rows { padding: 0; border-radius: 0; background: none; }
+.year .rows > li + li, .prose .year .rows > li + li { margin: 0; }
+.year .rows > li > a, .prose .year .rows > li > a { min-height: 0; margin-inline: 0; padding: var(--s-4) 0; }
+.year .rows__text { text-wrap: balance; }
+@media (min-width: 48em) {
+  .year, .prose .year { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 9fr); column-gap: var(--gutter); align-items: start; padding: 0 0 0 var(--s-6); }
+  .year > :is(h2, h3), .prose .year > :is(h2, h3) { top: calc(var(--nav) + var(--s-3)); padding-block: var(--s-4); background: none; }
+  .year > :is(h2, h3)::before { left: calc(-1 * var(--s-6)); }
+  .year:first-child::before { top: 1.8rem; }
+  .year + .year > :not(h2, h3) { border-top: 1px solid var(--line); }
 }
 @media (min-width: 64em) { .page--main .sec__head, .home .sec__head { margin-bottom: var(--s-7); } }
 .panel { border-radius: var(--r-lg); background: var(--surface); }
@@ -41,7 +62,7 @@
   .rows > li > a:has(.rows__label, .rows__text) > * { grid-column: auto; grid-row: 1; }
 }
 /* what follows a panel or tiles in a page's text */
-.prose > :is(.rows, .tiles, .atlas-list, .milestones, .panel) + :not(h2, h3, .next-steps) { margin-top: var(--s-5); }
+.prose > :is(.rows, .tiles, .atlas-list, .years, .panel) + :not(h2, h3, .next-steps) { margin-top: var(--s-5); }
 /* the short line under the name instead (News, Publications) */
 @media (min-width: 40em) {
   .rows.rows--stacked > li > a { grid-template-columns: minmax(0, 1fr) auto; }
@@ -108,12 +129,15 @@
 @media (hover: hover) and (pointer: fine) { .cite-snip__tab:hover, .cite-snip__copy:hover { color: var(--ink); background: var(--line); } }
 @media (pointer: coarse) {
   .cite-snip__tab, .cite-snip__copy { min-height: 44px; padding-inline: var(--s-2); }
+  .cite-snip__copy { width: 44px; }
   .cite-snip__bar { padding: var(--s-1); gap: var(--s-1); }
 }
 /* wide enough for "Copied", so its box holds still */
-.cite-snip__copy { min-width: 6.7em; justify-content: flex-end; }
+.cite-snip__copy { justify-content: center; width: 36px; padding: 0; }   /* the icon alone; copied, a tick */
+.cite-snip__copy .i-tick, .cite-snip__copy[data-copy-state="copied"] :is(rect, .i-sheets) { display: none; }
+.cite-snip__copy[data-copy-state="copied"] .i-tick { display: block; }
 .cite-snip__tab[aria-pressed="true"] { background: var(--line); color: var(--ink); }
-.cite-snip__copy svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cite-snip__copy svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cite-snip__text { margin: 0; padding: var(--s-4); font-family: var(--font-text); font-size: var(--t-note); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
 .cite-snip__text a, .cite-snip__links a { color: var(--action); }
 .cite-snip__bib { font: var(--t-label)/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }

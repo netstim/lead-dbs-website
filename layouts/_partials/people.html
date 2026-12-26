@@ -1,0 +1,9 @@
+{{- /* The people of one group of data/contributors.json: a name and, one form for all, "Institution, City" (the city left out where the
+       institution's name says it). Argument: the group's key. */ -}}
+{{- $people := index hugo.Data.contributors . -}}
+{{- if not $people }}{{ errorf "people: unknown group %q in data/contributors.json" . }}{{ end -}}
+<ul class="people-list">
+  {{ range $people }}
+  <li><span class="people-list__name">{{ with .url }}<a class="link people-link" href="{{ . }}">{{ end }}{{ .name }}{{ if .url }}</a>{{ end }}</span> {{ with .affiliation }}<span class="people-list__affiliation">{{ . }}</span>{{ end }}</li>
+  {{ end }}
+</ul>

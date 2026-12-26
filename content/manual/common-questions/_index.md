@@ -11,25 +11,29 @@ manual_lead: >-
   chapters.
 aliases:
   - /faq/
+  - /manual/appendix/troubleshooting-specific-help/
 keywords:
   - faq
   - frequently asked questions
   - help
   - error
   - problem
+  - troubleshooting
+# every ### is a question that opens its answer (layouts/_partials/manual-questions.html)
+questions: true
 ---
 
 ## Installation
 
-### Lead-DBS does not start
+### Why does Lead-DBS not start? {#lead-dbs-does-not-start}
 
 Check that SPM12 and Lead-DBS are on the MATLAB path, then run `ea_setpath`. After an update, reset the preferences with `ea_restoreprefs(1,1)`. More fixes are under [Installation troubleshooting](/manual/installation/#troubleshooting).
 
-### macOS says “permission denied”
+### Why does macOS say “permission denied”? {#macos-says-permission-denied}
 
 Choose **Install** &gt; **Fix permission issue on macOS**. If Lead-DBS does not open, run `ea_clear_xattr` in the MATLAB Command Window.
 
-### A download fails
+### What can I do if a download fails? {#a-download-fails}
 
 The data files are on [pCloud](https://www.lead-dbs.org/release/download.php?id=data_pcloud) and on [OneDrive](https://www.lead-dbs.org/release/download.php?id=data_onedrive). If one fails, use the other and unzip the file into the Lead-DBS folder.
 
@@ -47,21 +51,21 @@ Yes. [Lead Tutor](/manual/lead-dbs/self-tutoring-with-lead-tutor/) has a dataset
 
 A postoperative MRI or CT. With a CT, you also need a preoperative MRI. See [Load a patient](/manual/lead-dbs/step1-load-patient-folder/).
 
-### My images do not import
+### Why do my images not import? {#my-images-do-not-import}
 
 Remove spaces and special characters from folder and file names. Data from Lead-DBS 2 has to be [converted first](/manual/lead-dbs/step1-load-patient-folder/importing-a-classic-lead-dbs-dataset-to-bids-version/).
 
-### The images do not line up
+### Why do the images not line up? {#the-images-do-not-line-up}
 
 [Check each registration step](/manual/lead-dbs/step3-volume-registrations/checking-the-coregistration/) before you continue. Try another method if a step fails, and correct what remains by hand with [WarpDrive](/manual/lead-dbs/step3-volume-registrations/).
 
-### The atlas looks shifted in the patient's own space
+### Why does the atlas look shifted in the patient's own space? {#the-atlas-looks-shifted-in-the-patients-own-space}
 
 In native space, Lead-DBS warps the atlas to the patient's brain. A poor normalization therefore also shifts the atlas. [Check the normalization](/manual/lead-dbs/step3-volume-registrations/checking-the-coregistration/#checking-normalization) first.
 
 ## Electrodes
 
-### The automatic reconstruction misses the lead
+### What if the automatic reconstruction misses the lead? {#the-automatic-reconstruction-misses-the-lead}
 
 Choose **Manual** as the method and mark the lead yourself. See [Manual reconstruction](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/manual-reconstruction/).
 
@@ -79,9 +83,9 @@ See [Orientation of directional leads](/manual/lead-dbs/step5-optional-reconstru
 
 ## Stimulation
 
-### The VTA is not calculated
+### Why is the VTA not calculated? {#the-vta-is-not-calculated}
 
-With SimBio/FieldTrip, the mesh often fails. Try OSS-DBS, or follow the steps in [VTA calculation problems](/manual/appendix/troubleshooting-specific-help/vta-calculation-troubleshoot/). If OSS-DBS does not install, use the [manual installation](/manual/installation/#installing-oss-dbs-v2).
+With SimBio/FieldTrip, the mesh often fails. Try OSS-DBS, or follow the steps in [VTA calculation problems](/manual/common-questions/vta-calculation/). If OSS-DBS does not install, use the [manual installation](/manual/installation/#installing-oss-dbs-v2).
 
 ### Which model supports my settings?
 
@@ -125,7 +129,7 @@ Yes, with Lead Connectome. See [diffusion MRI](/manual/connectomics/connectomic-
 
 See [Installing additional atlases](/manual/appendix/acquiring-and-setting-atlases/#installing-additional-atlases). For the atlases that come with Lead-DBS, see [Subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/).
 
-### An atlas stops loading with an index error
+### Why does an atlas stop loading with an index error? {#an-atlas-stops-loading-with-an-index-error}
 
 If the atlas folder contains NIfTI files, rename its `atlas_index.mat`. Lead-DBS builds a new one the next time you use the atlas. Colors you set for this atlas are in the old file.
 

@@ -1,0 +1,10 @@
+{{- /* A manual page of questions (front matter "questions: true"): every ### heading becomes the line of a disclosure and what follows it,
+       up to the next heading, its answer. In the Markdown it stays a heading, so its anchor and the browser editor work as
+       everywhere. A link to a question opens it (main/page.js). Argument: the page's content. */ -}}
+{{- $parts := split (string .) "<h3 " }}{{ $out := index $parts 0 -}}
+{{- range after 1 $parts -}}
+  {{- $head := split . "</h3>" }}{{ $answer := split (index $head 1) "<h2 " -}}
+  {{- $out = printf "%s<details class=\"question\"><summary><h3 %s</h3></summary><div>%s</div></details>\n" $out (index $head 0 | replaceRE `<a class="heading-anchor".*` "") (index $answer 0) -}}
+  {{- range after 1 $answer }}{{ $out = printf "%s<h2 %s" $out . }}{{ end -}}
+{{- end -}}
+{{- $out | safeHTML -}}

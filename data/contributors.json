@@ -3,7 +3,7 @@
     {
       "name": "Ningfei Li",
       "url": "https://www.netstim.org/about-us/about-us/",
-      "affiliation": "Charité, Berlin"
+      "affiliation": "Northwestern Polytechnical University, Xi’an"
     },
     {
       "name": "Simón Oxenford",
@@ -12,23 +12,23 @@
     },
     {
       "name": "Till Dembek",
-      "affiliation": "University of Cologne"
+      "affiliation": "University Hospital Cologne"
     },
     {
       "name": "Nanditha Rajamani",
-      "affiliation": "Charité, Berlin"
+      "affiliation": "Brigham and Women’s Hospital, Boston"
     },
     {
       "name": "Konstantin Butenko",
-      "affiliation": "Harvard Medical School, Boston"
+      "affiliation": "Charité, Berlin"
     },
     {
       "name": "Garance Meyer",
-      "affiliation": "Harvard Medical School, Boston"
+      "affiliation": "Brigham and Women’s Hospital, Boston"
     },
     {
       "name": "Enrico Opri",
-      "affiliation": "Emory University, Atlanta"
+      "affiliation": "University of Michigan, Ann Arbor"
     },
     {
       "name": "Johannes Achtzehn",
@@ -40,7 +40,7 @@
     },
     {
       "name": "Lauren Hart",
-      "affiliation": "Harvard Medical School, Boston"
+      "affiliation": "Université de Sherbrooke"
     },
     {
       "name": "Khoa Nguyen",
@@ -67,15 +67,19 @@
     },
     {
       "name": "Veerle Visser-Vandewalle",
-      "affiliation": "University of Cologne"
+      "affiliation": "University Hospital Cologne"
     },
     {
-      "name": "Todd Herrington, Mark Richardson",
+      "name": "Todd Herrington",
+      "affiliation": "Massachusetts General Hospital, Boston"
+    },
+    {
+      "name": "Mark Richardson",
       "affiliation": "Massachusetts General Hospital, Boston"
     },
     {
       "name": "Frank Hertel",
-      "affiliation": "Centre Hospitalier de Luxembourg, Luxembourg"
+      "affiliation": "Centre Hospitalier de Luxembourg"
     },
     {
       "name": "Adriana Arrais",
@@ -97,15 +101,15 @@
     },
     {
       "name": "Johannes Vorwerk",
-      "affiliation": "University of Münster"
+      "affiliation": "University of Innsbruck"
     },
     {
       "name": "Ari Kappel",
-      "affiliation": "University of Pittsburgh"
+      "affiliation": "Brigham and Women’s Hospital, Boston"
     },
     {
       "name": "Chadwick Boulay",
-      "affiliation": "University of Ottawa"
+      "affiliation": "Ottawa Hospital Research Institute"
     },
     {
       "name": "Qianqian Fang",
@@ -114,28 +118,32 @@
   ],
   "recent": [
     {
-      "name": "Ankang Hu"
+      "name": "Ankang Hu",
+      "affiliation": "Fudan University, Shanghai"
     },
     {
-      "name": "Min Jae Kim"
+      "name": "Min Jae Kim",
+      "affiliation": "University of Pennsylvania, Philadelphia"
     },
     {
       "name": "Savir Madan",
-      "affiliation": "Harvard Medical School, Boston"
+      "affiliation": "Brigham and Women’s Hospital, Boston"
     },
     {
       "name": "Maike Mustin",
       "affiliation": "Institute for Network Stimulation, Cologne"
     },
     {
-      "name": "Muthukumar Pandaram"
+      "name": "Muthukumar Pandaram",
+      "affiliation": "University of Innsbruck"
     },
     {
       "name": "Jan Philipp Payonk",
       "affiliation": "Institute for Network Stimulation, Cologne"
     },
     {
-      "name": "Daniele Proverbio"
+      "name": "Daniele Proverbio",
+      "affiliation": "Luxembourg Institute of Science and Technology"
     },
     {
       "name": "Aysu Sahin",
@@ -143,7 +151,7 @@
     },
     {
       "name": "Jordy Tasserie",
-      "affiliation": "Harvard Medical School, Boston"
+      "affiliation": "Axoft, Cambridge"
     },
     {
       "name": "Patricia Zvarova",
@@ -157,7 +165,7 @@
     },
     {
       "name": "Ettore Accolla",
-      "affiliation": "University of Fribourg"
+      "affiliation": "HFR Fribourg – Cantonal Hospital"
     },
     {
       "name": "Erik Middlebrooks",
@@ -165,7 +173,7 @@
     },
     {
       "name": "Bogdan Draganski",
-      "affiliation": "University of Lausanne"
+      "affiliation": "Bern University Hospital, Bern"
     },
     {
       "name": "Brian Edlow",
@@ -176,32 +184,40 @@
       "affiliation": "Chinese Academy of Sciences, Beijing"
     },
     {
-      "name": "Birte Forstmann / Max Keuken",
+      "name": "Birte Forstmann",
+      "affiliation": "University of Amsterdam"
+    },
+    {
+      "name": "Max Keuken",
       "affiliation": "University of Amsterdam"
     },
     {
       "name": "Alexander Hammers",
-      "affiliation": "Imperial College London"
+      "affiliation": "King’s College London"
     },
     {
-      "name": "Marc Joliot / Natalie Tzourio-Mazoyer",
+      "name": "Marc Joliot",
+      "affiliation": "University of Bordeaux"
+    },
+    {
+      "name": "Nathalie Tzourio-Mazoyer",
       "affiliation": "University of Bordeaux"
     },
     {
       "name": "Antonio Meola",
-      "affiliation": "Brigham and Women’s Hospital, Boston"
+      "affiliation": "Stanford University"
     },
     {
       "name": "Janey Prodoehl",
-      "affiliation": "Midwestern University"
+      "affiliation": "Midwestern University, Downers Grove"
     },
     {
       "name": "Anqi Qiu",
-      "affiliation": "National University of Singapore"
+      "affiliation": "Hong Kong Polytechnic University"
     },
     {
       "name": "Verena Rozanski",
-      "affiliation": "University of Munich"
+      "affiliation": "Neurozentrum Erding"
     },
     {
       "name": "Thomas Yeo",
@@ -213,17 +229,21 @@
     },
     {
       "name": "Eduardo Alho",
-      "affiliation": "University of São Paulo"
+      "affiliation": "Clinic of Pain and Functional Neurosurgery, São Paulo"
     }
   ],
   "testing": [
     {
-      "name": "Pierre Deman, Astrid Kibleur",
-      "affiliation": "Grenoble Institut des Neurosciences"
+      "name": "Pierre Deman",
+      "affiliation": "ADCIS, Saint-Contest"
+    },
+    {
+      "name": "Astrid Kibleur",
+      "affiliation": "CHU Caen Normandie"
     },
     {
       "name": "Juan Carlos Baldermann",
-      "affiliation": "University Hospital Cologne"
+      "affiliation": "Medical Center – University of Freiburg"
     },
     {
       "name": "Kristen Kanoff",
@@ -231,7 +251,7 @@
     },
     {
       "name": "Konrad Schumacher",
-      "affiliation": "University Hospital Freiburg"
+      "affiliation": "Medical Center – University of Freiburg"
     }
   ]
 }

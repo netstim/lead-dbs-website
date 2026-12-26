@@ -16,18 +16,18 @@ searchEntries:
   - {title: "OSS-DBS", id: "oss-dbs", keywords: "OSS-DBS OSSDBS stimulation modeling electric field VTA pathway activation tool", description: "OSS-DBS v2, developed with the University of Rostock, supports stimulation modeling in Lead-DBS 3.1 onwards; installs on first use."}
 # the methods of each section (layouts/_shortcodes/method-scenes.html): the whole of each is one link, to the
 # method's page on this site or its manual chapter. id: the anchor other pages link to. img: a render under
-# assets/images/renders/ or a figure "gallery/<file>" (credited under it). shape: wide, "wide flip" or half.
+# assets/images/renders/ or a figure "gallery/<file>" (credited in its corner). shape: seven, five or six parts of twelve, or full.
 # crop: the part of the picture that is shown.
 patients:
-  - {id: "normalization", name: "Registration and normalization", url: "/manual/lead-dbs/step3-volume-registrations/", img: "images/renders/head-about.jpg", crop: "1880x1440 Right", shape: "wide", text: "Align postoperative scans with preoperative MRI and refine the fit to MNI space."}
-  - {id: "localization", name: "Electrode localization", url: "/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/", img: "images/renders/lead-closeup.jpg", shape: "half", text: "Locate electrodes on postoperative MRI or CT, automatically or by hand."}
-  - {id: "stimulation", name: "Stimulation modeling", url: "/manual/lead-group/calculate-vta-and-stats/", img: "images/renders/head-features.jpg", crop: "2060x1440 Right, 1640x1093 TopLeft", shape: "half", text: "Estimate the electric field, the tissue activated and the pathways reached."}
-  - {id: "connectivity", name: "Connectivity", url: "/manual/connectomics/connectomic-analyses/", img: "images/renders/stn-tracts.jpg", shape: "wide flip", text: "Map connections with the patient’s own data or a normative connectome."}
+  - {id: "normalization", name: "Registration and normalization", url: "/manual/lead-dbs/step3-volume-registrations/", img: "images/renders/head-about.jpg", crop: "1880x1440 Right", shape: "seven", text: "Align postoperative scans with preoperative MRI and refine the fit to MNI space."}
+  - {id: "localization", name: "Electrode localization", url: "/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/", img: "images/renders/lead-closeup.jpg", shape: "five", text: "Locate electrodes on postoperative MRI or CT, automatically or by hand."}
+  - {id: "stimulation", name: "Stimulation modeling", url: "/manual/lead-group/calculate-vta-and-stats/", img: "images/renders/head-features.jpg", crop: "2060x1440 Right, 1640x1093 TopLeft", shape: "five", text: "Estimate the electric field, the tissue activated and the pathways reached."}
+  - {id: "connectivity", name: "Connectivity", url: "/manual/connectomics/connectomic-analyses/", img: "images/renders/stn-tracts.jpg", shape: "seven", text: "Map connections with the patient’s own data or a normative connectome."}
 groups:
-  - {id: "group", name: "Sweet spot mapping", url: "/manual/lead-group/sweetspot-explorer/", img: "images/renders/cohort-black.jpg", shape: "wide", text: "Map stimulation sites associated with better or worse clinical outcomes."}
-  - {id: "network-mapping", name: "Network mapping and fiber filtering", url: "/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/", img: "images/renders/fiber-filtering-wide.jpg", shape: "wide flip", text: "Find connections associated with improvement and test them in other cohorts."}
+  - {id: "group", name: "Sweet spot mapping", url: "/manual/lead-group/sweetspot-explorer/", img: "images/renders/cohort-black.jpg", shape: "six", text: "Map stimulation sites associated with better or worse clinical outcomes."}
+  - {id: "network-mapping", name: "Network mapping and fiber filtering", url: "/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/", img: "images/renders/fiber-filtering-wide.jpg", shape: "six", text: "Find connections associated with improvement and test them in other cohorts."}
 surgery:
-  - {id: "lead-or", name: "Lead-OR", url: "/about/lead-or/", img: "gallery/oxenford2022_fig1.jpg", text: "Show recordings on patient images and model test stimulation in real time."}
+  - {id: "lead-or", name: "Lead-OR", url: "/about/lead-or/", img: "gallery/oxenford2022_fig1.jpg", shape: "full", focus: "50% 85%", text: "Show recordings on patient images and model test stimulation in real time."}
 # the rows under "Tools" (layouts/_shortcodes/link-rows.html)
 tools:
   - {id: "visualization", name: "3D visualization", text: "Leads, atlases, tracts and stimulation volumes", url: "/manual/lead-dbs/step7-visualization/"}

@@ -17,12 +17,12 @@ history:
   - {year: 2017, title: "Robert Koch Prize of Charité", text: "Essay: [Commercial vs. academic software](/commercial-vs-academic-software/)"}
   - {year: 2019, title: "Lead-DBS v2", text: "[Horn, Li et al., NeuroImage 2019](https://doi.org/10.1016/j.neuroimage.2018.08.068)"}
   - {year: 2023, title: "Lead-DBS v3.0", text: "[Neudorfer et al., NeuroImage 2023](https://doi.org/10.1016/j.neuroimage.2023.119862)"}
-  - {year: 2025, title: "Institute for Network Stimulation", text: "Founded at University Hospital Cologne"}
   - {year: "Next", title: "Lead-DBS 4.0", text: "[In development](/download/#lead-dbs-4): written in Python, to run without MATLAB"}
 # the last section's rows (layouts/_shortcodes/link-rows.html)
 citation:
   - {name: "Cite Lead-DBS", text: "References and a methods template", url: "/about/citing_leaddbs/"}
-  - {name: "Publications", text: "Methods papers, journal covers and quotes", url: "/about/publications/"}
+  - {name: "Publications", text: "Methods papers, studies and quotes", url: "/about/publications/"}
+  - {name: "Made with Lead-DBS", text: "Journal covers, published figures and renders", url: "/gallery/"}
   - {name: "Dependencies", text: "Open-source tools and their citations", url: "/about/lead-dbs-dependencies/"}
 layout: "hub"
 # the line under the title, its first words in the ink (layouts/_partials/page-head.html)

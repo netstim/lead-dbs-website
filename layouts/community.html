@@ -1,8 +1,8 @@
 {{ define "main" }}
-{{- /* Community: the title beside a drawing of real fiber pathways (front matter lead, drawing: page-head.html), then four
+{{- /* Community: the title beside a drawing of real fiber pathways (front matter lead, drawing: page-head.html), then three
        sections: the next event (data/events.yaml, picked at build time) with the workshop photo and the workshops on a map
-       (read from their page; the panel leads there, a year to its workshop), common questions (front matter ask), the ways to contribute (contribute) and the newest
-       newsletters (newsletter). */ -}}
+       (read from their page; the panel leads there, a year to its workshop), common questions (front matter ask) and the ways to contribute (contribute). The newsletter
+       has its place on News; at the end it is the first of the ways to follow (channels). */ -}}
 {{ $p := .Params }}{{ $page := . }}
 {{ $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
 {{ $next := false }}{{ range where (partial "events/list.html" .) "over" false }}{{ if not $next }}{{ $next = . }}{{ end }}{{ end }}
@@ -56,15 +56,8 @@
     {{ end }}
   </section>
 
-  <section class="wrap sec" aria-labelledby="newsletter">
-    {{ with $p.newsletter }}{{ $pg := site.GetPage .page }}
-    <div class="sec__head"><h2 id="newsletter">{{ .title }}</h2><a class="link" href="{{ $pg.RelPermalink }}">{{ .link }}{{ $arrow }}</a></div>
-    {{ partial "issues.html" (dict "page" $pg "first" 3) }}
-    {{ end }}
-  </section>
-
   <div class="wrap cm-follow" id="follow-lead-dbs">
-    <ul>{{ range $p.channels }}<li><a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span></a></li>{{ end }}</ul>
+    <ul>{{ range $p.channels }}<li>{{ if hasPrefix .url "http" }}<a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span></a>{{ else }}<a href="{{ partial "resolve-url.html" (dict "url" .url "page" $page) }}">{{ .name }}</a>{{ end }}</li>{{ end }}</ul>
   </div>
 </main>
 {{ end }}

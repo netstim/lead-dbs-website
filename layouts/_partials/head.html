@@ -73,9 +73,10 @@
 {{- range $sheets }}{{ with . | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}{{ end }}
-{{- /* The reader's theme, before the first paint (main/theme.js). "js": script runs. "script-lost": a script did not arrive, so
+{{- /* The theme, before the first paint: dark, in the manual the reader's choice (main/theme.js). "lands": the home page opens without its
+     header (header.css). "js": script runs. "script-lost": a script did not arrive, so
      what needs it (.needs-js, base.css) goes back to how it is without script. It stands after the style sheets on purpose:
      before them, the browser would load pictures and scripts beside them, and the first paint comes a quarter of a second
      later on a slow connection. On the home page also what its journey is drawn from (assets/js/story.js): asked for here,
-     before the script arrives (Safari would load a preloaded file twice); on About, that its history has a large year (main/history.js). */}}
-<script>(d=>{let t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'?t:'dark';if(t==='light')document.querySelector('meta[name=theme-color]').content='#ffffff';d.classList.add('js');addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')d.classList.add('script-lost')},true);{{ if .IsHome }}if('WebGLRenderingContext'in window){d.classList.add('story-live');window.journeyData=fetch('{{ (resources.Get "data/story.bin" | fingerprint).RelPermalink }}')}addEventListener('error',e=>{if(e.target.id==='story-script')d.classList.remove('story-live')},true){{ end }}{{ if .Params.history }}d.classList.add('history-live');addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')d.classList.remove('history-live')},true){{ end }}})(document.documentElement)</script>
+     before the script arrives (Safari would load a preloaded file twice). */}}
+<script>(d=>{ {{- if eq .Section "manual" }}let t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'?t:'dark';if(t==='light')document.querySelector('meta[name=theme-color]').content='#ffffff';{{ else }}d.dataset.theme='dark';{{ end }}{{ if .IsHome }}d.classList.add('lands');{{ end }}d.classList.add('js');addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')d.classList.add('script-lost')},true);{{ if .IsHome }}if('WebGLRenderingContext'in window){d.classList.add('story-live');window.journeyData=fetch('{{ (resources.Get "data/story.bin" | fingerprint).RelPermalink }}')}addEventListener('error',e=>{if(e.target.id==='story-script')d.classList.remove('story-live')},true){{ end }}})(document.documentElement)</script>

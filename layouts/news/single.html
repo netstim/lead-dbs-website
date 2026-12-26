@@ -25,8 +25,8 @@
       {{- /* onward, as on every page (partial next-steps.html): the next newer and older post (by date),
              then all news */}}
       {{ $items := slice }}
-      {{ with .NextInSection }}{{ $items = $items | append (dict "href" .RelPermalink "name" .LinkTitle "text" (printf "Newer post, %s" (.Date.Format "2 January 2006")) "rel" "next") }}{{ end }}
-      {{ with .PrevInSection }}{{ $items = $items | append (dict "href" .RelPermalink "name" .LinkTitle "text" (printf "Older post, %s" (.Date.Format "2 January 2006")) "rel" "prev") }}{{ end }}
+      {{ with .NextInSection }}{{ $items = $items | append (dict "href" .RelPermalink "name" .LinkTitle "text" (printf "Newer post, %s" (partial "post-date.html" (dict "page" . "day" "2 January 2006" "month" "January 2006"))) "rel" "next") }}{{ end }}
+      {{ with .PrevInSection }}{{ $items = $items | append (dict "href" .RelPermalink "name" .LinkTitle "text" (printf "Older post, %s" (partial "post-date.html" (dict "page" . "day" "2 January 2006" "month" "January 2006"))) "rel" "prev") }}{{ end }}
       {{ with .Parent }}{{ $items = $items | append (dict "href" .RelPermalink "name" "All news" "text" "Releases, workshops and announcements") }}{{ end }}
       {{ partial "next-steps.html" (dict "page" . "items" $items) }}
     </article>

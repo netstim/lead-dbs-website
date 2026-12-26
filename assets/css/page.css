@@ -24,6 +24,8 @@ main.page { padding-top: var(--nav); }
 /* a render's edges fade into the black page; in the light theme it is a rounded black picture */
 img.page-head__art { width: 100%; height: auto; max-width: none; aspect-ratio: 4 / 3; object-fit: cover; }
 :root:not([data-theme="light"]) img.page-head__art { -webkit-mask: linear-gradient(transparent, var(--render) 12%, var(--render) 78%, transparent); mask: linear-gradient(transparent, var(--render) 12%, var(--render) 78%, transparent); }
+/* a picture that stands on black (art, whole: true) is shown to its edges, without a fade */
+:root:not([data-theme="light"]) img.page-head__art.page-head__art--whole { aspect-ratio: auto; object-fit: contain; -webkit-mask: none; mask: none; }
 [data-theme="light"] img.page-head__art { width: calc(100% - 2 * var(--gut)); margin-inline: var(--gut); border-radius: var(--r-lg); }
 .lines.page-head__art { height: 72vw; max-height: 480px; margin-top: var(--s-4); }
 .page-head__credit { margin-top: var(--s-3); font-size: var(--t-label); color: var(--muted); }
@@ -42,6 +44,8 @@ img.page-head__art { width: 100%; height: auto; max-width: none; aspect-ratio: 4
     mask: linear-gradient(90deg, transparent 6%, var(--render) 46%), linear-gradient(var(--render) 70%, transparent); mask-composite: intersect; }
   [data-theme="light"] .page-head--art img.page-head__art { --side: max(var(--gut), (100% - var(--container)) / 2); inset: var(--s-7) var(--side) auto auto; width: min(calc(50% - var(--side)), 36rem); height: auto; aspect-ratio: 4 / 3; margin: 0; }
   [data-theme="light"] .page-head--art:has(> img) { min-height: min(37.5vw + var(--s-7), 30rem); }
+  .page-head--art:has(.page-head__art--whole) { min-height: min(calc(100svh - var(--nav) - var(--s-8)), 720px); }
+  .page-head--art img.page-head__art--whole { --from: 40%; object-position: 50% 50%; }
   .page-head__credit { position: relative; z-index: 1; pointer-events: none; }
   .page-head__credit a { pointer-events: auto; }
 }
@@ -303,3 +307,14 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
 .prose .toc--top ol { padding: 0; list-style: none; }
 
 @media (max-width: 39.9375em) { .prose .row:has(> .col-1-2) { grid-template-columns: minmax(0, 1fr); } }
+
+/* a short page beside its picture (front matter art, beside: true): head and text are one column at the left, the picture stays at
+   the right while they are read. On a phone and a tablet it stands under the head as elsewhere */
+@media (min-width: 64em) {
+  .page--beside { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--s-8); width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; padding-bottom: var(--band); }
+  .page--beside > .page-head { display: contents; }
+  .page--beside .wrap { grid-column: 1; width: auto; margin: 0; }
+  .page--beside .page-head--art img.page-head__art { grid-area: 1 / 2 / span 2; position: sticky; top: var(--nav); inset-inline: auto; align-self: start; width: 100%; height: calc(100svh - var(--nav)); max-height: 46rem; }
+  .page--beside .page-head__words { padding-top: calc(var(--nav) + var(--s-7)); }
+  .page--beside .prose h2 { margin: var(--s-7) 0 var(--s-3); font-size: var(--t-sub); }
+}

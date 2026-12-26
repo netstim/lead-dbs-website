@@ -16,14 +16,14 @@ photo: {page: "/helpsupport/workshops", file: "foto_postcard-1030x728.png", alt:
 # the sections: a page, its name and the words of the link to it
 ask:
   page: "/helpsupport/ask"
-  title: "Questions"
+  title: "Help"
   button: "Ask a question"   # the opening's button
-  link: "Ask the community"
+  link: "Ask a question"
   # questions answered in the manual, each with its topic
   links:
-    - {topic: "Installation", name: "Lead-DBS does not start", url: "/manual/common-questions/#lead-dbs-does-not-start"}
-    - {topic: "Import", name: "My images do not import", url: "/manual/common-questions/#my-images-do-not-import"}
-    - {topic: "Stimulation", name: "The VTA is not calculated", url: "/manual/common-questions/#the-vta-is-not-calculated"}
+    - {topic: "Installation", name: "Why does Lead-DBS not start?", url: "/manual/common-questions/#lead-dbs-does-not-start"}
+    - {topic: "Import", name: "Why do my images not import?", url: "/manual/common-questions/#my-images-do-not-import"}
+    - {topic: "Stimulation", name: "Why is the VTA not calculated?", url: "/manual/common-questions/#the-vta-is-not-calculated"}
     - {topic: "Manual", name: "All common questions", url: "/manual/common-questions/"}
 contribute:
   page: "/develop"
@@ -36,13 +36,9 @@ contribute:
     - {id: "how-to-contribute", text: "Open a pull request on GitHub."}
     - {id: "improve-the-manual", text: "Suggest an edit from any chapter."}
     - {id: "report-a-bug", text: "Open an issue on GitHub."}
-# its newest issues are read from the newsletter page
-newsletter:
-  page: "/subscribe-to-our-newsletter"
-  title: "Newsletter"
-  link: "All issues"
 # at the end: where to follow the project, and more from the team
 channels:
+  - {name: "Newsletter", url: "/subscribe-to-our-newsletter/"}
   - {name: "Bluesky", url: "https://bsky.app/profile/lead-dbs.org"}
   - {name: "LinkedIn", url: "https://www.linkedin.com/company/institute-for-network-stimulation/"}
   - {name: "GitHub", url: "https://github.com/netstim"}

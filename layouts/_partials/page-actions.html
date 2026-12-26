@@ -1,0 +1,9 @@
+{{- /* The buttons in a page's head: the first a black pill, the others links. Argument: dict "actions" (a list of text and url, or
+       page: a site path) and "page". Returns HTML. */ -}}
+{{- $page := .page -}}
+<p class="page-actions">
+{{- range $i, $a := .actions }}
+  {{- $url := .url }}{{ with .page }}{{ $to := site.GetPage . }}{{ if not $to }}{{ errorf "%s: actions: no page %q" $page.File.Path . }}{{ end }}{{ $url = $to.RelPermalink }}{{ end }}
+  <a class="{{ if $i }}btn btn--secondary{{ else }}btn btn--primary{{ end }}" href="{{ $url }}">{{ .text }}{{ if .url }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</a>
+{{- end }}
+</p>

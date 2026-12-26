@@ -1,0 +1,3 @@
+{{- /* A news post's date as it is written: the day, or for a newsletter (front matter newsletter: true) its month, as the day it was sent
+       is not recorded. Argument: dict "page", "day" (the form of a day, e.g. "2 January 2006"), "month" (of a month). */ -}}
+{{- return .page.Date.Format (cond (eq .page.Params.newsletter true) .month .day) -}}

@@ -16,8 +16,15 @@
    each step its words beside its picture. */
 .story { position: relative; }
 .story__stage, .story__end { display: none; }
-.story h1 { font-size: var(--t-display); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); }
+.story h1 { font-size: var(--t-title); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); }
 .story__text > * + * { margin-top: var(--s-4); }
+/* the name over the title, where the page opens without its header (a wide window) */
+.story__logo { display: none; }
+@media (min-width: 64em) {
+  html:not(.script-lost).js .story__logo { display: flex; align-items: center; gap: var(--s-3); font: var(--title-weight) var(--t-sub)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+  .story__logo img { width: auto; height: 44px; }
+  .story__logo + h1 { margin-top: var(--s-5); }
+}
 .story__text > .btn-row { margin-top: var(--s-6); }
 .story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
 .story__lead strong { font-weight: 400; color: var(--ink); }
@@ -50,7 +57,7 @@
 /* In a wide window: the drawing fills the window and stays; the captions pass over it left of the scene, at the page's own pace,
    one every --gap. The camera moves as much for every pixel of the scroll (lib/journey-wide.js). */
 @media (min-width: 64em), (min-width: 35em) and (orientation: landscape) {
-  .story-live .story { --gap: clamp(18rem, 52svh, 42rem); margin-bottom: -12svh; }   /* the last picture ends above the window's lower edge */
+  .story-live .story { --gap: clamp(16rem, 44svh, 36rem); margin-bottom: -12svh; }   /* the last picture ends above the window's lower edge */
   .story-live .story + script + .sec { position: relative; }   /* its title over the end of the drawing, not under it */
   .story-live .story__stage { position: sticky; inset: 0 auto auto; height: 100vh; height: 100lvh; }
   .story__stage canvas { height: 100%; }
@@ -61,7 +68,11 @@
   .story-live .story__step--first { justify-content: flex-start; margin-top: -100vh; margin-top: -100lvh; min-height: 100svh; padding-top: max(calc(var(--nav) + var(--s-3)), calc(50svh - 200px)); }
   .story-live .story__text { width: min(46%, 27rem); opacity: var(--seen, 1); }   /* --seen: lib/journey-wide.js */
   .story-live .story__step--first .story__text { width: min(46%, 29rem); }   /* room to spare, so the title breaks alike before Inter has loaded */
-  .story-live .story__end { display: block; height: calc(105svh - .5 * var(--gap)); }   /* after the last caption the camera draws back: the drawing leaves when the brain is whole */
+  /* the last caption waits in the middle while the camera draws back (--back). When the brain is whole again and stands where it
+     stood at the start, both leave with the page. --tall: the caption's height (lib/journey-wide.js) */
+  .story-live .story__step:last-of-type { --back: 46svh; justify-content: flex-start; min-height: calc(var(--back) + .5 * (var(--gap) + var(--tall, 10rem))); padding-top: calc(.5 * (var(--gap) - var(--tall, 10rem))); }
+  .story-live .story__step:last-of-type .story__text { position: sticky; top: calc(50svh - .5 * var(--tall, 10rem)); }
+  .story-live .story__end { display: block; height: calc(50svh - .5 * var(--tall, 10rem)); }
 }
 /* a phone on its side */
 @media (min-width: 35em) and (max-height: 32.4375em) {
@@ -72,14 +83,14 @@
 @media print {
   .story-live .story { margin-bottom: 0; }
   .story-live :is(.story__stage, .story__end) { display: none; }
-  .story-live .story__step { min-height: 0; margin-top: 0; padding-block: var(--s-5); }
+  .story-live .story__step, .story-live .story__step:last-of-type { min-height: 0; margin-top: 0; padding-block: var(--s-5); }
   .story-live .story__step--first { padding-top: calc(var(--nav) + var(--s-6)); }
-  .story-live .story__step .story__text { position: static; opacity: 1; }
+  .story-live .story__step .story__text, .story-live .story__step:last-of-type .story__text { position: static; opacity: 1; }
 }
 
 /* ---------------------------------------------------------------- around the world
-   A wireframe globe in the page's own ink (assets/js/globe.js), beside it the download figures and their
-   timeline. The square is reserved before the map arrives; without script only the text is there. */
+   A wireframe globe in the page's own ink (assets/js/globe.js), under it the line of time that runs it, beside it
+   three figures, and under both what a researcher says. The square is reserved before the map arrives; without script only the text is there. */
 .worldwide__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: center; }
 .worldwide__fig { margin: 0; display: none; }
 html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
@@ -88,101 +99,108 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .worldwide__stage canvas:active { cursor: grabbing; }
 .worldwide__tip { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--t-label); line-height: 1.4; white-space: nowrap; pointer-events: none; background: var(--p-ink); color: var(--p-bg); font-variant-numeric: tabular-nums; }
 .worldwide__tip span { opacity: .7; }
-.worldwide__stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-6); margin: 0; }
-@media (min-width: 75em) { .worldwide__stats { column-gap: var(--s-7); } }
-.worldwide__stat { display: flex; flex-direction: column-reverse; gap: var(--s-2); }
-.worldwide__stat--total dd { min-width: 5.2ch; }
-.worldwide__stat--countries dd { min-width: 3ch; }
-.worldwide__stat dd { margin: 0; font: 500 var(--t-h1)/0.98 var(--font-display); letter-spacing: var(--display-tracking-xl); font-variant-numeric: tabular-nums; }
-.worldwide__stat dt { margin: 0; font-size: var(--t-small); line-height: 1.4; color: var(--muted); }
-.worldwide__timeline { margin-top: var(--s-5); }
-.worldwide__time-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-2); }
-.worldwide__since { font-size: var(--t-small); color: var(--muted); }
-.worldwide__time-end { min-height: 44px; display: inline-flex; align-items: center; gap: var(--s-3); }
-.worldwide.is-unavailable .worldwide__time-end button { display: none; }
-.worldwide__now { font-size: var(--t-body); font-weight: 500; }
-.worldwide__bar { position: relative; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y; }
-.worldwide__bar::after { content: ""; position: absolute; inset: calc(-1 * var(--s-2)) 0 calc(-1 * var(--s-5)); }   /* a 44px target */
+/* the line of time in one row under the globe, as wide as its column */
+.worldwide__timeline { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3); font-size: var(--t-small); }
+.worldwide__since { color: var(--muted); }
+.worldwide__now { min-width: 5.5em; text-align: right; font-weight: 500; }
+.worldwide__bar { position: relative; flex: 1; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y; }
+.worldwide__bar::after { content: ""; position: absolute; inset: calc(-1 * var(--s-4)) 0; }   /* a 44px target */
 .worldwide__bar::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--line-strong); }
 .worldwide__fill { position: relative; display: block; width: 100%; height: 2px; background: var(--ink); transform-origin: left; transform: scaleX(1); }
+/* the figures: a row each, the number at the left, what it counts at the right */
+.worldwide__stats { margin: 0; }
+.worldwide__stats > div { position: relative; display: flex; flex-direction: row-reverse; align-items: baseline; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); }
+.worldwide__stats > div + div { border-top: 1px solid var(--line); }
+.worldwide__stats dd { margin: 0; font: 500 var(--t-h1)/0.98 var(--font-display); letter-spacing: var(--display-tracking-xl); font-variant-numeric: tabular-nums; }
+.worldwide__stats dt { color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); transition: color var(--t-out) var(--ease); }
+.worldwide__stats a { display: inline-flex; align-items: center; gap: var(--s-2); color: inherit; }
+.worldwide__stats a::after { content: ""; position: absolute; inset: 0; }
+@media (hover: hover) and (pointer: fine) { .worldwide__stats dt:has(a:hover) { color: var(--ink); } }
+/* What researchers say, under both: one quote at a time in large type, all in the same place, so that it is as high as the longest;
+   under it who says it and the logo of where, and at the right the arrow to the next one. The one before is gone when the next one
+   comes (assets/js/main/quotes.js). The words lead to all quotes. */
+.voices { position: relative; padding-top: var(--s-6); border-top: 1px solid var(--line); }
+.voices__said { position: relative; display: grid; }
+.voice { grid-area: 1 / 1; display: grid; grid-template-rows: 1fr auto; gap: var(--s-6); min-width: 0; margin: 0; visibility: hidden; opacity: 0; transition: opacity var(--dur) var(--ease), visibility 0s var(--dur); }
+.voice.is-said { visibility: visible; opacity: 1; transition: opacity calc(2 * var(--dur)) var(--ease) var(--dur), visibility 0s var(--dur); }
+.voice blockquote { max-width: 26em; margin: 0; font: 500 var(--t-sub)/1.3 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: pretty; }
+.voice figcaption { display: grid; align-items: center; gap: var(--s-4); color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
+.voice b { display: block; color: var(--ink); font-weight: 500; }
+.voice .inst-logo { color: var(--ink); }
+.voices__all { position: absolute; inset: 0; border-radius: var(--r-sm); }
+.voices .round-button { position: absolute; right: 0; bottom: 0; }
+.voices .round-button svg { width: 12px; height: 12px; }
+/* side by side: the figures beside the globe; under them the quote over the whole width, who says it and the logo in the same two columns */
 @media (min-width: 64em) {
   html.js .worldwide:not(.is-unavailable) .worldwide__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); }
+  .worldwide__grid { row-gap: var(--s-7); }
+  .worldwide__stats > div { padding-block: var(--s-6); }
+  .voices { grid-column: 1 / -1; }
+  .voice { gap: var(--s-7); }
+  .voice blockquote { font-size: var(--t-h3); }
+  .voice figcaption { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); }
 }
-/* What researchers say, under the timeline: one quote at a time in a panel that leads to all of them, all in the same place, so
-   that it is as high as the longest. The one before is gone when the next one comes (assets/js/main/quotes.js). */
-.voices { position: relative; display: grid; margin-top: var(--s-6); padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); transition: background-color var(--t-out) var(--ease); }
-.voice { grid-area: 1 / 1; container-type: inline-size; display: grid; min-width: 0; grid-template-rows: 1fr auto; gap: var(--s-4); margin: 0; visibility: hidden; opacity: 0; transition: opacity var(--dur) var(--ease), visibility 0s var(--dur); }
-.voice.is-said { visibility: visible; opacity: 1; transition: opacity calc(2 * var(--dur)) var(--ease) var(--dur), visibility 0s var(--dur); }
-.voice blockquote { margin: 0; padding-right: var(--s-6); font-size: var(--t-card); line-height: var(--lh-lead); text-wrap: pretty; }
-.voice figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); color: var(--muted); font-size: var(--t-label); line-height: var(--lh-lead); }
-.voice b { display: block; color: var(--ink); font-weight: 500; }
-@container (max-width: 20rem) { .voice figcaption { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }   /* the logo under the name */
-.voices__all { position: absolute; inset: 0; border-radius: inherit; }
-/* on the first line, its bars above the logo's right edge */
-.voices .round-button { position: absolute; top: calc(var(--s-5) + .5 * var(--lh-lead) * var(--t-card)); right: var(--s-2); translate: 0 -50%; background: none; color: var(--muted); }
-@media (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } .voices .round-button:hover { color: var(--ink); } }
 
-/* ---------------------------------------------------------------- made with Lead-DBS: the journal covers on a shelf between the
-   page's margins (assets/js/main/shelf.js). The one in the middle faces the reader, the others stand turned beside it, the last
-   of them at the margin; one that comes or goes there does so behind it. Without script, or for readers who want no
-   motion, it is a plain row. */
-.made-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
-.made-controls { display: inline-flex; align-items: center; gap: var(--s-2); }
-.shelf-frame { --room: min(var(--gut), var(--s-7)); container-type: inline-size; }   /* --room: for the shadows, beside the margins */
-.shelf { --high: clamp(300px, 24vw, 440px); --wide: calc(.76 * var(--high)); --slot: calc(var(--wide) + var(--s-5)); margin-inline: calc(-1 * var(--room)); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x mandatory; user-select: none; -webkit-user-select: none; }
-.shelf::-webkit-scrollbar { display: none; }
-.shelf:focus-visible { outline-offset: -2px; }
-.shelf__track { list-style: none; display: flex; width: max-content; margin: 0; padding: 2px calc(50cqw + var(--room) - .5 * var(--slot)) 0; }
-.shelf__item { flex: none; position: relative; width: var(--slot); height: calc(var(--high) + var(--s-8)); scroll-snap-align: center; }
-.shelf__cover { position: absolute; left: calc(50% - .5 * var(--wide)); width: var(--wide); height: var(--high); overflow: hidden; border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
-.shelf__cover:active { opacity: 1; }   /* the ones behind it don't show through; it gives way instead, until it is dragged */
-.shelf:not(.is-dragged) .shelf__cover:active { scale: .98; }
-.shelf__cover img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.02; }   /* the edges of a scan stay out */
-.shelf__cap { position: absolute; bottom: 0; left: 50%; width: 20rem; margin-left: -10rem; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); text-align: center; pointer-events: none; }
-.shelf__cap b { display: block; color: var(--ink); font-weight: 500; }
-@media (hover: hover) and (pointer: fine) {
-  .shelf { cursor: grab; }
-  .shelf.is-dragged, .shelf.is-dragged a { cursor: grabbing; }
+/* ---------------------------------------------------------------- made with Lead-DBS: one box. Its stage shows one journal cover, whole
+   and straight, in the light of its own colours (a few pixels of it, enlarged: no filter); under it stand the journals to pick from
+   (radio buttons, no script). Nothing moves by itself */
+.made__second { display: block; color: var(--muted); }
+.made__box { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.made__covers { display: grid; }
+.made__stage { grid-area: 1 / 1; position: relative; display: grid; place-items: center; padding: var(--s-6) var(--s-4); opacity: 0; visibility: hidden; transition: opacity 420ms var(--ease), visibility 0s 420ms; }
+.made__light { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .42; -webkit-mask-image: radial-gradient(closest-side, var(--render), transparent); mask-image: radial-gradient(closest-side, var(--render), transparent); pointer-events: none; }
+.made__cover { position: relative; width: min(100%, 240px); overflow: hidden; border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.made__cover:active { scale: .98; }
+.made__cover img { display: block; width: 100%; height: auto; scale: 1.02; }   /* the edges of a scan stay out */
+.made:has(.made__list label:nth-of-type(1) :checked) .made__stage:nth-child(1),
+.made:has(.made__list label:nth-of-type(2) :checked) .made__stage:nth-child(2),
+.made:has(.made__list label:nth-of-type(3) :checked) .made__stage:nth-child(3),
+.made:has(.made__list label:nth-of-type(4) :checked) .made__stage:nth-child(4),
+.made:has(.made__list label:nth-of-type(5) :checked) .made__stage:nth-child(5),
+.made:has(.made__list label:nth-of-type(6) :checked) .made__stage:nth-child(6),
+.made:has(.made__list label:nth-of-type(7) :checked) .made__stage:nth-child(7),
+.made:has(.made__list label:nth-of-type(8) :checked) .made__stage:nth-child(8) { opacity: 1; visibility: visible; transition: opacity 420ms var(--ease), visibility 0s; }
+.made__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--line); }
+.made__list label { position: relative; display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); color: var(--muted); font-size: var(--t-note); line-height: var(--lh-statement); cursor: pointer; transition: color var(--t-out) var(--ease); }
+.made__list label::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--ink); opacity: 0; transition: opacity 420ms var(--ease); }
+.made__list input { position: absolute; inset: 0; margin: 0; font-size: var(--t-body); opacity: 0; cursor: pointer; }
+.made__list .num { color: var(--muted); font-size: var(--t-small); }
+.made__list label:has(:checked) { color: var(--ink); }
+.made__list label:has(:checked)::before { opacity: 1; }
+.made__list label:has(:focus-visible) { outline: 2px solid var(--action); outline-offset: -4px; border-radius: var(--r-sm); }
+@media (hover: hover) and (pointer: fine) { .made__list label:hover { color: var(--ink); } }
+@media (min-width: 48em) {
+  .made__stage { padding-block: var(--s-8); }
+  .made__cover { width: clamp(280px, 38svh, 420px); }   /* the whole box fits the window */
+  .made__list { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); }
 }
-.shelf.is-moved { scroll-snap-type: none; }   /* while the script moves it */
-/* how a cover stands (shelf.js): --x px from its slot, --turn from -1 (right of the middle) to 1 (left), --away: how far
-   from the middle, 0 to 1 */
-.shelf.is-live { --slot: calc(.6 * var(--high)); }
-.shelf.is-live .shelf__cover { box-shadow: 0 0 0 1px var(--line), var(--shadow-3);
-  transform: translateX(var(--x)) perspective(1200px) translateZ(calc(-160px * max(var(--turn), -1 * var(--turn)))) rotateY(calc(58deg * var(--turn))); }
-.shelf.is-live .shelf__cover::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: calc(.3 * var(--away)); }
-.shelf.is-live .shelf__cap { transform: translateX(var(--x)); opacity: calc(1 - 2.4 * max(var(--turn), -1 * var(--turn))); }
-@media (max-width: 39.9375em) { .made-controls { display: none; } }
+@media (min-width: 64em) { .made__list label { padding: var(--s-5); } }
 
-/* ---------------------------------------------------------------- news and events: three panels, each one link: the flyer or a
-   version in large figures, when, and what */
-.pulse { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin: 0; padding: 0; }
+/* ---------------------------------------------------------------- news and events: three pictures without a frame, under each when and
+   what; on a phone rows with the picture at the right */
+.pulse { list-style: none; display: grid; gap: var(--s-5); margin: 0; padding: 0; }
 .pulse-card[hidden] { display: none; }
-.pulse-card { overflow: hidden; transition: background-color var(--t-out) var(--ease); }
-.pulse-card__link { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2px var(--s-4); align-content: start; height: 100%; padding: var(--s-4); }
-.pulse-card__media { grid-row: 1 / span 2; display: grid; grid-template-rows: 100%; place-items: center; height: 96px; }
-.pulse-card__media img { width: auto; height: 100%; border-radius: var(--r-xs); }
+.pulse-card__link { display: grid; grid-template-columns: minmax(0, 1fr) 112px; grid-template-rows: auto 1fr; gap: var(--s-1) var(--s-4); color: inherit; }
+.pulse-card__meta { color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
+.pulse-card__media { grid-area: 1 / 2 / span 2; position: relative; display: grid; place-items: center; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--r-sm); background: var(--surface); }
+.pulse-card__media img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .pulse-card__big { font: 500 var(--t-h3)/1 var(--font-display); letter-spacing: var(--display-tracking-xl); white-space: nowrap; }
-.pulse-card__meta { align-self: end; font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
 .pulse-card__title { min-width: 0; font-size: var(--t-card); line-height: 1.3; text-wrap: pretty; overflow-wrap: anywhere; }
-@media (hover: hover) and (pointer: fine) { .pulse-card:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } }
+@media (hover: hover) and (pointer: fine) { .pulse-card__link:hover .pulse-card__title { text-decoration: underline 1px; } }
 @media (max-width: 47.9375em) {   /* "in 2 months" has a line of its own beside the small picture */
   .pulse-card .ev-countdown:not([hidden]) { display: block; }
   .pulse-card .ev-countdown::before { content: none; }
 }
 @media (min-width: 48em) {
-  .pulse { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pulse-card__link { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: var(--s-1); padding: var(--s-5); }
-  .pulse-card__media { grid-row: auto; height: clamp(190px, 21vw, 300px); margin-bottom: var(--s-4); }
-  .pulse-card__media img { border-radius: var(--r-sm); }
+  .pulse { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gutter); }
+  .pulse-card__link { grid-template: auto auto auto / minmax(0, 1fr); }
+  .pulse-card__media { grid-area: 1 / 1; aspect-ratio: 16 / 10; margin-bottom: var(--s-3); border-radius: var(--r-md); }
   .pulse-card__big { font-size: var(--t-h1); }
 }
 .home .event-empty { margin-top: var(--s-4); color: var(--muted); }
 .home .event-empty a { color: var(--ink); text-decoration: var(--underline); }
 
-/* ---------------------------------------------------------------- support, citation, funders */
-.closing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sec) var(--gutter); }
-@media (min-width: 64em) { .closing { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s-7); } }
+/* ---------------------------------------------------------------- citation, funders */
 .closing .cite-snip__box { border-radius: var(--r-lg); }
 .closing .cite-snip__bar { padding: var(--s-3) var(--s-4); }
 .closing .cite-snip__text { padding: var(--s-4) var(--s-5) var(--s-5); }
@@ -196,4 +214,8 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
   .funders .inst-logo { max-height: 40px; }
 }
 
-
+/* ---------------------------------------------------------------- the last words */
+.finish { display: grid; justify-items: center; gap: var(--s-6); padding-block: var(--sec) var(--s-8); text-align: center; }
+.finish h2 { font-size: var(--t-title); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); text-wrap: balance; }
+.finish h2 span { display: block; color: var(--muted); }
+.finish .btn-row { justify-content: center; }

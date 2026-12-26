@@ -47,6 +47,15 @@
   .icon-button:hover { background: var(--surface); }
 }
 
+/* the manual's own header: where you are beside the logo, and its search as a pill (an icon where the window is narrow) */
+.site-section { display: inline-flex; align-items: center; gap: var(--s-3); min-height: 44px; color: var(--muted); font-size: var(--t-body); font-weight: 500; }
+.site-section::before { content: ""; width: 1px; height: var(--s-5); background: var(--line-strong); }
+.manual-search { display: flex; align-items: center; gap: var(--s-2); width: 17rem; height: 38px; margin-right: var(--s-2); padding-inline: var(--s-4) var(--s-3); border-radius: var(--r-pill); background: var(--surface); color: var(--muted); font-size: var(--t-small); }
+.manual-search svg { flex: none; width: 1rem; height: 1rem; }
+.manual-search kbd { display: grid; place-items: center; min-width: 1.4rem; min-height: 1.4rem; margin-inline-start: auto; border-radius: var(--r-xs); background: var(--line); font: 500 var(--t-xs)/1 var(--font-text); }
+.nav__ask { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--s-3); color: var(--muted); font-size: var(--t-small); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) { :is(.site-section, .manual-search, .nav__ask):hover { color: var(--ink); } }
+
 .nav__download {
   margin-left: var(--s-2); height: 38px; padding-inline: var(--s-4); font-size: var(--t-small);
 }
@@ -187,14 +196,26 @@
   .desktop-nav .nav-sub--cols .nav-sub__title { font-size: var(--t-lead); }
 }
 @media (max-width: 63.9375em) {
-  .desktop-nav { display: none; }
+  :is(.desktop-nav, .nav__ask, .manual-search > :is(span, kbd)) { display: none; }
+  .manual-search { justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; background: none; color: inherit; }
+  .manual-search svg { width: 20px; height: 20px; }
   .mobile-toggle { display: grid; }
   .desktop-nav + .header-actions { margin-left: auto; }
 }
 @media (max-width: 39.9375em) {
-  .site-header .nav__download { display: none; }
+  .site-header :is(.nav__download, .site-section) { display: none; }
   .site-logo img { height: 30px; }
 }
 @media (min-width: 64em) {
   .phone-menu { display: none; }
+}
+
+/* the home page opens without the bar, as large as the window; it comes in once the reader scrolls (html.lands: head.html,
+   main/header.js), or for the keyboard. The banner of a preview stays. A phone keeps its bar: the menu's button is on it */
+@media (min-width: 64em) {
+  html:not(.script-lost) .kind-home .nav__bar { transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out); }
+  html:not(.script-lost) .kind-home .site-header { transition: background-color 200ms var(--ease); }
+  html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within) { background: transparent; pointer-events: none; }
+  html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within)::after { opacity: 0; }
+  html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within) .nav__bar { opacity: 0; translate: 0 -12px; }
 }

@@ -2,7 +2,9 @@
 title: "Made with Lead-DBS"
 linkTitle: "Made with Lead-DBS"
 description: "Lead Tutor reconstructions, atlas pathways, published figures and journal covers from Lead-DBS research."
-# The renders shown here, in this order (the first one large): files in assets/images/renders/, each
+# the line under the title
+lead: "**On the cover** of journals, in papers and straight from the 3D viewer."
+# The renders shown here, at the end of the page, in this order (the first one large): files in assets/images/renders/, each
 # described in data/renders.yaml (alt text and caption). The published figures are in data/gallery.yaml
 # (images in static/gallery/), the journal covers in data/covers.yaml.
 renders:

@@ -2,7 +2,7 @@
 {{- /* /gallery/: the pictures on the dark ground of the renders, in three sections, each laid out for
      its kind: the lab's renders (front matter renders: the files in assets/images/renders/ to show, in
      order; their alt text and captions in data/renders.yaml) as a grid of
-     equal frames with the first one large; the figures from published papers (data/gallery.yaml, files
+     equal frames with the first one large, last on the page; the figures from published papers (data/gallery.yaml, files
      in static/gallery/) whole on white mats in masonry columns, each with its first author, year,
      journal and licence; the journal covers (data/covers.yaml, files on /about/publications/) as a grid of small
      equal tiles. Pills above show one section or all (assets/js/main/gallery.js; #covers or #renders in the
@@ -19,38 +19,28 @@
     <div class="g-bar">
       <div class="g-pills" role="group" aria-label="Show">
         <button type="button" aria-pressed="true" data-show="all">All</button>
-        <button type="button" aria-pressed="false" data-show="render">Renders</button>
-        <button type="button" aria-pressed="false" data-show="figure">Figures</button>
         <button type="button" aria-pressed="false" data-show="cover">Covers</button>
+        <button type="button" aria-pressed="false" data-show="figure">Figures</button>
+        <button type="button" aria-pressed="false" data-show="render">Renders</button>
       </div>
     </div>
-    <section class="g-sec" data-kind="render" id="renders" aria-labelledby="g-renders-h">
-      <div class="sec__head"><h2 id="g-renders-h">Renders</h2></div>
-      <ul class="g-wall g-wall--renders" data-gallery>
-      {{- range $n, $file := $p.renders }}
-      {{ $r := index hugo.Data.renders.renders $file }}{{ if not $r }}{{ errorf "gallery: the render %q (content/gallery/_index.md) is not in data/renders.yaml" $file }}{{ end }}
-      {{ with resources.Get (printf "images/renders/%s" $file) }}{{ $src := . }}
-      {{- /* the first render is the page's largest picture (its LCP): loaded at once, at high priority; the
-             others lazily. Each offers the widths its cell needs at 1x and 2x (partial gallery-srcset) */}}
-      {{ $set := partial "gallery-srcset.html" (dict "src" $src "widths" (cond (eq $n 0) (slice 480 720 1000 1400) (slice 360 480 720 1000))) }}
-      {{ $t := $set.fallback }}{{ $full := $src }}
-      {{ if not $r.fullResolution }}{{ $full = $src.Resize (printf "%dx webp q85" (int (math.Min $src.Width 1920))) }}{{ end }}
-      <li class="g-item" data-kind="render">
-        <a class="g-item__img" href="{{ $full.RelPermalink }}"><img src="{{ $t.RelPermalink }}" srcset="{{ $set.srcset }}" sizes="{{ cond (eq $n 0) "(min-width: 1360px) 850px, (min-width: 900px) 63vw, 92vw" "(min-width: 1360px) 420px, (min-width: 900px) 31vw, 46vw" }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $r.alt }}"{{ if eq $n 0 }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async"></a>
+    <section class="g-sec" data-kind="cover" id="covers" aria-labelledby="g-covers-h">
+      <div class="sec__head"><h2 id="g-covers-h">Journal covers</h2></div>
+      <ul class="g-wall g-wall--covers" data-gallery>
+      {{- /* the three newest large, the others small under them */}}
+      {{- range $n, $cover := $covers }}{{ with $cover }}{{ $set := partial "gallery-srcset.html" (dict "src" .large "widths" (cond (lt $n 3) (slice 360 560 840) (slice 240 360 480))) }}{{ $t := $set.fallback }}
+      <li class="g-item" data-kind="cover">
+        <a class="g-item__img g-item__img--light" href="{{ .large.RelPermalink }}"><img src="{{ $t.RelPermalink }}" srcset="{{ $set.srcset }}" sizes="{{ cond (lt $n 3) "(min-width: 1360px) 420px, (min-width: 640px) 31vw, 60vw" "(min-width: 1360px) 200px, (min-width: 1024px) 15vw, 30vw" }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}"{{ if eq $n 0 }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async"></a>
+        <p class="g-item__src"><b>{{ .journal }}</b>{{ .date }}</p>
         <div class="g-item__info">
           <div class="g-info__main">
-            <p class="g-info__title">{{ $r.caption | default $r.alt }}</p>
-            {{ with $r.sources }}<p class="g-info__meta">
-              {{- range $i, $key := . }}{{ if $i }} · {{ end }}
-                {{- with index hugo.Data.renders.sources $key }}<a href="https://doi.org/{{ .doi }}">{{ .label }}</a>
-                {{- else }}{{ errorf "gallery: unknown source %q for %s" $key $file }}{{ end }}
-              {{- end -}}
-            </p>{{ end }}
+            <p class="g-info__title">{{ .journal }}</p>
+            <p class="g-info__meta">Journal cover · {{ .issue }}{{ with .date }} · {{ . }}{{ end }}</p>
           </div>
+          <div class="g-info__side"><a class="btn btn--primary" href="{{ .large.RelPermalink }}">Full-size image{{ partial "ext-mark.html" . }}</a></div>
         </div>
       </li>
-      {{ else }}{{ errorf "gallery: no render %q (content/gallery/_index.md)" $file }}{{ end }}
-      {{- end }}
+      {{- end }}{{ end }}
       </ul>
     </section>
     <section class="g-sec" data-kind="figure" aria-labelledby="g-figures-h">
@@ -82,20 +72,31 @@
       {{- end }}
       </ul>
     </section>
-    <section class="g-sec" data-kind="cover" id="covers" aria-labelledby="g-covers-h">
-      <div class="sec__head"><h2 id="g-covers-h">Journal covers</h2></div>
-      <ul class="g-wall g-wall--covers" data-gallery>
-      {{- range $covers }}{{ $set := partial "gallery-srcset.html" (dict "src" .small "widths" (slice 240 360 480)) }}{{ $t := $set.fallback }}
-      <li class="g-item" data-kind="cover">
-        <a class="g-item__img g-item__img--light" href="{{ .large.RelPermalink }}"><img src="{{ $t.RelPermalink }}" srcset="{{ $set.srcset }}" sizes="(min-width: 1360px) 200px, (min-width: 1024px) 15vw, 180px" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async"></a>
+    <section class="g-sec" data-kind="render" id="renders" aria-labelledby="g-renders-h">
+      <div class="sec__head"><h2 id="g-renders-h">Renders</h2></div>
+      <ul class="g-wall g-wall--renders" data-gallery>
+      {{- range $n, $file := $p.renders }}
+      {{ $r := index hugo.Data.renders.renders $file }}{{ if not $r }}{{ errorf "gallery: the render %q (content/gallery/_index.md) is not in data/renders.yaml" $file }}{{ end }}
+      {{ with resources.Get (printf "images/renders/%s" $file) }}{{ $src := . }}
+      {{- /* each offers the widths its cell needs at 1x and 2x (partial gallery-srcset) */}}
+      {{ $set := partial "gallery-srcset.html" (dict "src" $src "widths" (cond (eq $n 0) (slice 480 720 1000 1400) (slice 360 480 720 1000))) }}
+      {{ $t := $set.fallback }}{{ $full := $src }}
+      {{ if not $r.fullResolution }}{{ $full = $src.Resize (printf "%dx webp q85" (int (math.Min $src.Width 1920))) }}{{ end }}
+      <li class="g-item" data-kind="render">
+        <a class="g-item__img" href="{{ $full.RelPermalink }}"><img src="{{ $t.RelPermalink }}" srcset="{{ $set.srcset }}" sizes="{{ cond (eq $n 0) "(min-width: 1360px) 850px, (min-width: 900px) 63vw, 92vw" "(min-width: 1360px) 420px, (min-width: 900px) 31vw, 46vw" }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $r.alt }}" loading="lazy" decoding="async"></a>
         <div class="g-item__info">
           <div class="g-info__main">
-            <p class="g-info__title">{{ .journal }}</p>
-            <p class="g-info__meta">Journal cover · {{ .issue }}{{ with .date }} · {{ . }}{{ end }}</p>
+            <p class="g-info__title">{{ $r.caption | default $r.alt }}</p>
+            {{ with $r.sources }}<p class="g-info__meta">
+              {{- range $i, $key := . }}{{ if $i }} · {{ end }}
+                {{- with index hugo.Data.renders.sources $key }}<a href="https://doi.org/{{ .doi }}">{{ .label }}</a>
+                {{- else }}{{ errorf "gallery: unknown source %q for %s" $key $file }}{{ end }}
+              {{- end -}}
+            </p>{{ end }}
           </div>
-          <div class="g-info__side"><a class="btn btn--primary" href="{{ .large.RelPermalink }}">Full-size image{{ partial "ext-mark.html" . }}</a></div>
         </div>
       </li>
+      {{ else }}{{ errorf "gallery: no render %q (content/gallery/_index.md)" $file }}{{ end }}
       {{- end }}
       </ul>
     </section>

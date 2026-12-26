@@ -1,11 +1,11 @@
 {{ define "main" }}
-{{- /* The download page (content/download/index.md, front matter layout: download) does two things: the download (the
-       version as the title, one button, what it needs) and the three steps to install it. What only some readers look
-       for is folded under them, a row each: the requirements, the other servers, what runs without MATLAB, the
-       releases. Where the content comes from:
+{{- /* The download page (content/download/index.md, front matter layout: download) opens like the download pages of Linear
+       and Grok: the title, one button, a DBS lead on a stage, and in the cells under it what one has to know. Then
+       the three steps to install it and the builds without MATLAB, by system. What only some readers look for is folded at the
+       end, a row each: the requirements, the other servers, the releases. Where the content comes from:
          data/release.yaml    the current version, its date and notes, MATLAB, toolboxes, SPM12, memory
          data/releases.yaml   the release history (the build stops if its first row differs from release.yaml)
-         front matter         mirrors (the servers, the recommended one first), size, start (the line under the steps),
+         front matter         stage (the picture), mirrors (the servers, the recommended one first), size, steps,
                               standalone (the builds), upcoming (the next version), terms (the terms of use, in the dialog)
        The ids (#what-you-need, #install, #standalone-version, #lead-dbs-4, #releases) are linked from other pages and
        from the search index: keep them. A link into a fold opens it (assets/js/main/page.js). */ -}}
@@ -23,19 +23,53 @@
 {{- $dl := `<svg class="dl-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` | safeHTML -}}
 {{- $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML -}}
 <main id="top" class="page page--main dl">
-  {{ partial "page-head.html" (dict "page" . "title" (partial "inline/download-title.html" $r.version) "more" (partial "inline/download-main.html" (dict "page" . "release" $r "icon" $dl))) }}
+  {{- /* the opening: what it is and the one button; under it the stage, with the facts in its cells */}}
+  <header class="wrap dl-head">
+    <h1 id="normal-version">Download <span class="nowrap">Lead-DBS<span class="sr-only"> {{ $r.version }}</span></span></h1>
+    <p class="page-lead dl-head__lead"><strong>Free and open source, for research use only.</strong> Version {{ $r.version }} {{ $r.summary | strings.TrimSuffix "." | strings.FirstUpper | replaceRE "^Comes" "comes" }}. <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" .) }}">What’s new</a></p>
+    <p class="page-actions">
+      <a class="btn btn--primary" href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ .Params.size }}, from {{ $first.name }})">Download {{ $r.version }}{{ $dl }}</a>
+      <a class="btn btn--secondary" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide{{ $arrow }}</a>
+    </p>
+  </header>
+  {{ $img := resources.Get .Params.stage.img }}{{ if not $img }}{{ errorf "%s: stage: no picture %q" .File.Path .Params.stage.img }}{{ end }}
+  {{ $set := slice }}{{ range slice 900 1600 2560 }}{{ $w := math.Min . $img.Width | int }}{{ $x := $img.Resize (printf "%dx webp q86" $w) }}{{ $set = $set | append (printf "%s %dw" $x.RelPermalink $w) }}{{ end }}{{ $mid := $img.Resize "1600x webp q86" }}
+  <div class="wrap">
+    <div class="dl-box">
+      <img class="dl-stage" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 768px) min(100vw, 1280px), 210vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ .Params.stage.alt }}" fetchpriority="high" decoding="async">
+      <dl class="dl-cells">
+        <div><dt>Version {{ $r.version }}</dt><dd><time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time></dd></div>
+        <div><dt>{{ $r.systems }}</dt><dd>One ZIP file, {{ .Params.size }}</dd></div>
+        <div><dt>MATLAB {{ $r.matlab }}</dt><dd>Or later, with {{ $r.needs }}</dd></div>
+        <div><dt>{{ $r.licence }}</dt><dd><button type="button" data-terms-open hidden>Terms of use</button><span data-terms-none>Terms at the end</span></dd></div>
+      </dl>
+    </div>
+  </div>
 
   <section class="wrap sec" id="install" aria-labelledby="install-h">
-    <div class="sec__head"><h2 id="install-h">Install</h2><a class="link" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide{{ $arrow }}</a></div>
-    <ol class="dl-steps">
-      <li><span>Unzip the folder.</span></li>
-      <li><span>Add {{ with $r.needs }}{{ . }} and {{ end }}<span class="nowrap">Lead-DBS</span> to the MATLAB path.</span></li>
-      <li><span>In MATLAB, type <span class="dl-command"><code>lead dbs</code><button type="button" data-copy-text="lead dbs" hidden><span data-copy-label>Copy</span><span class="sr-only"> the command</span></button></span></span></li>
+    <div class="sec__head"><h2 id="install-h">Install</h2></div>
+    <ol class="dl-box dl-steps">
+      {{- range .Params.steps }}
+      <li><h3>{{ .title }}</h3>{{ with .text }}<p>{{ . | $.RenderString }}</p>{{ end }}{{ with .bars }}<ul class="dl-bars">{{ range . }}<li>{{ if .code }}<code>{{ .name }}</code>{{ else }}<span>{{ .name }}</span>{{ end }}{{ with .value }}<span>{{ . }}</span>{{ end }}</li>{{ end }}</ul>{{ end }}{{ with .command }}<div class="dl-command"><code>{{ . }}</code><button type="button" data-copy-text="{{ . }}" hidden><span data-copy-label>Copy</span><span class="sr-only"> the command</span></button></div>{{ end }}</li>
+      {{- end }}
     </ol>
-    {{- with .Params.start }}
-    <p class="dl-start">{{ . | $.RenderString }}</p>
+  </section>
+
+  {{- /* the standalone builds, a column for each system */}}
+  {{- with .Params.standalone }}
+  <section class="wrap sec dl-alone" id="standalone-version" aria-labelledby="standalone-h">
+    <div class="sec__head"><h2 id="standalone-h">Without MATLAB</h2><p class="dl-text">Standalone {{ $r.standalone }} is experimental and gets no regular updates.</p></div>
+    <ul class="dl-systems">
+      {{- range . }}{{ $s := .system }}
+      <li>{{ partial "system-icon.html" $s }}<h3>{{ $s }}</h3>
+        <p>{{ range .builds }}<a href="{{ .url }}"><span class="sr-only">Download for {{ $s }}{{ with .name }}, {{ end }}</span>{{ with .name }}{{ . }}{{ else }}<span aria-hidden="true">Download</span>{{ end }}{{ $dl }}</a>{{ end }}</p></li>
+      {{- end }}
+    </ul>
+    {{- with $.Params.upcoming }}
+    <p class="dl-text" id="lead-dbs-4">{{ . | $.RenderString }}</p>
     {{- end }}
   </section>
+  {{- end }}
 
   {{- /* what only some readers need: rows of one panel, each opens to a list; the lists share their columns (.dl-list) */}}
   <section class="wrap dl-more" aria-label="Requirements, other downloads and releases">
@@ -64,20 +98,6 @@
           <li><a href="{{ .url }}"><span><span class="sr-only">Download from </span>{{ .name }}</span>{{ with .note }}<span class="dl-text">{{ . }}</span>{{ end }}{{ $dl }}</a></li>
           {{- end }}
         </ul>
-      </details></li>
-      {{- end }}
-      {{- with .Params.standalone }}
-      <li><details class="fold" id="standalone-version">
-        <summary><h2 class="rows__name">Without MATLAB</h2></summary>
-        <p class="dl-text">Standalone {{ $r.standalone }} is experimental and gets no regular updates.</p>
-        <ul class="dl-list">
-          {{- range . }}{{ $s := .system }}{{ range .builds }}
-          <li><a href="{{ .url }}"><span><span class="sr-only">Download for </span>{{ $s }}</span>{{ with .name }}<span class="dl-text">{{ . }}</span>{{ end }}{{ $dl }}</a></li>
-          {{- end }}{{ end }}
-        </ul>
-        {{- with $.Params.upcoming }}
-        <p class="dl-text" id="lead-dbs-4">{{ . | $.RenderString }}</p>
-        {{- end }}
       </details></li>
       {{- end }}
       {{- /* the releases: a row each, which leads to its announcement or, without one, to what changed on GitHub */}}
@@ -119,7 +139,7 @@
     const d = document.getElementById('terms'), b = document.querySelector('[data-terms-open]');
     if (!d || !d.showModal) return;
     document.documentElement.classList.add('dl-terms-ready');
-    b.hidden = false;
+    b.hidden = false; document.querySelector('[data-terms-none]').remove();
     b.addEventListener('click', () => d.showModal());
     d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
     const hash = () => { if (['#terms', '#research-use'].includes(location.hash) && !d.open) d.showModal(); };
@@ -128,17 +148,3 @@
   </script>
 </main>
 {{ end }}
-
-{{- /* the page's title, and what stands under it: the date, the button, the license */ -}}
-{{- define "_partials/inline/download-title.html" -}}
-<span class="sr-only">Download </span><span class="nowrap">Lead-DBS</span> <span class="dl-version">{{ . }}</span>
-{{- end -}}
-{{- define "_partials/inline/download-main.html" -}}
-{{- $page := .page }}{{ $r := .release }}{{ $dl := .icon }}{{ $mirrors := $page.Params.mirrors }}{{ $first := index $mirrors 0 }}
-<p class="page-lead">Released <time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time>&nbsp;· <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" $page) }}">What’s new</a></p>
-<p class="page-actions">
-  <a class="btn btn--primary" href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ $page.Params.size }}, from {{ $first.name }})">Download{{ $dl }}</a>
-  <span class="dl-file">ZIP, {{ $page.Params.size }}<br>MATLAB {{ $r.matlab }} or later</span>
-</p>
-<p class="dl-licence">Free and open source, for research use only. <button type="button" data-terms-open hidden>Terms of use</button></p>
-{{- end -}}

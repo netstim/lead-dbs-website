@@ -1,6 +1,7 @@
 {{- /* The studies that used Lead-DBS (data/studies.json, from the lab's Zotero library by
        tools/bibliography.py; never edit that file by hand). Call it with % so its headings are Markdown:
-         {{% studies %}}              all of them by year, newest first, with a filter box (assets/js/atlas-filter.js)
+         {{% studies %}}              all of them by year, newest first, with a filter box (assets/js/atlas-filter.js); a year is
+                                      written as on News and About: small beside a line, where it stays in view (.year)
          {{% studies limit="5" %}}    the newest five, on Publications
          {{% studies "count" %}}      how many there are */ -}}
 {{- $all := hugo.Data.studies -}}
@@ -17,12 +18,12 @@
 <p class="atlas-filter__count" aria-live="polite" data-atlas-count></p>
 </div>
 <p class="atlas-filter__none" hidden data-atlas-none>No matches. Try another search term, or <a href="{{ (site.GetPage "/contact").RelPermalink }}">tell us about a missing study</a>.</p>
+{{- $years := slice }}{{ range $all }}{{ $years = $years | append (int .year) }}{{ end }}
+<nav class="year-jump" aria-label="Years">{{ range uniq $years }}<a href="#y{{ . }}">{{ . }}</a>{{ end }}</nav>
 </div>
-{{- $years := slice }}{{ range $all }}{{ $years = $years | append (int .year) }}{{ end -}}
+<div class="years">
 {{- range uniq $years }}{{ $y := . }}
-
-## {{ $y }} {#y{{ $y }}}
-
-<ol class="rows rows--stacked paper-rows" data-atlas-group="y{{ $y }}">{{ range where $all "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol>
-{{ end -}}
+<section class="year" data-atlas-part><h2 id="y{{ $y }}">{{ $y }}</h2><ol class="rows rows--stacked paper-rows" data-atlas-group="y{{ $y }}">{{ range where $all "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol></section>
+{{- end }}
+</div>
 {{- end -}}

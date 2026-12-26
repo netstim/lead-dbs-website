@@ -1,5 +1,5 @@
-// Opens every page of a build in Chromium, on a desktop (1440 px) and a phone (390 px), in the light and the
-// dark theme, and fails on what only a browser shows:
+// Opens every page of a build in Chromium, on a desktop (1440 px) and a phone (390 px), the manual also in its light
+// theme, and fails on what only a browser shows:
 //   - a script error, or an error logged to the console;
 //   - a request to this site that fails or answers with an error (a missing image, script or font);
 //   - a picture that does not load, or does not finish loading within 5 seconds of being scrolled to;
@@ -181,6 +181,7 @@ function covered() {
   const found = [];
   for (const el of document.querySelectorAll('a[href], button, summary, input, select')) {
     if (el.disabled || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || el.closest('.sr-only, .skip')) continue;
+    if (el.closest('.site-header') && getComputedStyle(document.querySelector('.site-header')).pointerEvents === 'none') continue;   // the home page opens without it
     el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
     let all = 0, reached = 0, over = '';
     // of a link in a sentence the words count: the margins that make it a target for a thumb may meet those of the next line
@@ -228,6 +229,7 @@ async function check(view, scheme) {
     return route.abort();
   });
   for (const p of pages) {
+    if (scheme === 'light' && !p.startsWith('manual/')) continue;   // the light theme is the manual's alone (head.html)
     current = '/' + p;
     try {
       await page.goto(origin + basePath + p, { waitUntil: 'load', timeout: 30000 });
@@ -270,7 +272,7 @@ async function check(view, scheme) {
       for (const issue of r.style) note(`style regression: ${issue}`);
       for (const b of broken) note(`picture does not load: ${b}`);
       for (const s of slow) note(`picture did not finish loading: ${s}`);
-      if (scheme === 'light') for (const c of await page.evaluate(covered)) note(`cannot be clicked: ${c}`);
+      if (scheme === 'dark') for (const c of await page.evaluate(covered)) note(`cannot be clicked: ${c}`);
       if (shots) {
         const file = `${(p.replace(/\/$/, '').replace(/\//g, '_') || 'home')}--${view.name}-${scheme}.png`;
         await writeFile(join(shots, file), await page.screenshot({ fullPage: true }));
@@ -461,7 +463,7 @@ async function checkManualLayout() {
     return {
       gutter: innerWidth - document.documentElement.clientWidth,
       viewport: document.documentElement.clientWidth,
-      brand: rect('.nav__bar .site-logo'), controls: rect('.header-actions'), search: rect('.manual-search'),
+      brand: rect('.nav__bar .site-logo'), controls: rect('.header-actions'), chapters: rect('.manual-nav__group h2 a'),
       download: rect('.nav__download'), rail: rect('.manual-nav'), article: rect('.manual-body'), bar: rect('.nav__bar'),
       outline: !!document.querySelector('.manual-outline'),
     };
@@ -477,7 +479,7 @@ async function checkManualLayout() {
         if (chapter === outlinedChapter) require(box.outline, `${chapter} must have an outline for this check`);
         if (chapter === chapterWithoutOutline) require(!box.outline, `${chapter} must have no outline for this check`);
         require(box.gutter >= 12, `Scrollbar space is not reserved on ${chapter} at ${width}px`);
-        require(Math.abs(box.search.x - box.brand.x) <= 1, `Chapter rail does not start under the logo at ${width}px`);
+        require(Math.abs(box.chapters.x - box.brand.x) <= 1, `The chapters do not start under the logo at ${width}px`);
         // Measure the action inset against the header's own content width.
         require(box.download.right <= box.bar.right + 1, `Header actions are inset at ${width}px`);
         require(box.controls.x > box.brand.right, `Manual controls overlap the brand at ${width}px`);

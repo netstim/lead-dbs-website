@@ -1,2 +1,17 @@
-{{- /* The issues of the newsletter as rows (front matter issues of the newsletter page): {{< issues >}} */ -}}
-{{ partial "issues.html" (dict "page" .Page) }}
+{{- /* {{< issues >}}: every issue of the newsletter as a card like those of News, newest first, from the page's front matter (issues:
+       name, month, url). An issue is a news post, whose picture the card shows. */ -}}
+<ul class="issues">
+  {{- range .Page.Params.issues }}
+  {{ $post := site.GetPage (strings.TrimSuffix "/" .url) }}{{ if not $post }}{{ errorf "%s: the issue %q leads to no news post (%s)" $.Page.File.Path .name .url }}{{ end }}
+  {{ with $post }}{{ $img := partial "page-image.html" . }}{{ $render := false }}
+  {{ if not $img }}{{ range .Resources.ByType "image" }}{{ if and (not $img) (in (slice "png" "jpeg" "webp") .MediaType.SubType) }}{{ $img = . }}{{ end }}{{ end }}{{ end }}
+  {{ if not $img }}{{ $img = resources.Get (.Params.share | default "images/renders/lead-closeup.jpg") }}{{ $render = true }}{{ end }}
+  {{ $t := $img.Fill "800x500 webp q82 Top" }}
+  <li class="news-card">
+    <div class="news-card__image news-card__image--fill"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async"></div>
+  {{ end }}
+    <span class="page-head__meta">{{ .month }}</span>
+    <h3><a href="{{ $post.RelPermalink }}">{{ .name | $.Page.RenderString }}</a></h3>
+  </li>
+  {{- end }}
+</ul>

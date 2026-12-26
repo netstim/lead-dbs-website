@@ -2,7 +2,9 @@
 title: Adding Fortran dependencies for VTA modeling
 linkTitle: Fortran dependencies
 layout: manual
-manual_group: appendix
+manual_group: getting-started
+aliases:
+  - /manual/appendix/troubleshooting-specific-help/adding-fortran-dependencies-for-vta-modeling/
 description: Install the Fortran dependencies needed for VTA modeling.
 source_url: https://netstim.gitbook.io/leaddbs/appendix/troubleshooting-specific-help/adding-fortran-dependencies-for-vta-modeling
 manual_lead: Install the Fortran dependencies needed for VTA modeling.

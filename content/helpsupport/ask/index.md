@@ -11,7 +11,7 @@ share: "images/renders/head-community.jpg"
 aliases: ["/helpsupport/slack-user-channel/"]
 # "Related" at the end of the page (layouts/_partials/next-steps.html)
 next:
-  - {page: "/manual/appendix/troubleshooting-specific-help/"}
+  - {page: "/manual/common-questions/"}
   - {url: "https://github.com/netstim/leaddbs/issues", name: "Report a bug on GitHub"}
 ---
 

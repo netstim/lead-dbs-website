@@ -29,6 +29,6 @@ Cite the original paper for each tool you used in your analysis.
 The dotted drawings are made from published data:
 
 - [DISTAL atlas](/helpsupport/knowledge-base/atlasesresources/atlases-2/#distal-atlas-ewert-2018), [MNI PD25 atlas](/helpsupport/knowledge-base/atlasesresources/atlases-2/#mni-pd25-atlas-xiao-2017) and [DBS Tractography Atlas](/helpsupport/knowledge-base/atlasesresources/atlases-2/#dbs-tractography-atlas)
-- [Human Dysfunctome Atlas](/helpsupport/knowledge-base/atlasesresources/atlases-2/#human-dysfunctome-atlas-hollunder-2024): in the group analysis on the home page, contacts are red where it finds better outcomes
+- [Human Dysfunctome Atlas](/helpsupport/knowledge-base/atlasesresources/atlases-2/#human-dysfunctome-atlas-hollunder-2024): in the group analysis on the home page, its sweet spot for Parkinson’s disease is red and its sour spot blue, with the contacts and fibers that reach them
 - [7 T MRI of a human brain](https://doi.org/10.1038/s41597-019-0254-8) (Edlow et al. 2019) and the cortex of the MNI template
 - the electrodes of nine Lead Tutor cases

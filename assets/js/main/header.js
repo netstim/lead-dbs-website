@@ -11,8 +11,14 @@ import { unfold } from '../lib/unfold.js';
   const menu = document.querySelector('[data-menu-open]');
   const nav = document.querySelector('.desktop-nav');
   const header = document.querySelector('.site-header');
-  if (!nav || !header) return;
+  if (!header) return;
   const wide = matchMedia('(min-width: 64em)');
+  // the home page opens without the bar (header.css): it comes with the scroll and goes again at the very top
+  if (document.documentElement.classList.contains('lands')) {
+    const land = () => document.documentElement.classList.toggle('lands', scrollY < innerHeight * .12);
+    addEventListener('scroll', land, { passive: true });
+    land();
+  }
 
   if (phone && menu) {
     wireDialog(phone, [menu]);
@@ -29,6 +35,9 @@ import { unfold } from '../lib/unfold.js';
       if (event.target.closest('a[href]')) phone.close();
     });
   }
+
+  wide.addEventListener('change', (event) => { if (event.matches && phone?.open) phone.close(); });
+  if (!nav) return;   // the manual's header has no menu
 
   // one sheet is open at a time; `pinned` means a button or key opened it, so the mouse leaving keeps it.
   // `has-open` dims the other items. The sheets move with CSS transitions, so a sheet caught mid-fade turns
@@ -127,7 +136,6 @@ import { unfold } from '../lib/unfold.js';
   });
   addEventListener('pageshow', (event) => { if (event.persisted) hide(false); });
   wide.addEventListener('change', (event) => {
-    if (event.matches && phone?.open) phone.close();
     if (!event.matches) hide(false);
   });
   nav.classList.add('is-ready');

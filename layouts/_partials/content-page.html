@@ -12,8 +12,10 @@
 {{ with $p }}
 {{ $t := partial "page-type.html" . }}
 {{ $toc := and $t.side (partial "has-toc.html" .) }}
-<main id="top" class="page page--{{ $t.name }}{{ if partial "is-main.html" . }} page--main{{ end }}{{ with $class }} {{ . }}{{ end }}">
-  {{ partial "page-head.html" . }}
+<main id="top" class="page page--{{ $t.name }}{{ if partial "is-main.html" . }} page--main{{ end }}{{ with .Params.art }}{{ if .beside }} page--beside{{ end }}{{ end }}{{ with $class }} {{ . }}{{ end }}">
+  {{- /* buttons in the head (front matter actions: text, and url or page; the first is the black pill) */}}
+  {{ $more := "" }}{{ with .Params.actions }}{{ $more = partial "page-actions.html" (dict "actions" . "page" $p) }}{{ end }}
+  {{ partial "page-head.html" (dict "page" . "more" $more) }}
   <div class="wrap doc-layout{{ if $t.wide }} doc-layout--wide{{ else if $toc }} doc-layout--side{{ end }}">
     <article class="prose">
       {{ if $toc }}{{ partial "toc.html" (dict "page" . "variant" "top") }}{{ end }}

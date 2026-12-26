@@ -1,31 +1,69 @@
 /* The download page and Contribute (layouts/download.html, contribute.html), loaded on them alone. */
 /* ---------------------------------------------------------------- the download page */
-.dl-version { color: var(--muted); font-variant-numeric: tabular-nums; }
+/* It opens with the title, the stage and its cells; the parts under it stand in frames of the same kind (as the covers on the home page) */
 .dl-icon { width: 18px; height: 18px; flex: none; }
-.dl-file { color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); white-space: nowrap; }
-.dl .page-actions { column-gap: var(--s-4); }
 .dl [id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }   /* deep links land below the fixed bar */
 .sec a:not([class]) { color: var(--ink); text-decoration: var(--underline); }
 @media (hover: hover) and (pointer: fine) { .sec a:not([class]):hover { text-decoration-color: currentColor; } }
+.dl-head { display: grid; gap: var(--s-4); padding-block: calc(var(--nav) + var(--s-6)) var(--s-6); }
+.dl-head h1 { max-width: 6em; }
+.dl-head .page-actions { margin: var(--s-2) 0 0; }
+.dl-head__lead a { color: var(--ink); text-decoration: var(--underline); }
+.dl-box { overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.dl-stage { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 38% 50%; background: var(--render); }
+.dl-cells, .dl-steps { display: grid; list-style: none; margin: 0; }
+.dl-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.dl-cells > div, .dl-steps > li { padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); }
+.dl-cells dt { font-size: var(--t-note); line-height: var(--lh-lead); }
+.dl-cells dd { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
+.dl-cells button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: var(--underline); cursor: pointer; }
+@media (pointer: coarse) { .dl-cells button { min-height: 44px; } }
+@media (hover: hover) and (pointer: fine) { .dl-cells button:hover { color: var(--ink); } }
 
-/* the three steps to install, large; each comes into the ink as it scrolls up */
-.dl-steps { counter-reset: step; list-style: none; display: grid; gap: var(--s-5); margin: 0; padding: 0; }
-.dl-steps li { counter-increment: step; display: grid; grid-template-columns: 1.6em minmax(0, 1fr); align-items: baseline; font: 500 var(--t-h3)/1.35 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
-.dl-steps li::before { content: counter(step); color: var(--muted); font-variant-numeric: tabular-nums; }
-.dl-command { display: inline-flex; align-items: center; gap: var(--s-4); padding: var(--s-1) var(--s-4); border-radius: var(--r-md); background: var(--surface); white-space: nowrap; }
-.dl-command code { font: 400 .82em/1.6 var(--font-mono); letter-spacing: 0; }
+/* the three steps to install: a cell each, its number over it */
+.dl-steps { counter-reset: step; }
+.dl-steps > li { counter-increment: step; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); }
+.dl-steps > li::before { content: counter(step); margin-bottom: var(--s-3); color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
+.dl :is(.dl-steps, .dl-systems) h3 { margin: 0; font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); }
+.dl-steps p { margin: 0; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
+.dl-steps strong { color: var(--ink); font-weight: 400; }
+.dl-bars { display: grid; gap: var(--s-2); list-style: none; margin: var(--s-3) 0 0; padding: 0; }
+.dl-bars li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); min-height: var(--btn-h); padding: var(--s-1) var(--s-4); border-radius: var(--r-md); background: var(--surface); font-size: var(--t-small); line-height: var(--lh-lead); }
+.dl-bars span + span { color: var(--muted); }
+.dl-bars code { font: 400 var(--t-small)/var(--lh-lead) var(--font-mono); overflow-wrap: anywhere; }
+.dl-command { order: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-3); padding: 0 var(--s-4); border-radius: var(--r-md); background: var(--surface); white-space: nowrap; }
+.dl-command code { font: 400 var(--t-body)/var(--btn-h) var(--font-mono); }
 .dl-command code::before { content: ">> "; color: var(--muted); }
-.dl-command button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 var(--t-small)/1 var(--font-text); letter-spacing: 0; cursor: pointer; }
+.dl-command button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .dl-command button:hover { color: var(--ink); } }
-@media (min-width: 64em) { .dl-steps { gap: var(--s-6); } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .dl-steps li { animation: step-lit linear both; animation-timeline: view(); animation-range: entry 100% cover 38%; }
-    @keyframes step-lit { from { color: var(--muted); } }
-  }
-}
 
-.dl-start { margin-top: var(--s-6); color: var(--muted); }
+/* without MATLAB: a column for each system, a thin line between them */
+.dl-systems { display: grid; list-style: none; margin: 0 0 var(--s-6); padding: 0; border-top: 1px solid var(--line); }
+.dl-systems li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-1) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+.system-icon { width: 22px; height: 22px; }
+.dl-systems p { display: flex; flex-wrap: wrap; justify-content: end; column-gap: var(--s-5); margin: 0; }
+.dl-systems p a { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; color: var(--muted); font-size: var(--t-small); text-decoration: none; }
+.dl-systems p svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .dl-systems p a:hover { color: var(--ink); } }
+@media (min-width: 48em) {
+  .dl-stage { aspect-ratio: 3 / 1; }
+  .dl-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dl-systems { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
+  .dl-systems li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0 var(--s-5); border: 0; }
+  .dl-systems li:first-child { padding-left: 0; }
+  .dl-systems li + li { border-left: 1px solid var(--line); }
+  .dl-systems h3 { margin-top: var(--s-2); }
+  .dl-systems p { justify-content: start; margin-top: var(--s-5); }
+}
+@media (min-width: 64em) {
+  .dl-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); padding-block: calc(var(--nav) + var(--s-7)) var(--s-7); }
+  .dl-head__lead { grid-area: 1 / 2 / span 2; align-self: end; margin: 0; }
+  .dl-cells > div { padding: var(--s-5); }
+  .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  :is(.dl-command, .dl-bars) { margin-top: auto; }
+  .dl-steps > li { min-height: 300px; padding: var(--s-6); }
+  .dl-systems li { padding-inline: var(--s-6); }
+}
 
 /* what only some readers need, folded: rows of one panel, as in the other lists of links; the lists they open to share
    their columns: a name, a line on it, a mark */
@@ -57,13 +95,7 @@
   .dl-more .fold > summary { min-height: 72px; }
 }
 
-/* the license under the button; the full terms open in a dialog (and are printed at the page's end where the script has not
-   run) */
-.dl-licence { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); line-height: 1.6; text-wrap: pretty; }
-.dl-licence a { color: inherit; text-decoration: var(--underline); }
-.dl-licence button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: var(--underline); cursor: pointer; }
-@media (pointer: coarse) { .dl-licence button { display: block; min-height: 44px; } }
-@media (hover: hover) and (pointer: fine) { .dl-licence :is(a, button):hover { color: var(--ink); } }
+/* the full terms open in a dialog (and are printed at the page's end where the script has not run) */
 .dl-terms { width: min(100% - 32px, 620px); max-height: min(100% - 48px, 720px); margin: auto; padding: var(--s-6) var(--s-6) var(--s-5); border: 0; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-3); }
 .dl-terms::backdrop { background: rgb(0 0 0 / .6); }
 .dl-terms h2 { margin: 0 var(--s-7) var(--s-5) 0; font-size: var(--t-sub); }

@@ -4,6 +4,8 @@
 {{- end -}}
 {{- if not .groupPage -}}
   {{- $items = $items | append (partial "manual-toc-items.html" .page.Fragments.Headings) -}}
+  {{- /* a page of questions: its topics alone */ -}}
+  {{- if .page.Params.questions }}{{ $items = where $items "Level" 2 }}{{ end -}}
 {{- end -}}
 {{- if .children -}}
   {{- $items = $items | append (dict "ID" "in-this-section" "Title" "In this section" "Level" 2) -}}

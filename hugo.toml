@@ -141,7 +141,7 @@ enableGitInfo = true
   # panel lists those chapters first: the anchors of the page (entries with url, not pages; params.panelOnly
   # keeps them out of the sidebar of the group's articles, where they would read as pages), and for the
   # operating room, whose chapter is the one tool Lead-OR, its page. Then under a caption
-  # (params.divider) the articles that explain a method in depth, then the figures made with Lead-DBS.
+  # (params.divider) the articles that explain a method in depth.
   [[menus.main]]
     parent = "features"
     name = "Single-patient analysis"
@@ -196,19 +196,6 @@ enableGitInfo = true
     weight = 7
     [menus.main.params]
       card = "Convert between AC/PC and MNI coordinates"
-  [[menus.main]]
-    parent = "features"
-    name = "Made with Lead-DBS"
-    pageRef = "/gallery"
-    weight = 9
-    [menus.main.params]
-      card = "3D renders and published figures"
-      # bandLine = false: the header band shows the name alone, where it explains itself
-      # (layouts/_partials/header.html); a hub still prints the card
-      bandLine = false
-      # a line above the entry, without a caption
-      divider = true
-
   # Manual: the one place for documentation. Its first page (layouts/_partials/manual-start.html) is the
   # overview; the panel lists what a new user looks for. Questions and contact are under Community.
   [[menus.main]]
@@ -228,8 +215,8 @@ enableGitInfo = true
     weight = 3
   [[menus.main]]
     parent = "docs"
-    name = "Troubleshooting"
-    pageRef = "/manual/appendix/troubleshooting-specific-help"
+    name = "Common questions"
+    pageRef = "/manual/common-questions"
     weight = 4
 
   # Atlases and data: the three catalogs, then (after a captioned line: params.divider) the two
@@ -337,13 +324,23 @@ enableGitInfo = true
     pageRef = "/about/publications"
     weight = 2
     [menus.main.params]
-      card = "Methods papers, studies and journal covers"
+      card = "Methods papers, studies and quotes"
+      bandLine = false
+  [[menus.main]]
+    parent = "about"
+    name = "Made with Lead-DBS"
+    pageRef = "/gallery"
+    weight = 3
+    [menus.main.params]
+      card = "Journal covers, published figures and renders"
+      # bandLine = false: the header band shows the name alone, where it explains itself
+      # (layouts/_partials/header.html); a hub still prints the card
       bandLine = false
   [[menus.main]]
     parent = "about"
     name = "Contributors"
     pageRef = "/about/team"
-    weight = 3
+    weight = 4
     [menus.main.params]
       card = "Developers, data contributors and testers"
       bandLine = false
@@ -351,7 +348,7 @@ enableGitInfo = true
     parent = "about"
     name = "Dependencies"
     pageRef = "/about/lead-dbs-dependencies"
-    weight = 4
+    weight = 5
     [menus.main.params]
       card = "Open-source tools and their citations"
       bandLine = false

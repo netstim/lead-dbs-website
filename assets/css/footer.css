@@ -1,7 +1,7 @@
 /* ---------------------------------------------------------------- footer
-   (layouts/_partials/footer.html) On the dark ground, short: the logo and four links on one row, a
-   hairline, the legal line in the label size (the manual's one-line footer uses the same). Links muted,
-   white under the pointer. A phone: the logo, the links two across in 44px rows, the legal line. */
+   (layouts/_partials/footer.html) On the dark ground: the logo and the few links under it, beside them the map of the site, a column for
+   each group of the menu; a hairline, the legal line in the label size. Below 64em, where the menu's sheet lists the same, and in the manual there is no map: the links stand in a row
+   (a phone: two across, 44px high). Links muted, white under the pointer. */
 .footer { padding: var(--s-7) 0 var(--s-6); font-size: var(--t-small); }
 .footer .wrap { min-width: 0; }
 .footer__main { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-7); }
@@ -9,13 +9,13 @@
 .footer__logo img { height: 32px; }
 .footer ul { list-style: none; margin: 0; padding: 0; }
 .footer__links { display: flex; flex-wrap: wrap; gap: 0 var(--s-6); }
-.footer :is(.footer__links, .footer__legal) a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); transition: color var(--t-out) var(--ease), opacity 160ms var(--ease-out); }
-@media (hover: hover) and (pointer: fine) { .footer :is(.footer__links, .footer__legal) a:hover { color: var(--ink); transition-duration: var(--t-in); } }
+.footer :is(.footer__links, .footer__map, .footer__legal) a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); transition: color var(--t-out) var(--ease), opacity 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .footer :is(.footer__links, .footer__map, .footer__legal) a:hover { color: var(--ink); transition-duration: var(--t-in); } }
 .footer__legal { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-5); margin-top: var(--s-5); padding-top: var(--s-3);
   border-top: 1px solid var(--line); font-size: var(--t-label); color: var(--muted); }
 .footer__legal p { margin: 0; }
 .footer .footer__legal-links { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); }
-@media (max-width: 63.9375em) { .footer :is(.footer__links, .footer__legal) a { min-height: 44px; } }
+@media (max-width: 63.9375em) { .footer :is(.footer__links, .footer__map, .footer__legal) a { min-height: 44px; } }
 @media (max-width: 39.9375em) {
   .footer { padding: var(--s-6) 0 calc(var(--s-4) + env(safe-area-inset-bottom)); }
   .footer__main { display: grid; gap: var(--s-3); }
@@ -25,4 +25,14 @@
   .footer__sep { display: none; }
   .footer__ruo { display: block; }
   .footer__legal .footer__inst { min-height: 0; }
+}
+.footer__map { display: none; }
+@media (min-width: 64em) {
+  .has-map { padding-top: var(--s-8); }
+  .has-map .footer__nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 6fr); column-gap: var(--s-7); width: 100%; }
+  .has-map .footer__map { order: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--s-6) var(--s-5); }
+  .has-map .footer__links { display: grid; align-content: start; }
+  .has-map .is-mapped { display: none; }
+  .has-map .footer__map .footer__group { color: var(--ink); font-weight: 500; }
+  .has-map .footer__legal { margin-top: var(--s-8); }
 }

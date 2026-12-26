@@ -6,7 +6,7 @@
 //   2  its second contact switched on: the lines of a bipolar field (stimulation modeling)
 //   3  the fibers that pass the contacts, lit from there outwards (connectivity)
 //   4  the brain again, with the electrodes of all nine patients; a contact is the more coral, the better the outcome a
-//      published map finds at its place (group analysis)
+//      published map finds at its place; the map's sweet (coral) and sour (blue) part, and the fibers that pass them (group analysis)
 import { dotter, dots, walk, lengthOf, through, mix, clamp, add, sub, dot, cross, unit, BLUE, MIST, CORAL, GREY, WHITE, STEEL, between } from './dots.js';
 
 const ramp = (x, a, b) => clamp((x - a) / (b - a));
@@ -31,7 +31,7 @@ function read(buffer) {
       return line;
     });
   }
-  return { lines, leads: head.leads, slice: { ...head.slice, grey: new Uint8Array(buffer, at) } };
+  return { lines, scores: head.scores, leads: head.leads, slice: { ...head.slice, grey: new Uint8Array(buffer, at) } };
 }
 
 // ---------------------------------------------------------------- the scene
@@ -130,7 +130,7 @@ export const LABELS = { STN: [-13.6, -13, -12.6], GPi: [-24, -6, -6.5], RN: [-5,
 
 // builds the scene on a canvas; it takes a rest between its groups, so a page that is still loading stays quick
 export async function journey(canvas, buffer) {
-  const pen = dotter(canvas), { lines, leads: all, slice } = read(buffer), groups = {};
+  const pen = dotter(canvas), { lines, scores, leads: all, slice } = read(buffer), groups = {};
   const rest = () => new Promise((resolve) => setTimeout(resolve));
   const leads = all.map((lead) => ({ ...electrode(lead), sweet: lead.sweet }));
   // the lit segment is the one that faces the view of the second scene
@@ -179,6 +179,13 @@ export async function journey(canvas, buffer) {
     fibres.at(place, from, { phase: (i * .618) % 1, order: passes[i][1], heat: 1 - soft(from, 3, 46) });
   }));
   groups.fibres = fibres;
+  // the map: its two parts, and the fibers that pass them, brightest there
+  groups.sweet = along(lines.sweet, .16, (order) => ({ order })); groups.sour = along(lines.sour, .26, (order) => ({ order }));
+  const judged = dots(room(lines.fibres, .7));
+  lines.fibres.forEach((line, i) => {
+    if (Math.abs(scores[i]) > .25) walk(line, .7, (place, mm) => judged.at(place, Math.abs(mm - passes[i][0]), { heat: scores[i] > 0 ? 1 : 0, phase: (i * .618) % 1, weight: Math.abs(scores[i]) ** .5 * (1 - soft(Math.abs(mm - passes[i][0]), 10, 60)) }));
+  });
+  groups.judged = judged;
   await rest();
   for (const name in groups) groups[name] = pen.group(groups[name]);
 
@@ -200,7 +207,7 @@ export async function journey(canvas, buffer) {
       draw(groups.cortex, { tint: MIST, alpha: .9 * (1 - soft(time, .16, .86) + away), size: .56, least: 1.15, rim: 1, far: 110, shown: born * 1.4, crowd: 3.2 });
       draw(groups.slice, { flies: 0, tint: MIST, alpha: 1.3 * soft(time, .36, .9) * (1 - stimulated) + .8 * group * (1 - away), size: .4, least: 1, far: 80, crowd: 7 });
       const nuclei = mix(.75, 1, inside) * (1 - .55 * leave + .35 * group) * ramp(born, .3, 1);
-      draw(groups.STN, { tint: CORAL, alpha: .8 * nuclei * (1 - .7 * stimulated * (1 - group)), size: .13, far: 14, crowd: 9 });
+      draw(groups.STN, { tint: between(CORAL, GREY, group * (1 - away)), alpha: .8 * nuclei * (1 - .7 * stimulated * (1 - group)) * (1 - .75 * group * (1 - away)), size: .13, far: 14, crowd: 9 });
       draw(groups.GPi, { alpha: .62 * nuclei * (1 - .6 * stimulated), size: .14, far: 18, crowd: 9 });
       draw(groups.GPe, { alpha: .42 * nuclei * (1 - .6 * stimulated), size: .14, far: 22, crowd: 9 });
       draw(groups.RN, { tint: GREY, alpha: .5 * nuclei * (1 - .6 * stimulated), size: .14, far: 14, crowd: 9 });
@@ -211,10 +218,15 @@ export async function journey(canvas, buffer) {
       draw(groups.active, { tint: between(cool, CORAL, stimulated * (1 - group)), hot: between(warm, CORAL, stimulated * (1 - group)), alpha: .9 * seen, size: mix(.1, .13, stimulated), rim: mix(.66, .1, stimulated), far: 90, crowd: 10 });
       draw(groups.shafts, { flies: 0, tint: WHITE, alpha: mix(.3, .5, away) * group, size: .16, least: 1, rim: .88, far: 90, shown: group * grown, crowd: 8 });
       draw(groups.metals, { flies: 0, tint: GREY, hot: CORAL, alpha: .8 * group, size: .16, rim: .4, far: 90, shown: group * grown, crowd: 8 });
-      draw(groups.field, { flies: 0, tint: CORAL, alpha: .85 * soft(time, 1.7, 2) * (1 - leave), size: .07, light: .9, wave: 7, far: 9, shown: soft(time, 1.7, 2.2) * grown, crowd: 14 });
+      draw(groups.field, { flies: 0, tint: CORAL, alpha: .85 * soft(time, 1.55, 1.85) * (1 - leave), size: .07, light: .9, wave: 7, far: 9, shown: soft(time, 1.55, 2.05) * grown, crowd: 14 });
       const web = soft(time, 2.28, 2.62) * (1 - soft(time, 3.34, 3.8));
       draw(groups.fibres, { flies: 0, alpha: .3 * web, size: .3, most: 2.6, far: 80, front: grown < 1 ? 260 * grown : 1e6, crowd: 3.2 });
-      draw(groups.fibres, { flies: 0, hot: CORAL, alpha: .46 * web, size: .34, most: 3, far: 90, shown: .36, front: 150 * ramp(time, 2.3, 3.05) * grown, light: .8, wave: 90, crowd: 3.4 });
+      draw(groups.fibres, { flies: 0, hot: CORAL, alpha: .46 * web, size: .34, most: 3, far: 90, shown: .36, front: 150 * ramp(time, 2.26, 2.84) * grown, light: .8, wave: 90, crowd: 3.4 });
+      // the map comes once the electrodes stand: first where it says well and badly, then the fibers from there
+      const map = soft(time, 3.5, 3.86) * (1 - soft(time, 4.36, 4.8)) * grown;
+      draw(groups.sour, { flies: 0, tint: BLUE, alpha: .5 * map, size: .11, least: 1, far: 26, shown: map, crowd: 9 });
+      draw(groups.sweet, { flies: 0, tint: CORAL, alpha: 1.1 * map, size: .15, least: 1.2, far: 26, shown: map, crowd: 9 });
+      draw(groups.judged, { flies: 0, tint: BLUE, hot: CORAL, alpha: .62 * map, size: .24, least: 1, most: 2.6, far: 90, front: 90 * soft(time, 3.6, 4.05) * grown, light: .5, wave: 60, crowd: 4 });
       return Object.fromEntries(Object.entries(LABELS).map(([name, place]) => [name, land(place)]));
     },
   };

@@ -3,10 +3,18 @@ title: "Contributors"
 linkTitle: "Contributors"
 description: "The developers, researchers and testers who contribute code, atlases and data to Lead-DBS."
 date: "2014-06-17T15:06:49"
-lastmod: "2026-11-12"
+lastmod: "2026-12-26"
 weight: 4
 layout: "contributors"
 keywords: ["team", "people", "developers", "contributors", "authors"]
+# the groups of data/contributors.json, in this order (layouts/_shortcodes/credits.html); id: the anchor
+groups:
+  - {key: core, title: "Core development", id: "core-development"}
+  - {key: features, title: "Feature development", id: "feature-development"}
+  - {key: code, title: "Code contributions", id: "code-contributions"}
+  - {key: recent, title: "Code since 2023", id: "code-contributions-since-2023"}
+  - {key: data, title: "Atlases and data", id: "atlases-and-data-contributed-by"}
+  - {key: testing, title: "Testing", id: "testing"}
 # The 112 author profiles of the old WordPress site (wp-sitemap-users-1.xml) have no page of their own here:
 # they lead to this page.
 aliases:
@@ -126,29 +134,7 @@ aliases:
 share: "images/renders/stn-tracts.jpg"
 ---
 
-## Core development
-
-{{< people group="core" >}}
-
-## Feature development
-
-{{< people group="features" >}}
-
-## Code contributions
-
-{{< people group="code" >}}
-
-### Since 2023 {#code-contributions-since-2023}
-
-{{< people group="recent" >}}
-
-## Atlases and data {#atlases-and-data-contributed-by}
-
-{{< people group="data" >}}
-
-## Testing
-
-{{< people group="testing" >}}
+{{< credits >}}
 
 [Contribute to Lead-DBS](/develop/)
 {.contributors-join}

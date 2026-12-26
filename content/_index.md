@@ -20,8 +20,8 @@ hero:
   secondary: {label: "Read the manual", url: "/manual/"}
 
 localize:
-  title: "Electrode localization from MRI and CT"
-  text: "Reconstruct electrode trajectories and contacts from postoperative scans. View one patient or a cohort in 2D or 3D."
+  title: "Electrode localization"
+  text: "Reconstruct electrode trajectories and contacts from postoperative MRI or CT. View one patient or a cohort in 2D or 3D."
   link: {label: "Walkthrough videos", url: "/helpsupport/knowledge-base/walkthrough-videos/"}
 
 # The three things it does besides localization: each leads to its part of Methods (anchor: an id on that page),
@@ -44,44 +44,48 @@ features:
 
 # Lead-DBS around the world (the globe; figures from data/downloads.json, see docs/home-and-media.md, "Download figures").
 worldwide:
-  title: "Around the world"
+  title: "Lead-DBS worldwide"
+  studies: "Published studies"   # under their number, which comes from data/studies.json
 
-# The next version, one of the three panels under "News and events": promise no release date.
+# The next version, the last of three under "News and events": promise no release date.
 next:
   version: "4.0"
   label: "In development"
-  title: "The Python version will run without MATLAB"
-  url: "/download/#lead-dbs-4"
+  title: "Lead-DBS is moving to Python"
+  url: "/news/lead-dbs-in-python/"   # the picture is this post's
+  focus: "50% 66%"                   # what stays in view where the picture is cut
 
 # News and events: the next event of data/events.yaml and the latest news.
 events:
   title: "News and events"
+  # beside an event on site: a photo of an earlier workshop, a file of the page named
+  photo: {page: "/helpsupport/workshops", file: "foto_postcard-1030x728.png", crop: "1030x656 Top", focus: "50% 45%"}
   link: {label: "All events", url: "/events/"}
 
 news:
   link: {label: "All news", url: "/news/"}
 
-# The shelf of journal covers: those of data/covers.yaml in order. first: the one that stands in the middle at first, counted from the newest.
+# The journal covers, one at a time beside a list of journals: those with home: true in data/covers.yaml. second: the gray line after
+# the title, with the number of all covers. open: the one shown at first, counted from the top of the list.
 research:
-  title: "Made with Lead-DBS"
+  title: "Made with Lead-DBS."
+  second: "%d journal covers since 2015."
   label: "Journal covers made with Lead-DBS"
-  first: 8
+  open: 4
   link_label: "Open the gallery"
 
-# The quotes beside the globe, one after the other: those of data/quotes.yaml with a place on the home page (home: 1, 2, 3, 4).
-# The title is only read out by screen readers, the panel is the link.
+# The quotes under the globe, one after the other: those of data/quotes.yaml with a place on the home page (home: 1, 2, 3 …).
+# The title is only read out by screen readers, the words are the link.
 voices:
   title: "What researchers say"
   link: {label: "All quotes", url: "/about/publications/#all-quotes"}
 
 
 # Where to get help, beside how to cite Lead-DBS (cite).
-help:
-  title: "Support"
-  links:
-    - {name: "Common questions", url: "/manual/common-questions/"}
-    - {name: "Ask a question", url: "/helpsupport/ask/"}
-    - {name: "Report a bug", url: "https://github.com/netstim/leaddbs/issues"}
+# The last words of the page; under them the buttons of the opening (hero).
+finish:
+  title: "Free and open source."
+  second: "Ready for your next study."
 
 # The funders, in one row (data/funders.yaml).
 funders:

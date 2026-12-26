@@ -7,8 +7,8 @@
 #            "where" of the role, which is then only read out by screen readers
 #   seal     true for a logo without a readable name: the institution is written out as well
 #   scale    how large the logo is beside the others: under 1 for a heavy one, over 1 for a fine one (leave it out: 1)
-#   home     its place on the home page, for short quotes: they stand there one after the other, 1 first; leave it out to
-#            keep a quote off
+#   home     its place on the home page: they stand there one after the other, 1 first; leave it out to keep a quote off
+#   short    of a long quote, the sentence the home page shows: a whole sentence of the text, word for word (the build checks it)
 #   wall     its place on Publications; the first one is always open
 #   doi, url, source   of a paper: its address and full reference
 quotes:
@@ -25,13 +25,15 @@ quotes:
     role: "Assistant Professor of Neurology, UCSF"
     logo: "images/logos/ucsf.svg"
     text: "The spatial mapping approaches of Lead DBS have really accelerated the field."
-    home: 2
+    home: 4
     wall: 5
   - kind: researcher
     name: "Fiona Permezel, MD, MBBS, BSc(Hons)(Psych), BSc(ScSchProg), FRACP"
     role: "Neurologist, Mayo Clinic"
     logo: "images/logos/mayo.svg"
     text: "We use Lead-DBS daily at Mayo Clinic. I also am using it for my PhD based at Monash University. The software capabilities are very broad. Group analysis with dependent variables has streamlined the process of addressing my research questions significantly."
+    short: "We use Lead-DBS daily at Mayo Clinic."
+    home: 2
     wall: 3
   - kind: researcher
     name: "Vladimir Litvak"
@@ -39,13 +41,15 @@ quotes:
     logo: "images/logos/ucl.svg"
     scale: 0.8
     text: "I really appreciate this brilliant toolbox and the support from Andreas Horn, Ningfei Li and colleagues that comes with it."
-    home: 3
+    home: 6
     wall: 9
   - kind: researcher
     name: "Wolf-Julian Neumann, MD, PhD"
     role: "Associate Professor of Neurology, Charité Berlin"
     logo: "images/logos/charite.svg"
     text: "Lead-DBS is a clinical research platform that continuously opens new horizons for brain research. It is critical for my ERC project that integrates invasive neurophysiology, brain stimulation and connectomics with Lead-DBS for BCI and neuroprosthetics in Parkinson’s."
+    short: "Lead-DBS is a clinical research platform that continuously opens new horizons for brain research."
+    home: 3
     wall: 7
   - kind: researcher
     name: "Josue Avecillas-Chasin, MD, PhD"
@@ -53,7 +57,7 @@ quotes:
     logo: "images/logos/unmc.svg"
     scale: 1.25
     text: "Lead DBS is a game changer in DBS research, this tool is allowing major steps in moving the DBS field forward."
-    home: 4
+    home: 5
     wall: 11
   - kind: researcher
     name: "Luigi Gianmaria Remore, MD"

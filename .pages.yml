@@ -395,11 +395,12 @@ content:
           - name: covers
             label: Covers
             type: object
-            description: Newest first. Shown on the home page, Publications and the gallery.
+            description: Newest first. Shown on Publications and in the gallery, some on the home page.
             list:
               collapsible: {collapsed: true, summary: "{journal} · {date}"}
             fields:
               - {name: journal, label: Journal, type: string, required: true}
+              - {name: home, label: On the home page, type: boolean, description: "One cover per journal, about six in all."}
               - {name: issue, label: Issue, type: string, required: true, description: "e.g. volume 100, issue 5"}
               - {name: date, label: Date, type: string, description: "As printed, e.g. November 2026"}
               - {name: alt, label: Description, type: string, required: true, description: "e.g. Cover of Annals of Neurology, volume 100, issue 5, November 2026"}
@@ -435,7 +436,8 @@ content:
               - {name: source, label: Full reference, type: text, description: Papers only.}
               - {name: doi, label: DOI, type: string, description: Papers only.}
               - {name: url, label: Link, type: string, description: Papers without a DOI.}
-              - {name: home, label: Place on the home page, type: number, options: {min: 1, max: 4}, description: "1 to 4, for short quotes: they are shown one after the other, 1 first. Leave empty to keep it off the home page."}
+              - {name: home, label: Place on the home page, type: number, options: {min: 1, max: 12}, description: "They are shown one after the other, 1 first. Leave empty to keep it off the home page."}
+              - {name: short, label: Sentence for the home page, type: text, description: "Only for a long quote: one whole sentence of it, word for word, at most about 120 characters."}
               - {name: wall, label: Place on Publications, type: number, required: true, description: 1 first.}
 
   - name: g_release
@@ -508,7 +510,7 @@ content:
           - name: issues
             label: Issues
             type: object
-            description: The newest first. The Community page shows the first three.
+            description: The newest first.
             list:
               collapsible: {collapsed: true, summary: "{name} · {month}"}
             fields:

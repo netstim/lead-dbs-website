@@ -1,8 +1,10 @@
 ---
-title: VTA calculation troubleshooting
+title: VTA calculation problems
 linkTitle: VTA calculation problems
 layout: manual
-manual_group: appendix
+manual_group: getting-started
+aliases:
+  - /manual/appendix/troubleshooting-specific-help/vta-calculation-troubleshoot/
 description: >-
   Diagnose mesh-building and electric-field calculation problems in the
   FieldTrip/SimBio workflow.
@@ -28,7 +30,7 @@ If triangles in the electrode and tissue surfaces intersect, the voltage or elec
 
 1. Limit additional folders on the MATLAB path to the base folders of Lead-DBS and SPM. Retry the calculation.
 2. Check that the [required MATLAB toolboxes](/manual/installation/#prerequisite) are installed.
-3. Check the [Fortran libraries](/manual/appendix/troubleshooting-specific-help/adding-fortran-dependencies-for-vta-modeling/).
+3. Check the [Fortran libraries](/manual/common-questions/fortran-dependencies/).
 4. Under **Visualization**, set the VTA model to use no atlas or the DISTAL Nano atlas.
 
 ![VTA settings in the visualization panel](manual/c283889907f4b6c7.png) ![Atlas options for VTA calculation](manual/0dec33da212e79fe.png)

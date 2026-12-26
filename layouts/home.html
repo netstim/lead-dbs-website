@@ -11,123 +11,121 @@
 
   {{ partial "home-story.html" . }}
 
-  {{/* 1. The atlases and data that come with it */}}
+  {{/* 1. What comes with it: the atlases and data */}}
   {{ $hub := site.GetPage "/helpsupport/knowledge-base/atlasesresources" }}
   <section class="wrap sec" aria-labelledby="atlases-h">
     <div class="sec__head"><h2 id="atlases-h">{{ $hub.Title }}</h2><a class="link" href="{{ $hub.RelPermalink }}">Browse all resources{{ $arrow }}</a></div>
     {{ partial "atlas/tiles.html" (dict "which" "catalogs" "labelledby" "atlases-h") }}
   </section>
 
-  {{/* 2. Who relies on it: the globe (assets/js/globe.js), beside it the download figures, their timeline and what researchers say */}}
+  {{/* 2. Who relies on it: the globe (assets/js/globe.js), beside it the published studies (data/studies.json, a link to
+       all of them), the download figures, their timeline and what researchers say */}}
   {{ with $p.worldwide }}{{ with hugo.Data.downloads }}
   {{ $d := . }}{{ $w := $p.worldwide }}
   {{ $map := resources.Get "data/globe.json" | fingerprint }}
   {{ $places := ($map.Content | transform.Unmarshal).ids }}{{ range $d.countries }}{{ if not (in $places (index . 0)) }}{{ warnf "the globe has no place for %s (%s): add it to PINS in tools/globe.py" (index . 1) (index . 0) }}{{ end }}{{ end }}
-  {{ $figures := dict "countries" $d.countries "months" $d.months | jsonify | resources.FromString "data/downloads.json" | fingerprint }}
+  {{ $studies := dict }}{{ range hugo.Data.studies }}{{ $y := string .year }}{{ $studies = merge $studies (dict $y (add 1 (index $studies $y | default 0))) }}{{ end }}
+  {{ $figures := dict "countries" $d.countries "months" $d.months "studies" $studies | jsonify | resources.FromString "data/downloads.json" | fingerprint }}
   <section class="wrap sec worldwide" id="worldwide" aria-labelledby="worldwide-h" data-map="{{ $map.RelPermalink }}" data-downloads="{{ $figures.RelPermalink }}">
-    <div class="sec__head"><h2 id="worldwide-h">{{ $w.title }}<span class="sr-only">: {{ lang.FormatNumber 0 $d.total }} download requests from {{ len $d.countries }} countries since {{ substr $d.from 0 4 }}</span></h2></div>
+    <div class="sec__head"><h2 id="worldwide-h">{{ partial "nobreak.html" $w.title }}<span class="sr-only">: {{ lang.FormatNumber 0 $d.total }} download requests from {{ len $d.countries }} countries since {{ substr $d.from 0 4 }}</span></h2></div>
     <div class="worldwide__grid">
+      {{/* the globe and, under it, the line of time that runs it */}}
       <figure class="worldwide__fig">
         <div class="worldwide__stage">
           <canvas data-globe aria-hidden="true"></canvas>
           <p class="worldwide__tip" data-globe-tip hidden></p>
         </div>
-      </figure>
-      <div class="worldwide__side">
-        <dl class="worldwide__stats">
-          <div class="worldwide__stat worldwide__stat--total">
-            <dt>Download requests</dt>
-            <dd class="num" data-globe-total>{{ lang.FormatNumber 0 $d.total }}</dd>
-          </div>
-          <div class="worldwide__stat worldwide__stat--countries">
-            <dt>Countries</dt>
-            <dd class="num" data-globe-countries>{{ len $d.countries }}</dd>
-          </div>
-        </dl>
         <div class="worldwide__timeline">
-          <div class="worldwide__time-row">
-            <span class="worldwide__since num">{{ substr $d.from 0 4 }}</span>
-            <div class="worldwide__time-end">
-              <span class="worldwide__now num" data-globe-now>{{ substr $d.to 0 4 }}</span>
-              <button class="round-button needs-js" type="button" aria-label="Play the globe" disabled data-globe-pause><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg></button>
-            </div>
-          </div>
-          <div class="worldwide__bar" data-globe-bar>
-            <span class="worldwide__fill" data-globe-progress></span>
-          </div>
+          <span class="worldwide__since num">{{ substr $d.from 0 4 }}</span>
+          <div class="worldwide__bar" data-globe-bar><span class="worldwide__fill" data-globe-progress></span></div>
+          <span class="worldwide__now num" data-globe-now>{{ substr $d.to 0 4 }}</span>
+          <button class="round-button needs-js" type="button" aria-label="Play the globe" disabled data-globe-pause><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L12.6 8z" fill="currentColor"/></svg></button>
         </div>
-        {{/* What researchers say: the quotes of data/quotes.yaml with a place on the home page (home) in one panel, one after the other
-             (assets/js/main/quotes.js); without script the first. The panel leads to all of them. The logo stands for the institution. */}}
-        {{ with $p.voices }}
-        {{ $chosen := slice }}{{ range hugo.Data.quotes.quotes }}{{ if .home }}{{ $chosen = $chosen | append . }}{{ end }}{{ end }}
-        <div class="voices" role="group" aria-label="{{ .title }}" data-quotes>
-          {{ range $n, $q := sort $chosen "home" }}{{ $who := partial "quote-source.html" . }}{{ if gt (len .text) 170 }}{{ warnf "quotes: the one by %s is long for the home page" $who.name }}{{ end }}
+      </figure>
+      {{/* three figures, one list; all count along with the globe (the studies by their year) */}}
+      <dl class="worldwide__stats">
+        <div><dt>Download requests</dt><dd class="num" data-globe-total>{{ lang.FormatNumber 0 $d.total }}</dd></div>
+        <div><dt>Countries</dt><dd class="num" data-globe-countries>{{ len $d.countries }}</dd></div>
+        {{ with site.GetPage "/about/studies" }}<div><dt><a href="{{ .RelPermalink }}">{{ $w.studies }}{{ $arrow }}</a></dt><dd class="num" data-globe-studies>{{ len hugo.Data.studies }}</dd></div>{{ end }}
+      </dl>
+      {{/* What researchers say: the quotes of data/quotes.yaml with a place on the home page (home), one at a time in large type, under it who
+           says it and the logo of where. They take turns until the arrow is pressed, which brings the next one (assets/js/main/quotes.js);
+           without script the first stands. The words lead to all quotes. */}}
+      {{ with $p.voices }}
+      {{ $chosen := slice }}{{ range hugo.Data.quotes.quotes }}{{ if .home }}{{ $chosen = $chosen | append . }}{{ end }}{{ end }}
+      <div class="voices" role="group" aria-label="{{ .title }}" data-quotes>
+        <div class="voices__said">
+          {{ range $n, $q := sort $chosen "home" }}{{ $who := partial "quote-source.html" . }}{{ $text := .short | default .text }}
+          {{ if not (in .text $text) }}{{ errorf "quotes: the short text of %s is not in the quote word for word" $who.name }}{{ end }}{{ if gt (len $text) 170 }}{{ warnf "quotes: the one by %s is long for the home page: give it a short" $who.name }}{{ end }}
           <figure class="voice{{ if not $n }} is-said{{ end }}">
-            <blockquote>“{{ replace .text "Lead DBS" "Lead\u00a0DBS" }}”</blockquote>
-            <figcaption>
-              <span><b>{{ $who.name }}</b> {{ $who.role }}</span>
-              {{ $scale := .scale }}{{ with .logo }}{{ $l := resources.Get . }}{{ if not $l }}{{ errorf "quotes: no logo %q" . }}{{ end }}{{ partial "institution-logo.html" (dict "img" $l "name" $who.place "area" 2000 "most" 26 "scale" $scale) }}{{ end }}
-            </figcaption>
+            <blockquote>“{{ replace $text "Lead DBS" "Lead\u00a0DBS" }}”</blockquote>
+            <figcaption><span><b>{{ $who.name }}</b> {{ $who.role }}</span>
+              {{ $scale := .scale }}{{ with .logo }}{{ $l := resources.Get . }}{{ if not $l }}{{ errorf "quotes: no logo %q" . }}{{ end }}{{ partial "institution-logo.html" (dict "img" $l "name" $who.place "area" 2800 "most" 34 "scale" $scale) }}{{ end }}</figcaption>
           </figure>
           {{ end }}
           <a class="voices__all" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}"><span class="sr-only">{{ .link.label }}</span></a>
-          <button class="round-button needs-js" type="button" aria-label="Pause the quotes" data-quotes-pause><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         </div>
-        {{ end }}
+        <button class="round-button needs-js" type="button" aria-label="Next quote" data-quotes-next>{{ $arrow }}</button>
       </div>
+      {{ end }}
     </div>
   </section>
   {{ end }}{{ end }}
 
-  {{/* 3. Made with Lead-DBS: the journal covers (data/covers.yaml) as a shelf between the page's margins: the one in the middle faces the reader, the others stand
-       turned beside it (home.css). A finger or a trackpad scrolls it, a mouse drags it, two buttons go on and back, a click brings a cover to the
-       middle, and it turns a little as the page passes (assets/js/main/shelf.js). The one in the middle leads to the gallery. */}}
+  {{/* 3. Made with Lead-DBS: one stage with one journal cover at a time, in the light of its own colours, and under it the journals to pick
+       from (data/covers.yaml, home: true). The journals are a group of radio buttons, so the browser does it all: the arrow keys work and
+       no script is needed (home.css). The cover leads to all of them in the gallery. */}}
   {{ with $p.research }}
-  {{ $gallery := site.GetPage "/gallery" }}
-  <section class="sec" id="research" aria-labelledby="research-h">
-    <div class="wrap">
-      <div class="sec__head">
-        <h2 id="research-h">{{ partial "nobreak.html" .title }}</h2>
-        <div class="made-head__actions">
-          <a class="link" href="{{ $gallery.RelPermalink }}">{{ .link_label }}{{ $arrow }}</a>
-          <div class="made-controls needs-js" data-shelf-controls>
-            <button type="button" class="round-button" aria-label="Previous cover">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-            <button type="button" class="round-button" aria-label="Next cover">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
+  {{ $gallery := printf "%s#covers" (site.GetPage "/gallery").RelPermalink }}
+  {{ $all := partial "covers.html" 0 }}{{ $covers := where $all "home" true }}{{ $open := .open }}
+  {{ if or (lt (len $covers) $open) (lt $open 1) }}{{ errorf "home: research.open (%d) is no cover with home: true in data/covers.yaml" $open }}{{ end }}
+  <section class="wrap sec made" id="research" aria-labelledby="research-h">
+    <div class="sec__head"><h2 id="research-h">{{ partial "nobreak.html" .title }} <span class="made__second">{{ printf .second (len $all) }}</span></h2><a class="link" href="{{ (site.GetPage "/gallery").RelPermalink }}">{{ .link_label }}{{ $arrow }}</a></div>
+    <div class="made__box">
+      <div class="made__covers">
+        {{ range $n, $c := $covers }}{{ $s := .large.Fill "456x600 webp q84 Top" }}{{ $l := $s }}{{ if ge .large.Height 1000 }}{{ $l = .large.Fill "760x1000 webp q84 Top" }}{{ end }}
+        {{ $light := .large.Fill "64x40 webp q60" | images.Filter (images.GaussianBlur 7) }}
+        <div class="made__stage">
+          <img class="made__light" src="{{ $light.RelPermalink }}" width="64" height="40" alt="" aria-hidden="true" decoding="async">
+          <a class="made__cover" href="{{ $gallery }}"><img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} {{ $s.Width }}w{{ if ne $l $s }}, {{ $l.RelPermalink }} {{ $l.Width }}w{{ end }}" sizes="(min-width: 768px) 420px, 240px" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async"></a>
         </div>
-      </div>
-    </div>
-    <div class="wrap shelf-frame">
-    <div class="shelf" role="region" tabindex="0" aria-label="{{ .label }}" data-shelf="{{ .first }}">
-      <ul class="shelf__track">
-        {{ range partial "covers.html" 0 }}{{ $high := math.Min 960 .large.Height }}{{ $s := .large.Resize "x480 webp q84" }}{{ $l := .large.Resize (printf "x%d webp q84" (int $high)) }}
-        <li class="shelf__item">
-          <a class="shelf__cover" href="{{ $gallery.RelPermalink }}#covers" draggable="false"><img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} {{ $s.Width }}w, {{ $l.RelPermalink }} {{ $l.Width }}w" sizes="(min-width: 1024px) 335px, 230px" width="{{ $l.Width }}" height="{{ $l.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async" draggable="false"></a>
-          <span class="shelf__cap"><b>{{ .journal }}</b> {{ .date | default .issue }}</span>
-        </li>
         {{ end }}
-      </ul>
-    </div>
+      </div>
+      <fieldset class="made__list">
+        <legend class="sr-only">{{ .label }}</legend>
+        {{ range $n, $c := $covers }}
+        <label class="press-row"><input type="radio" name="cover"{{ if eq (add $n 1) $open }} checked{{ end }}><span>{{ .journal }}</span><span class="num">{{ index (findRE `\d{4}` .date) 0 }}</span></label>
+        {{ end }}
+      </fieldset>
     </div>
   </section>
   {{ end }}
 
-  {{/* 5. What's happening, three panels: the next event with its flyer (or its date), the latest release or news, the next version */}}
-  {{ with $p.events }}
-  {{ $up := where (partial "events/list.html" $) "over" false }}
-  {{ $flyers := slice }}{{ $cards := slice }}
-  {{ range $up }}{{ $ev := . }}{{ $url := "" }}{{ $img := false }}
-    {{ with $ev.e.links }}{{ $u := (index . 0).url }}{{ $url = partial "resolve-url.html" (dict "url" $u "page" $) }}{{ with site.GetPage (strings.TrimSuffix "/" (urls.Parse $u).Path) }}{{ $img = .Resources.GetMatch "*flyer*" }}{{ end }}{{ end }}
-    {{ with $img }}{{ $flyers = $flyers | append .Name }}{{ end }}
-    {{ $cards = $cards | append (dict "kind" "Event" "ev" $ev "title" $ev.e.title "url" $url "img" $img "iso" $ev.iso_start "date" (printf "%s %d" $ev.when_short $ev.year) "big" $ev.first) }}
+  {{/* 4. For the reader's own study: how to cite Lead-DBS */}}
+  {{ with $p.cite }}
+  <section class="wrap sec closing" aria-labelledby="cite">
+    <div class="sec__head"><h2 id="cite">{{ partial "nobreak.html" .title }}</h2><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a></div>
+    {{ partial "cite-box.html" (dict "id" .paper "uid" "home") }}
+  </section>
   {{ end }}
-  {{ range (where site.RegularPages "Section" "news").ByDate.Reverse }}{{ if not (in $flyers (.Params.image | default "")) }}
-    {{ $cards = $cards | append (dict "kind" "News" "title" .Title "url" .RelPermalink "iso" (.Date.Format "2006-01-02") "date" (.Date.Format "2 Jan 2006") "big" (index (findRE `\d+\.\d+(\.\d+)?` .Title 1) 0 | default (.Date.Format "2 Jan"))) }}
-  {{ end }}{{ end }}
+
+  {{/* 5. What's happening, in the order of time: the latest news, the next event, the next version. Each is one link: a
+       picture, when, what. An event on site shows the photo of the front matter (events.photo), an online one its date; without an event
+       there are two news. */}}
+  {{ with $p.events }}
+  {{ $cards := slice }}
+  {{ range first 1 (where (partial "events/list.html" $) "over" false) }}{{ $ev := . }}{{ $url := "" }}{{ $img := false }}
+    {{ with $ev.e.links }}{{ $url = partial "resolve-url.html" (dict "url" (index . 0).url "page" $) }}{{ end }}
+    {{ if not $ev.e.online }}{{ with $p.events.photo }}{{ $img = (site.GetPage .page).Resources.Get .file }}{{ if not $img }}{{ errorf "home: events.photo: no picture %q on %s" .file .page }}{{ end }}{{ with .crop }}{{ $img = $img.Crop . }}{{ end }}{{ end }}{{ end }}
+    {{ $cards = $cards | append (dict "ev" $ev "title" $ev.e.title "url" $url "img" $img "focus" $p.events.photo.focus "iso" $ev.iso_start "date" (printf "%s %d" $ev.when_short $ev.year) "big" $ev.first) }}
+  {{ end }}
+  {{ $news := slice }}{{ range (where site.RegularPages "Section" "news").ByDate.Reverse }}{{ if not .Params.newsletter }}{{ $news = $news | append . }}{{ end }}{{ end }}
+  {{ range first (sub 2 (len $cards)) $news }}
+    {{ $cards = slice (dict "title" .Title "url" .RelPermalink "img" (partial "page-image.html" .) "iso" (.Date.Format "2006-01-02") "date" (.Date.Format "2 Jan 2006") "big" (index (findRE `\d+\.\d+(\.\d+)?` .Title 1) 0 | default (.Date.Format "2 Jan"))) | append $cards }}
+  {{ end }}
+  {{ with $p.next }}{{ $post := site.GetPage (strings.TrimSuffix "/" .url) }}{{ $img := false }}{{ with $post }}{{ $img = partial "page-image.html" . }}{{ end }}
+    {{ $cards = $cards | append (dict "title" .title "url" (partial "resolve-url.html" (dict "url" .url "page" $)) "img" $img "focus" .focus "date" .label "big" .version) }}
+  {{ end }}
   {{ $updates := partial "updates.html" . }}
   <section class="wrap sec" id="events" aria-labelledby="events-h">
     <div class="sec__head">
@@ -135,20 +133,11 @@
       <p class="sec__links"><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a><a class="link" href="{{ partial "resolve-url.html" (dict "url" $p.news.link.url "page" $) }}">{{ $p.news.link.label }}{{ $arrow }}</a></p>
     </div>
     <ol class="pulse" data-ev-next-list data-ev-updates="{{ $updates.href }}" data-ev-updates-name="{{ $updates.name }}">
-      {{ range first 2 $cards }}
-      <li class="panel pulse-card"{{ with .ev }} data-ev data-ev-ends="{{ .iso_ends }}"{{ end }}>
+      {{ range $cards }}
+      <li class="pulse-card"{{ with .ev }} data-ev data-ev-ends="{{ .iso_ends }}"{{ end }}>
         <a class="pulse-card__link" href="{{ .url }}">
-          <span class="pulse-card__media">{{ with .img }}{{ $t := .Fit "640x640 webp q84" }}<img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async">{{ else }}<span class="pulse-card__big num">{{ .big }}</span>{{ end }}</span>
-          <span class="pulse-card__meta">{{ .kind }} · <time datetime="{{ .iso }}">{{ .date }}</time>{{ with .ev }}<span class="ev-countdown" data-ev-countdown="{{ .start_unix }}" hidden></span>{{ end }}</span>
-          <span class="pulse-card__title">{{ partial "nobreak-html.html" (.title | htmlEscape) }}</span>
-        </a>
-      </li>
-      {{ end }}
-      {{ with $p.next }}
-      <li class="panel pulse-card">
-        <a class="pulse-card__link" href="{{ partial "resolve-url.html" (dict "url" .url "page" $) }}">
-          <span class="pulse-card__media"><span class="pulse-card__big num">{{ .version }}</span></span>
-          <span class="pulse-card__meta">{{ .label }}</span>
+          <span class="pulse-card__meta">{{ if .iso }}<time datetime="{{ .iso }}">{{ .date }}</time>{{ else }}{{ .date }}{{ end }}{{ with .ev }}<span class="ev-countdown" data-ev-countdown="{{ .start_unix }}" hidden></span>{{ end }}</span>
+          <span class="pulse-card__media">{{ $focus := .focus }}{{ with .img }}{{ $t := . }}{{ if gt .Width 900 }}{{ $t = .Resize "900x webp q84" }}{{ else }}{{ $t = .Resize (printf "%dx webp q86" .Width) }}{{ end }}<img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}"{{ with $focus }} style="object-position: {{ . }}"{{ end }} alt="" loading="lazy" decoding="async">{{ else }}<span class="pulse-card__big num">{{ .big }}</span>{{ end }}</span>
           <span class="pulse-card__title">{{ partial "nobreak-html.html" (.title | htmlEscape) }}</span>
         </a>
       </li>
@@ -156,25 +145,6 @@
     </ol>
   </section>
   {{ end }}
-
-  {{/* 6. Where to get help, and how to cite Lead-DBS */}}
-  <div class="wrap sec closing">
-    {{ with $p.help }}
-    <section aria-labelledby="help">
-      <div class="sec__head"><h2 id="help">{{ .title }}</h2></div>
-      <ul class="rows">
-        {{ range .links }}{{ partial "link-row.html" (dict "href" (cond (hasPrefix .url "http") .url (partial "resolve-url.html" (dict "url" .url "page" $))) "title" .name "ext" (hasPrefix .url "http")) }}
-        {{ end }}
-      </ul>
-    </section>
-    {{ end }}
-    {{ with $p.cite }}
-    <section aria-labelledby="cite">
-      <div class="sec__head"><h2 id="cite">{{ partial "nobreak.html" .title }}</h2><a class="link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a></div>
-      {{ partial "cite-box.html" (dict "id" .paper "uid" "home") }}
-    </section>
-    {{ end }}
-  </div>
 
   {{ with $p.funders }}
   <section class="wrap sec funders" aria-labelledby="funders-h">
@@ -184,6 +154,18 @@
       <li>{{ with .url }}<a href="{{ . }}">{{ end }}{{ partial "funder-logo.html" (dict "funder" . "name" true) }}{{ if .url }}</a>{{ end }}</li>
       {{- end }}
     </ul>
+  </section>
+  {{ end }}
+
+  {{/* The end of the page: one sentence and the opening's two actions */}}
+  {{ with $p.finish }}
+  {{ $dl := "" }}{{ range site.Menus.main }}{{ if eq .Identifier "download" }}{{ $dl = .URL }}{{ end }}{{ end }}
+  <section class="wrap sec finish" aria-labelledby="finish-h">
+    <h2 id="finish-h">{{ .title }} <span>{{ .second }}</span></h2>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="{{ $dl }}">{{ $p.hero.primary.label }}{{ $arrow }}</a>
+      <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" $p.hero.secondary.url "page" $) }}">{{ $p.hero.secondary.label }}{{ $arrow }}</a>
+    </div>
   </section>
   {{ end }}
 </main>

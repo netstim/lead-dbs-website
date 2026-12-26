@@ -15,14 +15,15 @@ The journey on the home page (assets/js/story.js), only when --leads and --mri a
 - assets/data/story.bin: the cortex of the template in sagittal slices, its folds evened out; the nuclei of DISTAL
   Minimal; streamlines of the DBS Tractography Atlas that pass the STN; the electrodes of the Lead Tutor cases, the
   first file's pair being the one the journey follows, with the value of the Parkinson's sweet spot map of the Human
-  Dysfunctome Atlas (Hollunder 2024) at each contact; an axial slice of the 7 T brain (Edlow 2019) at the target.
+  Dysfunctome Atlas (Hollunder 2024) at each contact; the sweet and the sour part of that map, and per streamline which
+  of them it passes; an axial slice of the 7 T brain (Edlow 2019) at the target.
 
 It runs by hand, only when a drawing changes. It needs numpy, scipy, nibabel, scikit-image and pyvista.
 
 Format of the files, little-endian, coordinates in MNI space (right, anterior and superior positive):
 - page heads: uint16 number of lines; per line uint8 group (0 blue, 1 coral, 2 grey) and uint8 number of points; then
   all points as int16 x, y, z in 1/100 mm;
-- story.bin: uint32 length of a JSON head, padded to a multiple of 4: {groups: [{name, lines, points, normals}], leads,
+- story.bin: uint32 length of a JSON head, padded to a multiple of 4: {groups: [{name, lines, points, normals}], scores, leads,
   slice}; per group its uint16 points per line, then line by line the first point as int16 x, y, z and the steps to the
   next ones as int8 x, y, z, all in 1/20 mm, and with normals an int8 per point: how far the surface faces right
   (x of its normal, in 1/127); last the slice's grey values, uint8.
@@ -148,6 +149,37 @@ def electrodes(files, sweet, hull):
     return out
 
 
+def spots(folder):
+    """The Parkinson's sweet spot map: outlines of where it is above half of its largest value (sweet) and below half of its
+    smallest (sour), slice by slice from bottom to top; and the map itself, evened out, for `scores`."""
+    out, maps = {"sweet": [], "sour": []}, {}
+    for side in ("lh", "rh"):
+        img = nib.load(folder / side / "Sweet_Spot_PD.nii.gz")
+        data = gaussian_filter(np.nan_to_num(img.get_fdata()), 2)
+        maps[side] = data, img.affine
+        every = max(1, round(.44 / abs(img.affine[2, 2])))
+        for name, field in (("sweet", data / data.max()), ("sour", data / data.min())):
+            for k in range(0, data.shape[2], every):
+                for c in measure.find_contours(field[:, :, k], .5):
+                    line = nib.affines.apply_affine(img.affine, np.c_[c, np.full(len(c), k)])
+                    if np.linalg.norm(np.diff(line, axis=0), axis=1).sum() > 2.5:
+                        out[name].append(resample(line, .5))
+    return out, maps
+
+
+def scores(lines, maps):
+    """Per fiber the mean of the map where the fiber passes it, -1 (through the sour part) to 1 (through the sweet part),
+    0 for a fiber that passes neither."""
+    out = []
+    for line in lines:
+        data, affine = maps["lh" if line[0][0] < 0 else "rh"]
+        at = nib.affines.apply_affine(np.linalg.inv(affine), resample(np.asarray(line)[:, :3], .5))
+        value = map_coordinates(data, at.T, order=1)
+        hit = np.abs(value) > .1 * data.max()
+        out.append(float(value[hit].mean() / (data.max() if value[hit].mean() > 0 else -data.min())) if hit.sum() > 1 else 0)
+    return np.round(out, 2).tolist()
+
+
 def mri(path, z, middle, reach, gap=.6):
     """Grey values of the slice at z on a grid of offset rows, within an ellipse about the middle; 0 outside."""
     img = nib.load(path)
@@ -174,8 +206,10 @@ def story(space, files, scan):
         groups[name] = [line for _, line in outlines(distal, {name: 0}, axis=2, gap=gap, step=.8)]
     groups["fibres"] = [line for _, line in tracts(space / "atlases/DBS Tractography Atlas (Middlebrooks 2020)",
         {"STN_motor_tract": (70, 0), "STN_associative_tract": (60, 0), "STN_limbic_tract": (60, 0), "DRTT": (40, 0), "NDRTT": (20, 0)})]
+    extra, maps = spots(dysfunctome)
+    groups.update(extra)
     slice_, grey = mri(scan, -8.5, (0, -15), (52, 46))
-    head = {"groups": [], "leads": electrodes(files, dysfunctome, space / "cortex/CortexHiRes.mat"), "slice": slice_}
+    head = {"groups": [], "scores": scores(groups["fibres"], maps), "leads": electrodes(files, dysfunctome, space / "cortex/CortexHiRes.mat"), "slice": slice_}
     body = b""
     for name, lines in groups.items():
         normals = lines[0].shape[1] == 4

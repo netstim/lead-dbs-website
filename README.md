@@ -54,9 +54,9 @@ stops the build on `sidebar:`, `related:` and `toc:`, and on an unknown type).
 |---|---|---|---|
 | `manual` | the user guide at `/manual/` | reading column | chapters left, local outline right |
 | `doc` (default) | Cite, Publications, Slack, Contact, past workshops, the method articles, About the MNI spaces, the atlas catalogues, legal pages, news posts | the text column | "On this page" on a long page |
-| `contributors` | Contributors (`layouts/about/contributors.html`): who coordinates Lead-DBS, then the people | the text column | "On this page" |
+| `contributors` | Contributors (`layouts/about/contributors.html`): who coordinates Lead-DBS, then the people as credits | full | none |
 | `event` | an event page (`layouts/event.html`): title, facts and registration from `data/events.yaml`, the flyer beside them | full | none |
-| `showcase` | one tool or atlas (Walkthrough videos) and the Methods overview | full | none |
+| `showcase` | one tool or atlas (Walkthrough videos), Studies, Newsletter and the Methods overview | full | none |
 | `hub` | a menu group's page (Atlases and data, About) | full | none; its body is the section's list |
 | own template | Home, Download, Contribute, Events, Gallery, Community, Usage, News | full | none |
 

@@ -10,8 +10,8 @@ uses them; it does not bring its own.
 - **Black ground, white words.** The page has the black of the renders, so a render or a drawing needs no frame: its
   edges fade into the page. Two accents only: blue for links in text, coral for the current menu word and the next event.
   The drawings use the same two.
-- **The light theme** is the reader's choice (the button in the header, kept in the browser); it is not taken from the
-  system's setting. Same layout on white: drawings turn to ink, renders become rounded black pictures. Check both.
+- **The light theme** is the reader's choice in the manual alone, where people read for long (the button in its header, kept in the browser);
+  every other page is black. Printed pages are light everywhere.
 - **The head of a page** (`layouts/_partials/page-head.html`): the title, one muted line under it whose first words stand in
   the ink (front matter `lead`, the first words in `**bold**`), and up to two actions. A word of the main menu opens with the
   largest title and may carry one picture beside its words (`drawing` or `art` in the front matter); every other page has a
@@ -35,8 +35,12 @@ uses them; it does not bring its own.
   of the workshops. Their data comes from atlases of Lead-DBS (`tools/line_drawings.py`) and the credits on Dependencies name it. Never
   for numbers, letters, icons or a pattern that only decorates: years, a version number and a dot per gigabyte, tried in December 2026, made
   the site look like a tech start-up's. Where a render says it better, take the render.
-- **A number that stands as a picture** is type: `--t-figure`, in the ink (the year of the history on About).
-- **Things with the same parts are rows with straight columns**, parted by hairlines: the funders, the history, the
+- **A number that stands as a picture** is type: `--t-figure`, in the ink (a version on the home page when its post has no poster).
+- **A year is written one way** (`.year` in `.years`, `components.css`): small beside a thin line, with a dot on it (coral: the current one), and
+  what belongs to it as open rows, without a panel. It stays in view while they are read, so the dot travels down the line. News, Studies and the
+  history on About. Before, large years stood beside panels: they shouted, and most of the panels held one entry.
+- **Tiles of one grid** (Methods, the funders on About): side by side and close together, a picture or logo, a name, one line; the whole tile is the link.
+- **Things with the same parts are rows with straight columns**, parted by hairlines: the credits on Contributors, the
   lists on Download. On a phone the parts of a row stand under one another.
 - **Nothing moves by itself.** A drawing grows in once, then it turns a little with the scroll, and a mouse or a finger turns it.
   The globe replays the downloads once and rests. Rows of pictures wait to be moved. Why: what drifts or loops pulls the eye away
@@ -104,9 +108,9 @@ minified, fingerprinted and deferred:
 - `main.js`: `input.js` (keyboard or pointer), `header.js` (the menu sheet, the panels), `theme.js` (dark and light),
   `page.js` (the table of contents, links into folds, paper rows, citation tabs, the old forum's addresses),
   `search.js` and `clipboard.js` (copy buttons and page-link copying);
-- `home.js`: `shelf.js` (the journal covers), `globe.js` (it fetches its data once its section is near)
+- `home.js`: `globe.js` (it fetches its data once its section is near)
   and `events.js`; the journey has a script of its own (`story.js` with `lib/journey.js`, `lib/journey-wide.js`, `lib/journey-tall.js` and `lib/dots.js`);
-- `content.js`: `videos.js`, `forms.js`, `clips.js` (silent clips), `news.js`, `strip.js` (the row of covers), `line-drawing.js` and `history.js`;
+- `content.js`: `videos.js`, `forms.js`, `clips.js` (silent clips), `news.js` and `line-drawing.js`;
 - `events.js` (events by the visitor's clock, the countdown), `gallery.js`,
   `manual.js` (the chapter drawer, long code examples and the command tabs).
 
@@ -117,29 +121,40 @@ catalogue also loads `atlas-filter.js`.
   the window, less a little so the next section shows.
 - **"Related" ends a page only where there is a real next step** (front matter `next`). A long doc page has only "On this page" in its
   right rail, sticky, a fixed gap from the text.
-- **One short footer** (`layouts/_partials/footer.html`): the logo, Contact, the source code, News and its
-  RSS feed, then the legal line (the institute, the research-use statement, Imprint, Privacy). It does not
-  repeat the header's menu. The manual has the same header and footer; in its header the search covers the manual.
+- **The footer is the map of the site** (`layouts/_partials/footer.html`), as on linear.app: in a wide window a column for each group of
+  the menu, drawn from it; on phones, tablets and in the manual a short row of links. Then the legal line (the institute, the research-use
+  statement, Imprint, Privacy).
+- **The home page is one argument**: what Lead-DBS does (the story), what comes with it (atlases), who uses it (the globe, its figures, a
+  quote), what they made with it (the covers), how to cite it, what is new, and the way in. A section that fits none of these belongs on
+  another page. One thing stands in one place; other pages link to it instead of repeating it.
+  **The manual has a header of its own** at the window's edges: "Manual" beside the logo, and in place of the website's menu its search, "Ask a question" and the theme button; the logo leads back to the website, and the phone menu stays the same.
+- **The home page opens without its header** in a wide window (`html.lands`, `header.css`): the name stands over the title, and the bar comes in with the
+  first scroll or with the keyboard.
+- **The manual fills a wide window**: the chapters in a rail at its left edge, the text in the middle of the rest, its outline close beside it. Its page of
+  common questions (front matter `questions: true`) shows a question per line that opens its answer.
 - **The desktop menu panel follows NetStim's sheet**: a full-width band under the header bar with a dimmed
   scrim (`--scrim`) over the page below, and plain large titles
   (`--t-sub`) with no description lines (`params.card` stays in `hugo.toml` for the rows and tiles of the hubs).
   Entries sit in one column aligned under the desktop menu; a group with more than six entries (Methods)
   uses two title-only columns. The band fades in (~200 ms) while the list settles down, crossfades the list
   without re-animating the band when switching between words, and fades out on close.
+- **Headings are labels**: a section says what it holds in the words a researcher looks for ("Atlases and data"), not in a slogan. Two parts, white and
+  gray, only on the home page's covers and last words, where the second part is a fact or the page ends. The title of the home page is
+  `--t-title`: the drawing is the large thing there.
 - **Say it once.** No boxed grid of facts above text that says the same, no line under a title that repeats it, no
   second page for something the manual explains. A page about one tool or atlas (FOCUS, DISTAL, Lead-OR) is a page to
-  read: a sentence, its buttons, one picture, a paragraph.
+  read: a sentence, its buttons (front matter `lead`, `actions`), beside them one drawing or picture, a paragraph. One that has a website of its own (FOCUS) has one button, which leads there, and a few answers: what it is, where it is published, how it comes
+  with Lead-DBS as one column beside its picture (front matter `art`, `beside: true`). No second door to the same place.
 - **Catalogs** are lists of one-line rows; the whole row opens. Mark only the exceptions ("Not included").
-- **Methods** shows every method as one large picture without a frame, with its name and one line; the whole of it is one
+- **Methods** shows every method as a tile: a render that fades towards its name and one line; the whole of it is one
   link. Nothing there opens, slides or repeats. One scene per picture that reads at phone width, never a sheet of
   panels, and no two of nearly the same view. Full journal figures belong in the gallery and on the page in depth.
 - **Shared styling.** Lead-DBS and NetStim share Inter, slate text, blue links, coral accents,
   a 1280 px content width and pill buttons. Keep the 500 title and display weights in `site.css`.
 - **News**: the three newest posts are cards: a landscape picture fills its frame, a portrait one (a flyer)
   stands whole on a panel; a post without a picture shows a render. The rest are rows by year, the year staying in view.
-- **The header switches to its menu sheet below 1024 px**, so the words, search and the button never
-  collide. On a desktop the words sit right-aligned beside search, the theme toggle and the short
-  Download button. Each expandable phone menu starts with a link to the group overview.
+- **The header switches to its menu sheet below 1024 px**, so the words and the button never
+  collide. On a desktop the words sit right-aligned beside the short Download button (the manual has its own, see above). Each expandable phone menu starts with a link to the group overview.
   GitHub is linked from the menu sheet and footer. A word's panel opens after a short hover delay
   (switching between open panels is immediate), or at once from keyboard focus via its chevron toggle or
   Down arrow, and closes with Escape. Panels move with CSS transitions, not keyframes, so one caught
@@ -163,7 +178,7 @@ catalogue also loads `atlas-filter.js`.
   is a line or cell of its own it is also medium weight.
 - Text pages: 18 px on a desktop (17 on a phone), lines of about 70 characters.
 - The journey on the home page is one drawing behind the words on a desktop; on a phone each of its pictures has its place in the page.
-  The row of covers on Publications scrolls as the browser does it; a mouse can also drag it. The covers on the home page stand on a shelf, the middle one facing the reader (`main/shelf.js`): with a mouse a few of them go by as the page passes, until the reader takes hold of them. The quotes on the home page stand in one panel beside the globe and take turns every seven seconds (`main/quotes.js`): a mouse or the focus on the panel holds them, its round button stops them, with reduced motion they stand. The panel leads to all quotes.
+  Of the covers on the home page one shows at a time, the reader picks which. The quotes on the home page stand on a line of their own under the globe and take turns every seven seconds (`main/quotes.js`): a mouse or the focus on them holds them, the arrow brings the next one and ends the turns, with reduced motion they stand. Only the logo of the one who speaks shows: a row of a few logos looked as if only those used Lead-DBS. The words lead to all quotes.
   Keyboard actions take effect immediately. A dialog closes on a click outside only when
   the press also started outside.
 - Nothing loads from other servers (no web fonts, analytics or scripts from elsewhere); YouTube and Vimeo
@@ -238,7 +253,7 @@ The rules come from Emil Kowalski's design-engineering skills (https://github.co
   frame while it loads, and no frame around a picture in the catalogues.
 - **Pictures in a sideways scroller carry their own corner radius.** Do not wrap them in clipped boxes or put a
   filter on them: iOS Safari can leave part of such a picture blank. The row runs to both screen edges.
-- **A drag follows the hand one to one** (`lib/hand.js`, `main/strip.js`, `main/shelf.js`, the lightbox): it goes on at the speed it is let go
+- **A drag follows the hand one to one** (`lib/hand.js`, the lightbox): it goes on at the speed it is let go
   with, not at all when it is held still first, and a press that stops it opens nothing. A finger that moves up scrolls the page.
 - **What follows the scroll has weight and a top speed** (`lib/follow.js`). A wheel moves the page in steps, and a flick of the thumb
   passes three scenes in a second; a drawing that copies that looks choppy.

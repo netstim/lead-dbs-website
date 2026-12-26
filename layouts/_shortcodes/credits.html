@@ -1,0 +1,7 @@
+{{- /* Contributors as credits: the groups named in the page's front matter (groups: key, title, id), each with its people from
+       data/contributors.json (partial people.html). */ -}}
+<div class="credits">
+  {{- range .Page.Params.groups }}
+  <section class="sec--side" aria-labelledby="{{ .id }}"><h2 id="{{ .id }}">{{ .title }}</h2>{{ partial "people.html" .key }}</section>
+  {{- end }}
+</div>

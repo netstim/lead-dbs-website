@@ -1,4 +1,4 @@
-// The globe of the home page (#worldwide, "Around the world"): the land in dots of light, like the journey and the other
+// The globe of the home page (#worldwide, "Lead-DBS worldwide"): the land in dots of light, like the journey and the other
 // drawings (lib/dots.js). It replays the downloads of Lead-DBS from November 2015 to now, eight months a second: with its first
 // download a country lights up, coral for a moment and then blue, and grows a small electrode with a coral tip; both grow as
 // its downloads add up. The globe turns once meanwhile and comes to rest. The round button pauses it and plays it again, the
@@ -33,6 +33,10 @@ function start(section, map, downloads) {
   });
   const of = new Map(countries.map((country) => [country.index, country])), most = Math.log1p(downloads.countries[0][2]);
   const upTo = (list, clock) => { const i = Math.min(months - 1, Math.floor(clock)); return list[i] + (list[i + 1] - list[i]) * (clock - i); };
+
+  // the published studies: only their year is known, so within a year they are spread evenly, in the last one over the months it has had
+  const [opens, closes] = [downloads.months[0][0], downloads.months.at(-1)[0]].map((month) => month.slice(0, 4) - -(month.slice(5) - 1) / 12);
+  const studiesBy = (time) => Object.entries(downloads.studies).reduce((n, [year, count]) => n + count * clamp((time - year) / Math.min(1, closes + 1 / 12 - year)), 0);
 
   // the land; a country too small for a dot of its own has its electrode
   const count = map.rows.reduce((n, row) => n + row.reduce((m, run, i) => m + (i % 2 || !row[i + 1] ? 0 : run), 0), 0);
@@ -109,6 +113,7 @@ function start(section, map, downloads) {
     told = now;
     say($('total'), number.format(Math.round(upTo(all, clock))));
     say($('countries'), String(countries.filter((country) => country.born !== null).length));
+    say($('studies'), number.format(Math.round(studiesBy(opens + clock / 12))));
     say($('now'), names[Math.min(months - 1, Math.floor(clock))]);
     answer();
   }
