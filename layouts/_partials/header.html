@@ -55,7 +55,8 @@
   <nav aria-label="Main navigation">{{ partial "nav.html" (dict "page" . "id" "phone" "phone" true) }}</nav>
   {{ if $dl }}
   <div class="phone-menu__foot">
-    <a class="btn btn--primary phone-menu__download" href="{{ $dl }}">Download Lead-DBS</a>
+    <a class="btn btn--primary" href="{{ $dl }}">Download<span class="sr-only"> Lead-DBS</span></a>
+    {{ with $search }}<a class="btn btn--secondary" href="{{ . }}" data-search-open aria-haspopup="dialog" aria-controls="site-search">Search</a>{{ end }}
   </div>
   {{ end }}
 </dialog>

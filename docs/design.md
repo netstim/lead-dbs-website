@@ -132,8 +132,8 @@ catalogue also loads `atlas-filter.js`.
 - **"Related" ends a page only where there is a real next step** (front matter `next`). A long doc page has only "On this page" in its
   right rail, sticky, a fixed gap from the text.
 - **The footer is the map of the site** (`layouts/_partials/footer.html`), as on linear.app: in a wide window a column for each group of
-  the menu, drawn from it; on phones, tablets and in the manual a short row of links. Then the legal line (the institute, the research-use
-  statement, Imprint, Privacy).
+  the menu, drawn from it; on tablets and in the manual a short row of links. Then the legal line (the institute, the research-use
+  statement, Imprint, Privacy). A phone has two columns of three links, the legal pages among them, and two small lines; no logo, which the header shows, and Search in the menu.
 - **The home page is one argument**: what Lead-DBS does (the story), what comes with it (atlases), who uses it (the globe, its figures, a
   quote), what they made with it (the covers), how to cite it, what is new, and the way in. A section that fits none of these belongs on
   another page. One thing stands in one place; other pages link to it instead of repeating it.

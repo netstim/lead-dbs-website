@@ -1,16 +1,17 @@
 {{- /* The footer of every page: a map of the site, so that whatever a reader looks for has a place. In a wide window: the logo,
      beside it a column for each group of the main menu with its pages (hugo.toml [menus.main]; nothing to keep up here). A phone or tablet, whose
      menu sheet lists the same, and the manual, which has its chapters, show a short row instead: the few links a visitor looks for at
-     the end of a page. Search opens the dialog of search.js. Under a hairline the legal line: the year and the institute
+     the end of a page. On a phone they are two columns of three, the legal pages among them, without the logo (the header shows it) and Search (it is in the
+     menu). Search opens the dialog of search.js. Under a hairline the legal line: the year and the institute
      (data/links.yaml institute), the research-use statement, the legal pages ([menus.footer] in hugo.toml). A site path that names no
      page stops the build. */ -}}
 {{ $map := ne .Layout "manual" }}
 {{ $links := slice
-  (dict "l" "Contact" "u" "/contact" "map" true)
-  (dict "l" "Source code" "u" site.Params.readme)
   (dict "l" "News" "u" "/news")
   (dict "l" "Newsletter" "u" "/subscribe-to-our-newsletter" "map" true)
-  (dict "l" "Search" "u" "/search")
+  (dict "l" "Contact" "u" "/contact" "map" true)
+  (dict "l" "Source code" "u" site.Params.readme)
+  (dict "l" "Search" "u" "/search" "wide" true)
 -}}
 {{ $inst := hugo.Data.links.institute }}
 <footer class="footer{{ if $map }} has-map{{ end }}" id="site-footer">
@@ -35,8 +36,9 @@
           {{ range $links }}{{ $u := .u }}{{ $label := .l }}{{ $href := "" }}{{ $ext := false }}
           {{ if strings.HasPrefix $u "http" }}{{ $href = $u }}{{ $ext = true }}
           {{ else if $u }}{{ $pu := urls.Parse $u }}{{ $path := strings.TrimSuffix "/" $pu.Path }}{{ with site.GetPage $path }}{{ $href = printf "%s%s" .RelPermalink (cond (ne $pu.Fragment "") (printf "#%s" $pu.Fragment) "") }}{{ else }}{{ errorf "footer: no page at %q" $u }}{{ end }}{{ end }}
-          {{ $twice := .map }}{{ with $href }}<li{{ if $twice }} class="is-mapped"{{ end }}><a href="{{ . }}"{{ if eq $u "/search" }} data-search-open aria-haspopup="dialog" aria-controls="site-search"{{ end }}>{{ $label }}{{ if $ext }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ end }}</a></li>{{ end }}
+          {{ $class := cond (.map | default false) "is-mapped" (cond (.wide | default false) "not-phone" "") }}{{ with $href }}<li{{ with $class }} class="{{ . }}"{{ end }}><a href="{{ . }}"{{ if eq $u "/search" }} data-search-open aria-haspopup="dialog" aria-controls="site-search"{{ end }}>{{ $label }}{{ if $ext }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ end }}</a></li>{{ end }}
           {{ end }}
+          {{ range site.Menus.footer }}<li class="only-phone"><a href="{{ .URL }}">{{ .Name }}</a></li>{{ end }}
         </ul>
       </nav>
     </div>

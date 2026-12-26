@@ -183,8 +183,8 @@
 .phone-menu .nav-sub__link { display: flex; align-items: center; min-height: 44px; padding: 0; border-radius: 0; color: var(--muted); }
 .phone-menu .nav-sub__title { font-size: var(--t-doc); font-weight: 400; }
 .phone-menu :is(.nav-link, .nav-sub__link)[aria-current="page"] { color: var(--action); }
-.phone-menu__foot { margin-top: var(--s-6); padding-bottom: env(safe-area-inset-bottom); }
-.phone-menu__download { width: 100%; height: var(--btn-h); border-radius: var(--r-pill); }
+.phone-menu__foot { display: flex; gap: var(--s-3); margin-top: var(--s-6); padding-bottom: env(safe-area-inset-bottom); }
+.phone-menu__foot > .btn { flex: 1; }
 
 /* the theme button shows what it switches to */
 .theme-toggle .i-moon, [data-theme="light"] .theme-toggle .i-sun { display: none; }

@@ -147,7 +147,9 @@ import { closeOnBackdrop } from './lib/backdrop.js';
   };
   document.querySelectorAll('[data-search-open]').forEach((a) => a.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault(); open();
+    e.preventDefault();
+    a.closest('dialog')?.close();   // the phone menu, whose button this is
+    open();
   }));
   dialog.querySelector('[data-search-close]')?.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', closeOnBackdrop(dialog));

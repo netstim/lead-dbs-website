@@ -110,6 +110,14 @@ await journey('phone menu: the button opens the sheet, Escape and the close butt
 });
 
 const METHODS = 'helpsupport/knowledge-base/lead-dbs-methods/';
+await journey('phone menu: Search closes the menu and opens the search', phone, async (page, fail) => {
+  await page.goto(url('about/'), { waitUntil: 'load' });
+  await page.locator('[data-menu-open]').click();
+  await page.locator('#phone-menu [data-search-open]').click();
+  if (!(await until(page, () => document.getElementById('site-search')?.open && !document.getElementById('phone-menu').open))) { fail('the search does not take the place of the menu'); return; }
+  await page.waitForTimeout(200);
+  if (!(await page.evaluate(() => document.activeElement?.matches('#site-search .search__input')))) fail(`the focus is not in the search box (it is on ${await focused(page)})`);
+});
 await journey('phone menu: the word opens the section, the arrow unfolds its pages', phone, async (page, fail) => {
   await page.goto(url(''));
   await past(page);
