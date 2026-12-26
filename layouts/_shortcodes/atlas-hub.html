@@ -1,6 +1,6 @@
-{{- /* The Atlases and data hub: the three catalogues, then the atlases made for Lead-DBS, as large pictures (partial
+{{- /* The Atlases and data hub: the three catalogues right under the title (their heading is only read out), then the atlases made for Lead-DBS, as large pictures (partial
        atlas/tiles.html). The background pages are rows of the page's own list (link-rows): {{< atlas-hub >}} */ -}}
-<h2 id="catalogs">Catalogs</h2>
+<h2 id="catalogs" class="sr-only">Catalogs</h2>
 {{ partial "atlas/tiles.html" (dict "which" "catalogs" "labelledby" "catalogs") }}
 <h2 id="built-for-lead-dbs">Made for Lead-DBS</h2>
 {{ partial "atlas/tiles.html" (dict "which" "featured" "labelledby" "built-for-lead-dbs") }}

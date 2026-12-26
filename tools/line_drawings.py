@@ -9,9 +9,7 @@ The drawings at the head of a page (assets/js/main/line-drawing.js):
 - assets/data/nuclei.bin: outlines of the STN, GPi, GPe and red nucleus, slice by slice, from DISTAL Minimal
   (Ewert 2017);
 - assets/data/distal.bin: the same four nuclei in finer slices, from DISTAL Nano (Ewert 2017), for the head of the
-  download page, where an electrode stands in the STN on either side;
-- assets/data/subcortex.bin: outlines of the basal ganglia, thalamus, hippocampus and amygdala, slice by slice from
-  back to front, from the MNI PD25 atlas (Xiao 2017).
+  download page, where an electrode stands in the STN on either side.
 
 The journey on the home page (assets/js/story.js), only when --leads and --mri are given:
 - assets/data/story.bin: the cortex of the template in sagittal slices, its folds evened out; the nuclei of DISTAL
@@ -45,9 +43,6 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "data"
 TRACTS = {"STN_motor_tract": (56, 1), "STN_associative_tract": (52, 0), "STN_limbic_tract": (84, 0), "DRTT": (44, 0),
           "NDRTT": (36, 0), "vtaPP_slMFB": (60, 0), "ATR": (50, 0)}
 NUCLEI = {"GPe": 6, "GPi": 4, "STN": 3, "RN": 5}   # the hues DISTAL has in Lead-DBS
-SUBCORTEX = {"caudate": 0, "nucleus_accumbens": 0, "putamen": 2, "thalamus": 0, "globus_pallidus_externus": 1,
-             "globus_pallidus_internus": 1, "subthalamic_nucleus": 1, "red_nucleus": 1, "substantia_nigra": 2,
-             "hippocampus": 2, "amygdala": 2}
 UNIT = 20   # story.bin: steps per mm
 
 
@@ -246,4 +241,3 @@ if __name__ == "__main__":
         write("tracts.bin", tracts(atlases / "DBS Tractography Atlas (Middlebrooks 2020)", TRACTS))
         write("nuclei.bin", outlines(atlases / "DISTAL Minimal (Ewert 2017)", NUCLEI, axis=2, gap=1))
         write("distal.bin", outlines(atlases / "DISTAL Nano (Ewert 2017)", NUCLEI, axis=2, gap=.75, smooth=.3))
-        write("subcortex.bin", outlines(atlases / "MNI PD25 subcortical (Xiao 2017)", SUBCORTEX, axis=1, gap=2, smooth=.7))

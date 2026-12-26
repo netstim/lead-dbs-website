@@ -42,14 +42,13 @@ names what the drawings are made from; keep the two in step.
 
 ### The drawings beside a title
 
-Community, Atlases and data, Download and the panel "Add your atlas or dataset" carry one drawing each: fiber
-pathways of the DBS Tractography Atlas (Middlebrooks 2020), the basal ganglia, thalamus, hippocampus and amygdala of the
-MNI PD25 atlas (Xiao 2017) and the DBS targets of DISTAL (Ewert 2017). `tools/line_drawings.py` writes
-`assets/data/tracts.bin`, `subcortex.bin`, `nuclei.bin` and `distal.bin` (DISTAL Nano, as the thalamus of the larger versions hid the targets; its electrodes are
+Community, Download and the panel "Add your atlas or dataset" carry one drawing each: fiber
+pathways of the DBS Tractography Atlas (Middlebrooks 2020) and the DBS targets of DISTAL (Ewert 2017). `tools/line_drawings.py` writes
+`assets/data/tracts.bin`, `nuclei.bin` and `distal.bin` (DISTAL Nano, as the thalamus of the larger versions hid the targets; its electrodes are
 computed in `line-drawing.js` and pass through no nucleus but the STN); the camera of each is set in
 `layouts/_partials/line-drawing.html`; `assets/js/main/line-drawing.js` draws them, and a mouse or a finger turns them. `assets/images/drawings/<name>.png` is the
 still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods carries
-`electrode`, one in its coordinate system, computed in `line-drawing.js` (no file).
+`electrode`, one in its coordinate system, computed in `line-drawing.js` (no file). Atlases and data has none: its three catalogues are drawings and stand right under the title.
 
 ### The atlas pictures
 

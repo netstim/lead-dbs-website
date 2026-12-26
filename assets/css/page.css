@@ -318,3 +318,5 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
   .page--beside .page-head__words { padding-top: calc(var(--nav) + var(--s-7)); }
   .page--beside .prose h2 { margin: var(--s-7) 0 var(--s-3); font-size: var(--t-sub); }
 }
+/* a main page whose content starts right under its title (Atlases and data: its catalogs are pictures already) */
+.page--main .prose > h2.sr-only { margin: 0; }

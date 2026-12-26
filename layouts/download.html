@@ -171,7 +171,7 @@ Download <span class="nowrap">Lead-DBS<span class="sr-only"> {{ . }}</span></spa
 {{- end -}}
 {{- define "_partials/inline/download-main.html" -}}
 {{- $page := .page }}{{ $r := .release }}{{ $first := .first -}}
-<p class="page-lead"><strong>Free and open source, for research use only.</strong> Version {{ $r.version }} {{ $r.summary | strings.TrimSuffix "." | strings.FirstUpper | replaceRE "^Comes" "comes" }}. <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" $page) }}">What’s new</a></p>
+<p class="page-lead"><strong>Free and open source, for research use only.</strong> Version {{ $r.version }} {{ $r.summary | strings.TrimSuffix "." | replaceRE "^Adds" "adds" }}. <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" $page) }}">What’s new</a></p>
 <p class="page-actions">
   <a class="btn btn--primary" data-dl-zip href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ $page.Params.size }}, from {{ $first.name }})">Download {{ $r.version }}{{ .icon }}</a>
   <a class="btn btn--secondary" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide</a>

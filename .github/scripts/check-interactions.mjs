@@ -707,7 +707,7 @@ async function visibleDrawings(page, fail) {
   });
   for (const theme of ['dark', 'light']) {   // light on paper alone, but the drawings know both
     for (const [path, part] of [['', '.story__stage canvas'], ['', '[data-globe]'], ['helpsupport/knowledge-base/lead-dbs-methods/', '.page-head__art canvas'],
-      ['helpsupport/knowledge-base/atlasesresources/', '.page-head__art canvas'], ['community/', '.page-head__art canvas'], [DOWNLOAD, '.page-head__art canvas']]) {
+      ['community/', '.page-head__art canvas'], [DOWNLOAD, '.page-head__art canvas']]) {
       await page.goto(url(path));
       if (!await drawn(page)) return;
       await page.evaluate((theme) => { document.documentElement.dataset.theme = theme; }, theme);

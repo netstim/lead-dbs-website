@@ -14,13 +14,8 @@ other:
   - {name: "IXI dataset", text: "Age-matched reference for AC/PC to MNI conversion", url: "/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/#ixi"}
   - {name: "Add your atlas or dataset", text: "What a submission needs", url: "/develop/#add-your-atlas-or-dataset"}
 layout: "hub"
-# the line under the title, its first words in the ink, and the drawing beside it (tools/line_drawings.py)
-lead: "**Explore brain anatomy** and connectivity in MNI space."
-drawing:
-  name: "subcortex"
-  caption: "Drawn from the MNI PD25 atlas"
-  url: "/helpsupport/knowledge-base/atlasesresources/atlases-2/#mni-pd25-atlas-xiao-2017"
-  alt: "Drawing of the basal ganglia, thalamus, hippocampus and amygdala of both hemispheres"
+# the line under the title, its first words in the ink. No drawing beside it: the three catalogs are drawings themselves and start right under it
+lead: "**Brain atlases and connectomes in MNI space,** for use with Lead-DBS."
 ---
 {{< atlas-hub >}}
 

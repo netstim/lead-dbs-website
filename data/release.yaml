@@ -9,8 +9,8 @@ notes: "/lead-dbs-3-3-out-now/"
 # The line of news under the buttons of the home page ("New …", a link to the notes). It starts with Lead-DBS and the version; one that names
 # another version is not shown, only "Lead-DBS" and the current version.
 headline: "Lead-DBS 3.3 with the FOCUS atlas"
-# One or two sentences on what this release brings (home page, "Current release").
-summary: "Comes with the FOCUS atlas, runs on current MATLAB versions and starts faster."
+# What this release brings, one sentence that goes on after "Version 3.3" (Download): the one new thing worth it, with facts.
+summary: "Adds FOCUS, an atlas of the human subcortex with 180 structures and 77 fiber pathways."
 # Oldest MATLAB release that runs it.
 matlab: "R2024b"
 # The systems it runs on.
