@@ -13,33 +13,45 @@
 .dl-stage { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 38% 50%; background: var(--render); }
 .dl-cells, .dl-steps { display: grid; list-style: none; margin: 0; }
 .dl-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
-.dl-cells > div, .dl-steps > li { padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); }
+.dl-cells > div { padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); }
 .dl-cells dt { font-size: var(--t-note); line-height: var(--lh-lead); }
 .dl-cells dd { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
 .dl-cells button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: var(--underline); cursor: pointer; }
 @media (pointer: coarse) { .dl-cells button { min-height: 44px; } }
 @media (hover: hover) and (pointer: fine) { .dl-cells button:hover { color: var(--ink); } }
 
-/* the three steps to install: a cell each, its number over it */
-.dl-steps { counter-reset: step; }
-.dl-steps > li { counter-increment: step; display: flex; flex-direction: column; gap: var(--s-2); padding: var(--s-5); }
-.dl-steps > li::before { content: counter(step); margin-bottom: var(--s-3); color: var(--muted); font-size: var(--t-small); font-variant-numeric: tabular-nums; }
-.dl :is(.dl-steps, .dl-systems) h3 { margin: 0; font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); }
-.dl-steps p { margin: 0; color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
-.dl-steps strong { color: var(--ink); font-weight: 400; }
-.dl-bars { display: grid; gap: var(--s-2); list-style: none; margin: var(--s-3) 0 0; padding: 0; }
-.dl-bars li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--s-4); min-height: var(--btn-h); padding: var(--s-1) var(--s-4); border-radius: var(--r-md); background: var(--surface); font-size: var(--t-small); line-height: var(--lh-lead); }
-.dl-bars span + span { color: var(--muted); }
-.dl-bars code { font: 400 var(--t-small)/var(--lh-lead) var(--font-mono); overflow-wrap: anywhere; }
-.dl-command { order: 1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-3); padding: 0 var(--s-4); border-radius: var(--r-md); background: var(--surface); white-space: nowrap; }
-.dl-command code { font: 400 var(--t-body)/var(--btn-h) var(--font-mono); }
+/* the three steps to install, a cell each: a piece of the screen (.ui) that goes into the dark at its lower edge, under it one sentence, its
+   first words in the ink */
+.dl-steps > li { display: grid; grid-template-rows: auto 1fr; min-width: 0; box-shadow: 1px 0 var(--line), 0 1px var(--line); }
+.dl-art { position: relative; height: 260px; padding: var(--s-6) var(--s-5) 0; overflow: hidden; color: var(--muted); font-size: var(--t-label); user-select: none; }
+.dl-step { margin: 0; padding: var(--s-4) var(--s-5) var(--s-5); color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
+.dl-step strong { color: var(--ink); font-weight: 500; }
+.ui { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+.ui__row { display: flex; align-items: center; gap: var(--s-2); height: 32px; padding-inline: var(--s-3); border-radius: var(--r-xs); white-space: nowrap; }
+.ui__row.is-on { background: var(--line); color: var(--ink); }
+.ui__row svg { flex: none; width: 14px; height: 14px; opacity: .7; }
+.ui__line { display: block; height: 1px; margin: var(--s-1) var(--s-2); background: var(--line); }
+:is(.ui--files, .ui--command) { height: 100%; border-bottom: 0; border-radius: var(--r-md) var(--r-md) 0 0; -webkit-mask: linear-gradient(var(--render) 55%, transparent); mask: linear-gradient(var(--render) 55%, transparent); }
+.ui--files { padding: var(--s-2); }
+.ui--files .ui__row { padding-left: calc(var(--s-3) + var(--in) * var(--s-5)); }
+.ui--menu { width: 168px; padding: var(--s-1); }
+.ui--menu .ui__row { justify-content: space-between; }
+/* the submenu: under its entry, at the right; beside it where the cell is wide enough */
+.ui--sub { position: absolute; top: calc(var(--s-6) + 146px); right: var(--s-5); width: max-content; box-shadow: 0 12px 32px var(--bg); }
+.ui__bar { display: flex; align-items: center; height: 36px; padding-inline: var(--s-4); border-bottom: 1px solid var(--line); }
+.dl-command { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-4); white-space: nowrap; user-select: text; }
+.dl-command code { color: var(--ink); font: 400 var(--t-body)/var(--btn-h) var(--font-mono); }
 .dl-command code::before { content: ">> "; color: var(--muted); }
+.dl-command code::after { content: ""; display: inline-block; width: .55em; height: 1.15em; background: var(--ink); opacity: .7; vertical-align: -.22em; }
 .dl-command button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font: 500 var(--t-small)/1 var(--font-text); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .dl-command button:hover { color: var(--ink); } }
+
+@media (min-width: 80em) { .ui--sub { top: calc(var(--s-6) + 106px); left: calc(var(--s-6) + 156px); right: auto; } }
 
 /* without MATLAB: a column for each system, a thin line between them */
 .dl-systems { display: grid; list-style: none; margin: 0 0 var(--s-6); padding: 0; border-top: 1px solid var(--line); }
 .dl-systems li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s-1) var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+.dl-systems h3 { margin: 0; font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); }
 .system-icon { width: 22px; height: 22px; }
 .dl-systems p { display: flex; flex-wrap: wrap; justify-content: end; column-gap: var(--s-5); margin: 0; }
 .dl-systems p a { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; color: var(--muted); font-size: var(--t-small); text-decoration: none; }
@@ -60,8 +72,8 @@
   .dl-head__lead { grid-area: 1 / 2 / span 2; align-self: end; margin: 0; }
   .dl-cells > div { padding: var(--s-5); }
   .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  :is(.dl-command, .dl-bars) { margin-top: auto; }
-  .dl-steps > li { min-height: 300px; padding: var(--s-6); }
+  .dl-art { padding-inline: var(--s-6); }
+  .dl-step { padding: var(--s-5) var(--s-6) var(--s-6); }
   .dl-systems li { padding-inline: var(--s-6); }
 }
 

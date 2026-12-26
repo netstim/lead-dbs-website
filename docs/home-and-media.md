@@ -150,6 +150,13 @@ macro photograph, on black to its edges, 2560 × 960 px. It is a model, not a pr
 1.3 mm, the two in the middle split into three segments, the wires wound inside clear tubing. One segment is on, in the site's coral. Modeled and rendered in Blender (Cycles) in
 December 2026. The logo in colored glass stood there for a day: large, bright and with letters on it, it looked like a toy and repeated the logo in the header.
 
+## The install steps
+
+Under the lead stand three steps, a cell each, as superlogical.com/rex and linear.app show what a product does: above, a small true piece of the screen that goes into the
+dark (the folder, MATLAB's own menu "Add to Path", the Command Window with the command to copy), below it one sentence with its first words in white. They are drawn in HTML
+(`layouts/download.html`, `.ui` in `download.css`), so they stay sharp. The sentence says everything the picture shows, as screen readers skip the first two pictures. Gray bars
+with values in them stood there for an hour: they looked like fields of a form.
+
 ## Download figures (the globe on the home page)
 
 The home globe replays recorded Lead-DBS download requests since November 2015,
