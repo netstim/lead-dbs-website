@@ -22,7 +22,7 @@ quotes:
     wall: 1
   - kind: researcher
     name: "Simon Little, MBBS MRCP PhD"
-    role: "Assistant Professor of Neurology, UCSF"
+    role: "Associate Professor of Neurology, UCSF"
     logo: "images/logos/ucsf.svg"
     text: "The spatial mapping approaches of Lead DBS have really accelerated the field."
     home: 4
@@ -45,8 +45,8 @@ quotes:
     wall: 9
   - kind: researcher
     name: "Wolf-Julian Neumann, MD, PhD"
-    role: "Associate Professor of Neurology, Charité Berlin"
-    logo: "images/logos/charite.svg"
+    role: "Head of AI Innovation and Therapeutic Neurotechnology, Wyss Center Geneva"
+    logo: "images/logos/wyss.svg"
     text: "Lead-DBS is a clinical research platform that continuously opens new horizons for brain research. It is critical for my ERC project that integrates invasive neurophysiology, brain stimulation and connectomics with Lead-DBS for BCI and neuroprosthetics in Parkinson’s."
     short: "Lead-DBS is a clinical research platform that continuously opens new horizons for brain research."
     home: 3
