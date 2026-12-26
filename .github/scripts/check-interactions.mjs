@@ -961,13 +961,28 @@ await journey('the covers turn as the page passes, with the buttons, a click and
   const start = await look('in the middle of the window');
   if (start <= low) fail('no cover goes by as the page passes');
   if (Math.abs((await inTheMiddle(page)).turned) !== 1) fail('the covers beside it are not turned');
+  // between the page's margins like everything else, at every width, and also on the way from one cover to the next
+  const past = () => page.evaluate(() => {
+    const frame = document.querySelector('.shelf-frame'), { paddingLeft, paddingRight } = getComputedStyle(frame), box = frame.getBoundingClientRect();
+    const covers = [...document.querySelectorAll('.shelf__item')].filter((item) => item.style.visibility !== 'hidden').map((item) => item.querySelector('.shelf__cover').getBoundingClientRect());
+    return Math.max(box.left + parseFloat(paddingLeft) - Math.min(...covers.map(({ left }) => left)), Math.max(...covers.map(({ right }) => right)) - box.right + parseFloat(paddingRight));
+  });
+  for (const width of [2065, 1100, 820, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(200);
+    if (await past() > 1) fail(`at ${width}px the covers stand ${Math.round(await past())} px past the margins`);
+  }
+  await page.locator('.shelf').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await look('back in the middle of the window', start);
   const [back, on] = await page.locator('[data-shelf-controls] button').all();
   for (let i = 0; i < 2; i++) await on.click();
+  await page.waitForTimeout(120);
+  if (await past() > 1) fail(`on the way the covers stand ${Math.round(await past())} px past the margins`);
   await look('two quick presses', start + 2);
   await back.click();
   await look('one back', start + 1);
   const box = await page.locator('.shelf').boundingBox(), y = box.y + 120, here = page.url();
-  await page.mouse.click(box.width - 150, y);
+  await page.mouse.click(box.x + box.width * .8, y);
   const clicked = await look('a click on a cover at the side');
   if (clicked <= start + 1) fail('a click on a cover at the side does not bring it to the middle');
   await pull(page, 700, y, 220, { hold: 300 });
@@ -979,7 +994,7 @@ await journey('the covers turn as the page passes, with the buttons, a click and
   const taken = await look('after the reader took hold');
   await page.evaluate(() => scrollBy({ top: -400, behavior: 'instant' }));
   await look('the page moves them although the reader took hold', taken);
-  await page.mouse.click(box.width / 2, (await page.locator('.shelf').boundingBox()).y + 120);
+  await page.mouse.click(720, (await page.locator('.shelf').boundingBox()).y + 120);
   await page.waitForURL('**/gallery/**').catch(() => fail('the cover in the middle does not lead to the gallery'));
 }, { motion: 'no-preference' });
 await journey('without motion the covers are a plain row', desktop, async (page, fail) => {

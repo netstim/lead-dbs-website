@@ -79,7 +79,7 @@
   </section>
   {{ end }}{{ end }}
 
-  {{/* 3. Made with Lead-DBS: the journal covers (data/covers.yaml) as a shelf: the one in the middle faces the reader, the others stand
+  {{/* 3. Made with Lead-DBS: the journal covers (data/covers.yaml) as a shelf between the page's margins: the one in the middle faces the reader, the others stand
        turned beside it (home.css). A finger or a trackpad scrolls it, a mouse drags it, two buttons go on and back, a click brings a cover to the
        middle, and it turns a little as the page passes (assets/js/main/shelf.js). The one in the middle leads to the gallery. */}}
   {{ with $p.research }}
@@ -101,6 +101,7 @@
         </div>
       </div>
     </div>
+    <div class="wrap shelf-frame">
     <div class="shelf" role="region" tabindex="0" aria-label="{{ .label }}" data-shelf="{{ .first }}">
       <ul class="shelf__track">
         {{ range partial "covers.html" 0 }}{{ $high := math.Min 960 .large.Height }}{{ $s := .large.Resize "x480 webp q84" }}{{ $l := .large.Resize (printf "x%d webp q84" (int $high)) }}
@@ -110,6 +111,7 @@
         </li>
         {{ end }}
       </ul>
+    </div>
     </div>
   </section>
   {{ end }}

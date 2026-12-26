@@ -96,8 +96,10 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
 ## The journal covers
 
 `data/covers.yaml` lists them, newest first; the files are in the bundle of `/about/publications/`. The home page shows them on a shelf, Publications
-in a row, the gallery as a grid. On the home page the scroll of the shelf alone says how each cover stands: `main/shelf.js` sets `--turn` and
-`--away` from the place of its slot, `home.css` turns it. `research.first` in `content/_index.md` is the one in the middle at first: choose one that is
+in a row, the gallery as a grid. On the home page the scroll of the shelf says which
+cover is in the middle; `main/shelf.js` reckons from that where each one stands (`--x`, `--turn`, `--away`; `home.css` turns it), so that the last
+one on either side ends at the page's margin at every width. What the script itself moves it reckons in fractions of a cover: `scrollLeft`
+knows whole pixels only, and that showed as a tremble. `research.first` in `content/_index.md` is the one in the middle at first: choose one that is
 striking on white and on black. The shelf shows covers up to 440 px high, so a file should be 880 px high or more.
 
 The published figures stood here until December 2026: of all shapes, with labels too small to read, they said less at a glance than a cover.
