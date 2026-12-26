@@ -1,28 +1,33 @@
-{{- /* The methods or tools of a section of the Methods page as the cells of one frame (content.css): a picture, a name and one line, or
-       only the name and the line, from the page's front matter under the key given:
+{{- /* A section of the Methods page, after superlogical.com/rex (content.css). From the page's front matter under the key given:
+         sections:
+           groups: {id: "groups-of-patients", title: "Group analysis", second: "…", img: "images/renders/….jpg", crop: "1880x1440 Right", alt: "…"}
          groups:
-           - {id: "group", name: "Sweet spot mapping", url: "/manual/…/", img: "images/renders/method-….jpg", text: "…"}
-       The cells of a frame are equal, up to four in a row; on a phone those with a picture are one row to swipe, the others a list.
-       The whole cell is one link. img: a render under assets/ or a published figure "gallery/<file>", which is credited under the frame.
-       crop: one or more of Hugo's crops, "1880x1440 Right"; the cell shows 4:3. */ -}}
-{{- $rows := index .Page.Params (.Get "key") -}}
-{{- if not $rows }}{{ errorf "method-scenes: %s has no front matter %q" .Page.File.Path (.Get "key") }}{{ end -}}
-{{- $pictures := isset (index $rows 0) "img" -}}
-{{- $n := cond $pictures (math.Min 4 (len $rows)) 4 -}}
-{{ $credits := slice }}<ul class="scenes scenes--{{ $n }}{{ if not $pictures }} scenes--words{{ end }}">
-{{- range $rows }}{{ $ext := hasPrefix .url "http" }}
-<li class="scene" id="{{ .id }}"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
-{{- if $pictures }}{{ $img := or ($.Page.Resources.GetMatch .img) (resources.Get .img) }}{{ if not $img }}{{ errorf "method-scenes: %q: no picture %q" .name .img }}{{ end }}
-{{- with .crop }}{{ range split . ", " }}{{ $img = $img.Crop (printf "%s jpg q95" .) }}{{ end }}{{ end }}
-{{- if hasPrefix .img "gallery/" }}{{ $src := .img }}{{ $fig := false }}{{ range hugo.Data.gallery.figures }}{{ if eq (printf "gallery/%s" .file) $src }}{{ $fig = . }}{{ end }}{{ end }}{{ with $fig }}{{ $credits = $credits | append . }}{{ else }}{{ errorf "method-scenes: %q: %s is not in data/gallery.yaml" .name .img }}{{ end }}{{ end }}
-{{- $set := slice }}{{ $mid := false }}{{ range slice 480 800 1280 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q84" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 800 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
-<span class="scene__media{{ if hasPrefix .img "gallery/" }} scene__media--figure{{ end }}"><img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 1440px) {{ div 1280 $n }}px, (min-width: 900px) {{ div 100 $n }}vw, (min-width: 640px) 50vw, 78vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="" loading="lazy" decoding="async"></span>
+           - {id: "group", name: "Sweet spot mapping", url: "/manual/…/", text: "…"}
+       One sentence, the title white and the rest gray, stands in the dark part of one large picture, under it the methods, each one link.
+       A published figure (img "gallery/<file>") is a panel of its own beside the words and is credited there. Without an img the methods
+       are four columns under the title. crop: one or more of Hugo's crops, one after the other. */ -}}
+{{- $key := .Get "key" -}}{{- $sec := index (.Page.Params.sections | default dict) $key -}}{{- $rows := index .Page.Params $key -}}
+{{- if not (and $sec $rows) }}{{ errorf "method-scenes: %s has no front matter for %q" .Page.File.Path $key }}{{ end -}}
+{{- $fig := false }}{{ range hugo.Data.gallery.figures }}{{ if eq (printf "gallery/%s" .file) $sec.img }}{{ $fig = . }}{{ end }}{{ end -}}
+{{- if and $sec.img (hasPrefix $sec.img "gallery/") (not $fig) }}{{ errorf "method-scenes: %s is not in data/gallery.yaml" $sec.img }}{{ end -}}
+<section class="method{{ if $fig }} method--panel{{ else if $sec.img }} method--picture{{ end }}" aria-labelledby="{{ $sec.id }}">
+{{- with $sec.img }}{{ $img := or ($.Page.Resources.GetMatch .) (resources.Get .) }}{{ if not $img }}{{ errorf "method-scenes: no picture %q" . }}{{ end }}{{ if not $sec.alt }}{{ errorf "method-scenes: %q needs an alt" . }}{{ end }}
+{{- with $sec.crop }}{{ range split . ", " }}{{ $img = $img.Crop (printf "%s jpg q95" .) }}{{ end }}{{ end }}
+{{- $set := slice }}{{ $mid := false }}{{ range slice 800 1280 1920 2560 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q84" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 1280 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
+<div class="method__picture"><img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="{{ if $fig }}(min-width: 900px) 640px, 100vw{{ else }}(min-width: 900px) 1200px, 150vw{{ end }}" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="{{ $sec.alt }}" loading="lazy" decoding="async"></div>
 {{- end }}
-<span class="scene__words"><span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}{{ if $ext }}<span class="sr-only"> (another site)</span>{{ partial "ext-mark.html" . }}{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</span>
-<span class="scene__text">{{ partial "nobreak-html.html" (.text | htmlEscape) }}</span></span>
+<div class="method__words">
+<h2 id="{{ $sec.id }}">{{ $sec.title }}{{ with $sec.second }}. <span>{{ partial "nobreak-html.html" (. | htmlEscape) }}</span>{{ end }}</h2>
+<ul class="scenes">
+{{- range $rows }}
+<li class="scene" id="{{ .id }}"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
+<span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}{{ if hasPrefix .url "http" }}<span class="sr-only"> (another site)</span>{{ partial "ext-mark.html" . }}{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</span>
+<span class="scene__text">{{ partial "nobreak-html.html" (.text | htmlEscape) }}</span>
 </a></li>
 {{- end }}
 </ul>
-{{- with $credits }}
-<p class="scenes__credit">Figure: {{ range $i, $f := . }}{{ if $i }}, {{ end }}<a href="{{ (site.GetPage "/gallery").RelPermalink }}#fig-{{ path.BaseName .file }}">{{ index (split .authors " ") 0 }} et al. {{ .year }}</a> ({{ .license }}, cropped, darkened){{ end }}</p>
+{{- with $fig }}
+<p class="method__credit">Figure: <a href="{{ (site.GetPage "/gallery").RelPermalink }}#fig-{{ path.BaseName .file }}">{{ index (split .authors " ") 0 }} et al. {{ .year }}</a> ({{ .license }}{{ if $sec.crop }}, cropped{{ end }})</p>
 {{- end }}
+</div>
+</section>

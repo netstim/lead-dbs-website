@@ -14,20 +14,25 @@ searchEntries:
   - {title: "Lead Group", id: "lead-group", keywords: "Lead Group LeadGroup group analysis cohort tool", description: "Relate electrode placement, stimulation volumes, sweet spots and brain networks to clinical outcomes across patients."}
   - {title: "Lead Connectome", id: "lead-connectome", keywords: "Lead Connectome Mapper connectome tractography diffusion resting-state fMRI tool", description: "Build connectomes from diffusion MRI and resting-state fMRI. Use Lead Connectome Mapper to estimate connectivity from a seed region."}
   - {title: "OSS-DBS", id: "oss-dbs", keywords: "OSS-DBS OSSDBS stimulation modeling electric field VTA pathway activation tool", description: "OSS-DBS v2, developed with the University of Rostock, supports stimulation modeling in Lead-DBS 3.1 onwards; installs on first use."}
-# the methods of each section (layouts/_shortcodes/method-scenes.html): the cells of one frame, the whole of each one link to the
-# method's page on this site or its manual chapter. id: the anchor other pages link to. img: a real result, a render under
-# assets/images/renders/ or a published figure "gallery/<file>" (credited under the frame). crop: the part that is shown.
+# the sections (layouts/_shortcodes/method-scenes.html): one sentence each, the title white, "second" gray, and one large picture, a
+# real result on black (crop: the part that is shown) or a published figure. Under them the methods of each section: the whole of a
+# method is one link to its page on this site or its manual chapter; id: the anchor other pages link to.
+sections:
+  patients: {id: "single-patients", title: "Single-patient analysis", second: "From postoperative MRI or CT to the electrode, its electric field and the connections it reaches.", img: "images/renders/head-features.jpg", crop: "2600x1260 Right", alt: "An electrode in the subthalamic nucleus above an MRI slice, the stimulated tissue around one of its contacts and the fibers that pass it"}
+  groups: {id: "groups-of-patients", title: "Group analysis", second: "Relate where and what was stimulated to the clinical outcomes of a cohort.", img: "images/renders/fiber-filtering.jpg", alt: "Fiber tracts from two stimulation sites to the cortex, in 3D on an MRI slice of the brain"}
+  surgery: {id: "operating-theatre", title: "In the operating room", second: "Lead-OR shows recordings on patient images and models test stimulation in real time.", img: "gallery/oxenford2022_fig1.jpg", crop: "1105x1172 Left, 890x667 BottomRight", alt: "A patient’s skull in the stereotactic frame in 3D, opened to show the planned electrode paths and their targets deep in the brain"}
+  tools: {id: "tools", title: "Tools"}
 patients:
-  - {id: "normalization", name: "Registration and normalization", url: "/manual/lead-dbs/step3-volume-registrations/", img: "images/renders/head-about.jpg", crop: "1880x1440 Right", text: "Align postoperative scans with preoperative MRI and refine the fit to MNI space."}
-  - {id: "localization", name: "Electrode localization", url: "/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/", img: "images/renders/lead-closeup.jpg", text: "Locate electrodes on postoperative MRI or CT, automatically or by hand."}
-  - {id: "stimulation", name: "Stimulation modeling", url: "/manual/lead-group/calculate-vta-and-stats/", img: "images/renders/head-features.jpg", crop: "2060x1440 Right, 1640x1060 TopLeft, 1060x795 BottomRight", text: "Estimate the electric field, the tissue activated and the pathways reached."}
-  - {id: "connectivity", name: "Connectivity", url: "/manual/connectomics/connectomic-analyses/", img: "images/renders/stn-tracts.jpg", text: "Map connections with the patient’s own data or a normative connectome."}
+  - {id: "normalization", name: "Registration and normalization", url: "/manual/lead-dbs/step3-volume-registrations/", text: "Align postoperative scans with preoperative MRI and refine the fit to MNI space."}
+  - {id: "localization", name: "Electrode localization", url: "/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/", text: "Locate electrodes on postoperative MRI or CT, automatically or by hand."}
+  - {id: "stimulation", name: "Stimulation modeling", url: "/manual/lead-group/calculate-vta-and-stats/", text: "Estimate the electric field, the tissue activated and the pathways reached."}
+  - {id: "connectivity", name: "Connectivity", url: "/manual/connectomics/connectomic-analyses/", text: "Map connections with the patient’s own data or a normative connectome."}
 groups:
-  - {id: "group", name: "Sweet spot mapping", url: "/manual/lead-group/sweetspot-explorer/", img: "images/renders/cohort-top.jpg", text: "Map stimulation sites associated with better or worse clinical outcomes."}
-  - {id: "network-mapping", name: "Network mapping and fiber filtering", url: "/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/", img: "images/renders/fiber-filtering-wide.jpg", text: "Find connections associated with improvement and test them in other cohorts."}
+  - {id: "group", name: "Sweet spot mapping", url: "/manual/lead-group/sweetspot-explorer/", text: "Map stimulation sites associated with better or worse clinical outcomes."}
+  - {id: "network-mapping", name: "Network mapping and fiber filtering", url: "/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/", text: "Find connections associated with improvement and test them in other cohorts."}
 surgery:
-  - {id: "lead-or", name: "Lead-OR", url: "/about/lead-or/", img: "gallery/oxenford2022_fig1.jpg", crop: "1000x740 Bottom, 720x540 Top", text: "Show recordings on patient images and model test stimulation in real time."}
-# the cells under "Tools", without pictures; eight fill the frame
+  - {id: "lead-or", name: "Lead-OR", url: "/about/lead-or/", text: "An open-source extension for 3D Slicer."}
+# the tools, four in a row
 tools:
   - {id: "visualization", name: "3D visualization", text: "Leads, atlases, tracts and stimulation volumes", url: "/manual/lead-dbs/step7-visualization/"}
   - {id: "acpc", name: "AC/PC to MNI conversion", text: "Convert surgical coordinates, both ways", url: "/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/"}
@@ -43,20 +48,10 @@ lead: "**Localize electrodes, model stimulation** and compare outcomes across pa
 drawing: {name: "electrode", alt: "A DBS electrode with four contacts in its coordinate system, drawn in dots"}
 ---
 
-## Single-patient analysis {#single-patients}
-
 {{< method-scenes key="patients" >}}
-
-{{% scene-pair %}}
-## Group analysis {#groups-of-patients}
 
 {{< method-scenes key="groups" >}}
 
-## In the operating room {#operating-theatre}
-
 {{< method-scenes key="surgery" >}}
-{{% /scene-pair %}}
-
-## Tools {#tools}
 
 {{< method-scenes key="tools" >}}

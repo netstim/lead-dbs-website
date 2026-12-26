@@ -160,10 +160,10 @@ catalogue also loads `atlas-filter.js`.
   read: a sentence, its buttons (front matter `lead`, `actions`), beside them one drawing or picture, a paragraph. One that has a website of its own (FOCUS) has one button, which leads there, and a few answers: what it is, where it is published, how it comes
   with Lead-DBS as one column beside its picture (front matter `art`, `beside: true`). No second door to the same place.
 - **Catalogs** are lists of one-line rows; the whole row opens. Mark only the exceptions ("Not included").
-- **Methods** is one frame per section with hairlines between equal cells (`method-scenes`), as on linear.app: a picture, the name, one line; the
-  whole cell is the link. Four steps for one patient in a row, group analysis and the operating room side by side, the tools as cells without
-  pictures. On a phone the frame goes: the pictures are a row to swipe, the tools a list. The pictures are real results on black (renders, a
-  published figure with its credit under the frame), never drawings: line drawings were tried here in December 2026 and sent back.
+- **Methods** follows superlogical.com/rex (`method-scenes`): a section is one sentence in one size (`--t-sub`), its title white, the rest gray, in the dark part of one
+  large picture that runs out at the side; small under it the methods, two and two. A published figure fills a panel beside the words, as bright as it is. The
+  tools are four columns. The pictures are real results, never drawings. In December 2026 seven pictures in tiles, line drawings, one frame with seven pictures and a large
+  heading over picture over columns were each sent back: several pictures at once and three sizes of text never look calm.
 - **Shared styling.** Lead-DBS and NetStim share Inter, slate text, blue links, coral accents,
   a 1280 px content width and pill buttons. Keep the 500 title and display weights in `site.css`.
 - **News**: the three newest posts are cards: a landscape picture fills its frame, a portrait one (a flyer)

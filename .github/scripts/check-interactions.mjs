@@ -145,18 +145,15 @@ async function methodTiles(page, fail) {
   await fonts(page);
   const issues = await page.evaluate(() => {
     const issues = [];
-    const tiles = [...document.querySelectorAll('.scenes > li')];
-    if (tiles.length < 5) issues.push('methods missing');
-    for (const tile of tiles) {
-      const words = tile.closest('.scenes--words');   // the tools have no pictures
-      if (tile.querySelectorAll('.scene__media, .scene__title, .scene__text').length !== (words ? 2 : 3)) issues.push(tile.id + ' is incomplete');
-      if (!words && tile.querySelector('.scene__media').offsetWidth < 280) issues.push(tile.id + ': small picture');
-    }
-    // the words of a section never lie on its picture (the opening's heading may touch the fading brain)
-    const box = s => document.querySelector(s).getBoundingClientRect();
-    const range = document.createRange(); range.selectNodeContents(document.querySelector('#operating-theatre'));
-    const heading = range.getBoundingClientRect(), figure = box('#lead-or img');
-    if (heading.right > figure.left && heading.bottom > figure.top) issues.push('a heading lies on the Lead-OR figure');
+    const methods = [...document.querySelectorAll('.scenes > li')];
+    if (methods.length < 15) issues.push('methods missing');
+    for (const method of methods) if (method.querySelectorAll('.scene__title, .scene__text').length !== 2) issues.push(method.id + ' is incomplete');
+    // a section's picture is large, and its words stand in its dark part or beside it, never on a bright one
+    const pictures = [...document.querySelectorAll('.method__picture')];
+    if (pictures.length !== 3) issues.push(pictures.length + ' pictures');
+    for (const picture of pictures) if (picture.offsetWidth < Math.min(innerWidth, 1280) * .45) issues.push('a small picture');
+    const panel = document.querySelector('.method--panel'), figure = panel.querySelector('img').getBoundingClientRect(), words = panel.querySelector('.method__words').getBoundingClientRect();
+    if (words.left < figure.right && words.top < figure.bottom) issues.push('the words lie on the Lead-OR figure');
     // old addresses and the site search lead to these anchors
     for (const id of ['single-patients', 'groups-of-patients', 'operating-theatre', 'tools', 'normalization', 'localization', 'stimulation',
       'visualization', 'connectivity', 'acpc', 'group', 'network-mapping', 'sem', 'lead-or', 'lead-group', 'lead-connectome', 'oss-dbs', 'lead-tutor'])
@@ -167,7 +164,7 @@ async function methodTiles(page, fail) {
   await page.locator('#localization a').click();
   await page.waitForURL(url('manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/'));
 }
-await journey('Methods: every method in sight, each tile a link', desktop, methodTiles);
+await journey('Methods: every method in sight, each a link', desktop, methodTiles);
 
 async function phoneNews(page, fail) {
   await page.goto(url('news/'));
@@ -207,7 +204,7 @@ async function phoneAtlasHub(page, fail) {
   await page.waitForURL(url(ATLASES));
 }
 
-await journey('phone Methods: every method in sight, each tile a link', phone, methodTiles);
+await journey('phone Methods: every method in sight, each a link', phone, methodTiles);
 await journey('phone News keeps the current year visible', phone, phoneNews);
 await journey('phone atlas directory', phone, phoneAtlasHub);
 for (const [what, part] of [['catalogues', '.tiles--swipe'], ['news and events', '.pulse']]) await journey(`phone: the ${what} on the home page are one row to swipe`, phone, async (page, fail) => {
@@ -1447,7 +1444,7 @@ await journey('without script: the videos are links to their sites', desktop, as
 let wk = null;
 try { wk = await webkit.launch(); } catch (error) { if (process.env.CI || !/Executable doesn't exist/.test(error.message)) throw error; console.log('skip WebKit smoke: executable missing'); }
 if (wk) {
-  await journey('WebKit: phone Methods tiles', phone, methodTiles, { engine: wk });
+  await journey('WebKit: phone Methods', phone, methodTiles, { engine: wk });
   await journey('WebKit: phone News keeps the current year visible', phone, phoneNews, { engine: wk });
   await journey('WebKit: phone atlas directory', phone, phoneAtlasHub, { engine: wk });
   await journey('WebKit: phone section links clear the fixed header', phone, sectionLinks, { engine: wk });
