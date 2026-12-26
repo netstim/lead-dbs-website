@@ -20,6 +20,8 @@
 .story__text > * + * { margin-top: var(--s-4); }
 /* the name large, what it is small under it; the logo has its name in it and waits in the header */
 .story h1 .sec__second { max-width: 34ch; margin-top: var(--s-3); font: 400 var(--t-lead)/var(--lh-lead) var(--font-text); letter-spacing: 0; }
+/* beside a drawing as high as the window the name may be as large as a title gets */
+@media (min-width: 64em) { .story h1 { font-size: var(--t-display); } .story h1 .sec__second { font-size: var(--t-sub); } }
 .story__text > .btn-row { margin-top: var(--s-6); }
 /* the news in one line under the buttons, quieter than they are */
 .story__text > .btn-row + p { margin-top: var(--s-4); }

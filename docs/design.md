@@ -154,7 +154,7 @@ catalogue also loads `atlas-filter.js`.
   called for attention and the page felt like a lot. Space parts the sections (168 px in a wide window), not size.
 - **Headings are labels**: a section says what it holds in the words a researcher looks for ("Atlases and data"), not in a slogan. Two parts, white and
   gray, only on the home page's covers and last words, where the second part is a fact or the page ends. The title of the home page is
-  `--t-title`: the drawing is the large thing there.
+  `--t-title`: the drawing is the large thing there; in a wide window, where it stands beside a drawing as high as the window, `--t-display`.
 - **Say it once.** No boxed grid of facts above text that says the same, no line under a title that repeats it, no
   second page for something the manual explains. A page about one tool or atlas (FOCUS, DISTAL, Lead-OR) is a page to
   read: a sentence, its buttons (front matter `lead`, `actions`), beside them one drawing or picture, a paragraph. One that has a website of its own (FOCUS) has one button, which leads there, and a few answers: what it is, where it is published, how it comes
