@@ -10,7 +10,7 @@
 {{- $title := .Title -}}
 {{- if eq .Layout "download" }}{{ $title = printf "%s %s" $title hugo.Data.release.version }}{{ end -}}
 {{- if eq .Kind "404" }}{{ $title = "Page not found" }}{{ end -}}
-{{- if .IsHome }}{{ $title = .Params.hero.title | default site.Params.description -}}
+{{- if .IsHome }}{{ $title = strings.TrimSuffix "." .Params.hero.second | default site.Params.description -}}
 {{- end -}}
 {{- $rel := .RelPermalink -}}
 {{- if not (strings.Contains $title site.Title) }}{{ $title = printf "%s – %s" $title site.Title }}{{ end }}

@@ -119,8 +119,8 @@ p { text-wrap: pretty; }
 .wrap { width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; }
 
 /* ---------------------------------------------------------------- buttons
-   One primary button, a pill in the ink (the main action of a view), and .btn--secondary, the plain underlined
-   link beside it. Components restyle neither. */
+   One primary button, a pill in the ink (the main action of a view), and .btn--secondary, a quiet
+   pill in gray beside it, without an arrow. Components restyle neither. */
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   height: var(--btn-h); padding: 0 var(--s-5); border: 1px solid transparent; border-radius: var(--r-pill);
@@ -130,10 +130,9 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: color-mix(in oklab, var(--ink) 84%, var(--bg)); } }
 .btn--primary::after { content: none; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; scale: none; }
-.btn--secondary {
-  background: none; color: var(--ink); padding-inline: 0; text-decoration: var(--underline);
-}
-@media (hover: hover) and (pointer: fine) { .btn--secondary:hover { text-decoration-color: currentColor; } }
+.btn--secondary { background: var(--line); color: var(--ink); }
+.btn--secondary > .m-arrow { display: none; }
+@media (hover: hover) and (pointer: fine) { .btn--secondary:hover { background: var(--line-strong); } }
 /* The full action arrow is unchanged at rest, hover and focus. Templates draw it as
    svg.m-arrow (below); where a button or link has no svg (Markdown, shortcodes), ::after draws the same
    two shapes as a mask. */
@@ -144,13 +143,12 @@ p { text-wrap: pretty; }
   content: ""; flex: none; width: 14px; height: 14px; margin: 0 -3px 0 -1px; background: currentColor;
   -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
 }
-:is(.btn, .link):has(> .m-arrow)::after { content: none; }
+:is(.btn, .link):has(> .m-arrow)::after, .btn--secondary::after { content: none; }
 /* an action that leaves the site ends in the slanting arrow (.ext-mark) instead: one mark per action, never both */
 :is(.btn, .link):has(> :is(.ext-mark, .dl-icon))::after { content: none; }
 :is(.btn, .link) > .ext-mark { width: 12px; height: 12px; margin-left: 0; color: inherit; }
-.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
 @media (max-width: 39.9375em) {
-  .btn-row > .btn--primary { padding-inline: var(--s-4); }
   .btn-row { flex-direction: row; align-items: center; width: 100%; }
   /* Phone actions keep their natural width and wrap, with a 48px target. */
   :is(.btn-row, .page-intro__actions, .co-actions, .dl-hero__main) { --btn-h: 3rem; }
@@ -162,7 +160,7 @@ p { text-wrap: pretty; }
   :is(.btn--sm, .btn--block)::after { content: none; }
 }
 /* the narrowest phones: a little less air either side, so a four-word label stays on one line */
-@media (max-width: 22.4375em) { .btn:not(.btn--secondary) { padding-inline: var(--s-4); } }
+@media (max-width: 22.4375em) { .btn { padding-inline: var(--s-4); } }
 
 /* The shared 14px internal action arrow stays complete at rest, hover and focus. */
 .m-arrow { flex: none; width: 14px; height: 14px; margin-right: 0; overflow: visible;
@@ -249,7 +247,6 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   dialog { scale: none; }
 }
 
-@media (max-width: 39.9375em) { :is(.btn-row, .page-intro__actions, .co-actions) > .btn--secondary { justify-content: flex-start; } }
 
 /* a finger gets at least 44px: small controls grow, icon buttons get the width too */
 @media (pointer: coarse) {

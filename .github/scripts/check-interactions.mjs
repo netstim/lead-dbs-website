@@ -824,7 +824,7 @@ await journey('home with motion: the opening words and actions show at once', de
   await page.waitForTimeout(500);
   const dim = await page.evaluate(() => {
     const seen = (el) => { let o = 1; for (let a = el; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity); return o; };
-    return ['.story__step--first .story__lead', '.story__step--first .btn-row'].map((s) => [s, document.querySelector(s)]).filter(([, el]) => el && seen(el) < 0.99)
+    return ['.story__step--first h1', '.story__step--first .btn-row'].map((s) => [s, document.querySelector(s)]).filter(([, el]) => el && seen(el) < 0.99)
       .map(([s, el]) => `${s} at opacity ${seen(el).toFixed(2)}`);
   });
   for (const d of dim) fail(`500 ms after the page's HTML: ${d}`);

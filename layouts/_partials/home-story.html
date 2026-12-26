@@ -16,12 +16,11 @@
   {{ with $p.hero }}
   <div class="wrap story__step story__step--first" data-story-step>
     <div class="story__text">
-      <span class="story__logo" aria-hidden="true">{{ partial "logo.html" (dict "h" 56) }}Lead-DBS</span>
-      <h1 id="hero-h">{{ partial "nobreak.html" .title }}</h1>
-      <p class="story__lead">{{ .lead | $.RenderString }}</p>
+      <span class="story__logo" aria-hidden="true">{{ partial "logo.html" (dict "h" 72) }}</span>
+      <h1 id="hero-h">{{ partial "nobreak.html" .title }} <span class="sec__second">{{ partial "nobreak.html" .second }}</span></h1>
       <div class="btn-row">
-        <a class="btn btn--primary" href="{{ $dl }}">{{ .primary.label }}{{ $arrow }}</a>
-        <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" .secondary.url "page" $) }}">{{ .secondary.label }}{{ $arrow }}</a>
+        <a class="btn btn--primary" href="{{ $dl }}">{{ .primary.label }}<span class="sr-only"> Lead-DBS</span>{{ $arrow }}</a>
+        <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" .secondary.url "page" $) }}">{{ .secondary.label }}</a>
       </div>
     </div>
     {{ partial "render.html" (dict "file" "lead-closeup.jpg" "class" "story__still" "sizes" "(min-width: 1024px) 54vw, 100vw") }}

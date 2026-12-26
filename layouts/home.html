@@ -148,8 +148,8 @@
   <section class="wrap sec finish" aria-labelledby="finish-h">
     <h2 id="finish-h">{{ .title }} <span>{{ .second }}</span></h2>
     <div class="btn-row">
-      <a class="btn btn--primary" href="{{ $dl }}">{{ $p.hero.primary.label }}{{ $arrow }}</a>
-      <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" $p.hero.secondary.url "page" $) }}">{{ $p.hero.secondary.label }}{{ $arrow }}</a>
+      <a class="btn btn--primary" href="{{ $dl }}">{{ $p.hero.primary.label }}<span class="sr-only"> Lead-DBS</span>{{ $arrow }}</a>
+      <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" $p.hero.secondary.url "page" $) }}">{{ $p.hero.secondary.label }}</a>
     </div>
   </section>
   {{ end }}

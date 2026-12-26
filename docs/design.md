@@ -24,6 +24,8 @@ uses them; it does not bring its own.
 - **Logos of institutions take the colour of the words around them** (`layouts/_partials/institution-logo.html`), all with about the
   same area, whatever file there is. They are stencils. Filters with a blend mode, tried first, came out black on an iPhone.
 - **People stand in a list**, each with name and place, never as a running paragraph of names: nobody finds themselves in one.
+- **An opening is a name, one gray line and two buttons**, the second a quiet gray pill (`.btn--secondary`), as on superlogical.com/rex: the home page had the name three times and
+  a second line that the scenes below say again.
 - **One sentence carries a section**, its first words white, the rest gray (`.sec__second`, the captions of the journey): the figures stand in it instead of a row of their own. Only where
   the gray part says something; "News and events" has none. From linear.app, superlogical.com/rex and grok.com.
 - **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (Methods, the covers on the home page, the
@@ -136,7 +138,7 @@ catalogue also loads `atlas-filter.js`.
   quote), what they made with it (the covers), how to cite it, what is new, and the way in. A section that fits none of these belongs on
   another page. One thing stands in one place; other pages link to it instead of repeating it.
   **The manual has a header of its own** at the window's edges: "Manual" beside the logo, and in place of the website's menu its search, "Ask a question" and the theme button; the logo leads back to the website, and the phone menu stays the same.
-- **The home page opens without its header**, on a phone too (`html.lands`, `header.css`): the name stands over the title, and the bar comes in with the
+- **The home page opens without its header**, on a phone too (`html.lands`, `header.css`): the logo stands over the name, and the bar comes in with the
   first scroll or with the keyboard.
 - **The manual fills a wide window**: the chapters in a rail at its left edge, the text in the middle of the rest, its outline close beside it. Its page of
   common questions (front matter `questions: true`) shows a question per line that opens its answer.
@@ -235,7 +237,7 @@ runs in Hugo.
 
 The manual opens with the title and the task, without a render: it is the
 documentation entry, and an image there only delays the choice.
-Secondary actions stay plain links in both themes and at every breakpoint. A row without a
+The second action of a pair is a quiet gray pill, an action on its own in a text or under a section a plain link. A row without a
 `text` value uses the title-only layout and never reserves a description track.
 Supported browsers are current Chromium, Firefox and Safari with `:has()`, `:modal` and native
 `dialog`. Manual chapter navigation remains a native disclosure if its external script fails.

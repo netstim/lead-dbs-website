@@ -21,11 +21,10 @@
 {{- if and $top.notes $r.notes (ne $top.notes $r.notes) }}{{ errorf "data/releases.yaml: the notes of %s are %q, but data/release.yaml says %q" $top.version $top.notes $r.notes }}{{ end -}}
 {{- $first := index $mirrors 0 -}}
 {{- $dl := `<svg class="dl-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` | safeHTML -}}
-{{- $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML -}}
 <main id="top" class="page page--main dl">
   {{- /* the opening, as on every main page: the title and the button, beside them a drawing in dots (front matter drawing); under it
          the facts */}}
-  {{ partial "page-head.html" (dict "page" . "title" (partial "inline/download-title.html" $r.version) "more" (partial "inline/download-main.html" (dict "page" . "release" $r "first" $first "icon" $dl "arrow" $arrow))) }}
+  {{ partial "page-head.html" (dict "page" . "title" (partial "inline/download-title.html" $r.version) "more" (partial "inline/download-main.html" (dict "page" . "release" $r "first" $first "icon" $dl))) }}
   <div class="wrap">
     <dl class="dl-cells">
       <div><dt>Version {{ $r.version }}</dt><dd><time datetime="{{ time.Format "2006-01-02" $r.date }}">{{ time.Format "2 January 2006" $r.date }}</time></dd></div>
@@ -175,6 +174,6 @@ Download <span class="nowrap">Lead-DBS<span class="sr-only"> {{ . }}</span></spa
 <p class="page-lead"><strong>Free and open source, for research use only.</strong> Version {{ $r.version }} {{ $r.summary | strings.TrimSuffix "." | strings.FirstUpper | replaceRE "^Comes" "comes" }}. <a href="{{ partial "resolve-url.html" (dict "url" $r.notes "page" $page) }}">What’s new</a></p>
 <p class="page-actions">
   <a class="btn btn--primary" href="{{ $first.url }}" aria-label="Download Lead-DBS {{ $r.version }} (ZIP, {{ $page.Params.size }}, from {{ $first.name }})">Download {{ $r.version }}{{ .icon }}</a>
-  <a class="btn btn--secondary" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide{{ .arrow }}</a>
+  <a class="btn btn--secondary" href="{{ "manual/installation/" | relURL }}#normal-installation">Installation guide</a>
 </p>
 {{- end -}}

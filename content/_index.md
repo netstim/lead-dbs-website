@@ -12,12 +12,11 @@ lastmod: "2026-11-12"
 # The opening and the four things Lead-DBS does, each with a scene of one drawing that moves on as the page scrolls
 # (layouts/_partials/home-story.html, assets/js/story.js). Its words are `hero`, `localize` and `features` below.
 hero:
-  title: "Open-source DBS imaging toolbox"
-  # its first words, in bold here, stand in the ink
-  lead: "**Locate electrodes,** model stimulation and map brain connections."
-  primary: {label: "Download Lead-DBS"}
+  title: "Lead-DBS."
+  second: "Open-source DBS imaging toolbox."   # the gray words after the name; also the page's title in the browser
+  primary: {label: "Download"}
   # the second action is for newcomers; what they need first is on its first page
-  secondary: {label: "Read the manual", url: "/manual/"}
+  secondary: {label: "Manual", url: "/manual/"}
 
 localize:
   title: "Electrode localization"

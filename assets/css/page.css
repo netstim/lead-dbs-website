@@ -16,7 +16,7 @@ main.page { padding-top: var(--nav); }
 .page-head__kicker + h1 { margin-top: var(--s-3); }
 .page-lead { max-width: 34em; margin-top: var(--s-4); font-size: var(--t-lead); line-height: var(--lh-lead); color: var(--muted); text-wrap: pretty; }
 .page-lead strong { font-weight: 400; color: var(--ink); }
-.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-5); }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-top: var(--s-5); }
 .page-head--art { display: flex; flex-direction: column; overflow: hidden; }
 .page-head--art .page-lead { max-width: 22em; }
 .page-head__words { position: relative; z-index: 1; }

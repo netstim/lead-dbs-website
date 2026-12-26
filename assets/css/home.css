@@ -18,14 +18,13 @@
 .story__stage, .story__end { display: none; }
 .story h1 { font-size: var(--t-title); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); }
 .story__text > * + * { margin-top: var(--s-4); }
-/* the name over the title, as the page opens without its header */
+/* the logo over the name, as the page opens without its header */
 .story__logo { display: none; }
-html:not(.script-lost).js .story__logo { display: flex; align-items: center; gap: var(--s-3); font: var(--title-weight) var(--t-sub)/1 var(--font-display); letter-spacing: var(--display-tracking); }
-.story__logo img { width: auto; height: 44px; }
+html:not(.script-lost).js .story__logo { display: block; }
+.story__logo img { width: auto; height: 56px; }
 .story__text > .story__logo + h1 { margin-top: var(--s-5); }
 .story__text > .btn-row { margin-top: var(--s-6); }
 .story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
-.story__lead strong { font-weight: 400; color: var(--ink); }
 /* the captions of the scenes: one sentence each, its first words white, the rest gray */
 .story__step:not(.story__step--first) :is(h2, .story__lead) { display: inline; margin: 0; font: 500 var(--t-sub)/1.35 var(--font-display); letter-spacing: var(--display-tracking); }
 .story__step:not(.story__step--first) h2::after { content: "."; }
@@ -38,7 +37,7 @@ html:not(.script-lost).js .story__logo { display: flex; align-items: center; gap
   .story h1 { font-size: var(--t-story); }
   .story__lead { max-width: none; font-size: var(--t-doc); }
   .story__text > * + * { margin-top: var(--s-3); }
-  .story__text > .btn-row { margin-top: var(--s-5); gap: var(--s-3) var(--s-4); }
+  .story__text > .btn-row { margin-top: var(--s-5); }
 }
 @media (max-width: 22.4375em) { .story h1 { font-size: var(--t-h2); } }
 /* With it, on a phone and an upright tablet: every picture has its place in the page above its caption, and scrolls with it. The
