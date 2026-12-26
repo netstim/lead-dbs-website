@@ -48,21 +48,23 @@
       {{/* what researchers say */}}
       <div class="worldwide__side">
       {{/* What researchers say: the quotes of data/quotes.yaml with a place on the home page (home) in one panel, one after the other
-           (assets/js/main/quotes.js); without script the first. The panel leads to all of them. The logo stands for the institution. */}}
+           (assets/js/main/quotes.js); without script the first. The panel leads to all of them. On a phone or a tablet they are cards in a row to swipe. The logo stands for the institution. */}}
       {{ with $p.voices }}
       {{ $chosen := slice }}{{ range hugo.Data.quotes.quotes }}{{ if .home }}{{ $chosen = $chosen | append . }}{{ end }}{{ end }}
       <div class="voices" role="group" aria-label="{{ .title }}" data-quotes>
+        <div class="voices__row">
         {{ range $n, $q := sort $chosen "home" }}{{ $who := partial "quote-source.html" . }}{{ $text := .short | default .text }}
         {{ if not (in .text $text) }}{{ errorf "quotes: the short text of %s is not in the quote word for word" $who.name }}{{ end }}{{ if gt (len $text) 170 }}{{ warnf "quotes: the one by %s is long for the home page: give it a short" $who.name }}{{ end }}
         <figure class="voice{{ if not $n }} is-said{{ end }}">
           <blockquote>“{{ replace $text "Lead DBS" "Lead\u00a0DBS" }}”</blockquote>
           <figcaption>
-            <span><b>{{ $who.name }}</b> {{ $who.role }}</span>
+            <span><b>{{ $who.name }}</b> <span class="voice__role">{{ $who.role }}</span></span>
             {{ $scale := .scale }}{{ with .logo }}{{ $l := resources.Get . }}{{ if not $l }}{{ errorf "quotes: no logo %q" . }}{{ end }}{{ partial "institution-logo.html" (dict "img" $l "name" $who.place "area" 2000 "most" 30 "scale" $scale) }}{{ end }}
           </figcaption>
         </figure>
         {{ end }}
-        <a class="voices__all" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}"><span class="sr-only">{{ .link.label }}</span></a>
+        </div>
+        <a class="voices__all link" href="{{ partial "resolve-url.html" (dict "url" .link.url "page" $) }}">{{ .link.label }}{{ $arrow }}</a>
         <button class="round-button needs-js" type="button" aria-label="Pause the quotes" data-quotes-pause><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       {{ end }}

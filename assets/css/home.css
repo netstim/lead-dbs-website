@@ -115,19 +115,31 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .worldwide__count > span { grid-area: 1 / 1; }
 .worldwide__count > :first-child { visibility: hidden; }
 .worldwide__head { margin: 0; }
-/* What researchers say, under the figures: one quote at a time in a panel that leads to all of them, all in the same place, so
-   that it is as high as the longest. The one before is gone when the next one comes (assets/js/main/quotes.js). */
-.voices { position: relative; display: grid; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); transition: background-color var(--t-out) var(--ease); }
-.voice { grid-area: 1 / 1; container-type: inline-size; display: grid; min-width: 0; grid-template-rows: 1fr auto; gap: var(--s-5); margin: 0; visibility: hidden; opacity: 0; transition: opacity var(--dur) var(--ease), visibility 0s var(--dur); }
-.voice.is-said { visibility: visible; opacity: 1; transition: opacity calc(2 * var(--dur)) var(--ease) var(--dur), visibility 0s var(--dur); }
-.voice blockquote { margin: 0; padding-right: var(--s-6); font-size: var(--t-card); line-height: var(--lh-lead); text-wrap: pretty; }
-.voice figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); color: var(--muted); font-size: var(--t-label); line-height: var(--lh-lead); }
-.voice b { display: block; color: var(--ink); font-weight: 500; }
-@container (max-width: 18rem) { .voice figcaption { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }   /* the logo under the name */
-.voices__all { position: absolute; inset: 0; border-radius: inherit; }
-/* on the first line of the quote, without a ground of its own */
-.voices .round-button { position: absolute; top: calc(var(--s-5) + .5 * var(--lh-lead) * var(--t-card)); right: var(--s-2); translate: 0 -50%; background: none; color: var(--muted); }
-@media (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } .voices .round-button:hover { color: var(--ink); } }
+/* What researchers say. On a phone or a tablet: cards in a row that a thumb pushes on, the next one looking in at the side, under them the link to all */
+.voices__row { display: grid; grid-auto-flow: column; grid-auto-columns: min(82vw, 24rem); gap: var(--s-3); margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
+.voice { display: grid; grid-template-rows: 1fr auto; gap: var(--s-7); min-width: 0; margin: 0; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); scroll-snap-align: start; }
+.voice blockquote { margin: 0; font: 500 var(--t-sub)/1.35 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: pretty; }
+.voice figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); color: var(--muted); font-size: var(--t-small); line-height: var(--lh-statement); }
+.voice b { color: var(--ink); font-weight: 500; }
+.voice__role, .voices .round-button { display: none; }
+.voices__all { margin-top: var(--s-5); color: var(--muted); text-decoration: none; }
+/* In a wide window, beside the globe: one at a time in a panel that leads to all of them, all in the same place, so that it is as high as the
+   longest. The one before is gone when the next one comes (assets/js/main/quotes.js). */
+@media (min-width: 64em) {
+  .voices { position: relative; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); transition: background-color var(--t-out) var(--ease); }
+  .voices__row { display: grid; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; overflow: visible; }
+  .voice { grid-area: 1 / 1; gap: var(--s-5); padding: 0; border-radius: 0; background: none; visibility: hidden; opacity: 0; transition: opacity var(--dur) var(--ease), visibility 0s var(--dur); }
+  .voice.is-said { visibility: visible; opacity: 1; transition: opacity calc(2 * var(--dur)) var(--ease) var(--dur), visibility 0s var(--dur); }
+  .voice blockquote { padding-right: var(--s-6); font: 400 var(--t-card)/var(--lh-lead) var(--font-text); letter-spacing: 0; }
+  .voice figcaption { font-size: var(--t-label); line-height: var(--lh-lead); }
+  .voice b, .voice__role { display: block; }
+  .voices__all { position: absolute; inset: 0; margin: 0; border-radius: inherit; font-size: 0; }
+  .voices__all > svg { display: none; }
+  /* on the first line of the quote, without a ground of its own */
+  .voices .round-button { display: grid; position: absolute; top: calc(var(--s-5) + .5 * var(--lh-lead) * var(--t-card)); right: var(--s-2); translate: 0 -50%; background: none; color: var(--muted); }
+}
+@media (hover: hover) and (pointer: fine) { .voices__all:hover, .voices .round-button:hover { color: var(--ink); } }
+@media (min-width: 64em) and (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } }
 /* a phone: the globe wider than the window, its lower part goes into the dark, where the line of time stands */
 @media (max-width: 39.9375em) {
   .worldwide__stage { height: 100vw; aspect-ratio: auto; margin: calc(-1 * var(--s-6)) calc(-1 * var(--gut)) 0; overflow: hidden; -webkit-mask: linear-gradient(var(--render) 62%, transparent 96%); mask: linear-gradient(var(--render) 62%, transparent 96%); }

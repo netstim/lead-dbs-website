@@ -190,7 +190,8 @@ catalogue also loads `atlas-filter.js`.
   is a line or cell of its own it is also medium weight.
 - Text pages: 18 px on a desktop (17 on a phone), lines of about 70 characters.
 - The journey on the home page is one drawing behind the words on a desktop; on a phone each of its pictures has its place in the page.
-  The quotes on the home page stand in one panel beside the globe and take turns every seven seconds (`main/quotes.js`): a mouse or the focus on the panel holds them, its round button stops them, with reduced motion they stand. The panel leads to all quotes. In large type over the whole width with a row of logos they made the section too much: one view, one row.
+  The quotes on the home page are cards to swipe on a phone or a tablet, large, the next one looking in at the side, with name and logo and nothing that moves by itself, as on linear.app.
+  In a wide window they stand in one panel beside the globe and take turns every seven seconds (`main/quotes.js`): a mouse or the focus on the panel holds them, its round button stops them, with reduced motion they stand. The panel leads to all quotes. In large type over the whole width with a row of logos they made the section too much: one view, one row.
   Keyboard actions take effect immediately. A dialog closes on a click outside only when
   the press also started outside.
 - Nothing loads from other servers (no web fonts, analytics or scripts from elsewhere); YouTube and Vimeo

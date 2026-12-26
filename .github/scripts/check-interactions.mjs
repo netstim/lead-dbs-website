@@ -836,7 +836,7 @@ await journey('every quote fits its panel, with its name and logo', desktop, asy
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     const quotes = await page.evaluate(() => [...document.querySelectorAll('.voice')].map((voice) => {
-      const panel = voice.closest('.voices').getBoundingClientRect(), button = document.querySelector('[data-quotes-pause] svg').getBoundingClientRect();
+      const panel = (matchMedia('(min-width: 64em)').matches ? voice.closest('.voices') : voice).getBoundingClientRect(), button = document.querySelector('[data-quotes-pause] svg').getBoundingClientRect();
       const words = document.createRange(); words.selectNodeContents(voice.querySelector('blockquote'));
       const parts = [words, voice.querySelector('b'), voice.querySelector('.inst-logo')].map((part) => part.getBoundingClientRect());
       return { whole: parts.every((box) => box.left >= panel.left + 16 && box.right <= panel.right - 16 && box.top >= panel.top + 16 && box.bottom <= panel.bottom - 16 && box.width > 20),
@@ -848,6 +848,19 @@ await journey('every quote fits its panel, with its name and logo', desktop, asy
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`${width}px: the page is wider than the window`);
   }
 });
+await journey('phone: the quotes are cards to swipe, the next one in sight, and hold still', phone, async (page, fail) => {
+  await page.goto(url(''));
+  const row = page.locator('.voices__row');
+  await row.scrollIntoViewIfNeeded();
+  const look = () => page.evaluate(() => [...document.querySelectorAll('.voice')].map((voice) => { const { left, right } = voice.getBoundingClientRect(); return right > 24 && left < innerWidth - 24 ? 1 : 0; }).join(''));
+  if (await look() !== '110000') fail(`first in sight: ${await look()}`);
+  if (await page.locator('[data-quotes-pause]').isVisible()) fail('a button where nothing moves by itself');
+  await row.evaluate((el) => el.scrollBy({ left: 300, behavior: 'instant' }));
+  await page.waitForTimeout(500);
+  const edge = await page.evaluate(() => Math.min(...[...document.querySelectorAll('.voice')].map((voice) => Math.abs(voice.getBoundingClientRect().left - document.querySelector('#worldwide-h').getBoundingClientRect().left))));
+  if (edge > 2) fail(`a swipe ends ${Math.round(edge)} px beside the edge of the page`);
+  if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail('the page got wider');
+}, { motion: 'no-preference' });
 const said = () => [...document.querySelectorAll('.voice')].flatMap((voice, i) => (getComputedStyle(voice).visibility === 'visible' ? [i] : [])).join();
 await journey('the quotes take turns, hold under the mouse and stop at the button', desktop, async (page, fail) => {
   await page.clock.install();
