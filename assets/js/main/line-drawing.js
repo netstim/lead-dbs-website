@@ -9,18 +9,19 @@
 //   data-center "x y z" in mm                    data-span  "width height" in mm that must fit into the canvas
 //   data-step  mm between two dots               data-alpha how strong a dot is (more where dots rarely overlap)
 //   data-light light runs along the lines while the drawing moves (only where the lines carry signals)
-import { dotter, dots, walk, lengthOf, clamp, add, cross, unit, BLUE, CORAL, GREY, WHITE } from '../lib/dots.js';
+import { dotter, dots, walk, lengthOf, clamp, add, cross, unit, BLUE, CORAL, GREY, AMBER, GREEN, RED, WHITE } from '../lib/dots.js';
 import { hand } from '../lib/hand.js';
 import { follow } from '../lib/follow.js';
 
 const FAR = 420, BIRTH = 2400;   // mm from the eye to the middle of a drawing; ms it takes to grow in, as the journey
 const numbers = (text) => text.split(' ').map(Number);
 
+const INKS = [BLUE, CORAL, GREY, AMBER, GREEN, RED];   // the groups of tools/line_drawings.py
 // What can be drawn. Each makes groups of dots with their look; `reach`: how far (mm) a drawing grows before it is whole.
 const shapes = {
   // lines from an atlas: uint16 number of lines; per line uint8 colour and uint8 number of points; the points as int16 x y z in 1/100 mm
   lines(pen, step, buffer) {
-    const view = new DataView(buffer), count = view.getUint16(0, true), sets = [[], [], []];
+    const view = new DataView(buffer), count = view.getUint16(0, true), sets = INKS.map(() => []);
     let at = 2 + 2 * count;
     for (let i = 0; i < count; i++) {
       const line = [];
@@ -30,7 +31,7 @@ const shapes = {
     return { reach: 260, groups: sets.map((lines, i) => {
       const list = dots(lines.reduce((n, line) => n + Math.ceil(lengthOf(line) / step) + 1, 0));
       lines.forEach((line, i) => walk(line, step, (place, mm) => list.at(place, mm, { phase: (i * .618) % 1 })));
-      return { group: pen.group(list), look: { tint: [BLUE, CORAL, GREY][i], light: 1, strong: i === 2 ? .7 : 1 } };
+      return { group: pen.group(list), look: { tint: INKS[i], light: 1, strong: i === 2 ? .7 : 1 } };
     }) };
   },
   // the nuclei of DISTAL Nano with an electrode in the STN on either side: a shaft and four contacts of 1.5 mm, 0.5 mm apart

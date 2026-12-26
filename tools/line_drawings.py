@@ -23,7 +23,7 @@ The journey on the home page (assets/js/story.js), only when --leads and --mri a
 It runs by hand, only when a drawing changes. It needs numpy, scipy, nibabel, scikit-image and pyvista.
 
 Format of the files, little-endian, coordinates in MNI space (right, anterior and superior positive):
-- page heads: uint16 number of lines; per line uint8 group (0 blue, 1 coral, 2 grey) and uint8 number of points; then
+- page heads: uint16 number of lines; per line uint8 group (its colour: 0 blue, 1 coral, 2 grey, 3 amber, 4 green, 5 red) and uint8 number of points; then
   all points as int16 x, y, z in 1/100 mm;
 - story.bin: uint32 length of a JSON head, padded to a multiple of 4: {groups: [{name, lines, points, normals}], scores, leads,
   slice}; per group its uint16 points per line, then line by line the first point as int16 x, y, z and the steps to the
@@ -44,7 +44,7 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "data"
 # tract: (streamlines per side, group); coral is the motor hyperdirect pathway
 TRACTS = {"STN_motor_tract": (56, 1), "STN_associative_tract": (52, 0), "STN_limbic_tract": (84, 0), "DRTT": (44, 0),
           "NDRTT": (36, 0), "vtaPP_slMFB": (60, 0), "ATR": (50, 0)}
-NUCLEI = {"GPe": 2, "GPi": 0, "STN": 1, "RN": 2}
+NUCLEI = {"GPe": 0, "GPi": 4, "STN": 3, "RN": 5}   # the colours DISTAL has in Lead-DBS
 SUBCORTEX = {"caudate": 0, "nucleus_accumbens": 0, "putamen": 2, "thalamus": 0, "globus_pallidus_externus": 1,
              "globus_pallidus_internus": 1, "subthalamic_nucleus": 1, "red_nucleus": 1, "substantia_nigra": 2,
              "hippocampus": 2, "amygdala": 2}

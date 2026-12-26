@@ -5,6 +5,8 @@
 const colour = (light, ink) => Object.assign(light, { ink });
 export const BLUE = colour([.24, .48, 1], [.1, .32, .75]), MIST = colour([.46, .6, .95], [.25, .38, .62]);
 export const CORAL = colour([1, .42, .34], [.86, .26, .2]), GREY = colour([.52, .6, .7], [.42, .47, .53]), WHITE = colour([.92, .95, 1], [.18, .2, .22]), STEEL = colour([.84, .88, .96], [.42, .46, .5]);
+// the colours of the STN, the GPi and the red nucleus in Lead-DBS (DISTAL), as in the renders
+export const AMBER = colour([1, .6, .12], [.78, .42, 0]), GREEN = colour([.2, .82, .56], [.05, .5, .34]), RED = colour([.84, .2, .2], [.72, .1, .1]);
 export const between = (a, b, t) => colour(a.map((x, i) => mix(x, b[i], t)), a.ink.map((x, i) => mix(x, b.ink[i], t)));
 
 export const mix = (a, b, t) => a + (b - a) * t;
