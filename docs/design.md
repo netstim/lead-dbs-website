@@ -53,6 +53,7 @@ uses them; it does not bring its own.
   lists on Download. On a phone the parts of a row stand under one another.
 - **The DBS targets have the hues of Lead-DBS** (DISTAL): STN orange, GPi green, GPe blue, red nucleus red, but in the drawings of nuclei (Download, Community) as calm as in the
   renders of the atlases (`OCHRE`, `TEAL`, `SLATE`, `BRICK` in `lib/dots.js`): in full colour, dots of light look like neon. The home page's journey keeps blue and coral, where coral marks what is stimulated or works better.
+  The pictures of the three catalogues are drawn in the same two colours, in lines instead of dots.
 - **Nothing moves by itself.** A drawing grows in once, then it turns a little with the scroll (less on a phone, where all of the turn is in view), and a mouse or a finger turns it.
   The globe replays the downloads once and rests. Rows of pictures wait to be moved. Why: what drifts or loops pulls the eye away
   from the text, costs a phone its battery and needs a button to stop it. The one exception is a silent clip in an article, which
