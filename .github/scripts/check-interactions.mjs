@@ -651,6 +651,16 @@ async function standingCanvas(page, fail) {
   const next = await page.locator('#atlases-h').boundingBox();
   if (next.y < .5 * high || next.y > high) fail(`the next section stands ${Math.round(next.y)} px down, not under the brain`);
 }
+await journey('phone: the opening shows its buttons and the news on the first screen, and the news leads to its post', phone, async (page, fail) => {
+  await page.goto(url(''));
+  await fonts(page);
+  const line = page.locator('.story__news'), box = await line.boundingBox();
+  if (!box || box.y + box.height > phone.height) return fail(`the news stands ${Math.round(box?.y)} px down`);
+  if (box.height < 44) fail('the news is hard to press');
+  if (!/^New\s+Lead-DBS \d/.test(await line.innerText())) fail(`it says ${await line.innerText()}`);
+  await line.click();
+  if (!await until(page, () => /Lead-DBS \d/.test(document.querySelector('h1')?.textContent || '') && !document.querySelector('.story'))) fail('it does not lead to the release');
+});
 await journey('phone: the drawing stands under the header until the brain is whole again', phone, standingCanvas, { motion: 'no-preference' });
 await journey('desktop: the journey plays beside its words', desktop, theJourney, { motion: 'no-preference' });
 // In a wide window the drawing holds the page for less than three windows, and the picture changes with every part of the way:

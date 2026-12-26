@@ -451,6 +451,7 @@ content:
           - {name: version, label: Version, type: string, required: true, description: "Also add it as the first row of Release history, with the same date and announcement."}
           - {name: date, label: Release date, type: date, required: true, options: {format: yyyy-MM-dd}}
           - {name: notes, label: Announcement, type: string, description: The news post about the release (/its-address/) or a full address.}
+          - {name: headline, label: News line on the home page, type: string, description: "Starts with Lead-DBS and the version, e.g. Lead-DBS 3.3 with the FOCUS atlas. It leads to the announcement."}
           - {name: summary, label: Summary, type: text, required: true, description: One or two sentences for the home page.}
           - {name: matlab, label: Oldest MATLAB release, type: string, required: true}
           - {name: systems, label: Operating systems, type: string, required: true}

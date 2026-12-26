@@ -6,6 +6,9 @@ version: "3.3"
 date: 2026-12-01
 # The post or page that says what changed in this release (a site path or a full URL).
 notes: "/lead-dbs-3-3-out-now/"
+# The line of news under the buttons of the home page ("New …", a link to the notes). It starts with Lead-DBS and the version; one that names
+# another version is not shown, only "Lead-DBS" and the current version.
+headline: "Lead-DBS 3.3 with the FOCUS atlas"
 # One or two sentences on what this release brings (home page, "Current release").
 summary: "Comes with the FOCUS atlas, runs on current MATLAB versions and starts faster."
 # Oldest MATLAB release that runs it.

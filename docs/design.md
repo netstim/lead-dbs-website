@@ -24,7 +24,8 @@ uses them; it does not bring its own.
 - **Logos of institutions take the colour of the words around them** (`layouts/_partials/institution-logo.html`), all with about the
   same area, whatever file there is. They are stencils. Filters with a blend mode, tried first, came out black on an iPhone.
 - **People stand in a list**, each with name and place, never as a running paragraph of names: nobody finds themselves in one.
-- **An opening is a name, one small gray line and two buttons**, the second a quiet gray pill (`.btn--secondary`); on a phone the home page's picture comes before them, as on vercel.com. The
+- **An opening is a name, one small gray line and two buttons**, the second a quiet gray pill (`.btn--secondary`), and on the home page the current release in one line (`headline` in
+  `data/release.yaml`), as on linear.app; on a phone the home page's picture comes before them, as on vercel.com. The
   logo is not there: it has the name in it and waits in the header.
 - **One sentence carries a section**, its first words white, the rest gray (`.sec__second`, the captions of the journey): the figures stand in it instead of a row of their own. Only where
   the gray part is a fact (figures, what something does); "News and events" and "Cite Lead-DBS" have none, and none is written to fill the pattern. From linear.app, superlogical.com/rex and grok.com.

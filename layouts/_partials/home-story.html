@@ -21,6 +21,9 @@
         <a class="btn btn--primary" href="{{ $dl }}">{{ .primary.label }}<span class="sr-only"> Lead-DBS</span>{{ $arrow }}</a>
         <a class="btn btn--secondary" href="{{ partial "resolve-url.html" (dict "url" .secondary.url "page" $) }}">{{ .secondary.label }}</a>
       </div>
+      {{- /* the news in one line: the current release (data/release.yaml), as long as it has an announcement */}}
+      {{ with hugo.Data.release }}{{ $is := printf "Lead-DBS %s" .version }}{{ $line := .headline | default $is }}{{ if not (findRE (printf `^%s(\s|$)` (replace $is "." `\.`)) $line) }}{{ warnf "data/release.yaml: the headline %q does not start with %q" $line $is }}{{ $line = $is }}{{ end }}
+      {{ with .notes }}<p><a class="story__news" href="{{ partial "resolve-url.html" (dict "url" . "page" $) }}"><b>New</b> {{ partial "nobreak-html.html" ($line | htmlEscape) }}{{ $arrow }}</a></p>{{ end }}{{ end }}
     </div>
     {{ partial "render.html" (dict "file" "lead-closeup.jpg" "class" "story__still" "sizes" "(min-width: 1024px) 54vw, 100vw") }}
   </div>
