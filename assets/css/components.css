@@ -268,5 +268,5 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
 }
 /* a logo in one colour, that of the words around it (layouts/_partials/institution-logo.html): a stencil over a plain ground. Filters and blending,
    tried first, come out differently from phone to phone. */
-.inst-logo { display: block; flex: none; max-width: 100%; background: currentColor; -webkit-mask: var(--logo) left center / contain no-repeat; mask: var(--logo) left center / contain no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.inst-logo { display: block; flex: none; width: calc(var(--w) * var(--logo-px, 1px)); height: calc(var(--h) * var(--logo-px, 1px)); max-width: 100%; background: currentColor; -webkit-mask: var(--logo) left center / contain no-repeat; mask: var(--logo) left center / contain no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 @media (forced-colors: active) { .inst-logo { background: CanvasText; forced-color-adjust: none; } }

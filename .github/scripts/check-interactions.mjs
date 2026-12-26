@@ -71,6 +71,8 @@ async function journey(name, view, steps, { motion = 'reduce', script = true, en
 }
 const manualJourney = (name, view, steps, options) => journey(name, view, steps, { ...options, manual: true });
 // waits up to 3 s for a condition in the page; false if it never holds
+// the home page opens without its header: a scroll brings it, and with it the menu button
+const past = async (page) => { await page.evaluate(() => scrollTo({ top: innerHeight * .3, behavior: 'instant' })); await page.waitForTimeout(350); };
 const until = (page, fn, arg) => page.waitForFunction(fn, arg, { timeout: 12000, polling: 50 }).then(() => true, () => false);
 // what has the focus, as a short description
 const focused = (page) => page.evaluate(() => {
@@ -93,6 +95,7 @@ await journey('phone menu: the button opens the sheet, Escape and the close butt
   await page.goto(url(''), { waitUntil: 'load' });
   const toggle = page.locator('[data-menu-open]');
   if (!(await toggle.isVisible())) { fail('no menu button on a phone'); return; }
+  await past(page);
   await toggle.click();
   if (!(await until(page, () => document.getElementById('phone-menu')?.open))) fail('the menu button does not open the sheet');
   if (!(await page.evaluate(() => document.getElementById('phone-menu').contains(document.activeElement)))) fail(`the focus is not in the sheet once it opens (it is on ${await focused(page)})`);
@@ -109,6 +112,7 @@ await journey('phone menu: the button opens the sheet, Escape and the close butt
 const METHODS = 'helpsupport/knowledge-base/lead-dbs-methods/';
 await journey('phone menu: the word opens the section, the arrow unfolds its pages', phone, async (page, fail) => {
   await page.goto(url(''));
+  await past(page);
   await page.locator('[data-menu-open]').click();
   const rows = page.locator('#phone-menu .has-sub');
   const expected = await page.locator('.desktop-nav .has-sub .nav-link').evaluateAll(links => links.map(a => a.href));
@@ -315,6 +319,7 @@ await journey('dialog by keyboard: "Terms of use" opens with Enter, closes with 
 for (const view of [tablet, phone]) {
   await journey(`menu sheet by keyboard (${view.width}px): Tab stays inside the sheet`, view, async (page, fail) => {
     await page.goto(url(''), { waitUntil: 'load' });
+    await past(page);
     await page.locator('[data-menu-open]').click();
     if (!(await until(page, () => document.getElementById('phone-menu')?.open))) { fail('the menu button does not open the sheet'); return; }
     if (!(await page.evaluate(() => document.getElementById('phone-menu').contains(document.activeElement)))) fail('Opening must move focus into #phone-menu');
@@ -1258,7 +1263,7 @@ await journey('the site is dark; in the manual a reader can turn it light, and o
     if (await page.locator('.site-header :is([data-theme-toggle], [data-search-open])').count()) fail(`/${path} has the manual's buttons in its header`);
   }
 });
-await journey('the home page opens without its header; the scroll and the keyboard bring it', desktop, async (page, fail) => {
+for (const [where, size] of [['', desktop], ['phone: ', phone]]) await journey(`${where}the home page opens without its header; the scroll and the keyboard bring it`, size, async (page, fail) => {
   await page.goto(url(''), { waitUntil: 'load' });
   const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('.nav__bar')).opacity === '1');
   const hidden = () => page.evaluate(() => getComputedStyle(document.querySelector('.nav__bar')).opacity === '0');
@@ -1377,6 +1382,7 @@ if (wk) {
   }, { engine: wk });
   await journey('WebKit: the phone menu opens and Escape closes it', phone, async (page, fail) => {
     await page.goto(url(''), { waitUntil: 'load' });
+    await past(page);
     await page.locator('[data-menu-open]').click();
     if (!(await until(page, () => document.getElementById('phone-menu')?.open))) { fail('the menu button does not open the sheet'); return; }
     if (!(await page.locator('#phone-menu .nav-row a').first().isVisible())) fail('the sheet\'s words are not visible');
@@ -1420,6 +1426,7 @@ if (wk) {
       if (tiny) fail(`${path}: input triggers iOS text zoom`);
     }
     await page.goto(url(''), { waitUntil: 'load' });
+    await past(page);
     await page.locator('[data-menu-open]').click();
     if (!(await until(page, () => document.getElementById('phone-menu')?.open))) { fail('phone menu did not open'); return; }
     const locked = await page.evaluate(() => getComputedStyle(document.documentElement).overflowY === 'hidden');

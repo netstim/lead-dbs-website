@@ -211,11 +211,9 @@
 }
 
 /* the home page opens without the bar, as large as the window; it comes in once the reader scrolls (html.lands: head.html,
-   main/header.js), or for the keyboard. The banner of a preview stays. A phone keeps its bar: the menu's button is on it */
-@media (min-width: 64em) {
-  html:not(.script-lost) .kind-home .nav__bar { transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out); }
-  html:not(.script-lost) .kind-home .site-header { transition: background-color 200ms var(--ease); }
-  html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within) { background: transparent; pointer-events: none; }
-  html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within)::after { opacity: 0; }
-  html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within) .nav__bar { opacity: 0; translate: 0 -12px; }
-}
+   main/header.js), or for the keyboard. The banner of a preview stays */
+html:not(.script-lost) .kind-home .nav__bar { transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out); }
+html:not(.script-lost) .kind-home .site-header { transition: background-color 200ms var(--ease); }
+html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within) { background: transparent; pointer-events: none; }
+html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within)::after { opacity: 0; }
+html.lands:not(.script-lost) .kind-home .site-header:not(:focus-within) .nav__bar { opacity: 0; translate: 0 -12px; }

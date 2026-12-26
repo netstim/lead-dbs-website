@@ -1,7 +1,8 @@
 {{- /* An institution's logo in one colour, that of the words around it (.inst-logo, components.css). The picture is only a stencil: the
        colours of the file don't matter, nor whether its ground is white or transparent, and all logos get about the same area.
        Argument: dict "img" (a resource: an SVG on a transparent ground, or a PNG, JPEG or WebP), "name" (read out where the logo stands
-       for the institution; leave it out beside the name), "area" (px²), "most" (px it may be high) and "scale" (below 1 makes a heavy one smaller), all optional. */ -}}
+       for the institution; leave it out beside the name), "area" (px²), "most" (px it may be high) and "scale" (below 1 makes a heavy one smaller), all optional.
+       --w and --h are its size in px; --logo-px on what holds it makes all its logos larger or smaller. */ -}}
 {{- $img := .img }}{{ $w := 0.0 }}{{ $h := 0.0 -}}
 {{- if eq $img.MediaType.SubType "svg" }}
   {{- with findRESubmatch `<svg[^>]*\sviewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"` $img.Content 1 }}{{ $w = float (index . 0 1) }}{{ $h = float (index . 0 2) }}
@@ -21,5 +22,5 @@
   {{- $dark := ($img.Resize (printf "%s jpg #ffffff q100" $size)).Filter images.Grayscale images.Invert (images.Sigmoid 0.2 22) }}
   {{- $img = ($img.Resize (printf "%s png" $size)).Filter (images.Mask $dark) }}
 {{- end -}}
-<span class="inst-logo" style="--logo: url({{ $img.RelPermalink }}); width: {{ int (math.Round (mul $high $aspect)) }}px; height: {{ int $high }}px"{{ with .name }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></span>
+<span class="inst-logo" style="--logo: url({{ $img.RelPermalink }}); --w: {{ int (math.Round (mul $high $aspect)) }}; --h: {{ int $high }}"{{ with .name }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></span>
 {{- /**/ -}}

@@ -134,7 +134,7 @@ catalogue also loads `atlas-filter.js`.
   quote), what they made with it (the covers), how to cite it, what is new, and the way in. A section that fits none of these belongs on
   another page. One thing stands in one place; other pages link to it instead of repeating it.
   **The manual has a header of its own** at the window's edges: "Manual" beside the logo, and in place of the website's menu its search, "Ask a question" and the theme button; the logo leads back to the website, and the phone menu stays the same.
-- **The home page opens without its header** in a wide window (`html.lands`, `header.css`): the name stands over the title, and the bar comes in with the
+- **The home page opens without its header**, on a phone too (`html.lands`, `header.css`): the name stands over the title, and the bar comes in with the
   first scroll or with the keyboard.
 - **The manual fills a wide window**: the chapters in a rail at its left edge, the text in the middle of the rest, its outline close beside it. Its page of
   common questions (front matter `questions: true`) shows a question per line that opens its answer.
