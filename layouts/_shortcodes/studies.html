@@ -9,7 +9,12 @@
 {{- if and (not .IsNamedParams) (eq (.Get 0) "count") -}}
 {{ len $all }}
 {{- else if .Get "limit" -}}
-<ol class="rows rows--stacked paper-rows">{{ range first (int (.Get "limit")) $all }}{{ partial "paper/study.html" (dict "study" . "year" true) }}{{ end }}</ol>
+{{- $new := first (int (.Get "limit")) $all }}{{ $years := slice }}{{ range $new }}{{ $years = $years | append (int .year) }}{{ end -}}
+<div class="years">
+{{- range uniq $years }}{{ $y := . }}
+<section class="year"><h3>{{ $y }}</h3><ol class="rows rows--stacked paper-rows">{{ range where $new "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol></section>
+{{- end }}
+</div>
 {{- else -}}
 <div class="atlas-index" data-atlas-index>
 <div class="atlas-filter needs-js">

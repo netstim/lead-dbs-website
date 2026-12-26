@@ -1,6 +1,7 @@
 ---
 title: "Publications"
-description: "Methods papers, studies using Lead-DBS, journal covers and comments from researchers."
+layout: "showcase"
+description: "The papers behind Lead-DBS, the newest studies that used it and what researchers write about it."
 date: "2023-10-25T09:36:20"
 lastmod: "2026-11-11"
 weight: 2
@@ -8,6 +9,10 @@ aliases: ["/five-new-publications-using-lead-dbs/"]
 # the picture shown when the page is shared (head.html)
 share: "images/renders/stn-tracts.jpg"
 ---
+
+The papers behind Lead-DBS, and the newest of the {{% studies "count" %}} studies that used it. For your own paper, see [how to cite Lead-DBS](/about/citing_leaddbs/).
+
+{{% papers "toolbox" %}}
 
 ## Methods and tools {#methodological-publications}
 

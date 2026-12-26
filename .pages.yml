@@ -317,7 +317,7 @@ content:
           - name: papers
             label: Papers
             type: object
-            description: Every paper the site lists or cites. Publications shows them by group, newest first.
+            description: Every paper the site lists or cites. Publications shows the papers of Lead-DBS itself at the top, the others by year, newest first.
             list:
               collapsible: {collapsed: true, summary: "{short} · {title}"}
             fields:

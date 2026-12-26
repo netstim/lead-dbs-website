@@ -283,7 +283,7 @@ Text on the left …
   `{{< paper id "full" >}}` and by the Cite lists of the atlas catalogues.
 - **Papers about Lead-DBS, its methods and tools** are written once, in `data/papers.yaml`: `{{< paper ewert2019 >}}`
   links one by its short name ("Ewert 2019", as in the tools table on Features), `{{< paper ewert2019 "full" >}}`
-  prints its citation box (Cite, Lead-OR, Lead Tutor, method articles), and `{{% papers %}}` lists them all by group
+  prints its citation box (Cite, Lead-OR, Lead Tutor, method articles), and on Publications `{{% papers "toolbox" %}}` shows the papers of Lead-DBS itself side by side and `{{% papers %}}` lists the others by year
   (Publications). A paper added there appears on Publications by itself, unless its group is `cited` (the
   papers the atlas, connectome and dependency pages ask you to cite, `listed: false`). An entry with only `doi` and `group`
   is filled in by `python3 tools/bibliography.py papers`, or by itself after a push.

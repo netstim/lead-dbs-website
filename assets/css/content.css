@@ -393,10 +393,23 @@
 /* the report: the screenshot on the surface, inset */
 /* what to cite: the paper's first page small beside the citation */
 
-/* {{% papers %}} and {{% studies %}}: a paper per row, its year at the left (shown once per year) */
+/* {{% papers %}} and {{% studies %}}: a paper per row, under its year (.years) */
 .prose .paper-rows .rows__name { font-size: var(--t-body); line-height: 1.4; text-wrap: pretty; overflow-wrap: anywhere; }
-.paper-rows .rows__label.is-repeat { visibility: hidden; }
-@media (max-width: 39.9375em) { .paper-rows .rows__label.is-repeat { display: none; } }
+/* {{% papers "toolbox" %}}: the papers of Lead-DBS itself, a row each on a phone, side by side in a wide window */
+.prose .paper-lead { display: grid; list-style: none; max-width: none; margin: var(--s-7) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.prose .paper-lead > li { max-width: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.prose .paper-lead a { display: grid; grid-template-rows: auto 1fr auto; gap: var(--s-2); height: 100%; padding-block: var(--s-5); color: var(--muted); font-size: var(--t-body); line-height: var(--lh-lead); text-decoration: none; }
+.paper-lead b { color: var(--ink); font: var(--title-weight) var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); }
+.paper-lead a > span { max-width: 30em; text-wrap: pretty; }
+.paper-lead small { font-size: var(--t-small); }
+@media (hover: hover) and (pointer: fine) { .prose .paper-lead a:hover > span { color: var(--ink); } }
+@media (min-width: 48em) {
+  .prose .paper-lead { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
+  .prose .paper-lead > li { border: 0; padding-right: var(--s-6); }
+  .prose .paper-lead > li + li { padding-left: var(--s-6); border-left: 1px solid var(--line); }
+  .prose .paper-lead a { padding-block: 0; }
+  .paper-lead small { margin-top: var(--s-4); }
+}
 .prose .paper-rows.rows > li > a { min-height: 0; padding-block: var(--s-4); }
 /* ---------------------------------------------------------------- Methods ({{< method-scenes >}})
    A grid of tiles, side by side and close together: the render fills the tile and fades towards the words at its foot, the name

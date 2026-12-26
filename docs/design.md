@@ -79,7 +79,7 @@ the page's **family** (`layouts/_partials/page-family.html` decides which):
     and dialogs; nothing else casts one), form fields, the focus ring, hover and press feedback, the scroll
     lock under a modal dialog (`html:has(dialog:modal)`), and the reduced-motion rules;
   - `site.css`: the fonts and the palettes (change colours and fonts here only; run as a Hugo template), the
-    labels and figures every page shares, the preview banner;
+    labels and figures every page shares, the preview banner (on a phone the note is in the footer);
   - `header.css`: the header, its menu band and sheet, and the menu without script;
   - `page.css`: the head of a page, the documentation text (also the manual's), its tables,
     folds and pictures, the sidebar and the table of contents;

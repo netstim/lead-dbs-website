@@ -1,23 +1,21 @@
-{{- /* Every paper of data/papers.yaml by group, newest first, as rows (partial paper/row.html), as on Publications. Call it with % so its
-       headings are Markdown and appear in the page's contents list:
-         {{% papers %}}
-       Each group is an h3 with the anchor #papers-<group id>; a group with listed: false (the references
-       cited on the atlas pages) is left out. */ -}}
+{{- /* The papers of data/papers.yaml on Publications. Call it with %:
+         {{% papers "toolbox" %}}   those of one group side by side, a thin line between them: the papers of Lead-DBS itself, the
+                                    part of the title before its colon as the name
+         {{% papers %}}             all the others by year, newest first, written as on Studies and News (.years); a group with
+                                    listed: false (the references cited on the atlas pages) is left out */ -}}
 {{- $d := partialCached "paper/data.html" "papers" -}}
-{{- $papers := $d.papers -}}
-{{- range $d.groups -}}
-{{- if not (and (isset . "listed") (not .listed)) -}}
-{{- $g := .id -}}
-{{- $title := .title -}}
-{{- $list := slice -}}
-{{- range $id, $p := $papers -}}
-{{- if eq $p.group $g }}{{ $list = $list | append $p }}{{ end -}}
-{{- end -}}
-{{- with $list }}
-
-### {{ $title }} {#papers-{{ $g }}}
-
-<ol class="rows rows--stacked paper-rows">{{ range sort . "year" "desc" }}{{ partial "paper/row.html" . }}{{ end }}</ol>
-{{- end -}}
-{{- end -}}
+{{- $only := .Get 0 -}}
+{{- $listed := slice }}{{ range $d.groups }}{{ if not (and (isset . "listed") (not .listed)) }}{{ $listed = $listed | append .id }}{{ end }}{{ end -}}
+{{- $list := slice }}{{ range $d.papers }}{{ if cond (ne $only nil) (eq .group $only) (and (in $listed .group) (ne .group "toolbox")) }}{{ $list = $list | append . }}{{ end }}{{ end -}}
+{{- if not $list }}{{ errorf "%s: papers: no paper in the group %q" .Page.File.Path $only }}{{ end -}}
+{{- $list = sort $list "year" "desc" -}}
+{{- if $only -}}
+<ol class="paper-lead">{{ range $list }}{{ $t := split .title ": " }}<li><a href="https://doi.org/{{ .doi }}" title="{{ partial "paper/full.html" . | plainify | htmlUnescape }}"><b>{{ partial "nobreak-html.html" (index $t 0 | htmlEscape) }}</b><span>{{ delimit (after 1 $t) ": " }}</span><small>{{ index (split .authors ",") 0 }}{{ if gt (len (split .authors ".,")) 1 }} et al.{{ end }} · <em>{{ .journal }}</em> {{ .year }}</small></a></li>{{ end }}</ol>
+{{- else -}}
+{{- $years := slice }}{{ range $list }}{{ $years = $years | append (int .year) }}{{ end -}}
+<div class="years">
+{{- range uniq $years }}{{ $y := . }}
+<section class="year"><h3>{{ $y }}</h3><ol class="rows rows--stacked paper-rows">{{ range $list }}{{ if eq (int .year) $y }}{{ partial "paper/row.html" . }}{{ end }}{{ end }}</ol></section>
+{{- end }}
+</div>
 {{- end -}}

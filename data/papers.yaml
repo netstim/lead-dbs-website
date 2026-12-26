@@ -17,6 +17,8 @@
 # do not know. The build stops with the paper's id on a missing or unknown field, a doi in another
 # form, or a group that is not listed under groups (Publications would leave the paper out).
 
+# The papers of the group toolbox stand at the top of Publications, side by side, their title parted at its colon; those of
+# the other listed groups follow in one list by year.
 groups:
   - id: toolbox
     title: "Lead-DBS"
