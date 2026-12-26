@@ -8,7 +8,8 @@ The drawings at the head of a page (assets/js/main/line-drawing.js):
 - assets/data/tracts.bin: streamlines of the DBS Tractography Atlas (Middlebrooks 2020), a sample of each tract;
 - assets/data/nuclei.bin: outlines of the STN, GPi, GPe and red nucleus, slice by slice, from DISTAL Minimal
   (Ewert 2017);
-- assets/data/distal.bin: the same nuclei with the thalamus and its motor nuclei, from DISTAL Medium (Ewert 2017);
+- assets/data/distal.bin: the same four nuclei in finer slices, from DISTAL Nano (Ewert 2017), for the head of the
+  download page, where an electrode stands in the STN on either side;
 - assets/data/subcortex.bin: outlines of the basal ganglia, thalamus, hippocampus and amygdala, slice by slice from
   back to front, from the MNI PD25 atlas (Xiao 2017).
 
@@ -44,7 +45,6 @@ OUT = pathlib.Path(__file__).resolve().parent.parent / "assets" / "data"
 TRACTS = {"STN_motor_tract": (56, 1), "STN_associative_tract": (52, 0), "STN_limbic_tract": (84, 0), "DRTT": (44, 0),
           "NDRTT": (36, 0), "vtaPP_slMFB": (60, 0), "ATR": (50, 0)}
 NUCLEI = {"GPe": 2, "GPi": 0, "STN": 1, "RN": 2}
-DISTAL = {"Thal": 2, "VA": 0, "VoiCm": 0, "VIM": 0, "GPe": 2, "GPi": 0, "STN": 1, "RN": 2}
 SUBCORTEX = {"caudate": 0, "nucleus_accumbens": 0, "putamen": 2, "thalamus": 0, "globus_pallidus_externus": 1,
              "globus_pallidus_internus": 1, "subthalamic_nucleus": 1, "red_nucleus": 1, "substantia_nigra": 2,
              "hippocampus": 2, "amygdala": 2}
@@ -245,5 +245,5 @@ if __name__ == "__main__":
         atlases = a.space / "atlases"
         write("tracts.bin", tracts(atlases / "DBS Tractography Atlas (Middlebrooks 2020)", TRACTS))
         write("nuclei.bin", outlines(atlases / "DISTAL Minimal (Ewert 2017)", NUCLEI, axis=2, gap=1))
-        write("distal.bin", outlines(atlases / "DISTAL Medium (Ewert 2017)", DISTAL, axis=2, gap=1.25, smooth=.3))
+        write("distal.bin", outlines(atlases / "DISTAL Nano (Ewert 2017)", NUCLEI, axis=2, gap=.75, smooth=.3))
         write("subcortex.bin", outlines(atlases / "MNI PD25 subcortical (Xiao 2017)", SUBCORTEX, axis=1, gap=2, smooth=.7))

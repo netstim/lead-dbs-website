@@ -22,7 +22,7 @@ keywords: ["download", "release history", "changelog", "release notes", "version
 # this page has its own template (layouts/download.html): the version with the download, then the sections
 layout: "download"
 # the drawing beside the title (layouts/_partials/line-drawing.html): what one downloads Lead-DBS for
-drawing: {name: "distal", alt: "Two DBS electrodes in the subthalamic nucleus, with the thalamus, pallidum and red nucleus of the DISTAL atlas, drawn in dots"}
+drawing: {name: "distal", alt: "Two DBS electrodes in the subthalamic nucleus, with the pallidum and red nucleus of the DISTAL Nano atlas, drawn in dots"}
 # the sections that template draws, for the search entries below (the build checks them against this list)
 anchors: ["what-you-need", "install", "standalone-version", "lead-dbs-4", "releases"]
 # the servers that hold the current release, the recommended one first
