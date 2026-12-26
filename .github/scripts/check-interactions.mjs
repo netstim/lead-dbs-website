@@ -606,11 +606,16 @@ async function theJourney(page, fail) {
     const words = await page.locator('[data-story-step]').nth(i).evaluate((step, i) => {
       const text = step.querySelector('.story__text'), top = () => text.getBoundingClientRect().top, before = top();
       const covered = [...text.querySelectorAll('h1, h2, a')].some((el) => { const r = el.getBoundingClientRect(); return !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+      // the title and its sentence are two blocks in one line: "Title. Sentence", with the space that --minify takes from between them
+      const line = document.createRange(), title = text.querySelector('h2')?.firstChild, says = text.querySelector('.story__lead')?.firstChild;
+      let joined = false;
+      if (title && says) { line.selectNodeContents(title); const end = [...line.getClientRects()].at(-1); line.setStart(says, 0); line.setEnd(says, 1); const next = line.getBoundingClientRect(); joined = Math.abs(end.top - next.top) < 4 && next.left - end.right < .4 * parseFloat(getComputedStyle(title.parentElement).fontSize); }
       scrollBy({ top: 40, behavior: 'instant' });
       const moved = before - top(), { opacity } = getComputedStyle(text);
       scrollBy({ top: -40, behavior: 'instant' });
-      return { covered, moved, opacity };
+      return { covered, joined, moved, opacity };
     }, i);
+    if (words.joined) fail(`no space between the title and the sentence of step ${i}`);
     if (words.covered) fail(`the words of step ${i} are covered`);
     if (words.opacity !== '1') fail(`the words of step ${i} are faded where they are read (${words.opacity})`);
     // in a wide window the last caption waits for the whole brain; every other one scrolls with the page

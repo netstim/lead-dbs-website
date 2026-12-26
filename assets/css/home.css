@@ -29,7 +29,7 @@
 .story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
 /* the captions of the scenes: one sentence each, its first words white, the rest gray */
 .story__step:not(.story__step--first) :is(h2, .story__lead) { display: inline; margin: 0; font: 500 var(--t-sub)/1.35 var(--font-display); letter-spacing: var(--display-tracking); }
-.story__step:not(.story__step--first) h2::after { content: "."; }
+.story__step:not(.story__step--first) h2::after { content: ". "; }   /* the space too: --minify takes away the one between the two blocks */
 .story__step { display: grid; gap: var(--s-6); align-items: center; padding-block: calc(var(--sec) * .3); }
 .story__step--first { padding-top: calc(var(--nav) + var(--s-6)); }
 .story__still { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--render); aspect-ratio: 16 / 10; }
