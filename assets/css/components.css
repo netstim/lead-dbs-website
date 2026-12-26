@@ -12,14 +12,14 @@
 /* the link beside a name is quieter than one in the text: its arrow is enough */
 .sec__head .link { color: var(--muted); text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .sec__head .link:hover { color: var(--ink); } }
-.page--main .sec__head h2, .home .sec__head h2 { font-size: var(--t-h2); line-height: 1.1; }
+.page--main .sec__head h2, .home .sec__head h2 { font-size: var(--t-section); line-height: 1.1; }
 /* a section whose name stands at the left of what it holds, and stays in view (the credits on Contributors) */
 .sec--side > h2, .prose .sec--side > h2 { margin: 0; }
 @media (min-width: 48em) {
   .sec--side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--gutter); align-items: start; }
   .sec--side > h2 { position: sticky; top: calc(var(--nav) + var(--s-5)); }
 }
-/* A year, written one way everywhere (News, Studies, the history on About): small beside a thin line, with a dot on it, coral for the current one. While its
+/* A year, written one way everywhere (News, Studies, the history on About, the releases on Download): small beside a thin line, with a dot on it, coral for the current one. While its
    entries are read it stays in view, so the dot travels down the line. The entries stand on the page, without a panel, parted by hairlines. */
 .years, .prose .years { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); max-width: none; margin: 0; padding: 0; }
 .year, .prose .year { position: relative; max-width: none; margin: 0; padding: 0 0 var(--s-6) var(--s-5); }

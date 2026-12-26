@@ -100,21 +100,25 @@
         </ul>
       </details></li>
       {{- end }}
-      {{- /* the releases: a row each, which leads to its announcement or, without one, to what changed on GitHub */}}
+      {{- /* the releases by year, written as on News (.year): a row each, which leads to its announcement or, without one, to what
+             changed on GitHub */}}
       <li><details class="fold" id="releases">
         <summary><h2 class="rows__name">Release history</h2></summary>
-        <ol class="dl-list">
-          {{- range $n, $v := $rows }}
-          {{- $tag := $v.tag | default (printf "v%s" $v.version) }}
-          {{- $to := printf "%s/tree/%s" $repo $tag }}{{ if lt (add $n 1) (len $rows) }}{{ $p := index $rows (add $n 1) }}{{ $to = printf "%s/compare/%s...%s" $repo ($p.tag | default (printf "v%s" $p.version)) $tag }}{{ end }}
-          {{- with $v.notes }}{{ $to = partial "resolve-url.html" (dict "url" . "page" $) }}{{ end }}
-          <li><a href="{{ $to }}">
-            <span class="dl-release"><span class="num">{{ $v.version }}</span> <time class="dl-text" datetime="{{ time.Format "2006-01-02" $v.date }}">{{ time.Format "January 2006" $v.date }}</time></span>
-            <span class="dl-text">{{ $v.summary | default (cond (ne ($v.notes | default "") "") "Announcement" "Changes on GitHub") }}</span>
-            {{ if $v.notes }}{{ $arrow }}{{ else }}{{ partial "ext-mark.html" . }}{{ end }}
-          </a></li>
+        {{- $years := slice }}{{ range $rows }}{{ $years = $years | append (int (time.Format "2006" .date)) }}{{ end }}
+        <div class="years years--dated dl-list">
+          {{- range uniq $years }}{{ $y := . }}
+          <section class="year"><h3>{{ $y }}</h3>
+            <ol class="rows rows--stacked">
+              {{- range $n, $v := $rows }}{{ if eq (int (time.Format "2006" $v.date)) $y }}
+              {{- $tag := $v.tag | default (printf "v%s" $v.version) }}
+              {{- $to := printf "%s/tree/%s" $repo $tag }}{{ if lt (add $n 1) (len $rows) }}{{ $p := index $rows (add $n 1) }}{{ $to = printf "%s/compare/%s...%s" $repo ($p.tag | default (printf "v%s" $p.version)) $tag }}{{ end }}
+              {{- with $v.notes }}{{ $to = partial "resolve-url.html" (dict "url" . "page" $) }}{{ end }}
+              {{ partial "link-row.html" (dict "href" $to "ext" (not $v.notes) "label" (time.Format "January" $v.date) "time" (time.Format "2006-01-02" $v.date) "title" $v.version "text" ($v.summary | default (cond (ne ($v.notes | default "") "") "Announcement" "Changes on GitHub"))) }}
+              {{- end }}{{ end }}
+            </ol>
+          </section>
           {{- end }}
-        </ol>
+        </div>
         <p class="dl-text"><a href="{{ $repo }}/tags">All versions on GitHub{{ partial "ext-mark.html" . }}</a></p>
       </details></li>
     </ul>

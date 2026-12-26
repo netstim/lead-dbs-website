@@ -104,7 +104,7 @@ img.page-head__art { width: 100%; height: auto; max-width: none; aspect-ratio: 4
 /* Shared section and subsection weights. */
 .prose h2 { font-size: var(--t-h3); font-weight: var(--title-weight); line-height: 1.2; margin: 1.7em 0 .5em; }
 .prose:not(.manual-prose) > h2 { margin: var(--sec) 0 var(--s-5); }
-.page--main .prose > h2 { margin-bottom: var(--s-6); font-size: var(--t-h2); line-height: 1.1; letter-spacing: var(--display-tracking); }
+.page--main .prose > h2 { margin-bottom: var(--s-6); font-size: var(--t-section); line-height: 1.1; letter-spacing: var(--display-tracking); }
 @media (min-width: 64em) { .page--main .prose > h2 { margin-bottom: var(--s-7); } }
 .prose h3 { font-size: var(--t-sub); line-height: 1.25; margin: 1.5em 0 .4em; }
 .prose :is(h3, h4, h5, h6) { font-weight: var(--title-weight); }

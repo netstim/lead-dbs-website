@@ -131,7 +131,7 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 @media (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } .voices .round-button:hover { color: var(--ink); } }
 @media (max-width: 39.9375em) { .worldwide__stats { gap: var(--s-3); } .worldwide__stats dt { font-size: var(--t-label); } }
 @media (min-width: 64em) { html.js .worldwide:not(.is-unavailable) .worldwide__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); } }
-@media (min-width: 75em) { .worldwide__stats dd { font-size: var(--t-h2); } .worldwide__side { gap: var(--s-7); } }
+@media (min-width: 75em) { .worldwide__side { gap: var(--s-7); } }
 
 /* ---------------------------------------------------------------- made with Lead-DBS: one photograph of the journals in a row, on black to
    its edges; the whole section is its link. A phone shows the front of the row */

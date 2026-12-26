@@ -36,7 +36,7 @@
       </article>
       {{ end }}{{ end }}
     </div>
-    <div class="years news-archive">
+    <div class="years years--dated news-archive">
       {{ $older := after 3 $items }}{{ $years := slice }}{{ range $older }}{{ $years = $years | append .page.Date.Year }}{{ end }}
       {{ range uniq $years }}{{ $year := . }}
       <section class="year" aria-labelledby="year-{{ $year }}">

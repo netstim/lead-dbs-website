@@ -153,7 +153,7 @@ December 2026. The logo in colored glass stood there for a day: large, bright an
 ## Download figures (the globe on the home page)
 
 The home globe replays recorded Lead-DBS download requests since November 2015,
-eight months a second. Refresh `data/downloads.json` from private local
+in seven seconds: nobody waits longer, and only the end shows the full figures. Refresh `data/downloads.json` from private local
 logs with the same offline database as the access importer:
 
 ```sh
@@ -169,7 +169,7 @@ exclusions. Public output contains aggregate counts and quality information,
 with no addresses, event timestamps, cities or network names. See
 [download-analytics.md](download-analytics.md) for definitions and limitations.
 
-- **The globe** (`assets/js/globe.js`) is drawn in the same dots as the journey. It replays the months once and rests; the round
+- **The globe** (`assets/js/globe.js`) is drawn in the same dots as the journey. It replays the months once, while it turns from Asia to the Atlantic, and rests (the first quote beside it changes just then); the round
   button pauses it and plays it again, the bar goes to a month, a mouse or a finger turns it, and a country under the mouse or a
   tap says how many downloads it had so far. The land is `assets/data/globe.json`: dots on circles of latitude, each with its
   country, written by `tools/globe.py` from Natural Earth's map (world-atlas package). A country too small for a dot still has its

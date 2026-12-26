@@ -138,6 +138,8 @@ catalogue also loads `atlas-filter.js`.
   Entries sit in one column aligned under the desktop menu; a group with more than six entries (Methods)
   uses two title-only columns. The band fades in (~200 ms) while the list settles down, crossfades the list
   without re-animating the band when switching between words, and fades out on close.
+- **Loud twice a page**: the title, and on the home page the last words. The name of a section is 34 px (`--t-section`), as on linear.app (32); at 48 px every section
+  called for attention and the page felt like a lot. Space parts the sections (168 px in a wide window), not size.
 - **Headings are labels**: a section says what it holds in the words a researcher looks for ("Atlases and data"), not in a slogan. Two parts, white and
   gray, only on the home page's covers and last words, where the second part is a fact or the page ends. The title of the home page is
   `--t-title`: the drawing is the large thing there.

@@ -17,6 +17,7 @@
   --t-h1: clamp(2.375rem, 3.24vw + 1.5875rem, 4.5rem);
   --t-title: clamp(2.25rem, 1.9vw + 1.7875rem, 3.5rem);   /* the title of a page that is not a word of the main menu */
   --t-h2: clamp(1.875rem, 1.72vw + 1.45625rem, 3rem);
+  --t-section: clamp(1.625rem, .9vw + 1.35rem, 2.125rem);   /* the name of a section on a main page: quiet (34px), so that only the title and the last words are loud */
   --t-statement: var(--t-h3);   /* the one-sentence lead under a page head */
   --t-figure: 4.5rem;           /* a number that stands as a picture: a year of the history, the next version */
   --lh-lead: 1.5; --lh-statement: 1.2;
@@ -29,7 +30,6 @@
   --nav: 56px;              /* the header's height */
   --btn-h: 3rem;
   --sec: var(--s-8);        /* between two sections of a page */
-  --head-gap: 32px;         /* under a home section's heading */
   --band: var(--s-7);       /* end of an inner page, before the footer */
   --related-gap: var(--s-7); /* before Related and More in … */
   --dur: 180ms;
@@ -48,10 +48,10 @@
    an event page's title under its flyer (34) */
 @media (max-width: 39.9375em) { :root { --gut: 20px; --t-logo: 1.1875rem; --t-card: 1.1875rem; --t-h1: 2.75rem; --t-title: 2.25rem; --t-h2: 2rem; --t-h1-event: 2.125rem; } }
 @media (min-width: 40em) {
-  :root { --gut: 48px; --gutter: 24px; --row-gap: 16px; --nav: 72px; --sec: var(--s-9); --head-gap: 48px; --band: 72px; --related-gap: var(--s-8); --t-h3: 1.75rem; --t-figure: 5rem; }
+  :root { --gut: 48px; --gutter: 24px; --row-gap: 16px; --nav: 72px; --sec: var(--s-9); --band: 72px; --related-gap: var(--s-8); --t-h3: 1.75rem; --t-figure: 5rem; }
 }
 @media (min-width: 64em) {
-  :root { --gut: 80px; --row-gap: 24px; --sec: 136px; --band: var(--s-9); --t-doc: 1.125rem; --t-lead: 1.25rem; --t-card: 1.25rem; --t-sub: 1.4375rem; --t-h3: 2rem; }
+  :root { --gut: 80px; --row-gap: 24px; --sec: 168px; --band: var(--s-9); --t-doc: 1.125rem; --t-lead: 1.25rem; --t-card: 1.25rem; --t-sub: 1.4375rem; --t-h3: 2rem; }
 }
 
 /* colours: the page's ground, its panels, its words; hairlines follow the ink */
