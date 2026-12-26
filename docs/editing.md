@@ -290,7 +290,7 @@ Text on the left …
 - **Studies by others that used Lead-DBS** are not written by hand: `{{% studies %}}` prints the whole list,
   `{{% studies limit="5" %}}` the newest, `{{% studies "count" %}}` their number.
 - The download page has its own template, `layouts/download.html` (front matter `layout: download`): what Lead-DBS
-  needs comes from `data/release.yaml`, the releases from `data/releases.yaml`, the picture, the steps, the servers, the standalone
+  needs comes from `data/release.yaml`, the releases from `data/releases.yaml`, the drawing, the steps, the servers, the standalone
   builds and what is said about the next version from the page's front matter.
 - On Methods, start each section with a Markdown `##` heading and a stable
   anchor such as `{#single-patients}`, and put `{{< method-scenes key="patients" >}}` under it. The methods are in the

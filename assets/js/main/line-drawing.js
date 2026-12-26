@@ -33,6 +33,21 @@ const shapes = {
       return { group: pen.group(list), look: { tint: [BLUE, CORAL, GREY][i], light: 1, strong: i === 2 ? .7 : 1 } };
     }) };
   },
+  // the nuclei of the DISTAL atlas with an electrode in the STN on either side: a shaft and four contacts of 1.5 mm, 0.5 mm apart
+  placed(pen, step, buffer) {
+    const { reach, groups } = shapes.lines(pen, step, buffer), shaft = dots(24000), contacts = dots(9000), RADIUS = .8, LENGTH = 62;
+    for (const side of [-1, 1]) {
+      const axis = unit([side * .34, .42, .84]), tip = add([side * 12, -13.5, -7.5], axis, -3.4), face = unit(cross(axis, [0, 1, 0])), aside = cross(axis, face);
+      for (let h = -.7; h < LENGTH; h += .34) {
+        const contact = h >= .6 && h < 8.6 && (h - .6) % 2 < 1.5, round = h < 0 ? Math.sqrt(1 - (h / .75) ** 2) : 1, ring = Math.round(h / .34) % 2;
+        for (let a = 0; a < 18; a++) {
+          const angle = (a + .5 * ring) * Math.PI / 9, out = add(face.map((v) => v * Math.cos(angle)), aside, Math.sin(angle));
+          (contact ? contacts : shaft).at(add(add(tip, axis, h), out, RADIUS * round), 60 + Math.max(0, h) * 2, { facing: out, weight: h > 30 ? 1 - (h - 30) / (LENGTH - 30) : 1 });
+        }
+      }
+    }
+    return { reach, groups: [...groups, { group: pen.group(shaft), look: { tint: WHITE, strong: .5, rim: .75, size: .26 } }, { group: pen.group(contacts), look: { tint: WHITE, strong: 1.3, rim: .3, size: .36 } }] };
+  },
   // an electrode in its coordinate system: a floor, the three axes with a mark every 10 mm, four contacts of 1.5 mm
   electrode(pen, step) {
     const floor = dots(9000), axes = dots(3000), shaft = dots(16000), contacts = dots(12000), SIZE = 34;

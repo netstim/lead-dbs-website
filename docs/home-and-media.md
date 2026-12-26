@@ -42,10 +42,11 @@ names what the drawings are made from; keep the two in step.
 
 ### The drawings beside a title
 
-Community, Atlases and data and the panel "Add your atlas or dataset" carry one drawing each: fiber
+Community, Atlases and data, Download and the panel "Add your atlas or dataset" carry one drawing each: fiber
 pathways of the DBS Tractography Atlas (Middlebrooks 2020), the basal ganglia, thalamus, hippocampus and amygdala of the
 MNI PD25 atlas (Xiao 2017) and the DBS targets of DISTAL (Ewert 2017). `tools/line_drawings.py` writes
-`assets/data/tracts.bin`, `subcortex.bin` and `nuclei.bin`; the camera of each is set in
+`assets/data/tracts.bin`, `subcortex.bin`, `nuclei.bin` and `distal.bin` (with the thalamus; its electrodes are
+computed in `line-drawing.js`); the camera of each is set in
 `layouts/_partials/line-drawing.html`; `assets/js/main/line-drawing.js` draws them, and a mouse or a finger turns them. `assets/images/drawings/<name>.png` is the
 still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods carries
 `electrode`, one in its coordinate system, computed in `line-drawing.js` (no file).
@@ -143,16 +144,11 @@ Figures are shown whole (scaled to fit, never cropped) from resized WebP copies;
 opens the original file. Keep it to about a dozen figures, each understandable without context and
 really made with Lead-DBS.
 
-## The lead
-
-`assets/images/renders/lead-macro.webp` is the object on the download page's stage, as the app's icon is on linear.app/download: the tip of a directional DBS lead as a
-macro photograph, on black to its edges, 2560 × 960 px. It is a model, not a product of one maker: four levels of contacts, 1.5 mm long and 0.5 mm apart on a lead of
-1.3 mm, the two in the middle split into three segments, the wires wound inside clear tubing. One segment is on, in the site's coral. Modeled and rendered in Blender (Cycles) in
-December 2026. The logo in colored glass stood there for a day: large, bright and with letters on it, it looked like a toy and repeated the logo in the header.
-
 ## The install steps
 
-Under the lead stand three steps, a cell each, as superlogical.com/rex and linear.app show what a product does: above, a small true piece of the screen that goes into the
+The download page opens as every main page: the title beside a drawing in dots, here the DISTAL nuclei with an electrode in the STN on either side, what one downloads Lead-DBS
+for. (The logo in glass and a DBS lead as a macro photograph stood there for an evening: good pictures, but the only page that opened with a photograph in a frame.) Under it stand the
+facts and three steps, a cell each, as superlogical.com/rex and linear.app show what a product does: above, a small true piece of the screen that goes into the
 dark (the folder, MATLAB's own menu "Add to Path", the Command Window with the command to copy), below it one sentence with its first words in white. They are drawn in HTML
 (`layouts/download.html`, `.ui` in `download.css`), so they stay sharp. The sentence says everything the picture shows, as screen readers skip the first two pictures. Gray bars
 with values in them stood there for an hour: they looked like fields of a form.

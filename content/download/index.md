@@ -21,8 +21,8 @@ aliases:
 keywords: ["download", "release history", "changelog", "release notes", "version history", "versions", "install", "installation", "setup", "requirements", "matlab", "standalone", "licence", "license", "windows", "linux", "macos", "mac os", "mac", "apple silicon", "intel", "no matlab", "without matlab", "github"]
 # this page has its own template (layouts/download.html): the version with the download, then the sections
 layout: "download"
-# the picture under the title: a directional lead, one of its contacts on (docs/home-and-media.md, "The lead"); alt says what it shows
-stage: {img: "images/renders/lead-macro.webp", alt: "Tip of a directional DBS lead: metal contacts on clear tubing with fine wires inside, one segment glowing coral"}
+# the drawing beside the title (layouts/_partials/line-drawing.html): what one downloads Lead-DBS for
+drawing: {name: "distal", alt: "Two DBS electrodes in the subthalamic nucleus, with the thalamus, pallidum and red nucleus of the DISTAL atlas, drawn in dots"}
 # the sections that template draws, for the search entries below (the build checks them against this list)
 anchors: ["what-you-need", "install", "standalone-version", "lead-dbs-4", "releases"]
 # the servers that hold the current release, the recommended one first
@@ -58,7 +58,7 @@ terms:
     id: "research-use"
     text: "Lead-DBS is research software intended for retrospective scientific analysis of neuroimaging data, electrode locations and group-level associations in research studies. It is not intended for diagnosis, treatment planning, surgical targeting, DBS programming, patient management, or any other clinical decision concerning an individual patient. Outputs must not be used as a basis for clinical care."
 # the picture shown when the page is shared (head.html)
-share: "images/renders/lead-macro.webp"
+share: "images/renders/cohort-front.jpg"
 # found by the site search as results of their own (layouts/home.searchindex.json)
 searchEntries:
   - {title: "Standalone version: Windows, macOS, Linux", id: "standalone-version", keywords: "standalone no matlab without matlab compiled windows linux macos mac os mac apple silicon intel", description: "Experimental builds of Lead-DBS that run without MATLAB, for Windows, macOS (Intel and Apple silicon) and Linux."}

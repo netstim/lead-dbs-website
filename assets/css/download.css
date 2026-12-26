@@ -1,18 +1,15 @@
 /* The download page and Contribute (layouts/download.html, contribute.html), loaded on them alone. */
 /* ---------------------------------------------------------------- the download page */
-/* It opens with the title, the stage and its cells; the parts under it stand in frames of the same kind (as the covers on the home page) */
+/* It opens as every main page (page-head.html); the facts under it and the steps stand in frames with cells */
 .dl-icon { width: 18px; height: 18px; flex: none; }
 .dl [id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }   /* deep links land below the fixed bar */
 .sec a:not([class]) { color: var(--ink); text-decoration: var(--underline); }
 @media (hover: hover) and (pointer: fine) { .sec a:not([class]):hover { text-decoration-color: currentColor; } }
-.dl-head { display: grid; gap: var(--s-4); padding-block: calc(var(--nav) + var(--s-6)) var(--s-6); }
-.dl-head h1 { max-width: 6em; }
-.dl-head .page-actions { margin: var(--s-2) 0 0; }
-.dl-head__lead a { color: var(--ink); text-decoration: var(--underline); }
 .dl-box { overflow: hidden; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); }
-.dl-stage { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 38% 50%; background: var(--render); }
 .dl-cells, .dl-steps { display: grid; list-style: none; margin: 0; }
-.dl-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.dl-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dl .page-head h1 { max-width: 6em; }
+.dl .page-lead a { color: var(--ink); text-decoration: var(--underline); }
 .dl-cells > div { padding: var(--s-4); box-shadow: 1px 0 var(--line), 0 1px var(--line); }
 .dl-cells dt { font-size: var(--t-note); line-height: var(--lh-lead); }
 .dl-cells dd { margin: 0; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
@@ -58,7 +55,6 @@
 .dl-systems p svg { width: 16px; height: 16px; }
 @media (hover: hover) and (pointer: fine) { .dl-systems p a:hover { color: var(--ink); } }
 @media (min-width: 48em) {
-  .dl-stage { aspect-ratio: 3 / 1; }
   .dl-cells { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dl-systems { grid-template-columns: repeat(3, minmax(0, 1fr)); border: 0; }
   .dl-systems li { grid-template-columns: minmax(0, 1fr); align-content: start; padding: 0 var(--s-5); border: 0; }
@@ -68,8 +64,6 @@
   .dl-systems p { justify-content: start; margin-top: var(--s-5); }
 }
 @media (min-width: 64em) {
-  .dl-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); padding-block: calc(var(--nav) + var(--s-7)) var(--s-7); }
-  .dl-head__lead { grid-area: 1 / 2 / span 2; align-self: end; margin: 0; }
   .dl-cells > div { padding: var(--s-5); }
   .dl-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dl-art { padding-inline: var(--s-6); }
