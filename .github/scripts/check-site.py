@@ -230,7 +230,7 @@ for fp, p in sorted(pages.items()):
     if p.title is not None and p.h1 is not None:
         name = lambda t: re.sub(r"\s+", " ", re.sub("[\u00ad\u200b\u2060]", "", t)).strip()
         title, h1 = name(p.title), name(p.h1).rstrip("#").strip()
-        opening = re.fullmatch(r"(Lead-DBS)\. (.+)\.", h1)   # the home page: "Lead-DBS. What it is." and in the browser "What it is – Lead-DBS"
+        opening = re.fullmatch(r"(Lead-DBS) (.+)\.", h1)   # the home page: "Lead-DBS" over "What it is." and in the browser "What it is – Lead-DBS"
         if title not in (h1, f"{h1} – Lead-DBS", opening and f"{opening[2]} – {opening[1]}"):
             err(f"{url}: the browser title {name(p.title)!r} is not the h1 {h1!r}")
     raw = open(fp, encoding="utf-8", errors="ignore").read()

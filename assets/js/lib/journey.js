@@ -197,14 +197,15 @@ export async function journey(canvas, buffer) {
     resize: pen.resize,
     // place: { time: where in the journey (0 to 5), scale, shift, sway: degrees it is turned by }; born: how far the first
     // picture has grown (0 to 1); clock: seconds, for the light on the fibers and in the field; before: the place of the picture
-    // this one comes from, flight: how far it has come, over, ends and words: see dots.js. Returns where the labels stand
-    draw(place, { born = 1, clock = 0, before = null, flight = 1, over, ends, words } = {}) {
+    // this one comes from, flight: how far it has come, over, ends and words: see dots.js; glow: the
+    // whole brain brighter and nearly white (0 to 1), as it opens a phone. Returns where the labels stand
+    draw(place, { born = 1, clock = 0, before = null, flight = 1, over, ends, words, glow = 0 } = {}) {
       const { time } = place;
       const land = pen.frame({ ...camera(place), blur: 9, time: clock, over, ends, words, flight, before: before && camera(before) });
       const grown = before ? soft(flight, .5, 1) : 1;   // what grows in this picture alone, once the electrode is there
       const inside = soft(time, .3, .95), stimulated = soft(time, 1.6, 2), leave = soft(time, 2.5, 3), group = soft(time, 3.28, 3.78), away = soft(time, 4.45, 4.95);
       const { draw } = pen;
-      draw(groups.cortex, { tint: MIST, alpha: .9 * (1 - soft(time, .16, .86) + away), size: .56, least: 1.15, rim: 1, far: 110, shown: born * 1.4, crowd: 3.2 });
+      draw(groups.cortex, { tint: glow ? between(MIST, WHITE, .45 * glow) : MIST, alpha: (.9 + .5 * glow) * (1 - soft(time, .16, .86) + away), size: .56, least: 1.15, rim: 1, far: 110, shown: born * 1.4, crowd: 3.2 });
       draw(groups.slice, { flies: 0, tint: MIST, alpha: 1.3 * soft(time, .36, .9) * (1 - stimulated) + .8 * group * (1 - away), size: .4, least: 1, far: 80, crowd: 7 });
       const nuclei = mix(.75, 1, inside) * (1 - .55 * leave + .35 * group) * ramp(born, .3, 1);
       draw(groups.STN, { tint: between(CORAL, GREY, group * (1 - away)), alpha: .8 * nuclei * (1 - .7 * stimulated * (1 - group)) * (1 - .75 * group * (1 - away)), size: .13, far: 14, crowd: 9 });

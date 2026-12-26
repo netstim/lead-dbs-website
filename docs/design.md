@@ -24,8 +24,8 @@ uses them; it does not bring its own.
 - **Logos of institutions take the colour of the words around them** (`layouts/_partials/institution-logo.html`), all with about the
   same area, whatever file there is. They are stencils. Filters with a blend mode, tried first, came out black on an iPhone.
 - **People stand in a list**, each with name and place, never as a running paragraph of names: nobody finds themselves in one.
-- **An opening is a name, one gray line and two buttons**, the second a quiet gray pill (`.btn--secondary`), as on superlogical.com/rex: the home page had the name three times and
-  a second line that the scenes below say again.
+- **An opening is a name, one small gray line and two buttons**, the second a quiet gray pill (`.btn--secondary`); on a phone the home page's picture comes before them, as on vercel.com. The
+  logo is not there: it has the name in it and waits in the header.
 - **One sentence carries a section**, its first words white, the rest gray (`.sec__second`, the captions of the journey): the figures stand in it instead of a row of their own. Only where
   the gray part is a fact (figures, what something does); "News and events" and "Cite Lead-DBS" have none, and none is written to fill the pattern. From linear.app, superlogical.com/rex and grok.com.
 - **On a phone** a render runs from edge to edge and fades into the page, with its words under it and no box around both (Methods, the covers on the home page, the
@@ -119,7 +119,7 @@ minified, fingerprinted and deferred:
   `page.js` (the table of contents, links into folds, paper rows, citation tabs, the old forum's addresses),
   `search.js` and `clipboard.js` (copy buttons and page-link copying);
 - `home.js`: `globe.js` (it fetches its data once its section is near)
-  and `events.js`; the journey has a script of its own (`story.js` with `lib/journey.js`, `lib/journey-wide.js`, `lib/journey-tall.js` and `lib/dots.js`);
+  and `events.js`; the journey has a script of its own (`story.js` with `lib/journey.js`, `lib/journey-wide.js`, `lib/journey-stays.js` and `lib/dots.js`);
 - `content.js`: `videos.js`, `forms.js`, `clips.js` (silent clips), `news.js` and `line-drawing.js`;
 - `events.js` (events by the visitor's clock, the countdown), `gallery.js`,
   `manual.js` (the chapter drawer, long code examples and the command tabs).
@@ -138,7 +138,7 @@ catalogue also loads `atlas-filter.js`.
   quote), what they made with it (the covers), how to cite it, what is new, and the way in. A section that fits none of these belongs on
   another page. One thing stands in one place; other pages link to it instead of repeating it.
   **The manual has a header of its own** at the window's edges: "Manual" beside the logo, and in place of the website's menu its search, "Ask a question" and the theme button; the logo leads back to the website, and the phone menu stays the same.
-- **The home page opens without its header**, on a phone too (`html.lands`, `header.css`): the logo stands over the name, and the bar comes in with the
+- **The home page opens without its header**, on a phone too (`html.lands`, `header.css`): the bar comes in with the
   first scroll or with the keyboard.
 - **The manual fills a wide window**: the chapters in a rail at its left edge, the text in the middle of the rest, its outline close beside it. Its page of
   common questions (front matter `questions: true`) shows a question per line that opens its answer.
@@ -270,10 +270,9 @@ The rules come from Emil Kowalski's design-engineering skills (https://github.co
   with, not at all when it is held still first, and a press that stops it opens nothing. A finger that moves up scrolls the page.
 - **What follows the scroll has weight and a top speed** (`lib/follow.js`). A wheel moves the page in steps, and a flick of the thumb
   passes three scenes in a second; a drawing that copies that looks choppy.
-- **On a phone nothing large is pinned or carried by script.** An iPhone in Low Power Mode gives scripts 30 pictures a second, while the page
-  itself scrolls at 60: a drawing that a script holds or moves stutters beside the words, however it is smoothed. So a picture stands in the page and the
-  browser scrolls it; script only changes what is in it, and what crosses the page is a loose cloud of dots, on which a late picture doesn't show
-  (`lib/journey-tall.js`; Meta's Universal Brain Model page works the same way). Test motion at 30 pictures a second, not only at 60.
+- **On a phone nothing large is carried by script.** An iPhone in Low Power Mode gives scripts 30 pictures a second, while the page
+  itself scrolls at 60: a drawing that a script holds or moves stutters beside the words, however it is smoothed. What stands still is held by the browser (CSS sticky); script only
+  changes what is in the picture (`lib/journey-stays.js`). Test motion at 30 pictures a second, not only at 60.
 - **Per frame, only the graphics card works.** Drawings run in WebGL and rest when nothing moves. The globe on a 2D canvas
   took 51 ms of script a frame with the processor slowed down four times (17 frames a second), in dots it takes 1 (60).
 - **Reduced motion** drops movement and scale and keeps colour and opacity.

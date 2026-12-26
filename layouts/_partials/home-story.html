@@ -16,7 +16,6 @@
   {{ with $p.hero }}
   <div class="wrap story__step story__step--first" data-story-step>
     <div class="story__text">
-      <span class="story__logo" aria-hidden="true">{{ partial "logo.html" (dict "h" 72) }}</span>
       <h1 id="hero-h">{{ partial "nobreak.html" .title }} <span class="sec__second">{{ partial "nobreak.html" .second }}</span></h1>
       <div class="btn-row">
         <a class="btn btn--primary" href="{{ $dl }}">{{ .primary.label }}<span class="sr-only"> Lead-DBS</span>{{ $arrow }}</a>

@@ -404,7 +404,7 @@ for (const view of [desktop, phone]) {
   });
 }
 
-// Every section of the home page starts with its name, the same distance after the one before it.
+// Every section of the home page starts with its name, the same distance after the one before it; the first one comes up under the drawing, which it covers in part.
 async function phoneSpacing(page, fail) {
   await page.goto(url(''));
   await fonts(page);
@@ -419,7 +419,7 @@ async function phoneSpacing(page, fail) {
       if (sections.length !== 7) issues.push(sections.length + ' sections');
       for (const [i, section] of sections.entries()) {
         const before = i ? sections[i - 1] : document.querySelector('.story');
-        if (Math.abs(box(section).top - box(before).bottom - 64) > 1) issues.push('section ' + i + ' stands ' + (box(section).top - box(before).bottom) + ' px after the one before');
+        if ((i || !document.documentElement.classList.contains('story-live')) && Math.abs(box(section).top - box(before).bottom - 64) > 1) issues.push('section ' + i + ' stands ' + (box(section).top - box(before).bottom) + ' px after the one before');
         const head = section.querySelector('.sec__head');
         if (head && Math.abs(box(head).top - box(section).top) > 1) issues.push('section ' + i + ' does not start with its head');
         if (Math.max(...[...section.querySelectorAll('a, p, li')].filter(el => el.offsetHeight).map(el => box(el).bottom)) > box(section).bottom + 1) issues.push('section ' + i + ' overflows');
@@ -511,12 +511,13 @@ await journey('phone news retires the next event once it is over', phone, async 
 // The journey on the home page (assets/js/story.js). The section names the scene it shows (data-scene); what stands on the
 // screen is read from a screenshot, so a blank or a stuck drawing is found.
 const scene = (page, n) => until(page, (n) => document.querySelector('.story').dataset.scene === String(n), n);
-// where a scene is at rest: in a wide window the place where its caption is in the middle, on a phone the one where its picture is
-const holds = (page) => page.evaluate(() => [...document.querySelectorAll('[data-story-step]')].map((step, i) => {
+// where a scene is at rest: in a wide window the place where its caption is in the middle, on a phone the one where it stands under the picture (lib/journey-stays.js)
+const BESIDE = '(min-width: 64em), (min-width: 35em) and (orientation: landscape)';
+const holds = (page) => page.evaluate((wide) => [...document.querySelectorAll('[data-story-step]')].map((step, i) => {
   if (!i) return 0;
-  const text = step.querySelector('.story__text').getBoundingClientRect(), beside = getComputedStyle(document.querySelector('.story__stage')).position === 'sticky';
-  return Math.round(scrollY + ((beside ? text.bottom : step.getBoundingClientRect().top) + text.top - innerHeight) / 2);
-}));
+  const text = step.querySelector('.story__text').getBoundingClientRect(), foot = document.querySelector('.nav').offsetHeight + Math.min(innerWidth, .54 * innerHeight);
+  return Math.round(scrollY + (matchMedia(wide).matches ? (text.bottom + text.top - innerHeight) / 2 : text.top - foot - 24));
+}), BESIDE);
 const go = (page, top) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
 // the light in an 8 x 8 grid over the window, without the words, as it arrives on the screen. A test browser whose screenshots
 // leave out every WebGL canvas (some builds of WebKit) reads the drawing itself: a change of the theme's attribute makes it
@@ -584,7 +585,7 @@ async function theJourney(page, fail) {
   if (!await drawn(page)) return pictures(page, fail);
   if (!await page.locator('.story.is-live').waitFor({ timeout: 20000 }).then(() => true, () => false)) return fail('the drawing does not start');
   const still = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const stops = await holds(page), seenBefore = [], beside = await page.evaluate(() => getComputedStyle(document.querySelector('.story__stage')).position === 'sticky');
+  const stops = await holds(page), seenBefore = [], beside = await page.evaluate((wide) => matchMedia(wide).matches, BESIDE);
   if (stops.length !== 5 || stops.some((y, i) => i && y <= stops[i - 1])) return fail('the steps are out of order: ' + stops);
   for (const i of [0, 1, 2, 3, 4, 2, 0]) {
     await go(page, stops[i]);
@@ -609,39 +610,40 @@ async function theJourney(page, fail) {
     if (still && apart(seen, await settled(page)) > .08) fail(`scene ${i} moves although the reader wants no motion`);
   }
   await page.evaluate(() => document.getElementById('atlases-h').scrollIntoView({ behavior: 'instant' }));
-  if (!await until(page, () => document.querySelector('.story__stage').getBoundingClientRect().bottom < innerHeight / 2)) fail('the drawing does not scroll away at its end');
+  // on a phone the lower part of the drawing is empty: its picture ends above the captions
+  if (!await until(page, (wide) => { const box = document.querySelector('.story__stage').getBoundingClientRect(); return (matchMedia(wide).matches ? box.bottom : box.top + document.querySelector('.nav').offsetHeight + Math.min(innerWidth, .54 * innerHeight)) < innerHeight / 2; }, BESIDE)) fail('the drawing does not scroll away at its end');
 }
 await journey('phone: the pictures of the journey come with the scroll, forwards and back', phone, theJourney, { motion: 'no-preference' });
 await journey('phone: the pictures of the journey stand still without motion', phone, theJourney);
-// On a phone the canvas is not much larger than the window and rides on the page: wherever the page goes, it covers the window,
-// and what it shows keeps its place among the words.
-async function ridingCanvas(page, fail) {
+// On a phone the browser holds the drawing (CSS sticky, no script moves it): wherever the page goes, it covers the window until the journey is over.
+// While a caption is read its scene nearly rests, and at the end the whole brain stands there again.
+async function standingCanvas(page, fail) {
   await page.goto(url(''));
   await fonts(page);
   if (!await drawn(page)) return pictures(page, fail);
   if (!await page.locator('.story.is-live').waitFor({ timeout: 20000 }).then(() => true, () => false)) return fail('the drawing does not start');
-  if (await page.evaluate(() => getComputedStyle(document.querySelector('.story__stage')).position === 'sticky')) return fail('the drawing is pinned on a phone');
-  const long = await page.evaluate(() => document.querySelector('.story__stage canvas').offsetHeight / innerHeight);
-  if (long > 1.8) fail(`the canvas is ${long.toFixed(1)} windows high`);
-  const covers = () => {
-    const canvas = document.querySelector('.story__stage canvas').getBoundingClientRect(), story = document.querySelector('.story').getBoundingClientRect();
-    return canvas.top <= Math.max(0, story.top) + 1 && canvas.bottom >= Math.min(innerHeight, story.bottom) - 1;
-  };
-  for (const y of [0, 90, 400, 1300, 1900, 700, 2600, 3000, 40]) {
+  const { length, high } = await page.evaluate(() => ({ length: document.querySelector('.story').offsetHeight - document.querySelector('.story__stage').offsetHeight, high: innerHeight }));
+  if (length > 3 * high) fail(`the drawing holds the page for ${(length / high).toFixed(1)} windows`);
+  for (const y of [0, 90, 400, 1300, length, 700, length - 60, 40]) {
     await go(page, y);
-    if (!await until(page, covers)) fail(`${y} px down the canvas does not cover the window`);
+    const [top, bottom, moved] = await page.evaluate(() => { const canvas = document.querySelector('.story__stage canvas'), box = canvas.getBoundingClientRect(); return [box.top, box.bottom - innerHeight, canvas.style.transform]; });
+    if (Math.abs(top) > 1 || bottom < -1 || moved) fail(`${y} px down the drawing does not stand still over the window (${top}, ${bottom}, ${moved})`);
   }
-  // a name in the drawing scrolls by exactly as much as the caption under it
-  await go(page, (await holds(page))[1]);
-  const at = () => page.evaluate(() => ['[data-label="STN"]', '#localize-h'].map((part) => document.querySelector(part).getBoundingClientRect().top));
-  if (!await until(page, () => getComputedStyle(document.querySelector('[data-label="STN"]')).opacity === '1')) return fail('the nuclei have no names');
-  await settled(page);
-  const before = await at();
-  await page.evaluate(() => { scrollBy({ top: 200, behavior: 'instant' }); });
-  const after = await at(), [name, caption] = before.map((y, i) => Math.round(y - after[i]));
-  if (caption !== 200 || Math.abs(name - 200) > 14) fail(`the page scrolled 200 px, the caption ${caption}, the drawing ${name}`);   // it turns a little as it passes
+  const read = (await holds(page))[2];
+  await go(page, read - 30);
+  if (!await scene(page, 2)) return fail('scene 2 does not come');
+  const before = await settled(page);
+  await go(page, read + 10);
+  const drift = apart(before, await settled(page));
+  if (drift > .2) fail(`the picture changes while its caption is read (${drift.toFixed(3)})`);
+  await go(page, length);
+  if (!await scene(page, 5)) return fail('the brain does not come back at the end');
+  const whole = await settled(page), rows = Array.from({ length: 8 }, (_, y) => sum(whole.slice(8 * y, 8 * y + 8)));
+  if (sum(whole) < 20000 || sum(rows.slice(5)) > .6 * sum(whole)) fail('the brain is not whole at the end');
+  const next = await page.locator('#atlases-h').boundingBox();
+  if (next.y < .5 * high || next.y > high) fail(`the next section stands ${Math.round(next.y)} px down, not under the brain`);
 }
-await journey('phone: the drawing rides on the page and is never missing', phone, ridingCanvas, { motion: 'no-preference' });
+await journey('phone: the drawing stands under the header until the brain is whole again', phone, standingCanvas, { motion: 'no-preference' });
 await journey('desktop: the journey plays beside its words', desktop, theJourney, { motion: 'no-preference' });
 // In a wide window the drawing holds the page for less than three windows, and the picture changes with every part of the way:
 // no stretch where the page scrolls and nothing happens (until December 2026 there were four, over five windows).
@@ -728,8 +730,8 @@ async function turnedPhone(page, fail) {
   if (!await until(page, visible)) fail('a phone turned on its side loses the scene');
   await turn(phone.width, phone.height);
   if (!await until(page, visible)) fail('a phone turned back loses the scene');
-  const dead = await page.evaluate(() => [...document.querySelectorAll('.story__text')].filter((text) => { const { opacity, pointerEvents } = getComputedStyle(text); return opacity !== '1' || pointerEvents === 'none'; }).length);
-  if (dead) fail(`${dead} captions are faded or cannot be tapped after the turn`);
+  const dead = await page.evaluate(() => [...document.querySelectorAll('.story__text')].filter((text) => { const { opacity, pointerEvents } = getComputedStyle(text); return text.getBoundingClientRect().top > innerHeight * .75 && (opacity !== '1' || pointerEvents === 'none'); }).length);
+  if (dead) fail(`${dead} captions still to come are faded or cannot be tapped after the turn`);
 }
 await journey('a turned phone keeps the scene of the journey', phone, turnedPhone, { motion: 'no-preference' });
 await journey('without WebGL the journey shows its pictures', phone, async (page, fail) => {
@@ -1325,7 +1327,7 @@ for (const [where, size] of [['', desktop], ['phone: ', phone]]) await journey(`
   const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('.nav__bar')).opacity === '1');
   const hidden = () => page.evaluate(() => getComputedStyle(document.querySelector('.nav__bar')).opacity === '0');
   if (!await hidden()) fail('the header stands over the opening');
-  if (!await page.locator('.story__logo').isVisible()) fail('the opening does not say whose page it is');
+  if (await page.locator('#hero-h > :first-child, #hero-h').first().innerText().then((name) => !name.startsWith('Lead-DBS'))) fail('the opening does not say whose page it is');
   await page.evaluate(() => scrollTo({ top: innerHeight * .5, behavior: 'instant' }));
   if (!await until(page, () => getComputedStyle(document.querySelector('.nav__bar')).opacity === '1')) fail('the scroll does not bring the header');
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -1427,7 +1429,7 @@ if (wk) {
   await journey('WebKit: phone section links clear the fixed header', phone, sectionLinks, { engine: wk });
   await journey('WebKit: phone section spacing and reading order', phone, phoneSpacing, { engine: wk });
   await journey('WebKit: the pictures of the journey come with the scroll, forwards and back', phone, theJourney, { motion: 'no-preference', engine: wk });
-  await journey('WebKit: the drawing rides on the page and is never missing', phone, ridingCanvas, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: the drawing stands under the header until the brain is whole again', phone, standingCanvas, { motion: 'no-preference', engine: wk });
   await journey('WebKit: every drawing can be seen, dark and light', desktop, visibleDrawings, { motion: 'no-preference', engine: wk });
   await journey('WebKit: a turned phone keeps the scene of the journey', phone, turnedPhone, { motion: 'no-preference', engine: wk });
   await journey('WebKit: the logos of institutions are drawn, in one colour', phone, logos, { engine: wk });

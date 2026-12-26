@@ -16,13 +16,10 @@
    each step its words beside its picture. */
 .story { position: relative; }
 .story__stage, .story__end { display: none; }
-.story h1 { font-size: var(--t-title); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); }
+.story h1 { font-size: var(--t-display); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); }
 .story__text > * + * { margin-top: var(--s-4); }
-/* the logo over the name, as the page opens without its header */
-.story__logo { display: none; }
-html:not(.script-lost).js .story__logo { display: block; }
-.story__logo img { width: auto; height: 56px; }
-.story__text > .story__logo + h1 { margin-top: var(--s-5); }
+/* the name large, what it is small under it; the logo has its name in it and waits in the header */
+.story h1 .sec__second { max-width: 34ch; margin-top: var(--s-3); font: 400 var(--t-lead)/var(--lh-lead) var(--font-text); letter-spacing: 0; }
 .story__text > .btn-row { margin-top: var(--s-6); }
 .story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
 /* the captions of the scenes: one sentence each, its first words white, the rest gray */
@@ -34,32 +31,34 @@ html:not(.script-lost).js .story__logo { display: block; }
 .story__still img { width: 100%; height: 100%; object-fit: cover; }
 @media (min-width: 64em) { .story__step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); } }
 @media (max-width: 39.9375em) {
-  .story h1 { font-size: var(--t-story); }
   .story__lead { max-width: none; font-size: var(--t-doc); }
   .story__text > * + * { margin-top: var(--s-3); }
   .story__text > .btn-row { margin-top: var(--s-5); }
 }
-@media (max-width: 22.4375em) { .story h1 { font-size: var(--t-h2); } }
-/* With it, on a phone and an upright tablet: every picture has its place in the page above its caption, and scrolls with it. The
-   canvas lies behind the words and rides along (lib/journey-tall.js). */
-.story-live .story { --picture: min(100vw, 56svh); }
-.story-live .story__stage { display: block; position: absolute; inset: 0; overflow: clip; }
-.story__stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 150vh; height: 150lvh; }
+/* With it, on a phone and an upright tablet: the picture opens the page and stays under the header, as large as --picture (HIGH,
+   lib/journey-stays.js); the opening words stand below it, and the captions come up below it one after the other. The canvas is as large as the window
+   and lies behind the words. */
+.story-live .story__stage { display: block; position: sticky; inset: 0 auto auto; height: 100vh; height: 100lvh; }
+.story__stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .story__veil { display: none; }
 .story__small { position: absolute; height: 100svh; visibility: hidden; }
 .story__label { position: absolute; top: 0; left: 0; color: var(--muted); font-size: var(--t-label); font-weight: 500; opacity: 0; }
-.story-live .story__step { position: relative; display: block; padding-block: var(--picture) var(--s-7); }
-.story-live .story__step:last-of-type { padding-bottom: 0; }
-.story-live .story__step--first { min-height: calc(100svh + var(--s-6)); padding-block: var(--nav) calc(.8 * var(--picture)); }
 .story-live .story__still { display: none; }
-@media (min-width: 40em) { .story-live .story__text { max-width: 34rem; } }
+.story-live .story__step { position: relative; }   /* over the drawing */
+.story-live .story + script + .sec { position: relative; }   /* it comes up under the whole brain, as the captions do, and leaves with it */
+@media (max-width: 63.9375em) and (orientation: portrait), (max-width: 34.9375em) {
+  .story-live .story { --picture: min(100vw, 54svh); --rest: calc(100lvh - var(--nav) - var(--picture) - 2.5rem); margin-bottom: calc(-1 * (var(--rest) + var(--sec))); }
+  .story-live .story__step { display: block; min-height: 52svh; padding-block: 0; }
+  .story-live .story__step--first { height: calc(100vh + 6rem); height: calc(100lvh + 6rem);   /* Safari shows the page under its bars as well */ margin-top: -100vh; margin-top: -100lvh; padding-top: calc(var(--nav) + var(--picture) + var(--s-5)); text-align: center; }
+  .story-live .story__step--first .story__text > .btn-row { justify-content: center; }
+  .story-live .story__step:not(.story__step--first) .story__text { max-width: 34rem; }
+  .story-live .story h1 .sec__second { margin-inline: auto; }
+  .story-live .story__step:last-of-type { min-height: calc(62svh + var(--rest)); }
+}
 /* In a wide window: the drawing fills the window and stays; the captions pass over it left of the scene, at the page's own pace,
    one every --gap. The camera moves as much for every pixel of the scroll (lib/journey-wide.js). */
 @media (min-width: 64em), (min-width: 35em) and (orientation: landscape) {
   .story-live .story { --gap: clamp(16rem, 44svh, 36rem); margin-bottom: -12svh; }   /* the last picture ends above the window's lower edge */
-  .story-live .story + script + .sec { position: relative; }   /* its title over the end of the drawing, not under it */
-  .story-live .story__stage { position: sticky; inset: 0 auto auto; height: 100vh; height: 100lvh; }
-  .story__stage canvas { height: 100%; }
   /* the page's ground behind the words, as wide as their column, then fading into the scene */
   .story__veil { --words: calc(max(var(--gut), (100vw - var(--container)) / 2) + min(.46 * min(100vw - 2 * var(--gut), var(--container)), 27rem)); --fade: min(15vw, 15rem);
     display: block; position: absolute; inset: 0 auto 0 0; width: calc(var(--words) + var(--fade)); background: linear-gradient(90deg, var(--bg) calc(100% - 1.15 * var(--fade)), transparent); }
@@ -75,15 +74,16 @@ html:not(.script-lost).js .story__logo { display: block; }
 }
 /* a phone on its side */
 @media (min-width: 35em) and (max-height: 32.4375em) {
-  .story h1, .story h2 { font-size: var(--t-h3); }
+  .story h1 { font-size: var(--t-title); }
   .story__lead { font-size: var(--t-body); }
-  .story__text > * + *, .story__text > .btn-row { margin-top: var(--s-3); }
+  .story__text > * + * { margin-top: var(--s-3); }
+  .story__text > .btn-row { margin-top: var(--s-5); }
   .story-live .story__step--first { padding-top: calc(var(--nav) - var(--s-6)); }
 }
 @media print {
   .story-live .story { margin-bottom: 0; }
   .story-live :is(.story__stage, .story__end) { display: none; }
-  .story-live .story__step, .story-live .story__step:last-of-type { min-height: 0; margin-top: 0; padding-block: var(--s-5); }
+  .story-live .story__step, .story-live .story__step:last-of-type { height: auto; min-height: 0; margin-top: 0; text-align: left; padding-block: var(--s-5); }
   .story-live .story__step--first { padding-top: calc(var(--nav) + var(--s-6)); }
   .story-live .story__step .story__text, .story-live .story__step:last-of-type .story__text { position: static; opacity: 1; }
 }

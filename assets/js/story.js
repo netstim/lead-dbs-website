@@ -2,15 +2,15 @@
 // does, each with its picture of one drawing in dots (its scenes: lib/journey.js). There are two ways through it:
 //   wide windows (lib/journey-wide.js): the drawing stands still behind the words, as large as the window, and moves on as
 //     the page scrolls, as much for every pixel; the captions pass over it
-//   phones and upright tablets (lib/journey-tall.js): nothing stands still. Each picture has its place in the page above its
-//     caption and scrolls with it, and comes together from the dots of the one before
+//   phones and upright tablets (lib/journey-stays.js): the drawing opens the page and stays under the header, the captions pass
+//     below it; while one is read its scene nearly rests
 // Nothing takes the scrolling over. The drawing sways and glows on for a few seconds after the last scroll, then it rests and
 // costs nothing. With reduced motion the pictures change without moving. Without WebGL, script or the data (asked for in
 // head.html) every step shows its picture (html.story-live goes).
 import { journey } from './lib/journey.js';
 import { clamp } from './lib/dots.js';
 import { wide } from './lib/journey-wide.js';
-import { tall } from './lib/journey-tall.js';
+import { stays } from './lib/journey-stays.js';
 
 const root = document.querySelector('[data-story]'), page = document.documentElement;
 const stage = root.querySelector('.story__stage'), canvas = stage.querySelector('canvas');
@@ -19,7 +19,7 @@ const steps = [...root.querySelectorAll('[data-story-step]')].map((step) => ({ s
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const beside = matchMedia('(min-width: 64em), (min-width: 35em) and (orientation: landscape)');   // as in home.css
 const parts = { root, stage, canvas, inner, steps, labels: [...stage.querySelectorAll('[data-label]')], nav: document.querySelector('.nav') };
-const ways = { wide: wide(parts), tall: tall(parts) };
+const ways = { wide: wide(parts), stays: stays(parts) };
 
 let scene, way, origin = 0, stood = null, clock = 0, last = 0, begun = 0, touched = 0, frame = 0, seen = false, stale = true, measured = '';
 const size = () => [stage.clientWidth, stage.clientHeight, inner.offsetHeight].join();
@@ -29,7 +29,7 @@ const size = () => [stage.clientWidth, stage.clientHeight, inner.offsetHeight].j
 // and each of them ends up here
 function measure() {
   const before = way, same = measured === size();
-  way = beside.matches ? ways.wide : ways.tall;
+  way = beside.matches ? ways.wide : ways.stays;
   origin = root.getBoundingClientRect().top + scrollY;
   if (!way.measure(scene, (box) => box.top + scrollY - origin)) return false;
   measured = size();

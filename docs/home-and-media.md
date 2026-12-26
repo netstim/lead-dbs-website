@@ -25,13 +25,12 @@ The opening and the four things Lead-DBS does, each with its picture (`layouts/_
   time. After a change of `VIEWS` keep the ways between two scenes alike, about 1.6 to the first and 1 between the others, or it
   rushes in one place and dawdles in another. The captions used to hold their place while a scene played: the page scrolled for five windows and
   the picture stood still for most of them.
-- **On a phone or an upright tablet** (`lib/journey-tall.js`) nothing is pinned. Every picture has its place in the page, above its caption, and
-  scrolls with it. As it comes up, the electrode's dots leave the picture before, fall behind its caption and come together, and the rest grows around
-  them. That follows the thumb; when it rests, the dots go all the way or back, and never hang between two pictures. The canvas is a window
-  and a half high and rides on the page: it is moved on, and everything on it drawn for the new place in the same frame, only when the
-  window comes near one of its ends. A picture is half there when its upper end comes into view and whole when half of it is (`COMES`), so a thumb that flicks or
-  rests never leaves an empty half of the window; the camera moves little within a picture, so the nuclei keep their names in view. Both work with the height the window has while the browser's bars are in view, so a bar that slides
-  away changes nothing. A turned phone changes from one way to the other and keeps its place.
+- **On a phone or an upright tablet** (`lib/journey-stays.js`), as on netstim.org, the brain opens the page, brighter and paler than later (`glow`), under it the name, one small line and
+  two buttons, as on vercel.com. It stays there, under the header, held by the browser (CSS sticky), not by a script. The captions come up below it at the page's own pace and fade before
+  they reach it. While one is read its scene nearly rests (`DRIFT`); between two the camera goes to the next (`SCENES`, `SIZES`). After the last one the whole brain comes back with the electrodes of all
+  nine patients, and Atlases and data comes up under it. `--picture` in `home.css` and `HIGH` in the script belong together. Until 26 December 2026 each picture stood in the page above
+  its caption and scrolled with it: two halves of pictures were in view most of the time. Both ways work with the height the window has while the browser's bars are in view, so a bar
+  that slides away changes nothing. A turned phone changes from one way to the other and keeps its place.
 - It sways for a few seconds after the last scroll and then rests. With reduced motion the pictures stand still.
 - Without script, without WebGL or if a file does not arrive, each step shows a still beside its words: the electrode and the
   cohort beside the first two, the others from `features.cards` in `content/_index.md`.
