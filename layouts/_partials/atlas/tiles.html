@@ -1,0 +1,25 @@
+{{- /* The atlases and data of the main menu as large pictures: "which" is catalogs (the three catalogues, each with its
+       count of entries from atlas/data.html) or featured (the atlases made for Lead-DBS, two wide pictures). Each has its
+       page's share picture, its name and the menu's short line (params.card). On Atlases and data and the home page.
+       Argument: dict "which" "labelledby" (the id of the heading). */ -}}
+{{- $which := .which -}}
+{{- $menu := false -}}
+{{- range site.Menus.main }}{{ if eq .Identifier "data" }}{{ $menu = . }}{{ end }}{{ end -}}
+{{- if not $menu }}{{ errorf "atlas/tiles: no data menu" }}{{ end }}
+<ul class="tiles{{ if eq $which "featured" }} tiles--two{{ end }}" aria-labelledby="{{ .labelledby }}">
+{{- range $menu.Children }}
+  {{- $pg := .Page }}{{ $n := len ((partial "atlas/data.html" $pg).atlases | default slice) -}}
+  {{- $kind := cond (gt $n 0) "catalogs" (cond (ne (.Params.divider | default "") "Background") "featured" "") -}}
+  {{- if eq $kind $which -}}
+  {{- $image := or ($pg.Resources.GetMatch ($pg.Params.share | default "__none__")) (resources.Get ($pg.Params.share | default "__none__")) -}}
+  {{- if not $image }}{{ errorf "atlas/tiles: no preview image for %s" $pg.File.Path }}{{ end -}}
+  {{- $t := $image.Fit (printf "%s webp q84" (cond (eq $which "featured") "1280x1000" "840x630")) }}
+  <li class="tile"><a class="tile__link" href="{{ $pg.RelPermalink }}">
+    <span class="tile__media"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async"></span>
+    <span class="tile__title">{{ .Name }}</span>
+    <span class="tile__text">{{ .Params.card }}</span>
+    {{ if $n }}<span class="tile__count">{{ $n }} {{ cond (eq $n 1) "entry" "entries" }}</span>{{ end }}
+  </a></li>
+  {{- end -}}
+{{- end }}
+</ul>

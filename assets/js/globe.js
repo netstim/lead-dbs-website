@@ -1,225 +1,210 @@
-// The wireframe globe of the home page's "Downloaded in N countries" section (#worldwide): graticule,
-// coastlines and borders as thin ink lines on the white page, the far side showing through faintly. It
-// replays the downloads of Lead-DBS from November 2015 to now, a month every 0.3 seconds: a country
-// lights up periwinkle with its first download (a coral ring marks the moment) and grows a small lead
-// with a coral tip; both deepen and grow as its downloads add up. The globe turns once in the replay,
-// holds at the end for a few seconds and starts again. A mouse can drag it and read a country's
-// downloads so far; the round button pauses it; with reduced motion it shows the end, still.
-// Data: data/downloads.json (tools/downloads.py), published by layouts/home.html as a JSON file that is
-// fetched with the map. This file, with d3-array, d3-geo and topojson-client (assets/js/vendor/, ISC)
-// bundled before it, is loaded by assets/js/main/home.js when the section comes near the screen; the map
-// (assets/data/world-110m.json, Natural Earth via world-atlas) and the figures are fetched then, at the
-// same distance. It is built by Hugo (js.Build) for its import, then joined after the libraries.
+// The globe of the home page (#worldwide, "Around the world"): the land in dots of light, like the journey and the other
+// drawings (lib/dots.js). It replays the downloads of Lead-DBS from November 2015 to now, eight months a second: with its first
+// download a country lights up, coral for a moment and then blue, and grows a small electrode with a coral tip; both grow as
+// its downloads add up. The globe turns once meanwhile and comes to rest. The round button pauses it and plays it again, the
+// bar goes to a month, a mouse or a finger turns it and asks a country for its downloads so far. With reduced motion it shows
+// the end, still. Without WebGL or the data the section shows its words (.is-unavailable).
+// The land: assets/data/globe.json (tools/globe.py). The downloads: data/downloads.json (tools/downloads.py), published by
+// layouts/home.html. Both are fetched when the section comes near the screen.
+import { dotter, dots, add, clamp, BLUE, CORAL, GREY, WHITE } from './lib/dots.js';
+import { hand } from './lib/hand.js';
 import { showPlayState } from './lib/play-state.js';
 
-(() => {
-  const sec = document.getElementById('worldwide');
-  if (!sec || !sec.dataset.map || !sec.dataset.downloads || !window.d3 || !window.topojson || !('IntersectionObserver' in window)) return;
-  const $ = (s) => sec.querySelector(s);
-  const stage = $('[data-globe-stage]'), canvas = $('[data-globe]'), tip = $('[data-globe-tip]'), now = $('[data-globe-now]'), btn = $('[data-globe-pause]');
-  const totalEl = $('[data-globe-total]'), countriesEl = $('[data-globe-countries]'), fillEl = $('[data-globe-progress]'), barEl = $('[data-globe-bar]');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) { sec.classList.add('is-unavailable'); return; }
-  const fmt = new Intl.NumberFormat('en'), RAD = Math.PI / 180;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MONTH = 125, SPIN = 0.01; // ms per month (~15.5s full sweep), then gentle ambient spin (deg/ms)
-  const LON = -20, LAT = 24; // where the globe looks at the start and the end (the Atlantic)
-  const rnd = (s) => { const h = Math.sin(s * 127.1 + 311.7) * 43758.5453; return h - Math.floor(h); };
+const RADIUS = 100, FAR = 620, MONTH = 125;   // the globe's radius, the eye's distance; ms a month takes
+const WEST = -34, NORTH = 34, TILT = 44;      // where it looks at the start and the end (the Atlantic); how far it can be tilted
+const RAD = Math.PI / 180;
+const at = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(lat * RAD) * Math.sin(lon * RAD), Math.sin(lat * RAD)];
+// a turn that starts and stops softly and is even in between
+const turning = (x, soft = .12) => (x < soft ? x * x / 2 / soft : x > 1 - soft ? 1 - soft - (1 - x) ** 2 / 2 / soft : x - soft / 2) / (1 - soft);
 
-  // the page's colours, as "r,g,b"
-  // (read again when the theme changes, so the globe follows light and dark)
-  const probe = document.createElement('i'); probe.hidden = true; sec.append(probe);
-  const rgb = (v) => { probe.style.color = `var(${v})`; return (getComputedStyle(probe).color.match(/[\d.]+/g) || [0, 0, 0]).slice(0, 3).join(','); };
-  let INK, TINT, ACTION, CORAL, BG, repaint = () => {};
-  const readColours = () => { INK = rgb('--p-ink'); TINT = rgb('--p-tint-1'); ACTION = rgb('--p-action'); CORAL = rgb('--p-accent'); BG = rgb('--p-bg'); repaint(); };
-  readColours();
-  new MutationObserver(readColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+function start(section, map, downloads) {
+  const $ = (name) => section.querySelector(`[data-globe-${name}]`);
+  const canvas = section.querySelector('[data-globe]'), tip = $('tip'), button = $('pause'), bar = $('bar');
+  const pen = dotter(canvas), number = new Intl.NumberFormat('en'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const months = downloads.months.length;
+  const names = downloads.months.map(([month]) => new Date(`${month}-15T00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }));
 
-  let started = false;
-  const load = new IntersectionObserver((es) => {
-    if (started || !es.some((e) => e.isIntersecting)) return;
-    started = true; load.disconnect();
-    const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    Promise.all([json(sec.dataset.map), json(sec.dataset.downloads)]).then(([T, D]) => start(T, D)).catch(() => sec.classList.add('is-unavailable'));
-  }, { rootMargin: '800px 0px' });
-  load.observe(sec);
+  // per country its running total at the start of every month and at the end; one that the map doesn't have only counts
+  const sum = (of) => downloads.months.reduce((list, [, by]) => [...list, list.at(-1) + of(by)], [0]);
+  const all = sum((by) => Object.values(by).reduce((a, b) => a + b, 0));
+  const countries = downloads.countries.map(([id, name]) => {
+    const i = map.ids.indexOf(id);
+    return { name, index: i + 1, up: i < 0 ? null : at(map.pins[2 * i], map.pins[2 * i + 1]), sum: sum((by) => by[id] || 0), born: null, share: 0 };
+  });
+  const of = new Map(countries.map((country) => [country.index, country])), most = Math.log1p(downloads.countries[0][2]);
+  const upTo = (list, clock) => { const i = Math.min(months - 1, Math.floor(clock)); return list[i] + (list[i + 1] - list[i]) * (clock - i); };
 
-  function start(T, D) {
-    if (!Array.isArray(D.months) || !D.months.length || !Array.isArray(D.countries) || !D.countries.length) return;
-    // the downloads: per country, the running total at the start of each month (and at the end)
-    const M = D.months.length;
-    const names = new Map(D.countries.map((c) => [c[0], c[1]])), lmax = Math.log1p(D.countries[0][2]);
-    const cum = new Map(D.countries.map((c) => [c[0], new Float64Array(M + 1)])), all = new Float64Array(M + 1), reached = new Float64Array(M + 1);
-    D.months.forEach(([, by], i) => {
-      let cCount = 0;
-      cum.forEach((a, id) => {
-        a[i + 1] = a[i] + (by[id] || 0);
-        if (a[i + 1] > 0) cCount++;
-      });
-      all[i + 1] = all[i] + Object.values(by).reduce((a, b) => a + b, 0);
-      reached[i + 1] = cCount;
-    });
-    // the running total at a moment of the replay (t in months; a month's downloads come in evenly)
-    const at = (a, t) => { const i = Math.min(M - 1, Math.floor(t)), f = Math.min(1, t - i); return a[i] + (a[i + 1] - a[i]) * f; };
-    const dateFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-    const dates = D.months.map(([date]) => {
-      const [y, m] = date.split('-');
-      return dateFormat.format(Date.UTC(+y, +m - 1, 15));
-    });
-    const month = t => dates[Math.min(M - 1, Math.floor(t))];
-
-    const countries = topojson.feature(T, T.objects.countries).features.filter((f) => f.id !== '010' && cum.has(f.id));
-    const land = topojson.feature(T, T.objects.land), borders = topojson.mesh(T, T.objects.countries, (a, b) => a !== b);
-    const grat = d3.geoGraticule().step([20, 20])(), sphere = { type: 'Sphere' };
-    const byId = new Map(countries.map((f) => [f.id, f]));
-    // where a country's lead stands: the middle of its largest part, a chosen place for a few large or
-    // spread-out countries, and places too small for the map
-    const SPOTS = { '840': [-90, 38], '124': [-79, 45.5], '156': [114, 31], '076': [-46, -20], '643': [38, 55.5], '036': [147, -33], '356': [78, 20] };
-    const EXTRA = { '344': [114.17, 22.32], '702': [103.82, 1.35], '446': [113.55, 22.19], '048': [50.55, 26.07], '470': [14.44, 35.9], '020': [1.52, 42.51], '312': [-61.55, 16.25], '638': [55.53, -21.13], '660': [-63.05, 18.22], '316': [144.79, 13.44] };
-    const pins = [];
-    D.countries.forEach(([id], i) => {
-      const f = byId.get(id); let c = SPOTS[id] || EXTRA[id] || null;
-      if (!c && f) {
-        let g = f.geometry;
-        if (g.type === 'MultiPolygon') g = g.coordinates.map((k) => ({ type: 'Polygon', coordinates: k })).reduce((a, b) => (d3.geoArea(b) > d3.geoArea(a) ? b : a));
-        c = d3.geoCentroid(g);
-      }
-      if (c) pins.push({ id, ll: c, f, a: cum.get(id), lean: (rnd(i * 3.1) - .5) * .5 });
-    });
-
-    const front = d3.geoOrthographic().clipAngle(90).precision(.4), back = d3.geoOrthographic().clipAngle(90).precision(.6).reflectX(true);
-    const pf = d3.geoPath(front, ctx), pb = d3.geoPath(back, ctx);
-    let W, R, dpr, visible = false, playing = !reduced, last = performance.now(), spin = 0, shown = '', offset = [0, 0], drag = null, coast = [0, 0], hover = null, dirty = true;
-    let clock = reduced ? M : 0; // the replay's moment, in months since November 2015
-    const born = new Map(); // country → when it lit up (for the ring and the fade-in)
-    let leads = [];
-    repaint = () => { dirty = true; };
-
-    function layout() {
-      dpr = Math.min(2, devicePixelRatio || 1); W = stage.clientWidth; canvas.width = canvas.height = Math.round(W * dpr); R = W * .46;
-      front.scale(R).translate([W / 2, W / 2]); back.scale(R).translate([W / 2, W / 2]); dirty = true;
+  // the land; a country too small for a dot of its own has its electrode
+  const count = map.rows.reduce((n, row) => n + row.reduce((m, run, i) => m + (i % 2 || !row[i + 1] ? 0 : run), 0), 0);
+  const land = dots(count), owner = new Uint16Array(count), places = [];
+  map.rows.forEach((row, r) => {
+    const lat = map.south + r * map.step, around = row.reduce((n, run, i) => n + (i % 2 ? 0 : run), 0);
+    for (let i = 0, j = 0; i < row.length; i += 2) for (let n = row[i]; n; n--, j++) if (row[i + 1]) {
+      const up = at(360 * (j + .5 * (r % 2)) / around - 180, lat);
+      owner[land.length] = row[i + 1];
+      places.push(up);
+      land.at(up.map((x) => x * RADIUS));
     }
-    function draw(t) {
-      // one turn during the replay, then keeps turning gently once all downloads are in
-      const lon = LON - 360 * clock / M + spin + offset[0], lat = LAT + offset[1];
-      front.rotate([-lon, -lat]); back.rotate([-lon + 180, lat]);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W); ctx.lineJoin = 'round';
-      // the far side, faint
-      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${INK},.05)`; ctx.beginPath(); pb(grat); ctx.stroke();
-      ctx.strokeStyle = `rgba(${INK},.13)`; ctx.beginPath(); pb(land); ctx.stroke();
-      // the near side: graticule, the countries with downloads (deeper with more), borders, coast, the sphere's edge
-      ctx.strokeStyle = `rgba(${INK},.1)`; ctx.beginPath(); pf(grat); ctx.stroke();
-      ctx.fillStyle = `rgba(${BG},.82)`; ctx.beginPath(); pf(land); ctx.fill();
-      for (const p of pins) {
-        if (!p.f || !born.has(p.id)) continue;
-        const n = at(p.a, clock), lit = Math.min(1, (t - born.get(p.id)) / 450);
-        ctx.fillStyle = `rgba(${TINT},${(.3 + .7 * Math.min(1, Math.log1p(n) / lmax)) * lit})`; ctx.beginPath(); pf(p.f); ctx.fill();
-      }
-      if (hover && hover.f) { ctx.fillStyle = `rgba(${ACTION},.28)`; ctx.beginPath(); pf(hover.f); ctx.fill(); }
-      ctx.lineWidth = .6; ctx.strokeStyle = `rgba(${INK},.22)`; ctx.beginPath(); pf(borders); ctx.stroke();
-      ctx.lineWidth = 1; ctx.strokeStyle = `rgba(${INK},.62)`; ctx.beginPath(); pf(land); ctx.stroke();
-      ctx.strokeStyle = `rgba(${INK},.4)`; ctx.beginPath(); pf(sphere); ctx.stroke();
-      // the leads: taller with more downloads; the newest country rings once
-      const c = [lon, lat], cx = W / 2; leads = [];
-      for (const p of pins) {
-        if (!born.has(p.id) || d3.geoDistance(p.ll, c) > Math.PI / 2 - .02) continue;
-        const s = Math.min(1, Math.log1p(at(p.a, clock)) / lmax), base = front(p.ll), age = (t - born.get(p.id)) / 1000;
-        const grow = 1 - Math.pow(1 - Math.min(1, age / 0.65), 3), fresh = Math.max(0, 1 - age / 1.2), h = (.015 + .11 * s) * grow;
-        const end = [cx + (base[0] - cx) * (1 + h), cx + (base[1] - cx) * (1 + h)]; end[0] += (end[1] - base[1]) * p.lean * .3; end[1] -= (end[0] - base[0]) * p.lean * .3;
-        // seen end-on (near the middle) a lead is short: give it a little height towards the top
-        end[1] -= R * (.012 + .045 * s) * grow * Math.cos(d3.geoDistance(p.ll, c));
-        if (fresh > 0) { ctx.strokeStyle = `rgba(${CORAL},${fresh * .7})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(base[0], base[1], 3 + (1 - fresh) * R * .06, 0, 7); ctx.stroke(); }
-        ctx.strokeStyle = `rgba(${INK},.85)`; ctx.lineWidth = 1.25; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(base[0], base[1]); ctx.lineTo(end[0], end[1]); ctx.stroke();
-        ctx.fillStyle = `rgb(${CORAL})`; ctx.beginPath(); ctx.arc(end[0], end[1], 2.2 + s, 0, 7); ctx.fill();
-        ctx.strokeStyle = `rgb(${BG})`; ctx.lineWidth = 1; ctx.stroke();
-        leads.push({ p, x: end[0], y: end[1] });
-      }
-    }
-    // a country lights up when its first download comes in
-    function light(t) { for (const p of pins) if (!born.has(p.id) && at(p.a, clock) >= .5) born.set(p.id, t); }
-    let previousTotal, previousCount, previousClock;
-    function frame(t) {
-      const dt = Math.min(64, t - last); last = t;
-      if (!drag && Math.hypot(...coast) > .002) {
-        turn(offset[0] + coast[0] * dt, offset[1] + coast[1] * dt);
-        coast = coast.map((v) => v * .996 ** dt);
-      }
-      if (visible && (playing || dirty)) {
-        if (playing) {
-          if (clock >= M) { if (!drag) spin -= dt * SPIN; }
-          else clock = Math.min(M, clock + dt / MONTH);
-        }
-        light(playing || !reduced ? t : -1e9); draw(t); dirty = false;
-        const reqs = Math.round(at(all, clock));
-        const ctrs = Math.round(at(reached, clock));
-        const mLabel = month(clock);
-        if (totalEl && reqs !== previousTotal) totalEl.textContent = fmt.format(previousTotal = reqs);
-        if (countriesEl && ctrs !== previousCount) countriesEl.textContent = fmt.format(previousCount = ctrs);
-        if (fillEl && previousClock !== clock) fillEl.style.transform = `scaleX(${Math.max(0.008, Math.min(1, clock / M))})`;
-        previousClock = clock;
-        const s = totalEl ? mLabel : `${mLabel} · ${fmt.format(reqs)} requests`;
-        if (s !== shown) now.textContent = shown = s;
-        if (hover && !born.has(hover.p.id)) unhover(); else if (hover) note();
-      }
-      if (visible) pending = requestAnimationFrame(frame);
-    }
-
-    // the pause button, as the hero's
-    const show = () => { btn.hidden = false; showPlayState(btn, playing, 'the globe'); };
-    btn.addEventListener('click', () => { playing = !playing; show(); });
-    if (barEl) {
-      const seek = (ev) => {
-        const r = barEl.getBoundingClientRect();
-        clock = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * M;
-        born.clear(); light(-1e9); dirty = true;
-      };
-      // a press only counts once it moves sideways or lifts, so a scroll that starts here stays a scroll
-      barEl.addEventListener('pointerdown', (ev) => barEl.setPointerCapture(ev.pointerId));
-      barEl.addEventListener('pointermove', (ev) => { if (barEl.hasPointerCapture(ev.pointerId)) seek(ev); });
-      barEl.addEventListener('click', seek);
-    }
-    show();
-
-    // the tooltip: a country and its downloads so far (kept up to date while the replay runs)
-    let tipAt = [0, 0], tipText = '';
-    function note() {
-      const n = Math.round(at(hover.p.a, clock));
-      const s = `${fmt.format(n)} request${n === 1 ? '' : 's'} by ${month(clock)}`;
-      if (s === tipText) return;
-      tipText = s; tip.textContent = names.get(hover.p.id) + ' '; const sp = document.createElement('span'); sp.textContent = s; tip.append(sp);
-      tip.hidden = false; tip.style.transform = `translate(${Math.max(0, Math.min(W - tip.offsetWidth, tipAt[0] + 14))}px, ${Math.max(0, tipAt[1] - 36)}px)`;
-    }
-    const unhover = () => { if (hover) dirty = true; hover = null; tip.hidden = true; tipText = ''; };
-    canvas.addEventListener('pointerdown', (ev) => { if (ev.pointerType !== 'mouse') return; drag = { x: ev.clientX, y: ev.clientY, o: offset.slice(), t: ev.timeStamp }; coast = [0, 0]; canvas.setPointerCapture(ev.pointerId); });
-    const turn = (lon, lat) => { offset = [lon, Math.max(-50, Math.min(50, lat))]; dirty = true; };
-    const end = (ev) => { if (drag && (reduced || ev.timeStamp - drag.t > 60)) coast = [0, 0]; drag = null; };
-    canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-    canvas.addEventListener('pointermove', (ev) => {
-      if (drag) {
-        const from = offset, dt = Math.max(1, ev.timeStamp - drag.t);
-        turn(drag.o[0] - (ev.clientX - drag.x) * .3, drag.o[1] + (ev.clientY - drag.y) * .3);
-        coast = offset.map((v, i) => (v - from[i]) / dt); drag.t = ev.timeStamp;
-        unhover(); return;
-      }
-      if (ev.pointerType !== 'mouse') return;
-      const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
-      const l = leads.find((l) => Math.hypot(l.x - x, l.y - y) < 9);
-      let p = l ? l.p : null;
-      if (!p && Math.hypot(x - W / 2, y - W / 2) < R) {
-        const ll = front.invert([x, y]);
-        p = (ll && pins.find((p) => p.f && born.has(p.id) && d3.geoContains(p.f, ll))) || null;
-      }
-      if (!p) { unhover(); return; }
-      if (p !== hover?.p) { hover = { p, f: p.f }; dirty = true; }
-      tipAt = [x, y]; tipText = ''; note();
-    });
-    canvas.addEventListener('pointerleave', unhover);
-    layout(); new ResizeObserver(layout).observe(stage);
-    let pending = 0;
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      cancelAnimationFrame(pending);
-      if (visible) { dirty = true; last = performance.now(); pending = requestAnimationFrame(frame); }
-    }).observe(stage);
+  });
+  // the water: a few faint dots on every third circle, so that the globe stays round where there is no land
+  const sea = dots(4000);
+  for (let r = 0; r < map.rows.length + 20; r += 3) {
+    const lat = -82.5 + r * map.step;
+    for (let j = 0, n = Math.round(360 * Math.cos(lat * RAD) / map.step / 3); j < n; j++) sea.at(at(360 * (j + .5 * (r % 2)) / n - 180, lat).map((x) => x * RADIUS));
   }
-})();
+  const STEM = 1.15, flash = dots(count), stems = dots(countries.length * 16), tips = dots(countries.length);
+  const groups = { land: pen.group(land), sea: pen.group(sea), flash: pen.group(flash), stems: pen.group(stems), tips: pen.group(tips) };
+  const bytes = land.bytes(), STRIDE = bytes.length / count;
+
+  let clock = reduced.matches ? months : 0, playing = !reduced.matches, seen = false, frame = 0, last = 0, told = 0;
+  let asked = null, project = null, eye = null;
+
+  // ---------------------------------------------------------------- a picture
+  function light(now) {
+    let glowing = false;
+    flash.length = stems.length = tips.length = 0;
+    for (const country of countries) {
+      const requests = upTo(country.sum, clock);
+      if (requests < .5) { country.born = null; country.share = country.lit = 0; continue; }
+      country.born ??= now;
+      const age = (now - country.born) / 1000, grown = 1 - (1 - clamp(age / .65)) ** 3;
+      if (age < 1.1) glowing = true;
+      country.share = Math.log1p(requests) / most;
+      country.lit = clamp(age / .45);
+      country.glow = 1 - clamp(age / 1.1);
+      if (!country.up) continue;
+      const tall = (3.5 + 11.5 * country.share) * grown;
+      for (let h = STEM; h < tall - 1; h += STEM) stems.at(country.up.map((x) => x * (RADIUS + h)));
+      country.tip = country.up.map((x) => x * (RADIUS + tall));
+      tips.at(country.tip, 0, { weight: (.62 + .38 * country.share) * country.lit });
+    }
+    for (let i = 0; i < count; i++) {
+      const country = of.get(owner[i]), lit = country?.lit || 0;
+      bytes[i * STRIDE + 15] = 255 * (lit ? .45 + lit * (.1 + .45 * country.share) : .45);
+      bytes[i * STRIDE + 22] = 255 * lit;
+      if (lit && country.glow) flash.at(places[i].map((x) => x * RADIUS), 0, { weight: country.glow });
+    }
+    pen.group(land, groups.land);
+    for (const [name, list] of Object.entries({ flash, stems, tips })) groups[name] = pen.group(list, groups[name]);
+    return glowing;
+  }
+  function draw() {
+    const azimuth = WEST - 360 * turning(clock / months) + held.turned[0], elevation = NORTH + held.turned[1];
+    eye = at(azimuth, elevation);
+    project = pen.frame({ target: [0, 0, 0], dist: FAR, azimuth, elevation, scale: radius() * Math.sqrt(FAR * FAR - RADIUS * RADIUS) / RADIUS });
+    const look = { far: RADIUS, behind: .1, least: 1.2 };
+    pen.draw(groups.sea, { ...look, tint: GREY, size: .8, alpha: .22 });
+    pen.draw(groups.land, { ...look, tint: GREY, hot: BLUE, size: 1.3, alpha: 1.35 });
+    pen.draw(groups.flash, { ...look, tint: CORAL, size: 1.25, alpha: .8 });
+    pen.draw(groups.stems, { ...look, tint: WHITE, size: .62, alpha: .6, behind: .04 });
+    pen.draw(groups.tips, { ...look, tint: CORAL, size: 2.1, least: 3.2, alpha: 1, behind: .06 });
+  }
+  const radius = () => pen.width * .43;   // of the globe, in px
+
+  // ---------------------------------------------------------------- the words beside it
+  const say = (node, text) => { if (node.firstChild.data !== text) node.firstChild.data = text; };
+  function tell(now) {
+    $('progress').style.transform = `scaleX(${Math.max(.008, clock / months)})`;
+    if (playing && now - told < 60) return;   // the figures change sixteen times a second at most
+    told = now;
+    say($('total'), number.format(Math.round(upTo(all, clock))));
+    say($('countries'), String(countries.filter((country) => country.born !== null).length));
+    say($('now'), names[Math.min(months - 1, Math.floor(clock))]);
+    answer();
+  }
+  const show = () => { button.disabled = false; showPlayState(button, playing, 'the globe'); };
+
+  // ---------------------------------------------------------------- time
+  function tick(now) {
+    frame = 0;
+    if (!seen || document.hidden || !pen.width) return;
+    const passed = clamp(now - last, 0, 64);
+    last = now;
+    if (playing) {
+      clock = Math.min(months, clock + passed / MONTH);
+      if (clock === months) { playing = false; show(); }
+    }
+    const running = held.run(passed), glowing = light(now);
+    draw();
+    tell(now);
+    if (playing || glowing || running) wake();
+  }
+  const wake = () => { if (!frame) frame = requestAnimationFrame(tick); };
+  const go = () => { if (!frame) last = performance.now(); wake(); };   // after a rest
+  // to another moment: who had downloads by then is lit at once
+  function seek(to) {
+    clock = to;
+    countries.forEach((country) => { country.born = upTo(country.sum, clock) < .5 ? null : country.born ?? -1e6; });
+    told = 0;
+    go();
+  }
+
+  button.addEventListener('click', () => {
+    playing = !playing;
+    if (playing && clock >= months) seek(0);
+    show();
+    go();
+  });
+  // a press on the bar only counts once it moves sideways or lifts, so a scroll that starts there stays a scroll
+  const pull = (event) => { const box = bar.getBoundingClientRect(); seek(clamp((event.clientX - box.left) / box.width) * months); };
+  bar.addEventListener('pointerdown', (event) => bar.setPointerCapture(event.pointerId));
+  bar.addEventListener('pointermove', (event) => { if (bar.hasPointerCapture(event.pointerId)) pull(event); });
+  bar.addEventListener('click', pull);
+
+  // ---------------------------------------------------------------- a hand on it
+  // the country under a point of the canvas: its tip, or the nearest dot of land on this side
+  function find(x, y) {
+    const near = (place, reach) => { const [a, b] = project(place), d = Math.hypot(a - x, b - y); return d < reach && d; };
+    const front = (up) => up[0] * eye[0] + up[1] * eye[1] + up[2] * eye[2] > RADIUS / FAR;
+    let best = null, least = 12;
+    for (const country of countries) if (country.lit && country.up && front(country.up)) { const d = near(country.tip, least); if (d !== false) { best = country; least = d; } }
+    if (best || Math.hypot(x - pen.width / 2, y - pen.height / 2) > radius() + 2) return best;
+    least = Math.max(8, radius() * map.step * RAD * 1.4);
+    places.forEach((up, i) => {
+      if (!front(up)) return;
+      const d = near(up.map((c) => c * RADIUS), least);
+      if (d !== false) { best = of.get(owner[i]); least = d; }
+    });
+    return best?.lit ? best : null;
+  }
+  function answer() {
+    if (!asked) return;
+    const { country, x, y } = asked, requests = Math.round(upTo(country.sum, clock));
+    if (!requests) { unask(); return; }
+    tip.innerHTML = '<b></b> <span></span>';
+    tip.firstChild.textContent = country.name;
+    tip.lastChild.textContent = `${number.format(requests)} request${requests === 1 ? '' : 's'} by ${names[Math.min(months - 1, Math.floor(clock))]}`;
+    tip.hidden = false;
+    tip.style.transform = `translate(${clamp(x + 14, 0, pen.width - tip.offsetWidth)}px, ${Math.max(0, y - 40)}px)`;
+  }
+  function ask(event) {
+    const box = canvas.getBoundingClientRect(), x = event.clientX - box.left, y = event.clientY - box.top, country = project && find(x, y);
+    asked = country ? { country, x, y } : null;
+    if (asked) answer(); else unask();
+  }
+  const unask = () => { asked = null; tip.hidden = true; };
+  const held = hand(canvas, { degrees: () => 1 / RAD / radius(), tilt: TILT, still: () => reduced.matches, wake: go, tap: ask, grab: unask });
+  canvas.addEventListener('pointermove', (event) => { if (event.pointerType === 'mouse' && !held.held) ask(event); });
+  canvas.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') unask(); });
+
+  new ResizeObserver(() => { if (pen.resize()) go(); }).observe(canvas);
+  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) go(); }).observe(canvas);
+  new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', go);
+  reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; seek(months); } show(); });
+  canvas.addEventListener('webglcontextlost', () => section.classList.add('is-unavailable'));
+  if (reduced.matches) seek(months);
+  show();
+}
+
+const section = document.getElementById('worldwide');
+if (section) {
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    const json = (address) => fetch(address).then((answer) => { if (!answer.ok) throw new Error(answer.status); return answer.json(); });
+    Promise.all([json(section.dataset.map), json(section.dataset.downloads)]).then((data) => start(section, ...data))
+      .catch(() => section.classList.add('is-unavailable'));
+  }, { rootMargin: '800px 0px' });
+  near.observe(section);
+}

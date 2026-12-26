@@ -1,0 +1,2 @@
+{{- /* The small picture of a post that follows the pointer over its row on News. Argument: the picture, or false. */ -}}
+{{- $src := "" }}{{ with . }}{{ $src = (.Resize "480x webp q80").RelPermalink }}{{ end }}{{ return $src -}}

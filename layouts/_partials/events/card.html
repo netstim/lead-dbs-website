@@ -1,21 +1,13 @@
-{{- /* One event: on the home page (compact) a row of date, title, time and place and its action; on
-       the events page a row of a schedule. */ -}}
-{{- $ev := .ev }}{{ $e := $ev.e }}{{ $page := .page }}{{ $compact := .compact -}}
-{{- $events := site.GetPage "/events" -}}
-<li class="event{{ if $compact }} panel{{ else }} event--listing{{ end }}"{{ if not $compact }} id="{{ $ev.id }}"{{ end }} data-ev data-ev-ends="{{ $ev.iso_ends }}" data-ev-start="{{ $ev.start_unix }}">
-  {{ if $compact }}
-  <p class="event__date"><time datetime="{{ $ev.iso_start }}">{{ $ev.when }}</time></p>
-  <h3 class="event__title">{{ if $events }}<a href="{{ $events.RelPermalink }}#{{ $ev.id }}">{{ $e.title }}</a>{{ else }}{{ $e.title }}{{ end }}</h3>
-  <p class="event__meta">{{ with $ev.time }}<time datetime="{{ $ev.iso_start }}">{{ . }}</time><span class="event__local" data-ev-local="{{ $ev.iso_start }}" data-ev-tz="{{ $ev.tz }}" hidden></span> · {{ end }}{{ $e.where }}</p>
-  <div class="event__upcoming-only">{{ partial "events/register.html" (dict "ev" $ev "page" $page "compact" true) }}</div>
-  {{ else }}
-  {{- /* the events page: a schedule row; "Details" and the flyer lead to the event page */ -}}
+{{- /* One event of /events/ as a panel: its day, title, a sentence, time and place, its action and the flyer; the title and
+       the flyer lead to the event's page. Argument: dict "ev" (an entry of events/list.html) "page". */ -}}
+{{- $ev := .ev }}{{ $e := $ev.e }}{{ $page := .page -}}
+<li class="panel event" id="{{ $ev.id }}" data-ev data-ev-ends="{{ $ev.iso_ends }}" data-ev-start="{{ $ev.start_unix }}">
   {{ $details := "" }}{{ $flyer := false }}
   {{ with $e.links }}{{ $u := (index . 0).url }}{{ $details = partial "resolve-url.html" (dict "url" $u "page" $page) }}
     {{ with site.GetPage (strings.TrimSuffix "/" (urls.Parse $u).Path) }}{{ $flyer = .Resources.GetMatch "*flyer*" }}{{ end }}{{ end }}
   {{ $month := index (last 1 (split $ev.when_short " ")) 0 }}
   {{ $days := strings.TrimSuffix (printf " %s" $month) $ev.when_short }}
-  <div class="event__day"><time datetime="{{ $ev.iso_start }}"><b>{{ $days }}</b><span>{{ $month }} {{ $ev.start.Format "2006" }}</span></time><span class="ev-countdown" data-ev-countdown="{{ $ev.start_unix }}" hidden></span></div>
+  <div class="event__day"><time datetime="{{ $ev.iso_start }}"><b>{{ $days }}</b><span>{{ $month }} {{ $ev.year }}</span></time><span class="ev-countdown" data-ev-countdown="{{ $ev.start_unix }}" hidden></span></div>
   <div class="event__body">
     <h3 class="event__title">{{ if $details }}<a class="event__title-link" href="{{ $details }}">{{ partial "nobreak.html" $e.title }}</a>{{ else }}{{ $e.title }}{{ end }}</h3>
     {{ with $e.text }}<p class="event__text">{{ . }}</p>{{ end }}
@@ -30,12 +22,5 @@
   </div>
   {{ with $flyer }}{{ $f := .Fit "480x480 webp q82" }}
   <a class="event__poster" href="{{ $details }}" tabindex="-1" aria-hidden="true"><img src="{{ $f.RelPermalink }}" width="{{ $f.Width }}" height="{{ $f.Height }}" alt="" loading="lazy" decoding="async"></a>
-  {{ end }}
-  {{- /* a phone: the same event on a rail (assets/css/events.css): its day as a small heading, the
-         countdown at the right while it is less than 45 days away, the card under it (events/m-card.html);
-         the row above is hidden there */}}
-  {{ $range := strings.Contains $ev.when_short "–" }}
-  <p class="ev-day phone-only"><time datetime="{{ $ev.iso_start }}"><b>{{ $ev.when_short }}</b> <span>{{ $ev.start.Format (cond $range "2006" "Monday") }}</span></time><span class="ev-day__soon" data-ev-countdown="{{ $ev.start_unix }}" data-ev-near hidden></span></p>
-  <div class="phone-only">{{ partial "events/m-card.html" (dict "ev" $ev "page" $page "dated" false) }}</div>
   {{ end }}
 </li>

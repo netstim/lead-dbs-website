@@ -1,0 +1,5 @@
+{{- /* Whether a page is itself a word of the main menu (hugo.toml [menus.main]): it opens with the largest title and no
+       breadcrumb. Argument: the page. */ -}}
+{{- $page := . }}{{ $main := false -}}
+{{- range site.Menus.main }}{{ if and .Page (eq .Page $page) }}{{ $main = true }}{{ end }}{{ end -}}
+{{- return $main -}}

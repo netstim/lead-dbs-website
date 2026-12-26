@@ -174,7 +174,7 @@ every answer, and two headers that are rolled out in steps:
       # content-encoding: gzip, vary: Accept-Encoding, cache-control: no-cache, strict-transport-security: max-age=86400, the policy
       curl -sI https://HOST/css/$(ls site/css | head -1) | grep -i '^cache-control'       # public, max-age=31536000, immutable
       curl -sI https://HOST/sitemap.xml | grep -i '^content-type'                           # application/xml; charset=utf-8
-      curl -s -o /dev/null -w '%{http_code}\n' -r 0-99 https://HOST/media/hero-lead-stn-1280.mp4   # 206
+      curl -s -o /dev/null -w '%{http_code}\n' -r 0-99 https://HOST/$(cd site && find . -name '*.mp4' | head -1)   # 206
       curl -s -o /dev/null -w '%{http_code}\n' https://HOST/.htaccess                       # 403
       curl -s -o /dev/null -w '%{http_code}\n' https://HOST/<the release log's path>        # 403
       curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://HOST/forums/topic/x/   # 301 …/helpsupport/forum/

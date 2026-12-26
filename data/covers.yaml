@@ -1,8 +1,9 @@
 # The journal covers made with Lead-DBS, newest first. The files are in the page bundle of /about/publications/;
 # small: the thumbnail, large: the full size. journal, issue (volume, number) and date are shown under each cover
-# and in its dialog on the gallery page; alt describes the picture. Used by the deck on the home page, the
-# drifting row on Publications and the grid on the gallery page (layouts/_partials/covers.html).
+# and in its dialog on the gallery page; alt describes the picture. Used by the
+# row on Publications and the grid on the gallery page (layouts/_partials/covers.html).
 covers:
+  - {journal: "Epilepsia", issue: "online ahead of print", date: "December 2026", alt: "Cover for Park et al., Thalamic stereoelectroencephalography versus deep brain stimulation, Epilepsia, December 2026", small: "epilepsia-park-2026-480x640.jpg", large: "epilepsia-park-2026.jpg"}
   - {journal: "Annals of Neurology", issue: "volume 100, issue 5", date: "November 2026", alt: "Cover of Annals of Neurology, volume 100, issue 5, November 2026", small: "AoN_Luo-228x300.png", large: "AoN_Luo-783x1030.png"}
   - {journal: "Neuromodulation", issue: "volume 29, number 3", date: "April 2026", alt: "Cover of Neuromodulation, volume 29, number 3, April 2026", small: "IMG_3254-228x300.jpg", large: "IMG_3254.jpg"}
   - {journal: "Operative Neurosurgery", issue: "volume 29, number 5", date: "November 2025", alt: "Cover of Operative Neurosurgery, volume 29, number 5, November 2025", small: "1767187631181-237x300.jpeg", large: "1767187631181.jpeg"}

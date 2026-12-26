@@ -54,8 +54,11 @@ enableGitInfo = true
   # banner, adds noindex, and points canonical URLs at the live site.
   preview = false
   liveSite = "https://www.lead-dbs.org"
-  # The source code, linked from the header of every page.
+  # The source code on GitHub (issues and other addresses are built from it).
   github = "https://github.com/netstim/leaddbs"
+  # Where "Source code" (footer) and "Lead-DBS on GitHub" (phone menu) lead: the README's own page. On the repository's page it
+  # stands under a very long list of files, and GitHub's #readme stops in the middle of that list.
+  readme = "https://github.com/netstim/leaddbs/blob/master/README.md"
   # Doc pages show "On this page" from this many ## sections.
   tocMinHeadings = 3
 

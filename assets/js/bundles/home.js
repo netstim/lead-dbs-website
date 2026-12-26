@@ -1,4 +1,5 @@
-// The home page: its sections (hero, figures, quotes, globe), its events by the visitor's clock, the electrode insertion.
-import '../main/home.js';
+// The home page: the covers, the globe, the quotes; its events by the visitor's clock.
+import '../main/shelf.js';
+import '../globe.js';
+import '../main/quotes.js';
 import '../main/events.js';
-import '../insertion.js';

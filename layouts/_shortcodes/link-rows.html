@@ -1,28 +1,14 @@
-{{- /* A list of links from the page's front matter, under the key given: as rows (resource-index: a title,
-       one short line, an arrow, ↗ for another site), or with style="cards" as a grid of cards (link-card.html),
-       where a row may also name a picture (img: a file under assets/, or one of the linked page's files):
+{{- /* A list of links from the page's front matter, under the key given, as rows in a panel (partial link-row.html): a
+       name, one short line, an arrow, ↗ for another site:
          {{< link-rows key="follow" >}}
-         {{< link-rows key="learn" style="cards" >}}
          follow:
            - {name: "Bluesky", text: "Lead-DBS news and releases", url: "https://bsky.app/…"}
-           - {name: "Lead Tutor", text: "…", url: "/helpsupport/learn-lead-dbs-yourself/", img: "screenshot.png"}
-       A site path is checked like every other link (resolve-url.html). */ -}}
-
+       A row may have an id, the anchor other pages link to. A site path is checked like every other link (resolve-url.html). */ -}}
 {{- $key := .Get "key" -}}
 {{- $rows := index .Page.Params $key -}}
-{{- if not $rows }}{{ errorf "link-rows: %s has no front matter %q" .Page.File.Path $key }}{{ end -}}
-{{- if eq (.Get "style") "cards" }}
-<ul class="link-cards link-cards--{{ partial "link-cards-cols.html" (len $rows) }}">
+{{- if not $rows }}{{ errorf "link-rows: %s has no front matter %q" .Page.File.Path $key }}{{ end }}
+<ul class="rows">
   {{- range $rows }}{{ $ext := hasPrefix .url "http" }}
-  {{- $row := . }}{{ $img := false }}
-  {{- with .img }}{{ $img = resources.Get . }}{{ if and (not $img) (not $ext) }}{{ with site.GetPage (index (split $row.url "#") 0) }}{{ $img = .Resources.Get $row.img }}{{ end }}{{ end }}{{ if not $img }}{{ errorf "link-rows: %s: no picture %q (assets/ or the page %s)" $.Page.File.Path . $row.url }}{{ end }}{{ end }}
-  {{ partial "link-card.html" (dict "href" (cond $ext .url (partial "resolve-url.html" (dict "url" .url "page" $.Page))) "title" .name "text" .text "ext" $ext "img" $img) }}
+  {{ partial "link-row.html" (dict "href" (cond $ext .url (partial "resolve-url.html" (dict "url" .url "page" $.Page))) "title" .name "text" .text "ext" $ext "id" .id) }}
   {{- end }}
 </ul>
-{{- else }}
-<ul class="resource-index">
-  {{- range $rows }}{{ $ext := hasPrefix .url "http" }}
-  {{ partial "link-row.html" (dict "href" (cond $ext .url (partial "resolve-url.html" (dict "url" .url "page" $.Page))) "title" .name "text" .text "ext" $ext) }}
-  {{- end }}
-</ul>
-{{- end }}

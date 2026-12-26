@@ -6,7 +6,7 @@
   "hub"      (dict "side" false "wide" true)
   "showcase" (dict "side" false "wide" true)
   "event"    (dict "side" false "wide" true)
-  "contributors" (dict "side" true "wide" false)
+  "contributors" (dict "side" false "wide" true)
 -}}
 {{- $name := .Layout | default "doc" -}}
 {{- if not (index $types $name) }}{{ $known := slice }}{{ range $k, $_ := $types }}{{ $known = $known | append $k }}{{ end }}{{ errorf "%s: unknown page type %q (%s; or a layout with a template of its own, page-check.html)" .File.Path $name (delimit $known ", ") }}{{ end -}}

@@ -1,0 +1,8 @@
+# Where the cities of the workshops lie, for the map on /community/ (layouts/_partials/workshop-map.html): longitude and
+# latitude in degrees (east and north positive), and on which side of its dot a name stands, so that names do not cover each other:
+# top, right, bottom, left or corner (above it to the left, on two lines). A workshop in a city that is missing here is listed under the map.
+Berlin: {lon: 13.4, lat: 52.5, label: "right"}
+Brisbane: {lon: 153.0, lat: -27.5, label: "left"}
+Cologne: {lon: 7.0, lat: 50.9, label: "bottom"}
+Hamburg: {lon: 10.0, lat: 53.6, label: "corner"}
+Shanghai: {lon: 121.5, lat: 31.2, label: "right"}

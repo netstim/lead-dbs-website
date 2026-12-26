@@ -1,10 +1,6 @@
 {{- /* The same reading order as the chapter rail, with a summary for each destination. */ -}}
-<ul class="manual-cards">
-  {{ range . }}{{ with site.GetPage .page }}
-  <li><a href="{{ .RelPermalink }}">
-    <strong>{{ .LinkTitle }}</strong>
-    {{ with .Params.manual_lead | default .Description }}<span>{{ . }}</span>{{ end }}
-    {{ partial "manual-icon.html" "arrow" }}
-  </a></li>
-  {{ end }}{{ end }}
+<ul class="rows rows--stacked manual-cards">
+  {{- range . }}{{ with site.GetPage .page }}
+  {{ partial "link-row.html" (dict "href" .RelPermalink "title" .LinkTitle "text" (.Params.manual_lead | default .Description)) }}
+  {{- end }}{{ end }}
 </ul>

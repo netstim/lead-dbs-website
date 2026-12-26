@@ -1,6 +1,0 @@
-{{- /* How many cards a row of .link-cards takes on a desktop, from the number of cards: up to four in one row;
-       six as two rows of three, eight as two of four; otherwise rows of three. */ -}}
-{{- $n := . -}}
-{{- $cols := 3 -}}
-{{- if le $n 4 }}{{ $cols = $n }}{{ else if eq (mod $n 4) 0 }}{{ $cols = 4 }}{{ end -}}
-{{- return $cols -}}

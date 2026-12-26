@@ -30,24 +30,21 @@ This is a local copy, not a live synchronization with GitBook.
   published titles and software labels. Put interface labels in **bold** so the copy check
   recognizes them as literal text.
 
-The Manual has its own header with a link to the main site, a Manual home link, search, theme and
-Download. Its search uses the shared index and limits results to Manual pages. Open it with
-`/` or Cmd/Ctrl+K. The main site's header and search retain their site-wide navigation.
+The manual stands under the site's own header and footer. Search on its pages (the pill above the chapters, the header's
+button, `/` or Cmd/Ctrl+K) uses the shared index and lists manual pages only.
 
 ## Visual system
 
-The chapter rail stays at the left edge on desktop. The article (at most 736px) and a separately
-scrollable outline sit in the remaining width. At 1280px and above, the grid reserves space for
+The three columns stand in the same page margins as every other page: the chapters (which scroll on their own, starting
+under the logo), the article (at most 736px) and a separately scrollable outline. At 1280px and above, the grid reserves space for
 the outline on every chapter so the article stays aligned across pages. Below 1280px the outline
 appears in a disclosure above the article. Below 1024px the chapter rail becomes a sticky toolbar
-and the reading column gets the full available width. The header height token includes the preview
+and the reading column gets the full available width. The header height token (`--nav`) includes the preview
 banner and sets both the sticky offsets and the clearance for fragment links.
 
-It uses the site's own type and colours: Inter for text and headings, the system monospace
-(`--font-mono`) for code, and the Blend palette tokens of `site.css` (only the code-highlight colours,
-`--docs-code-*`, are the manual's). Its type scale is compact: body text 16px, the sidebar 14px,
-semibold headings. Actions are the site's: the ink pill with a plain link beside it. Top-level ordered
-lists are procedures, drawn as numbered steps joined by a line. The footer is one quiet 13px line.
+It uses the site's own parts ([design.md](design.md#one-look)): the section mark, panels, rows, folds, type and colours;
+only the code-highlight colours (`--docs-code-*`) are the manual's. Its type scale is compact: body text 16px, the
+sidebar 14px. Top-level ordered lists are procedures, drawn as numbered steps joined by a line.
 
 `assets/css/manual.css` owns the layout, in one pass from tokens to phones. Size tokens live in
 `base.css`; font faces and palette tokens live in `site.css`.

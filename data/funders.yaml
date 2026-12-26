@@ -1,0 +1,10 @@
+# Who supported Lead-DBS: the logos on the home page ("Supported by") and the list on About (Funding), in this order.
+# file: the logo, next to content/_index.md. url: the funder's page; where it is gone (KFO 247), the DFG's page of the project. text (optional): what the support
+# was, only what is documented.
+# crop (optional): Hugo crop steps that cut a logo file's empty margin, applied in order.
+# scale (optional): makes a logo that looks too heavy (below 1) or too light (above 1) match the others.
+- {name: "German Research Foundation (DFG)", file: "logo_dfg.png", url: "https://www.dfg.de/en", scale: 0.6, text: "[Six-year grant](https://gepris.dfg.de/gepris/projekt/410169619?context=projekt&task=showDetail&id=410169619&) for the development of Lead-DBS"}
+- {name: "Clinical Research Group KFO 247", file: "kfo247logo.png", url: "https://gepris.dfg.de/gepris/projekt/160506045?language=en", text: "Deep brain stimulation research at Charité, funded by the DFG"}
+- {name: "Stiftung Charité", file: "stiftungcharitelogo.png", url: "https://www.stiftung-charite.de/", text: "Max Rubner Prize 2015"}
+- {name: "Berlin Institute of Health", file: "BIH_BIG_en_400fullmargin.png", url: "https://www.bihealth.org/en/", crop: ["316x165 TopLeft", "266x115 BottomRight"], scale: 1.1}
+- {name: "Prof. Dr. Klaus Thiemann Foundation", file: "thiemannfoundation.png", url: "https://thiemannstiftung.de/", crop: ["558x311 TopLeft", "543x294 BottomRight"]}

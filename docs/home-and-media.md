@@ -1,30 +1,68 @@
 # The home page, the gallery and the usage figures
 
-How the renders, the hero clip, the electrode insertion, the gallery and the globe are made and swapped. Start with the [README](../README.md).
+How the renders, the journey on the home page, the drawings, the gallery and the globe are made and swapped. Start with the [README](../README.md).
 
 ## Pictures on the home page
 
-### The scroll story
+### The journey
 
-With `story: true`, screens at least 760 px wide share a drawing that changes as
-each chapter scrolls past. Phones use four inline canvases. The first swipe lowers
-the lead and reveals the nuclei in one continuous drawing below the introduction.
-The other drawings show the field, the fibres and the whole brain. Each drawing settles as its heading comes into
-view and follows the same path in reverse. Reduced motion shows the settled views.
-Short landscape screens use stills and retain the current chapter on rotation.
+The opening and the four things Lead-DBS does, each with its picture (`layouts/_partials/home-story.html`, styles in
+`assets/css/home.css`). The pictures are scenes of one drawing, made of dots along real anatomy:
 
-On phones the camera uses the small viewport height to ignore browser toolbar
-changes. Only the drawing interpolates between scroll samples. Its position
-can trail the gesture by up to 7% of the chapter and settles at the exact
-scroll position. The renderer traces the boundaries of adjacent faces for fills
-and shading on closed meshes. Where supported, a worker runs the same renderer on an
-offscreen canvas. It handles one batch at a time and skips intermediate scroll
-positions when busy. Browsers without worker drawing use the local renderer.
+| Scene | What it shows | From |
+|---|---|---|
+| Opening | the brain with both electrodes of one patient | cortex of the MNI template; a Lead Tutor case |
+| Electrode localization | the left electrode among STN, GPi and red nucleus, on the MRI | DISTAL Minimal (Ewert 2017); the 7 T brain of Edlow et al. (2019) at z = -8.5 mm |
+| Stimulation modeling | the lines of a bipolar field between two contacts | computed on the page, a hypothetical setting |
+| Connectivity analysis | fibers, lit from where they pass the contacts | DBS Tractography Atlas (Middlebrooks 2020) |
+| Group analysis | the electrodes of nine patients; a contact is the redder, the better the outcome a map finds at its place | Lead Tutor; Parkinson's sweet spot of the Human Dysfunctome Atlas (Hollunder 2024) |
 
-Without JavaScript or if the drawing cannot load, `layouts/_partials/home-story.html`
-shows the directional lead and cohort beside the first two steps. The other three stills
-come from `features.cards` in `content/_index.md`. With `story: false`, the clip and
-insertion sequence below take their place. Keep their posters matched to the video.
+- `assets/js/lib/journey.js` holds the scenes, the camera (`VIEWS`: where it looks, from how far, from which side) and what each
+  scene shows (`draw`); `assets/js/story.js` runs them; `assets/js/lib/dots.js` draws. There are two ways through them:
+- **In a wide window** (`lib/journey-wide.js`) the drawing is as large as the window and stands still. The captions pass over it at the
+  page's own pace, one every `--gap` (`home.css`), and a scene is there when its caption is in the middle (`SCENES`). After the last one the camera draws back until the whole brain stands in the window; only then the drawing leaves with the page. In between the
+  camera moves as much for every pixel of the scroll: it follows the way it has to come (`wayAt`, `timeAt` in `journey.js`), not the
+  time. After a change of `VIEWS` keep the ways between two scenes alike, about 1.6 to the first and 1 between the others, or it
+  rushes in one place and dawdles in another. The captions used to hold their place while a scene played: the page scrolled for five windows and
+  the picture stood still for most of them.
+- **On a phone or an upright tablet** (`lib/journey-tall.js`) nothing is pinned. Every picture has its place in the page, above its caption, and
+  scrolls with it. As it comes up, the electrode's dots leave the picture before, fall behind its caption and come together, and the rest grows around
+  them. That follows the thumb; when it rests, the dots go all the way or back, and never hang between two pictures. The canvas is a window
+  and a half high and rides on the page: it is moved on, and everything on it drawn for the new place in the same frame, only when the
+  window comes near one of its ends. Both work with the height the window has while the browser's bars are in view, so a bar that slides
+  away changes nothing. A turned phone changes from one way to the other and keeps its place.
+- It sways for a few seconds after the last scroll and then rests. With reduced motion the pictures stand still.
+- Without script, without WebGL or if a file does not arrive, each step shows a still beside its words: the electrode and the
+  cohort beside the first two, the others from `features.cards` in `content/_index.md`.
+- `data-scene` on the section names the scene it shows; `check-interactions.mjs` uses it.
+
+`tools/line_drawings.py` packs the data into `assets/data/story.bin` (140 KB) from a Lead-DBS installation, the reconstructions
+of the Lead Tutor cases (the first one given is the patient the journey follows) and the 7 T brain. `/about/lead-dbs-dependencies/#drawings`
+names what the drawings are made from; keep the two in step.
+
+### The drawings beside a title
+
+Community, Atlases and data and the panel "Add your atlas or dataset" carry one drawing each: fiber
+pathways of the DBS Tractography Atlas (Middlebrooks 2020), the basal ganglia, thalamus, hippocampus and amygdala of the
+MNI PD25 atlas (Xiao 2017) and the DBS targets of DISTAL (Ewert 2017). `tools/line_drawings.py` writes
+`assets/data/tracts.bin`, `subcortex.bin` and `nuclei.bin`; the camera of each is set in
+`layouts/_partials/line-drawing.html`; `assets/js/main/line-drawing.js` draws them, and a mouse or a finger turns them. `assets/images/drawings/<name>.png` is the
+still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods carries
+`electrode`, one in its coordinate system, computed in `line-drawing.js` (no file).
+
+### The history on About
+
+A plain list, readable at a glance: a year, a headline and at most one line. The year being read stands large at the top of the
+window while the list goes on (`assets/js/main/history.js`); when the next milestone comes up, the figures that differ roll on to its year. Two
+versions before drew the year in dots, first as large as the window: too much. The milestones are front matter of `content/about/_index.md`
+(`history`): a new year needs no other change. Without script the list stands alone. `data-year` on the section names the year it shows.
+
+### The map of the workshops
+
+Community shows where the workshops were (`layouts/_partials/workshop-map.html`): the past ones from the headings of
+`/helpsupport/workshops/`, the next one from `data/events.yaml`. A new city needs a line in `data/places.yaml`; without it the
+build warns and the workshop stands under the map. The land is `data/land.json`, written with the globe's by `tools/globe.py`.
+It is an SVG, without script; the lines draw themselves with the scroll where the browser can do that.
 
 ### Showcase stills
 
@@ -44,8 +82,7 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
   Keep the original shaft diameter, spacing and directional segments. The shaft and
   contacts are opaque. The graphite insulation and studio lighting are visual choices.
   Use partial transparency on selected atlas surfaces to reveal the contacts inside.
-- `lead-closeup.jpg` and the bilateral view at `content/about/LEAD_Scene-1030x541.jpg`
-  are 2400 × 1600. Both use the SenSight B33005 geometry with a 1–3–3–1 arrangement of
+- `lead-closeup.jpg` is 2400 × 1600. It uses the SenSight B33005 geometry with a 1–3–3–1 arrangement of
   eight contacts. The matching atlas and community scenes use the same resolution.
 - The pathway activation and fiber filtering figures retain their original analysis
   outputs. Keep the simulated scores attached to the filtering example.
@@ -56,71 +93,14 @@ internal pallidum in green. The atlas tile also shows the external pallidum in b
   `fullResolution: true` for a detailed render when its original file is suitable for
   the lightbox. The gallery grid still loads responsive WebP thumbnails.
 
-### The hero clip
+## The journal covers
 
-The hero clip comes in six files in `static/media/`, each size as AV1 (taken first, by every browser
-that can play it) and a fallback: `hero-lead-stn-av1.mp4` (1600×1000 AV1, 0.45 MB) for windows from
-1024 px, with `hero-lead-stn-hevc.mp4` (the same in HEVC, 0.65 MB) for desktop browsers without AV1
-(Safari on older Macs); `hero-lead-stn-1280-av1.mp4` (1280×800, 0.31 MB) and `hero-lead-stn-1280.mp4`
-(H.264, 0.49 MB) for the other windows from 640 px; `hero-lead-stn-phone-av1.mp4` (0.23 MB) and
-`hero-lead-stn-phone.mp4` (H.264, 0.49 MB), a 640×640 square crop around the render for
-phones). It shows one Boston Scientific Vercise Directed lead with its
-segmented contacts in the subthalamic nucleus, the red nucleus behind it, over the 7T slice. The camera sways
-slowly around the lead, sinusoidally, ±18° about the best view (32 s per sway, 24 fps, at most 3.5°/s), so the
-loop has no jump. It is muted and loops. Its file is fetched only after the page has loaded; on phones,
-for visitors who ask for reduced motion or to save data, and on slow connections the poster shows with a
-play button and the clip loads only when it is pressed (`assets/js/main/home.js`). It plays only while the hero
-is on screen, and a button pauses it; the poster (`assets/images/renders/hero-lead-stn-poster.jpg`, the clip's first
-frame) shows instead. The home page's hero is one rounded black panel on the white page, under the light header
-(`.home-hero__panel` in `home.css`): the clip fills it and the words stand over its black left half. The
-render sits on the right of a black 16:10 canvas for that reason; the canvas is true black (#000) on its left side and along every edge, so no grey
-border shows where the clip meets the page. Below 1024 px the clip is a box at the panel's top (square on
-phones, with the square encode) and the words follow under it on the same black (`.home-hero__media` in `home.css`).
+`data/covers.yaml` lists them, newest first; the files are in the bundle of `/about/publications/`. The home page shows them on a shelf, Publications
+in a row, the gallery as a grid. On the home page the scroll of the shelf alone says how each cover stands: `main/shelf.js` sets `--turn` and
+`--away` from the place of its slot, `home.css` turns it. `research.first` in `content/_index.md` is the one in the middle at first: choose one that is
+striking on white and on black. The shelf shows covers up to 440 px high, so a file should be 880 px high or more.
 
-It was rendered with BrainDeer as 385 frames of half a sway (1600×1000, 2×2 supersampled), each composed on
-the canvas, and is played forward then backward. The loop is frames 192…384, 383…1, 0…191: 768 frames,
-32.0 s at 24 fps, starting on the centre view; the turning points are the sinusoid's own still ends, so no
-frame plays twice and the wrap is one ordinary step. On some camera poses VTK drops the back layer of the
-translucent nuclei, which shows as flicker in the clip: check a new render for it, and nudge the camera of an
-affected frame by a few thousandths of a degree. The encode commands, from the folder of numbered loop
-frames, are below. Keep `accurate_rnd` in the smaller scales: without it the black comes out as (0, 2, 0)
-instead of #000.
-
-```bash
-AV1="-c:v libsvtav1 -preset 3 -crf 36 -g 384 -svtav1-params tune=0:enable-overlays=1:scd=0 -pix_fmt yuv420p -movflags +faststart"
-SCALE=flags=lanczos+accurate_rnd+full_chroma_int
-ffmpeg -framerate 24 -i loop/%04d.png -an $AV1 static/media/hero-lead-stn-av1.mp4
-ffmpeg -framerate 24 -i loop/%04d.png -an -vf scale=1280:800:$SCALE $AV1 static/media/hero-lead-stn-1280-av1.mp4
-ffmpeg -framerate 24 -i loop/%04d.png -an -vf crop=1000:1000:520:0,scale=640:640:$SCALE $AV1 static/media/hero-lead-stn-phone-av1.mp4
-ffmpeg -framerate 24 -i loop/%04d.png -an -c:v libx265 -preset slow -crf 26 -tag:v hvc1 -x265-params keyint=384 \
-  -pix_fmt yuv420p -movflags +faststart static/media/hero-lead-stn-hevc.mp4
-X264="aq-mode=3:aq-strength=0.9:deblock=-1,-1"
-ffmpeg -framerate 24 -i loop/%04d.png -an -vf scale=1280:800:$SCALE \
-  -c:v libx264 -preset veryslow -tune film -crf 29 -maxrate 360k -bufsize 720k -x264-params "$X264:bframes=8:ref=8" -g 384 -pix_fmt yuv420p -movflags +faststart static/media/hero-lead-stn-1280.mp4
-ffmpeg -framerate 24 -i loop/%04d.png -an -vf crop=1000:1000:520:0,scale=640:640:$SCALE \
-  -c:v libx264 -preset veryslow -tune film -crf 26 -maxrate 260k -bufsize 520k -x264-params "$X264" -g 96 -pix_fmt yuv420p -movflags +faststart static/media/hero-lead-stn-phone.mp4
-```
-
-The poster is the first loop frame saved as JPEG (quality 92). A new clip needs the same framing and size
-budget (desktop at most 2.5 MB, phone at most 1 MB); check the hero at 1366×768, 1440×900, 1024×768 and on a
-phone.
-
-## The electrode insertion (the home page's one scroll moment)
-
-In "Electrode localization from MRI and CT" the leads move into place while the section scrolls through
-the window, and back out when scrolling up (`assets/js/insertion.js`). It is a sequence of WebP frames
-drawn on a canvas by scroll position:
-
-- `static/media/insertion/webp/*.webp` (1200×900) and `…/webp-small/*.webp` (720×540, used on narrow screens):
-  the frames, in file-name order, first frame = leads outside, last = in place.
-- `assets/images/renders/insertion-final.png`: the picture shown until the frames have loaded, under
-  reduced motion and without script. It must be the same image as the last frame.
-- `data/insertion.yaml`: its alt text (the clip has no caption on the home page).
-
-The frames load only after the visitor scrolls and the section is within a quarter screen; a desktop loads
-every second frame and blends between them, a phone loads every third frame of the small set, and a
-visitor who asks to save data keeps the still. Without the frame folders the section shows a still
-render instead. Keep it the only scroll-linked motion on the site.
+The published figures stood here until December 2026: of all shapes, with labels too small to read, they said less at a glance than a cover.
 
 ## The gallery of published figures
 
@@ -145,7 +125,7 @@ really made with Lead-DBS.
 ## Download figures (the globe on the home page)
 
 The home globe replays recorded Lead-DBS download requests since November 2015,
-one month every 0.3 seconds. Refresh `data/downloads.json` from private local
+eight months a second. Refresh `data/downloads.json` from private local
 logs with the same offline database as the access importer:
 
 ```sh
@@ -161,12 +141,13 @@ exclusions. Public output contains aggregate counts and quality information,
 with no addresses, event timestamps, cities or network names. See
 [download-analytics.md](download-analytics.md) for definitions and limitations.
 
-- **The globe** is drawn by `assets/js/globe.js` with d3-array, d3-geo and topojson-client
-  (`assets/js/vendor/`, ISC licence) and the Natural Earth country map `assets/data/world-110m.json`
-  (from the world-atlas package), with the download figures (`data/downloads.json`, published by
-  `layouts/home.html` as a separate JSON file). The script, then the map and the figures, are fetched when the section comes within
-  800 px of the screen (`assets/js/main/home.js` adds the script). The layout reserves a square for the globe before the map arrives, so the quote stays in place. Without
-  JavaScript the section shows its words only. Its texts are `worldwide:` in `content/_index.md`.
+- **The globe** (`assets/js/globe.js`) is drawn in the same dots as the journey. It replays the months once and rests; the round
+  button pauses it and plays it again, the bar goes to a month, a mouse or a finger turns it, and a country under the mouse or a
+  tap says how many downloads it had so far. The land is `assets/data/globe.json`: dots on circles of latitude, each with its
+  country, written by `tools/globe.py` from Natural Earth's map (world-atlas package). A country too small for a dot still has its
+  small electrode. The downloads are `data/downloads.json`, published by `layouts/home.html` as a file of its own. Both are
+  fetched when the section comes within 800 px of the screen; its place is reserved, so nothing moves. Without JavaScript or
+  WebGL the section shows its words only. Its texts are `worldwide:` in `content/_index.md`.
 
 ## Usage and download figures
 

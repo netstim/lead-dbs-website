@@ -1,7 +1,7 @@
 # The current Lead-DBS release: the one place for its version, date, requirements and summary. The
-# requirements are printed by {{< install "requirements" >}} (download page and First steps).
-# The home page, the sidebar card, the footer and every page that uses {{< release … >}} read this
-# file. What else a release needs is listed in docs/editing.md, "Cut a release".
+# requirements stand on the download page (layouts/download.html); the manual lists them by hand
+# (content/manual/installation/). The home page, the sidebar card, the footer and every page that uses
+# {{< release … >}} read this file. What else a release needs is listed in docs/editing.md, "Cut a release".
 version: "3.3"
 date: 2026-12-01
 # The post or page that says what changed in this release (a site path or a full URL).
@@ -10,9 +10,11 @@ notes: "/lead-dbs-3-3-out-now/"
 summary: "Comes with the FOCUS atlas, runs on current MATLAB versions and starts faster."
 # Oldest MATLAB release that runs it.
 matlab: "R2024b"
-# MATLAB toolboxes it needs, and the optional ones.
-toolboxes: "Image Processing, Signal Processing, and Statistics and Machine Learning Toolboxes"
-toolboxes_optional: "Curve Fitting and Parallel Computing Toolboxes"
+# The systems it runs on.
+systems: "Windows, macOS or Linux"
+# MATLAB toolboxes it needs, and the optional ones: names only, with commas between them.
+toolboxes: "Image Processing, Signal Processing, Statistics and Machine Learning"
+toolboxes_optional: "Curve Fitting, Parallel Computing"
 # Other software it needs, and where to get it.
 needs: "SPM12"
 needs_url: "https://www.fil.ion.ucl.ac.uk/spm/software/spm12/"

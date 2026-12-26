@@ -1,0 +1,9 @@
+{{- /* The newsletter's issues as rows, newest first, from the front matter of its page (issues: name, month, url).
+       Argument: dict "page" and optionally "first" (how many; all without it). */ -}}
+{{- $page := .page }}{{ $issues := $page.Params.issues -}}
+{{- if not $issues }}{{ errorf "%s has no issues in its front matter" $page.File.Path }}{{ end -}}
+<ul class="rows">
+  {{- range first (.first | default 1000) $issues }}
+  {{ partial "link-row.html" (dict "href" (partial "resolve-url.html" (dict "url" .url "page" $page)) "label" .month "title" .name) }}
+  {{- end }}
+</ul>

@@ -890,8 +890,9 @@ DirectoryIndex index.html index.php
             self.files('css/*.css')[0]: year,
             self.files('js/main.min.*.js')[0]: year,
             self.files('data/*.json')[0]: year,          # fingerprinted data
+            self.files('data/*.bin')[0]: year,
             self.files('*_hu_*.webp')[0]: year,          # Hugo's processed images
-            self.files('media/*.mp4')[0]: month,
+            self.files('*.mp4')[0]: month,
             self.files('fonts/*.woff2')[0]: year if re.search(r'\.[0-9a-f]{64}\.woff2$', self.files('fonts/*.woff2')[0]) else month,
             '/favicon.ico': month,
             '/': 'no-cache',
@@ -912,7 +913,8 @@ DirectoryIndex index.html index.php
                  'xml': 'application/rss+xml', 'txt': 'text/plain', 'svg': 'image/svg+xml', 'webp': 'image/webp',
                  'avif': 'image/avif', 'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg',
                  'gif': 'image/gif', 'ico': 'image/x-icon', 'woff2': 'font/woff2', 'mp4': 'video/mp4',
-                 'webm': 'video/webm', 'pdf': 'application/pdf', 'webmanifest': 'application/manifest+json'}
+                 'webm': 'video/webm', 'pdf': 'application/pdf', 'webmanifest': 'application/manifest+json',
+                 'bin': 'application/octet-stream'}
         found = {}
         for p in sorted(self.site.rglob('*')):
             if p.is_file() and p.name != '.htaccess':
@@ -928,7 +930,7 @@ DirectoryIndex index.html index.php
 
     def test_text_is_compressed_for_clients_that_ask(self):
         for path in ['/', self.files('css/*.css')[0], self.files('js/main.min.*.js')[0], '/search-index.json',
-                     '/sitemap.xml', self.files('images/*.svg')[0]]:
+                     '/sitemap.xml', self.files('images/*.svg')[0], self.files('data/story.*.bin')[0]]:
             with self.subTest(path=path):
                 status, r, body = self.request(path, Accept_Encoding='gzip')
                 self.assertEqual((status, r.getheader('Content-Encoding')), (200, 'gzip'))
@@ -936,12 +938,12 @@ DirectoryIndex index.html index.php
                 plain = self.request(path)
                 self.assertIsNone(plain[1].getheader('Content-Encoding'))
                 self.assertEqual(gzip.decompress(body), plain[2])
-        for path in (self.files('*_hu_*.webp')[0], self.files('media/*.mp4')[0], self.files('fonts/*.woff2')[0]):
+        for path in (self.files('*_hu_*.webp')[0], self.files('*.mp4')[0], self.files('fonts/*.woff2')[0]):
             with self.subTest(path=path):
                 self.assertIsNone(self.request(path, Accept_Encoding='gzip')[1].getheader('Content-Encoding'))
 
     def test_videos_answer_byte_ranges(self):
-        path = self.files('media/*.mp4')[0]
+        path = self.files('*.mp4')[0]
         size = (self.web / path.lstrip('/')).stat().st_size
         status, r, body = self.request(path, Range='bytes=100-199', Accept_Encoding='gzip')
         self.assertEqual(status, 206)

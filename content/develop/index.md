@@ -10,7 +10,7 @@ keywords: ["contribute", "code", "github", "developer", "pull request", "bug", "
 layout: "contribute"
 # the buttons under the opening line (page: a site path, url: another site; the first is the black pill)
 actions:
-  - {text: "Lead-DBS on GitHub", url: "https://github.com/netstim/leaddbs"}
+  - {text: "Lead-DBS on GitHub", url: "https://github.com/netstim/leaddbs/blob/master/README.md"}
   - {text: "Developer meeting", page: "/events/developer-meeting/"}
 # The ways: a title, a sentence (Markdown) and up to two actions.
 ways:
@@ -37,7 +37,7 @@ ways:
 # Working on the code: install Lead-DBS from GitHub instead of the download. A step is a line of text
 # (Markdown) and either a command to copy or a link.
 setup:
-  - {text: "Check the requirements", link: {text: "What you need", page: "/download/#what-you-need"}}
+  - {text: "Check the requirements", link: {text: "Requirements", page: "/download/#what-you-need"}}
   - {text: "Clone the repository", command: "git clone https://github.com/netstim/leaddbs.git"}
   - {text: "Open the repository folder", command: "cd leaddbs"}
   - {text: "Switch to the develop branch", command: "git checkout develop"}

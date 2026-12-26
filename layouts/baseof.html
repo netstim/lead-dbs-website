@@ -1,21 +1,16 @@
 <!doctype html>
 {{- /* Styles: the files of assets/css/, the shell and the page family's sheets (head.html, docs/design.md). Font: Inter,
      self-hosted. The research-use statement is a short line (hero facts, footer, about, download).
-     body.top-dark: a page that starts on a black ground (Download; the other pages start on their own ground), so
-     the header is dark from the first paint (see header.css). */}}
+     The site is dark; html[data-theme="light"] is a reader's choice (head.html, main/theme.js). */}}
 <html lang="{{ site.Language.Locale }}"{{ if site.Params.preview }} class="is-preview"{{ end }}>
 <head>
   {{ partial "head.html" . }}
 </head>
-<body class="kind-{{ .Kind }}{{ with .Section }} section-{{ . }}{{ end }}{{ if eq .Layout "download" }} top-dark{{ end }}">
-  {{ if eq .Layout "manual" }}
-    {{ partial "manual-header.html" . }}
-  {{ else }}
-    {{ partial "header.html" . }}
-  {{ end }}
+<body class="kind-{{ .Kind }}{{ with .Section }} section-{{ . }}{{ end }}">
+  {{ partial "header.html" . }}
   {{- if .File }}{{ partial "page-check.html" . }}{{ end }}
   {{ block "main" . }}{{ end }}
-  {{ if ne .Layout "manual" }}{{ partial "footer.html" . }}{{ end }}
+  {{ partial "footer.html" . }}
   {{ partial "search-dialog.html" . }}
   {{- /* The site's own script: one file per concern in assets/js/main/ (shared helpers in assets/js/lib/),
          bundled by Hugo (js.Build) from the entries in assets/js/bundles/: main.js on every page, then the
@@ -28,7 +23,5 @@
   {{ with resources.Get (printf "js/bundles/%s.js" .) | js.Build (dict "targetPath" (printf "js/%s.js" .)) | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}
   {{- end }}
   {{ if or (.HasShortcode "atlas-index") (.HasShortcode "studies") }}{{ with resources.Get "js/atlas-filter.js" | minify | fingerprint }}<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>{{ end }}{{ end }}
-  {{- /* the home page's globe (assets/js/globe.js and its libraries) is not loaded here: main/home.js adds its
-         script when the section comes near the screen (layouts/home.html, data-globe-src) */}}
 </body>
 </html>

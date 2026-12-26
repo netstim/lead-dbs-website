@@ -8,7 +8,7 @@ aliases: ["/category/dbs/", "/category/literature/", "/feed/", "/news/feed/", "/
 outputs: ["html", "rss"]
 keywords: ["news", "announcements", "releases", "rss", "feed", "news feed"]
 # the line under the title (layouts/news/list.html)
-lead: "Releases, papers and workshops since 2017."
+lead: "**Releases, papers and workshops** since 2017."
 # the picture shown when the page is shared (head.html)
 share: "images/renders/lead-closeup.jpg"
 ---

@@ -1,5 +1,5 @@
 {{ define "main" }}
 {{- /* Contributors: a doc page whose body opens with who coordinates Lead-DBS, then the people (content). */ -}}
 {{ $body := partial "contributors-body.html" . }}
-{{ partial "content-page.html" (dict "page" . "body" $body "class" "contributors-page") }}
+{{ partial "content-page.html" (dict "page" . "body" $body) }}
 {{ end }}

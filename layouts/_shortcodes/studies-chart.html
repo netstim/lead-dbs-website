@@ -1,0 +1,25 @@
+{{- /* The studies that used Lead-DBS as dots, one dot each, a column per year (About): data/studies.json, which
+       tools/bibliography.py fills every night from the lab's Zotero library. A year leads to its studies. Around it go the
+       words after the number, Markdown, their first words in bold:
+         {{< studies-chart >}}**published studies have used Lead-DBS** to locate electrodes …{{< /studies-chart >}}
+       The dots are drawn by the style sheet (content.css): rows of four, on a phone of three. */ -}}
+{{- $all := hugo.Data.studies -}}
+{{- if not $all }}{{ errorf "%s: data/studies.json is missing or empty (tools/bibliography.py studies)" .Page.File.Path }}{{ end -}}
+{{- $list := site.GetPage "/about/studies" }}{{ if not $list }}{{ errorf "%s: studies-chart: no page /about/studies" .Page.File.Path }}{{ end -}}
+{{- $years := slice }}{{ range $all }}{{ $years = $years | append (int .year) }}{{ end }}{{ $years = sort (uniq $years) -}}
+<figure class="studies-chart">
+  <figcaption class="studies-chart__words">
+    <p class="studies-chart__total num">{{ lang.FormatNumber 0 (len $all) }}</p>
+    <p class="studies-chart__text">{{ .Inner | .Page.RenderString }}</p>
+    <p class="studies-chart__all"><a class="link" href="{{ $list.RelPermalink }}">All studies</a></p>
+  </figcaption>
+  <ol class="studies-chart__years">
+    {{- range $i, $y := $years }}{{ $n := len (where $all "year" $y) }}
+    <li><a class="studies-chart__year" style="--i: {{ $i }}; --rows: {{ div $n 4 }}; --rest: {{ mod $n 4 }}; --rows-3: {{ div $n 3 }}; --rest-3: {{ mod $n 3 }}" href="{{ $list.RelPermalink }}#y{{ $y }}" aria-label="{{ $y }}: {{ $n }} studies">
+      <span class="studies-chart__count num">{{ $n }}</span>
+      <span class="studies-chart__dots"></span>
+      <span class="studies-chart__label num">{{ $y }}</span>{{ if eq $y now.Year }}<span class="studies-chart__label">so far</span>{{ end }}
+    </a></li>
+    {{- end }}
+  </ol>
+</figure>

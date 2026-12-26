@@ -1,17 +1,21 @@
-{{- /* Project history (About) with a year, a short headline and at most
-       one quieter line (Markdown, for a link). From the page's front matter, under the key given:
+{{- /* Project history (About): the years, each with a short headline and at most one quieter line (Markdown, for a link).
+       From the page's front matter, under the key given:
          {{< milestones key="history" >}}
          history:
            - {year: 2015, title: "The first paper", text: "[Horn & Kühn, NeuroImage 2015](https://doi.org/…)"}
-       */ -}}
+           - {year: "Next", title: "…"}    this word instead of a year: what is still to come
+       With script the year being read stands once large beside the list (assets/js/main/history.js, content.css). */ -}}
 {{- $rows := index .Page.Params (.Get "key") -}}
 {{- if not $rows }}{{ errorf "milestones: %s has no front matter %q" .Page.File.Path (.Get "key") }}{{ end -}}
-<ol class="milestones">
-  {{- range $rows }}
-  <li class="milestone">
-    <span class="milestone__year num">{{ .year }}</span>
-    <p class="milestone__title">{{ .title | $.Page.RenderString }}</p>
-    {{ with .text }}<p class="milestone__text">{{ . | $.Page.RenderString }}</p>{{ end }}
-  </li>
-  {{- end }}
-</ol>
+<div class="history" data-history>
+  <div class="history__year num" aria-hidden="true">{{ range split (string (index $rows 0).year) "" }}<span><span>{{ . }}</span></span>{{ end }}</div>
+  <ol class="milestones">
+    {{- range $rows }}
+    <li>
+      <span class="milestone__year num">{{ .year }}</span>
+      <span class="milestone__title">{{ .title | $.Page.RenderString }}</span>
+      {{ with .text }}<span class="milestone__text">{{ . | $.Page.RenderString }}</span>{{ end }}
+    </li>
+    {{- end }}
+  </ol>
+</div>

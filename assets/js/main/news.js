@@ -21,7 +21,7 @@ if (preview) {
     frame = Math.hypot(toX - x, toY - y) > 0.3 ? requestAnimationFrame(follow) : 0;
   };
   const go = () => { if (!frame) { last = performance.now(); frame = requestAnimationFrame(follow); } };
-  for (const row of document.querySelectorAll('.news-row[data-preview]')) {
+  for (const row of document.querySelectorAll('.rows [data-preview]')) {
     row.addEventListener('pointerenter', event => {
       if (!fine.matches || still.matches) return;
       if (preview.getAttribute('src') !== row.dataset.preview) preview.src = row.dataset.preview;

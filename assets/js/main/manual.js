@@ -1,6 +1,7 @@
 import { wireDialog } from '../lib/dialog.js';
 import { leadFragment } from '../lib/fragment.js';
 import { wireCopyButton } from '../lib/copy.js';
+import { enlarge } from '../lib/enlarge.js';
 import { desktopRailQuery, restoreChapterPosition, reveal } from '../lib/manual-navigation.js';
 
 const plainClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -19,12 +20,11 @@ if (typeof imageDialog?.showModal === 'function') {
     link.addEventListener('click', (event) => {
       if (!plainClick(event)) return;
       event.preventDefault();
-      picture.alt = thumbnail.alt;
       original.href = link.href;
       const text = link.closest('.img-figure')?.querySelector('.img-figure__caption')?.textContent.trim();
       caption.textContent = text || '';
       caption.hidden = !text;
-      picture.src = link.href;
+      enlarge(picture, thumbnail, link.href);
       openImage(link);
     });
   }

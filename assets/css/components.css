@@ -1,29 +1,118 @@
-/* Pieces several page families share (shell): links that leave the site, the citation box,
-   buttons in text, videos and the video popup, form notes, the notice, the "Related" rows and the pause
-   button of a clip. */
-/* a link to another site (menus, footer, rows, buttons): the ↗ after its label */
-.ext-mark { display: inline-block; margin-left: 0.25em; font-size: var(--t-small); color: var(--muted); }
-/* on a button or a .link it stands in the chevron's place (base.css), the flex gap before it */
-.btn > .ext-mark { margin-left: 0; color: inherit; opacity: .8; font-size: var(--t-small); }
-.link > .ext-mark { margin-left: 0; }
-/* the citation box (partial cite-box.html), the same wherever a paper is to be cited: a white box with a
-   hairline, its bar (format tabs, copy) over the reference or its BibTeX, the paper's further links under it;
+/* Pieces several page families share (shell): the head of a section, panels and rows of links, the line drawings,
+   links that leave the site, the citation box, buttons in text, videos and the video popup, form notes, the notice,
+   the "Related" rows and the pause button of a clip. */
+/* ---------------------------------------------------------------- sections
+   Every section of every page starts alike: a wide space, the section's name and at most one link at the right end
+   (.sec__head; in a page's text the ## heading itself), no line and no mark. What it holds stands on the page's ground or
+   in panels: rounded, a step lighter than the page, without an outline. Hairlines only part rows. */
+.sec { margin-top: var(--sec); }
+:is(.sec, .sec__head h2, .sec--side h2)[id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
+.sec__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-5); margin-bottom: var(--s-5); }
+.sec__head h2 { font-size: var(--t-h3); line-height: var(--lh-statement); }
+/* the link beside a name is quieter than one in the text: its arrow is enough */
+.sec__head .link { color: var(--muted); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .sec__head .link:hover { color: var(--ink); } }
+.page--main .sec__head h2, .home .sec__head h2 { font-size: var(--t-h2); line-height: 1.1; }
+/* a section whose name stands at the left of what it holds, and stays in view (the years of News) */
+.sec--side > h2 { font-size: var(--t-h2); line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (min-width: 48em) {
+  .sec--side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: var(--gutter); align-items: start; }
+  .sec--side > h2 { position: sticky; top: calc(var(--nav) + var(--s-5)); }
+}
+@media (min-width: 64em) { .page--main .sec__head, .home .sec__head { margin-bottom: var(--s-7); } }
+.panel { border-radius: var(--r-lg); background: var(--surface); }
+:is(.panel, .fold, .atlas-list, .notice, .manual-note, .copy-box) { --well: var(--bg); }
+/* rows of links in one panel: a small label or a short text beside the name, an arrow at the right end */
+.rows, .prose .rows { list-style: none; max-width: none; margin: 0; padding: var(--s-2) 0; border-radius: var(--r-lg); background: var(--surface); }
+.rows > li, .prose .rows > li { max-width: none; margin: 0; }
+.rows > li + li, .prose .rows > li + li { margin: 0 var(--s-5); border-top: 1px solid var(--line); }
+.rows > li + li > a { margin-inline: calc(-1 * var(--s-5)); }
+.rows > li > a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s-4); min-height: 64px; padding: var(--s-3) var(--s-5); color: var(--ink); line-height: var(--lh-statement); }
+.rows__name { grid-column: 1; font-size: var(--t-card); }
+.rows :is(.rows__label, .rows__text) { grid-column: 1; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); }
+.rows > li > a > :is(.m-arrow, .ext-mark) { grid-column: 2; grid-row: 1 / span 2; margin: 0; color: var(--muted); transition: color var(--t-out) var(--ease); }
+.rows > li > a:not(:has(.rows__label, .rows__text)) > :is(.m-arrow, .ext-mark) { grid-row: 1; }
+.rows > li > a > .ext-mark { width: 14px; height: 14px; }
+@media (max-width: 39.9375em) { .rows > li > a:has(.rows__label):has(.rows__text) > :is(.m-arrow, .ext-mark) { grid-row: 1 / span 3; } }
+@media (hover: hover) and (pointer: fine) { .rows > li > a:hover > :is(.m-arrow, .ext-mark) { color: var(--ink); } }
+@media (min-width: 40em) {
+  .rows > li > a:has(.rows__label) { grid-template-columns: 10rem minmax(0, 1fr) auto; }
+  .rows > li > a:has(.rows__text) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr) auto; }
+  .rows > li > a:has(.rows__label, .rows__text) > * { grid-column: auto; grid-row: 1; }
+}
+/* what follows a panel or tiles in a page's text */
+.prose > :is(.rows, .tiles, .atlas-list, .milestones, .panel) + :not(h2, h3, .next-steps) { margin-top: var(--s-5); }
+/* the short line under the name instead (News, Publications) */
+@media (min-width: 40em) {
+  .rows.rows--stacked > li > a { grid-template-columns: minmax(0, 1fr) auto; }
+  .rows.rows--stacked > li > a:has(.rows__label) { grid-template-columns: 5.5rem minmax(0, 1fr) auto; }
+  .rows.rows--stacked > li > a > .rows__label { align-self: baseline; }
+  .rows.rows--stacked > li > a > .rows__text { grid-row: 2; }
+  .rows.rows--stacked > li > a:has(.rows__label) > .rows__text { grid-column: 2; }
+  .rows.rows--stacked > li > a > :is(.m-arrow, .ext-mark) { grid-row: 1 / span 2; }
+}
+.rows--stacked .rows__text { max-width: 64ch; }
+.rows.rows--stacked > li > a { padding-block: var(--s-4); }
+@media (min-width: 64em) {
+  .rows > li > a { min-height: 72px; padding-inline: var(--s-6); }
+  .rows > li + li, .prose .rows > li + li { margin-inline: var(--s-6); }
+  .rows > li + li > a { margin-inline: calc(-1 * var(--s-6)); }
+}
+/* ---------------------------------------------------------------- tiles (atlas/tiles.html): a large picture on the renders'
+   black, its name and a line under it; on a phone the three catalogues are rows with a small picture */
+.tiles, .prose .tiles { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); max-width: none; margin: 0; padding: 0; }
+.tiles--two, .prose .tiles--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tile, .prose .tile { max-width: none; margin: 0; }
+.tile__link { display: grid; gap: var(--s-1); color: var(--ink); line-height: var(--lh-lead); }
+.tile__media { display: block; aspect-ratio: 16 / 9; margin-bottom: var(--s-3); border-radius: var(--r-lg); overflow: hidden; background: var(--render); }
+.tile__media img, .prose .tile__media img { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: contain; }
+.tiles--two .tile__media { aspect-ratio: 3 / 2; }
+.tile__title { font: 500 var(--t-sub)/1.25 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
+.tile__text { font-size: var(--t-body); color: var(--muted); text-wrap: pretty; }
+.tile__count { font-size: var(--t-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) { .tile__link:hover .tile__title { text-decoration: underline 1px; } }
+@media (max-width: 56.1875em) {
+  .tiles:not(.tiles--two), .prose .tiles:not(.tiles--two) { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .tiles:not(.tiles--two) .tile__link { grid-template: 1fr auto 1fr / min(34%, 176px) minmax(0, 1fr); column-gap: var(--s-4); }
+  .tiles:not(.tiles--two) .tile__media { grid-row: 1 / 4; width: 100%; aspect-ratio: 1; align-self: center; margin: 0; }
+  .tiles:not(.tiles--two) .tile__title { align-self: end; }
+  .tile__title { font-size: var(--t-card); }
+  .tile__text { font-size: var(--t-small); }
+  .tile__count { font-size: var(--t-label); }
+}
+@media (max-width: 39.9375em) { .tiles--two, .prose .tiles--two { grid-template-columns: minmax(0, 1fr); } }
+/* ---------------------------------------------------------------- the dotted line drawings (line-drawing.html) */
+.lines { position: relative; margin: 0; }
+.lines canvas, .lines img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lines canvas { touch-action: pan-y; }
+.lines img { display: none; object-fit: contain; mix-blend-mode: screen; }
+[data-theme="light"] .lines img { filter: invert(1) hue-rotate(180deg); mix-blend-mode: multiply; }
+:is(html:not(.js) .lines, .lines.is-still) img { display: block; }
+.lines.is-still canvas { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .lines:not([data-quiet]) canvas { cursor: grab; }
+  .lines:not([data-quiet]) canvas:active { cursor: grabbing; }
+}
+/* a link to another site (menus, footer, rows, buttons): the mark after its label (ext-mark.html) */
+.ext-mark { display: inline-block; flex: none; width: 11px; height: 11px; margin-left: .35em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); }
+/* the citation box (partial cite-box.html), the same wherever a paper is to be cited: a small
+   panel, its bar (format tabs, copy) over the reference or its BibTeX, the paper's further links under it;
    an optional label above. Compact: the stacked boxes of an atlas entry's Cite list. */
 .cite-snip { align-self: stretch; }
 .cite-snip__label { margin: 0 0 var(--s-2); font-size: var(--t-small); font-weight: 500; color: var(--muted); }
-.cite-snip__box { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--bg); overflow: hidden; }
-.cite-snip__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); }
+.cite-snip__box { border-radius: var(--r-md); background: var(--well); overflow: hidden; }
+.cite-snip__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); }
 .cite-snip__tabs { display: flex; gap: var(--s-1); }
 .cite-snip__tab, .cite-snip__copy { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 var(--s-3); border: 0; border-radius: var(--r-pill);
   background: none; font: 500 var(--t-small)/1 var(--font-text); color: var(--muted); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .cite-snip__tab:hover, .cite-snip__copy:hover { color: var(--ink); background: var(--surface); } }
+@media (hover: hover) and (pointer: fine) { .cite-snip__tab:hover, .cite-snip__copy:hover { color: var(--ink); background: var(--line); } }
 @media (pointer: coarse) {
   .cite-snip__tab, .cite-snip__copy { min-height: 44px; padding-inline: var(--s-2); }
   .cite-snip__bar { padding: var(--s-1); gap: var(--s-1); }
 }
 /* wide enough for "Copied", so its box holds still */
 .cite-snip__copy { min-width: 6.7em; justify-content: flex-end; }
-.cite-snip__tab[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
+.cite-snip__tab[aria-pressed="true"] { background: var(--line); color: var(--ink); }
 .cite-snip__copy svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .cite-snip__text { margin: 0; padding: var(--s-4); font-family: var(--font-text); font-size: var(--t-note); line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
 .cite-snip__text a, .cite-snip__links a { color: var(--action); }
@@ -41,7 +130,7 @@
 .button-wrap { margin: 0 0 1.1em; }
 /* a secondary button (a word and an arrow) starts on the text's edge */
 .btn { max-width: 100%; }
-@media (max-width: 639px) { .btn { white-space: normal; height: auto; min-height: var(--btn-h); padding-block: 10px; line-height: 1.3; text-align: center; } }
+@media (max-width: 39.9375em) { .btn { white-space: normal; height: auto; min-height: var(--btn-h); padding-block: 10px; line-height: 1.3; text-align: center; } }
 /* videos (youtube / vimeo shortcodes): a button until the visitor starts one */
 .video-embed { position: relative; aspect-ratio: 16 / 9; margin: 0 0 1.4em; border-radius: var(--r-md); overflow: hidden; background: var(--render); max-width: 100%; }
 /* a video with a still is never wider than the still itself (640px at least), so a small imported frame
@@ -52,23 +141,23 @@ html .prose > .video-embed--poster { max-width: min(100%, var(--poster-w, 100%),
 .video-embed > iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; }
 .video-embed__start { position: absolute; inset: 0; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-5) var(--s-6); color: var(--on-render); text-decoration: none;
   background: radial-gradient(120% 90% at 85% 20%, #1c2124 0%, var(--render) 62%); }
-.video-embed__play { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--p-action); color: var(--on-render); transition: scale var(--dur) var(--ease-out); }
+.video-embed__play { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--on-render); color: var(--render); transition: background-color var(--t-out) var(--ease); }
 .video-embed__play svg { width: 26px; height: 26px; margin-left: 3px; }
-@media (hover: hover) and (pointer: fine) { .video-embed__start:hover .video-embed__play { scale: 1.06; } }
+@media (hover: hover) and (pointer: fine) { .video-embed__start:hover .video-embed__play { background: color-mix(in oklab, var(--on-render) 84%, var(--render)); } }
 .video-embed__start:focus-visible { outline: 3px solid #b4bff6; outline-offset: -3px; }
 .video-embed__text { display: grid; gap: var(--s-1); }
 .video-embed__title { font: var(--title-weight) var(--t-card)/1.3 var(--font-display); }
 /* over a poster the title and the note sit on a dark band along the bottom edge, so they read on any
    still */
 html .video-embed--poster .video-embed__start { background: linear-gradient(to top, rgb(0 0 0 / .86) 0, rgb(0 0 0 / .72) 30%, rgb(0 0 0 / .2) 58%, rgb(0 0 0 / 0) 75%); }
-@media (max-width: 639px) { .video-embed__start { padding: var(--s-4); } .video-embed__play { width: 48px; height: 48px; } .video-embed__title { font-size: var(--t-body); } }
+@media (max-width: 39.9375em) { .video-embed__start { padding: var(--s-4); } .video-embed__play { width: 48px; height: 48px; } .video-embed__title { font-size: var(--t-body); } }
 /* before it plays, the box is 16:9 at least and grows with its title and note (a long title on a narrow
    phone would otherwise be cut off at the top): the button is in the flow, the box no longer clips, and
    the poster and the button round their own corners. The player (.is-playing) is 16:9 again. */
 .video-embed:not(.is-playing) > .video-embed__start { position: relative; min-height: 100%; border-radius: inherit; }
 .video-embed:not(.is-playing) > .video-embed__poster { border-radius: inherit; }
 /* a phone: the title and note fill most of the frame, so the shade covers all of it */
-@media (max-width: 639px) { html .video-embed--poster .video-embed__start { background: linear-gradient(to top, rgb(0 0 0 / .88) 0, rgb(0 0 0 / .74) 55%, rgb(0 0 0 / .5) 100%); } }
+@media (max-width: 39.9375em) { html .video-embed--poster .video-embed__start { background: linear-gradient(to top, rgb(0 0 0 / .88) 0, rgb(0 0 0 / .74) 55%, rgb(0 0 0 / .5) 100%); } }
 /* a video before it is started: the still saved next to the page (video-<id>.jpg) under the play button,
    darkened at the bottom left so the title stays readable */
 .video-embed > .video-embed__poster, .prose .video-embed > .video-embed__poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
@@ -78,13 +167,13 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
 .form-status { margin: 0; font-size: var(--t-small); color: var(--ink); }
 .form-status:empty { display: none; }
 /* ---------------------------------------------------------------- notice shortcode: a quiet callout */
-.notice { margin: 0 0 1.4em; padding: var(--s-4); font-size: var(--t-note); line-height: 1.6; border: 1px solid var(--line-strong); border-radius: var(--r-md); color: var(--muted); scroll-margin-top: calc(var(--nav) + var(--s-4)); }
+.notice { margin: 0 0 1.4em; padding: var(--s-4); font-size: var(--t-note); line-height: 1.6; border-radius: var(--r-md); background: var(--surface); color: var(--muted); scroll-margin-top: calc(var(--nav) + var(--s-4)); }
 .notice[hidden] { display: none; }
 .prose .notice { max-width: var(--measure); }
 .prose .notice > * { margin: 0; max-width: none; }
 .prose .notice > * + * { margin-top: var(--s-1); }
 .notice strong { font-weight: 600; color: var(--ink); }
-.notice a:not([class]), .prose .notice a:not([class]) { color: var(--ink); background-image: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.notice a:not([class]), .prose .notice a:not([class]) { color: var(--ink); text-decoration: var(--underline); }
 @media (hover: hover) and (pointer: fine) { .notice a:not([class]):hover, .prose .notice a:not([class]):hover { color: var(--action); } }
 /* the research-use statement: present where it matters, never prominent. A short line in small print
    (About), and on the download page the full statement as plain small text, not a callout */
@@ -95,44 +184,9 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
 /* the countdown after an event's date (assets/js/main/events.js): on the home page and the events pages */
 .ev-countdown::before { content: " · "; }
 .ev-countdown { color: var(--action); font-weight: 500; }
-/* the end of a page: "Related" or "More in …" (next-steps.html, section-nav.html), a small label over its
-   links: from a tablet up small cards in the look of .link-cards (content.css), four to the page's width; on a
-   phone hairline rows, the title and one trailing arrow */
-.next-steps { max-width: none; margin: var(--related-gap) 0 0; padding-top: var(--s-5); border-top: 1px solid var(--line); }
-.prose > .next-steps { max-width: none; }
-.next-steps__h, .prose .next-steps__h { margin: 0 0 var(--s-2); color: var(--muted); font-family: var(--font-label); font-size: var(--t-xs); font-weight: 400; line-height: 1.4; }
-.next-steps__h a, .prose .next-steps__h a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) { .next-steps__h a:hover, .prose .next-steps__h a:hover { color: var(--ink); } }
-.next-steps__list, .prose .next-steps__list { list-style: none; padding: 0; margin: 0; max-width: none; display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); }
-.next-steps__list > li, .prose .next-steps__list > li { margin: 0; max-width: none; }
-.next-step { display: grid; grid-template-columns: minmax(0, 1fr) 12px; align-items: center; gap: var(--s-1) var(--s-5); min-height: 56px; padding: var(--s-4) 0; border-bottom: 1px solid var(--line); text-decoration: none; }
-.prose a.next-step { padding: var(--s-4) 0; color: var(--ink); background: none; text-decoration: none; }
-.next-step::after { content: none; }
-.next-step__title { grid-column: 1; grid-row: 1; font: 500 var(--t-body)/1.4 var(--font-text); text-wrap: pretty; }
-.next-step .next-step__arrow { grid-column: 2; grid-row: 1; align-self: center; width: 14px; height: 14px; margin: 0; color: var(--muted); }
-.next-step .ext-mark { font-size: var(--t-small); line-height: 1; }
-@media (hover: hover) and (pointer: fine) { .next-step:hover .next-step__title { color: var(--action); } }
-@media (min-width: 640px) {
-  .next-steps__h, .prose .next-steps__h { margin-bottom: var(--s-3); }
-  .next-steps__list, .prose .next-steps__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); gap: var(--s-3); }
-  .next-step, .prose a.next-step {
-    height: 100%; padding: var(--s-4) var(--s-5); border-bottom: 0; border-radius: var(--r-md);
-    background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow var(--t-out) var(--ease), opacity 160ms var(--ease-out);
-  }
-  .next-step .next-step__arrow { transition: color var(--t-out) var(--ease); }
-}
-@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
-  .next-step:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
-  .next-step:hover .next-step__arrow { color: var(--action); }
-}
-/* a phone: "Related" a small muted label, then rows 58px high, the title 17px medium, a chevron in
-   muted, hairlines between */
-@media (max-width: 639px) {
-  :is(.next-steps__h, .prose .next-steps__h) { margin-bottom: var(--s-1); color: var(--muted); font-family: var(--font-text); font-size: var(--t-label); font-weight: 500; }
-  :is(.next-step, .prose a.next-step) { min-height: 58px; padding-block: var(--s-3); }
-  .next-step__title { font-size: var(--t-doc); }
-  .next-step .next-step__arrow { width: 14px; height: 14px; }
-}
+/* the end of a page: "Related" (next-steps.html), a small label over a panel of rows */
+.next-steps { margin-top: var(--sec); }
+.next-steps__h, .prose .next-steps__h { margin: 0 0 var(--s-3); color: var(--muted); font: 500 var(--t-small)/1.4 var(--font-text); letter-spacing: 0; }
 /* the round button that pauses a clip that plays by itself (layouts/_partials/clip-script.html), in the
    manner of the hero's: on the clip's top right corner, a 44px target */
 .has-media-pause { position: relative; }
@@ -166,7 +220,7 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
 .v-box__close { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(255 255 255 / .1); color: var(--on-render); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .v-box__close:hover { background: rgb(255 255 255 / .2); } }
 .v-box__close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   /* the chapters column as tall as the player and its words (contain: size keeps the list from
      stretching the row), the list scrolling inside it */
   .v-box--chapters[open] { grid-template-columns: minmax(0, 1fr) 340px; }
@@ -177,3 +231,7 @@ html .video-embed--poster .video-embed__start { background: linear-gradient(to t
   .v-box--chapters .v-box__chapters-h { padding-right: 56px; min-height: 40px; display: flex; align-items: center; }
   .v-box--chapters .v-box__chapters { padding-top: var(--s-3); }
 }
+/* a logo in one colour, that of the words around it (layouts/_partials/institution-logo.html): a stencil over a plain ground. Filters and blending,
+   tried first, come out differently from phone to phone. */
+.inst-logo { display: block; flex: none; max-width: 100%; background: currentColor; -webkit-mask: var(--logo) left center / contain no-repeat; mask: var(--logo) left center / contain no-repeat; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+@media (forced-colors: active) { .inst-logo { background: CanvasText; forced-color-adjust: none; } }

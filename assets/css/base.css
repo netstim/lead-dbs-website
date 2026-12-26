@@ -1,29 +1,34 @@
-/* Lead-DBS base styles: design tokens, element defaults, the 12-column grid, buttons, links, cards,
+/* Lead-DBS base styles: design tokens, element defaults, buttons, links,
    form fields, focus rings and hover/press feedback: the first file of the shell, which every page loads
    (layouts/_partials/head.html, docs/design.md). The palette and fonts are set in site.css. */
 
 /* ---------------------------------------------------------------- tokens
    Every size, radius and spacing of the site comes from here (enforced by .github/scripts/check-design.py).
-   Sizes step up at 640px and 1024px. */
+   Text, and what is measured in lines of it, is in rem, and every @media in em: a reader whose browser is set to larger
+   letters gets them, and the layout of a narrower window with them. At the usual 16px, sizes step up at 640px (40em) and
+   1024px (64em). */
 :root {
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
-  --t-manual-title: clamp(30px, 2.5vw + 6px, 40px); --t-manual-home: clamp(34px, 3vw + 6px, 48px); --t-manual-code: 13px;
-  --t-manual-nav: 14px; --t-manual-body: 16px; --t-manual-section: 24px;
-  --t-logo: 22px; --t-xs: 12px; --t-label: 13px; --t-small: 14px; --t-note: 15px; --t-body: 16px; --t-doc: 17px; --t-lead: 18px; --t-card: 18px; --t-sub: 22px; --t-h3: 26px;
+  --t-manual-title: clamp(1.875rem, 2.5vw + .375rem, 2.5rem); --t-manual-code: .8125rem;
+  --t-manual-nav: .875rem; --t-manual-body: 1rem; --t-manual-section: 1.5rem;
+  --t-logo: 1.375rem; --t-xs: .75rem; --t-label: .8125rem; --t-small: .875rem; --t-note: .9375rem; --t-body: 1rem; --t-doc: 1.0625rem; --t-lead: 1.125rem; --t-card: 1.125rem; --t-sub: 1.375rem; --t-h3: 1.625rem;
   --t-story: clamp(var(--t-h2), 10.3vw, var(--t-h1));
-  --t-display: clamp(44px, 3.429vw + 30.63px, 80px);
-  --t-h1: clamp(38px, 3.24vw + 25.4px, 72px);
-  --t-h2: clamp(30px, 1.72vw + 23.3px, 48px);
+  --t-display: clamp(2.75rem, 3.429vw + 1.914375rem, 5rem);
+  --t-h1: clamp(2.375rem, 3.24vw + 1.5875rem, 4.5rem);
+  --t-title: clamp(2.25rem, 1.9vw + 1.7875rem, 3.5rem);   /* the title of a page that is not a word of the main menu */
+  --t-h2: clamp(1.875rem, 1.72vw + 1.45625rem, 3rem);
   --t-statement: var(--t-h3);   /* the one-sentence lead under a page head */
+  --t-figure: 4.5rem;           /* a number that stands as a picture: a year of the history, the next version */
   --lh-lead: 1.5; --lh-statement: 1.2;
   --lh-h1: 1.04;            /* an h1's line height (44/46 on a phone) */
   --r-xs: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-pill: 999px;
-  --container: 1280px;      /* the widest a page's content gets */
+  --container: 80rem;      /* the widest a page's content gets */
   --gut: 24px;              /* the margin between the content and the window's edge */
   --gutter: 12px;           /* between grid columns */
   --row-gap: 12px;          /* between grid rows */
   --nav: 56px;              /* the header's height */
-  --btn-h: 48px;
+  --btn-h: 3rem;
+  --sec: var(--s-8);        /* between two sections of a page */
   --head-gap: 32px;         /* under a home section's heading */
   --band: var(--s-7);       /* end of an inner page, before the footer */
   --related-gap: var(--s-7); /* before Related and More in … */
@@ -41,29 +46,23 @@
 }
 /* a phone: a 20px page margin, larger titles than the clamps give at 360-639px (h1 44, h2 32), labels 13;
    an event page's title under its flyer (34) */
-@media (max-width: 639px) { :root { --gut: 20px; --t-logo: 19px; --t-card: 19px; --t-h1: 44px; --t-h2: 32px; --t-h1-event: 34px; } }
-@media (min-width: 640px) {
-  :root { --gut: 48px; --gutter: 24px; --row-gap: 16px; --nav: 72px; --head-gap: 48px; --band: 72px; --related-gap: var(--s-8); --t-h3: 28px; }
+@media (max-width: 39.9375em) { :root { --gut: 20px; --t-logo: 1.1875rem; --t-card: 1.1875rem; --t-h1: 2.75rem; --t-title: 2.25rem; --t-h2: 2rem; --t-h1-event: 2.125rem; } }
+@media (min-width: 40em) {
+  :root { --gut: 48px; --gutter: 24px; --row-gap: 16px; --nav: 72px; --sec: var(--s-9); --head-gap: 48px; --band: 72px; --related-gap: var(--s-8); --t-h3: 1.75rem; --t-figure: 5rem; }
 }
-@media (min-width: 1024px) {
-  :root { --gut: 80px; --row-gap: 24px; --band: var(--s-9); --t-doc: 18px; --t-lead: 20px; --t-card: 20px; --t-sub: 23px; --t-h3: 32px; }
+@media (min-width: 64em) {
+  :root { --gut: 80px; --row-gap: 24px; --sec: 136px; --band: var(--s-9); --t-doc: 1.125rem; --t-lead: 1.25rem; --t-card: 1.25rem; --t-sub: 1.4375rem; --t-h3: 2rem; }
 }
 
-/* colours: the page ground; .ground-surface (a grey band) and .ground-inverse (the dark footer) swap them */
+/* colours: the page's ground, its panels, its words; hairlines follow the ink */
 :root {
   --bg: var(--p-bg); --surface: var(--p-surface); --ink: var(--p-ink); --muted: var(--p-muted);
-  --accent: var(--p-accent); --action: var(--p-action); --action-ink: var(--p-action-ink); --card: var(--p-surface);
+  --accent: var(--p-accent); --action: var(--p-action); --action-ink: var(--p-action-ink);
+  --line: color-mix(in oklab, var(--ink) 13%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 24%, transparent);
+  --underline: underline 1px color-mix(in oklab, currentColor 40%, transparent);   /* every link in words; under the pointer it takes the words' colour */
+  --well: var(--surface);   /* the ground of code and citations; inside a panel the page's own (components.css) */
 }
-.ground-inverse {
-  --bg: var(--p-inv-bg); --surface: var(--p-inv-surface); --ink: var(--p-inv-ink); --muted: var(--p-inv-muted);
-  --accent: var(--p-inv-accent); --action: var(--p-inv-action); --action-ink: var(--p-inv-action-ink); --card: var(--p-inv-surface);
-}
-/* hairlines follow the ink of their ground, so they are set again wherever the ink changes */
-:root, .ground-inverse {
-  --line: color-mix(in oklab, var(--ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--ink) 20%, transparent);
-}
-.ground-inverse { background: var(--bg); color: var(--ink); }
 
 /* ---------------------------------------------------------------- elements */
 *, ::before, ::after { box-sizing: border-box; }
@@ -81,7 +80,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 400 var(--t-body)/1.55 var(--font-text);
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  text-underline-offset: .2em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 h1, h2, h3, h4, h5, h6, p, ul, ol, figure, blockquote { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
@@ -111,9 +110,6 @@ p { text-wrap: pretty; }
 /* text sizes and helpers used in the templates */
 .t-lead { font-size: var(--t-lead); line-height: 1.5; }.t-label { font-size: var(--t-label); font-weight: 500; line-height: 1.4; letter-spacing: .01em; }
 .muted { color: var(--muted); }
-/* an element for phones only (a shorter wording, a copy moved into a page head): hidden from 640px up */
-.phone-only { display: none; }
-@media (max-width: 639px) { .phone-only { display: revert; } }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* keyboard focus: one ring in the accent everywhere */
@@ -121,18 +117,10 @@ p { text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- layout */
 .wrap { width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; }
-.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--row-gap); }
-.grid > * { min-width: 0; grid-column: 1 / -1; }
-/* below 1024px every column is full width; the spans and starts take effect on a desktop */
-@media (min-width: 1024px) {
-  .span-5 { grid-column: auto / span 5; }
-  .span-7 { grid-column: auto / span 7; }
-  .start-6 { grid-column-start: 6; }
-}
 
 /* ---------------------------------------------------------------- buttons
-   One primary button, an ink pill (the main action of a view), and .btn--secondary, the plain underlined
-   link beside it. Components restyle neither; on the black renders the home hero inverts the pill. */
+   One primary button, a pill in the ink (the main action of a view), and .btn--secondary, the plain underlined
+   link beside it. Components restyle neither. */
 .btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
   height: var(--btn-h); padding: 0 var(--s-5); border: 1px solid transparent; border-radius: var(--r-pill);
@@ -142,12 +130,8 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: color-mix(in oklab, var(--ink) 84%, var(--bg)); } }
 .btn--primary::after { content: none; }
 .btn[disabled] { opacity: .45; cursor: not-allowed; scale: none; }
-/* the same pill on the black of the renders (the download head, the gallery, the home page's black bands) */
-.btn--on-dark { background: var(--on-render); color: var(--render); }
-@media (hover: hover) and (pointer: fine) { .btn--on-dark:hover { background: color-mix(in oklab, var(--on-render) 84%, var(--render)); } }
 .btn--secondary {
-  background: none; color: var(--ink); padding-inline: 0;
-  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong);
+  background: none; color: var(--ink); padding-inline: 0; text-decoration: var(--underline);
 }
 @media (hover: hover) and (pointer: fine) { .btn--secondary:hover { text-decoration-color: currentColor; } }
 /* The full action arrow is unchanged at rest, hover and focus. Templates draw it as
@@ -161,23 +145,24 @@ p { text-wrap: pretty; }
   -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
 }
 :is(.btn, .link):has(> .m-arrow)::after { content: none; }
-/* an action that leaves the site ends in the ↗ (.ext-mark) instead: one mark per action, never both */
+/* an action that leaves the site ends in the slanting arrow (.ext-mark) instead: one mark per action, never both */
 :is(.btn, .link):has(> :is(.ext-mark, .dl-icon))::after { content: none; }
+:is(.btn, .link) > .ext-mark { width: 12px; height: 12px; margin-left: 0; color: inherit; }
 .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
-@media (max-width: 639px) {
+@media (max-width: 39.9375em) {
   .btn-row > .btn--primary { padding-inline: var(--s-4); }
   .btn-row { flex-direction: row; align-items: center; width: 100%; }
   /* Phone actions keep their natural width and wrap, with a 48px target. */
-  :is(.btn-row, .page-intro__actions, .co-actions, .dl-hero__main) { --btn-h: 48px; }
+  :is(.btn-row, .page-intro__actions, .co-actions, .dl-hero__main) { --btn-h: 3rem; }
   :is(.btn-row, .page-intro__actions, .co-actions, .dl-hero__main) > .btn { width: auto; max-width: 100%; }
   /* pills in a card (the event cards and the registration card): .btn--sm a compact one (44px) in a
      footer strip, .btn--block one across the card (44px); neither size takes the arrow */
-  .btn.btn--sm { --btn-h: 44px; gap: var(--s-1); padding: 0 var(--s-3); font-size: var(--t-label); }
+  .btn.btn--sm { --btn-h: 2.75rem; gap: var(--s-1); padding: 0 var(--s-3); font-size: var(--t-label); }
   .btn--block { width: 100%; }
   :is(.btn--sm, .btn--block)::after { content: none; }
 }
 /* the narrowest phones: a little less air either side, so a four-word label stays on one line */
-@media (max-width: 359px) { .btn:not(.btn--secondary) { padding-inline: var(--s-4); } }
+@media (max-width: 22.4375em) { .btn:not(.btn--secondary) { padding-inline: var(--s-4); } }
 
 /* The shared 14px internal action arrow stays complete at rest, hover and focus. */
 .m-arrow { flex: none; width: 14px; height: 14px; margin-right: 0; overflow: visible;
@@ -185,49 +170,19 @@ p { text-wrap: pretty; }
 .m-arrow__head { transform: translateX(3px); }
 
 /* ---------------------------------------------------------------- links
-   .link: a word with an arrow after it. It and the links in a paragraph outside a page's text (.prose has
-   its own, page.css) draw their underline as a 1px background line, which on hover and focus fills in
-   from the left in the text's colour. */
-.link { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 24px; font-weight: 500; color: var(--ink); }  /* a 24px target at least (44px on a phone) */
-
-:is(.link, p:not(:where(.prose *)) a:not([class])) {
-  --rest: var(--line-strong);
-  padding-bottom: 2px; text-decoration: none;
-  background: linear-gradient(currentColor, currentColor) no-repeat right 0 bottom 0 / 0% 1px,
-              linear-gradient(var(--rest), var(--rest)) no-repeat 0 100% / 100% 1px;
-  transition: background-size var(--t-out) var(--ease-out), color var(--t-out) var(--ease), opacity 160ms var(--ease-out);
-}
-p:not(:where(.prose *)) a:not([class]) { --rest: color-mix(in oklab, currentColor 45%, transparent); }
-/* the resting line of a .link stops short of its arrow */
-.link { background-size: 0% 1px, calc(100% - 1em - var(--s-2)) 1px; background-position: 0 100%, 0 100%; }
-@media (hover: hover) and (pointer: fine) { :is(.link, p:not(:where(.prose *)) a:not([class])):hover {
-  background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: var(--t-in);
-} }
-/* keyboard focus answers at once */
-:is(.link, p:not(:where(.prose *)) a:not([class])):focus-visible {
-  background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: 0s;
-}
-/* on a phone a 44px target: padding above and below the words, the underline drawn under the words
-   (at the bottom of the content box), not at the bottom of the target */
-@media (max-width: 639px) { .link { min-height: 44px; padding-block: 10px; background-origin: content-box; } }
-
-/* ---------------------------------------------------------------- cards
-   Three kinds, no more:
-   - .card: an outlined link card (a door to a page: help, resources, child pages, the 404 page).
-     The border takes the accent on hover; nothing moves.
-   - .panel: a filled content card on the surface colour (events, quotes, the citation, sidebar cards).
-   - a media card: a picture with its words under it, no box (the home page's features, news). */
-.panel { padding: var(--s-5); border-radius: var(--r-lg); background: var(--card); color: var(--ink); }
-@media (min-width: 1024px) { .panel { padding: var(--s-6); } }
-
-/* a picture that zooms a little under the pointer (news thumbnails) */
+   Every link in words has the same underline (--underline). .link: a word with an arrow after it, a target 24px high, 44px on a
+   phone; the others stand in a paragraph outside a page's text (.prose has its own, page.css). */
+.link, p:not(:where(.prose *)) a:not([class]) { text-decoration: var(--underline); }
+.link { display: inline-flex; align-items: center; gap: var(--s-2); padding-block: 2px; font-weight: 500; line-height: var(--lh-statement); color: var(--ink); }
+@media (max-width: 39.9375em) { .link { padding-block: var(--s-3); } }
+@media (hover: hover) and (pointer: fine) { :is(.link, p:not(:where(.prose *)) a:not([class])):hover { text-decoration-color: currentColor; } }
 
 /* ---------------------------------------------------------------- forms */
 .form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); max-width: var(--measure); margin: 0 0 1.5em; }
 .form > :is(.field--full, .btn-row, p), .form > .field:has(textarea) { grid-column: 1 / -1; }
-@media (max-width: 639px) { .form { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 39.9375em) { .form { grid-template-columns: minmax(0, 1fr); } }
 /* one field and its button on a line (the newsletter); narrow phones stack them */
-@media (min-width: 480px) {
+@media (min-width: 30em) {
   .form--inline { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-3); max-width: 480px; }
   .form--inline > :is(.field--full, .btn-row) { grid-column: auto; }
 }
@@ -277,6 +232,10 @@ dialog[open], dialog[open]::backdrop { transition-duration: 220ms; }
   dialog[open]::backdrop { opacity: 0; }
 }
 dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
+/* a box that opens or closes in place (lib/unfold.js) shows what fits, and what it held until it has closed */
+.is-unfolding { overflow: clip; }
+.is-closing::details-content { content-visibility: visible; }
+.is-closing > [hidden] { display: block !important; }
 .by-key dialog, .by-key dialog::backdrop, .search-dialog, .search-dialog::backdrop { transition: none; }
 @media (prefers-reduced-transparency: reduce) { :root dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) { :root { --p-muted: var(--p-ink); --line: var(--line-strong); } }
@@ -290,15 +249,14 @@ dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
   dialog { scale: none; }
 }
 
-@media (max-width: 639px) { :is(.btn-row, .page-intro__actions, .co-actions) > .btn--secondary { justify-content: flex-start; } }
+@media (max-width: 39.9375em) { :is(.btn-row, .page-intro__actions, .co-actions) > .btn--secondary { justify-content: flex-start; } }
 
 /* a finger gets at least 44px: small controls grow, icon buttons get the width too */
 @media (pointer: coarse) {
-  .prose :is(.capability__links, .tool__links) a { min-height: 44px; }
-  :is(.voice__btn, .g-box__close, .g-box__nav, .v-box__close, .search-dialog__close) { min-width: 44px; min-height: 44px; }
+  :is(.g-box__close, .g-box__nav, .v-box__close, .search-dialog__close) { min-width: 44px; min-height: 44px; }
 }
 
 /* Landscape phones retain readable gutters outside the sensor housing. */
-@media (orientation: landscape) and (pointer: coarse) and (max-width: 1023px) {
+@media (orientation: landscape) and (pointer: coarse) and (max-width: 63.9375em) {
   :root { --gut: max(var(--s-5), env(safe-area-inset-left), env(safe-area-inset-right)); }
 }

@@ -1,10 +1,10 @@
 {{- /* All events of data/events.yaml, sorted by start, each with what the templates print:
        .e (the entry), .id, .start / .ends (time.Time; ends is exclusive), .iso_start / .iso_ends,
        .tz and .also_in (checked IANA zones; also_in "" when not set),
-       .when (date text), .when_short ("18 Nov", "11–12 Feb"), .time (time with its zone, or ""), .time_short (the same, zone abbreviation only), .over (true when it ended before this build).
+       .when (date text), .when_short ("18 Nov", "11–12 Feb"), .year (of its last day, for the short date), .first ("11 Feb"), .time (time with its zone, or ""), .time_short (the same, zone abbreviation only), .over (true when it ended before this build).
        Returns a slice of dicts. */ -}}
 {{- $out := slice }}{{ $ids := slice -}}
-{{- $fields := slice "id" "title" "start" "end" "timezone" "also_in" "tz_label" "where" "online" "host" "text" "register_url" "links" -}}
+{{- $fields := slice "id" "title" "start" "end" "timezone" "also_in" "tz_label" "where" "city" "online" "host" "text" "register_url" "links" -}}
 {{- range hugo.Data.events.events -}}
   {{- /* the entry is checked here, so a mistake in data/events.yaml stops the build with its name */ -}}
   {{- $entry := . }}{{ $name := .title | default .id | default "an entry" -}}
@@ -45,15 +45,16 @@
     {{- else -}}{{- $lastDay = partial "events/local-time.html" (dict "s" $e "tz" $tz "what" "end" "name" $name) -}}{{- $ends = $lastDay.AddDate 0 0 1 -}}{{- end -}}
     {{- if not ($start.Before $ends) }}{{ errorf "data/events.yaml: %s: end %q is not after start %q" $name (string .) (string $entry.start) }}{{ end -}}
   {{- end -}}
+  {{- /* a day and its month stay on one line (a no-break space between them) */ -}}
   {{- $when := "" -}}
   {{- if eq ($day.Format "2006-01-02") ($lastDay.Format "2006-01-02") -}}
-    {{- $when = $day.Format (cond $timed "Monday 2 January 2006" "2 January 2006") -}}
+    {{- $when = $day.Format (cond $timed "Monday 2 January 2006" "2 January 2006") -}}
   {{- else if eq ($day.Format "2006-01") ($lastDay.Format "2006-01") -}}
-    {{- $when = printf "%s–%s" ($day.Format "2") ($lastDay.Format "2 January 2006") -}}
+    {{- $when = printf "%s–%s" ($day.Format "2") ($lastDay.Format "2 January 2006") -}}
   {{- else if eq $day.Year $lastDay.Year -}}
-    {{- $when = printf "%s – %s" ($day.Format "2 January") ($lastDay.Format "2 January 2006") -}}
+    {{- $when = printf "%s – %s" ($day.Format "2 January") ($lastDay.Format "2 January 2006") -}}
   {{- else -}}
-    {{- $when = printf "%s – %s" ($day.Format "2 January 2006") ($lastDay.Format "2 January 2006") -}}
+    {{- $when = printf "%s – %s" ($day.Format "2 January 2006") ($lastDay.Format "2 January 2006") -}}
   {{- end -}}
   {{- /* the short date, for a line that has no room for the weekday and the year: "18 Nov", "11–12 Feb" */ -}}
   {{- $whenShort := "" -}}
@@ -80,7 +81,7 @@
       "start" $start "ends" $ends "start_unix" $start.Unix
       "iso_start" ($start.Format $iso) "iso_ends" ($ends.Format $iso)
       "date_only" ($day.Format "2006-01-02") "timed" $timed "tz" $tz "also_in" $alsoIn
-      "when" $when "when_short" $whenShort "time" $time "time_short" $timeShort
+      "when" $when "when_short" $whenShort "year" $lastDay.Year "first" ($day.Format "2 Jan") "time" $time "time_short" $timeShort
       "over" (not (now.Before $ends))) -}}
 {{- end -}}
 {{- return (sort $out "start_unix") -}}

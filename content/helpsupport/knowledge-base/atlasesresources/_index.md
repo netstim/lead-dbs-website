@@ -1,5 +1,4 @@
 ---
-headRender: false
 title: "Atlases and data"
 description: "Brain atlases, cortical parcellations and normative connectomes for use with Lead-DBS."
 date: "2017-04-08T22:50:27"
@@ -15,22 +14,19 @@ other:
   - {name: "IXI dataset", text: "Age-matched reference for AC/PC to MNI conversion", url: "/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/#ixi"}
   - {name: "Add your atlas or dataset", text: "What a submission needs", url: "/develop/#add-your-atlas-or-dataset"}
 layout: "hub"
+# the line under the title, its first words in the ink, and the drawing beside it (tools/line_drawings.py)
+lead: "**Explore brain anatomy** and connectivity in MNI space."
+drawing:
+  name: "subcortex"
+  caption: "Drawn from the MNI PD25 atlas"
+  url: "/helpsupport/knowledge-base/atlasesresources/atlases-2/#mni-pd25-atlas-xiao-2017"
+  alt: "Drawing of the basal ganglia, thalamus, hippocampus and amygdala of both hemispheres"
 ---
-<div class="page-intro"><div class="page-intro__text">
-
-Explore brain anatomy and connectivity in MNI space.
-
-</div></div>
-
 {{< atlas-hub >}}
 
-{{% hub-section %}}
 ## More resources {#other-data}
 
 {{< link-rows key="other" >}}
-<div class="fine-print" role="note">
 
 Check the original paper and [MNI template](/about-the-mni-spaces/) before using a dataset. Lead-DBS includes published data for reproducibility. The team cannot vet every dataset, and inclusion does not imply endorsement.
-
-</div>
-{{% /hub-section %}}
+{.fine-print}

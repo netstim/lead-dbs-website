@@ -7,6 +7,7 @@
 //     scroll: the reader just never sees it), and text cut off inside its own box (a line that may not
 //     wrap and is wider than its box);
 //   - doubled article margins, inconsistent end navigation or undersized mobile controls;
+//   - a link or button that something else lies over: it is in sight, but most of it does not answer the mouse;
 //   - a request to another server (nothing loads from elsewhere until a visitor starts a video).
 // Geometry is measured once the page's fonts are in (document.fonts.ready). The sweep runs with reduced motion;
 // check-interactions.mjs covers the pages with motion, without script and in WebKit.
@@ -139,41 +140,26 @@ function measure(okSelectors) {
     if (Math.abs(gap - expected) > 1) style.push(`${label}: ${Math.round(gap)}px, expected ${expected}px`);
   };
   const phone = edge < 640;
-  if (phone) {
-    // The grid gap is the divider. Measure from the last line of text, since a
-    // link's touch target can extend well below the visible label.
-    for (const step of document.querySelectorAll('.dl-step + .dl-step')) {
-      const previous = step.previousElementSibling;
-      const end = previous.lastElementChild;
-      const text = document.createRange();
-      text.selectNodeContents(end.querySelector('a:last-child') || end);
-      const above = previous.getBoundingClientRect().bottom - text.getBoundingClientRect().bottom;
-      const below = step.firstElementChild.getBoundingClientRect().top - step.getBoundingClientRect().top;
-      if (Math.min(above, below) < 16 || Math.abs(above - below) > 8) {
-        style.push(`uneven step divider before ${step.querySelector('h2, h3').innerText.trim()}: ${Math.round(above)}px above, ${Math.round(below)}px below`);
-      }
-    }
-  }
   const related = document.querySelector('main.page .next-steps');
   if (related) {
     const previous = related.previousElementSibling;
-    if (previous && shown(previous)) checkGap(previous, related, phone ? 48 : 64, 'before related links');
+    if (previous && shown(previous)) checkGap(previous, related, edge < 1024 ? 48 : 76, 'before related links');
     checkGap(related, document.querySelector('.footer'), phone ? 48 : edge < 1024 ? 72 : 96, 'after related links');
   }
-  const opening = document.querySelector('.doc-layout > .prose > :is(.hub-section, .atlas-hero, .post-archive, .search):first-child');
+  const opening = document.querySelector('.doc-layout > .prose > :is(.post-archive, .search):first-child');
   if (opening) checkGap(document.querySelector('.page-head'), opening, parseFloat(getComputedStyle(opening.closest('.doc-layout')).paddingTop), 'article opening');
   const archive = document.querySelector('.post-archive');
   if (archive?.nextElementSibling && archive.nextElementSibling.getBoundingClientRect().top - archive.getBoundingClientRect().bottom < 15) {
     style.push('archive notice touches the post');
   }
   if (matchMedia('(pointer: coarse)').matches) {
-    for (const el of document.querySelectorAll('main button, main summary, .dl-rel__links a')) {
+    for (const el of document.querySelectorAll('main button, main summary, .dl-list > li > a')) {
       if (shown(el) && el.getBoundingClientRect().height < 43.9) style.push(`short touch target: ${name(el)}`);
     }
   }
   const article = document.querySelector('.manual-prose');
   if (article) {
-    checkGap(document.querySelector('.manual-head'), article, 24, 'manual opening');
+    checkGap(document.querySelector('.manual-head'), article, 32, 'manual opening');
     const proseSize = getComputedStyle(article).fontSize;
     const intro = article.querySelector(':scope > p:first-child:not([class])');
     if (intro && getComputedStyle(intro).fontSize !== proseSize) style.push('global lead styles override the manual body size');
@@ -182,15 +168,42 @@ function measure(okSelectors) {
         style.push('nested code inherits the inline-code size reduction'); break;
       }
     }
-    const search = document.querySelector('.manual-header [data-search-open]');
+    const search = document.querySelector('.site-header [data-search-open]');
     if (!search?.getAttribute('aria-label')) style.push('documentation search has no name when its visible label is hidden');
   }
   return { out, cut, style };
 }
 
+// Links and buttons that are in sight but covered: of a grid of points over each, most must reach it. (The empty upper part of the
+// chart on About lay over "All studies" until December 2026: six per cent of the link could be clicked.) The header may lie over
+// what scrolls under it.
+function covered() {
+  const found = [];
+  for (const el of document.querySelectorAll('a[href], button, summary, input, select')) {
+    if (el.disabled || !el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || el.closest('.sr-only, .skip')) continue;
+    el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+    let all = 0, reached = 0, over = '';
+    // of a link in a sentence the words count: the margins that make it a target for a thumb may meet those of the next line
+    const words = document.createRange();
+    words.selectNodeContents(el);
+    for (const box of (getComputedStyle(el).display === 'inline' && el.textContent.trim() ? words : el).getClientRects()) for (let i = 1; i < 8; i++) for (let j = 1; j < 8; j++) {
+      const x = box.left + box.width * i / 8, y = box.top + box.height * j / 8;
+      if (box.width < 3 || box.height < 3 || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+      const top = document.elementFromPoint(x, y);
+      if (top?.closest('.site-header') && !el.closest('.site-header')) continue;
+      all++;
+      if (top && (el.contains(top) || (top.contains(el) && top.closest('label')))) reached++; else over = top ? `${top.tagName.toLowerCase()}.${top.classList[0] || ''}` : 'nothing';
+    }
+    if (all && reached / all < .7) found.push(`"${(el.textContent.trim() || el.getAttribute('aria-label') || el.tagName).replace(/\s+/g, ' ').slice(0, 40)}" answers on ${Math.round(100 * reached / all)}% of its area (${over} lies over it)`);
+  }
+  scrollTo(0, 0);
+  return found;
+}
+
 async function check(view, scheme) {
   const context = await browser.newContext({ viewport: { width: view.width, height: view.height }, isMobile: view.mobile, hasTouch: view.mobile,
-    colorScheme: scheme, reducedMotion: 'reduce' });
+    reducedMotion: 'reduce' });
+  await context.addInitScript((theme) => localStorage.setItem('theme', theme), scheme);   // the reader's choice (main/theme.js)
   const page = await context.newPage();
   let current = '';
   const note = (what) => problems.push(`${current} (${view.name}, ${scheme}): ${what}`);
@@ -234,11 +247,19 @@ async function check(view, scheme) {
         }
         scrollTo(0, 0);
       });
-      // then give the pictures that were scrolled to 5 seconds to finish (a picture that is not drawn, in a
-      // closed menu or hidden at this width, is never fetched and is not waited for)
+      // A picture starts to load when a frame is drawn with it near the screen, and a busy machine skips frames: go back to
+      // each one that has not arrived, for half a minute at most (a picture that is not drawn, in a closed menu or
+      // hidden at this width, is never fetched and is not waited for)
       const waiting = () => [...document.querySelectorAll('img[loading]')].filter((i) => !i.complete && i.checkVisibility()).map((i) => (i.currentSrc || i.src).replace(location.origin, ''));
-      await page.waitForFunction(() => ![...document.querySelectorAll('img[loading]')].some((i) => !i.complete && i.checkVisibility()),
-        null, { timeout: 5000, polling: 100 }).catch(() => {});   // what is still loading then is reported below
+      await page.evaluate(async () => {
+        const late = () => [...document.querySelectorAll('img[loading]')].filter((i) => !i.complete && i.checkVisibility());
+        if (!late().length) return;
+        for (const end = performance.now() + 30000; late().length && performance.now() < end;) {
+          for (const img of late()) { img.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 120)); }
+        }
+        for (const box of document.querySelectorAll('body *')) if (box.scrollLeft) box.scrollLeft = 0;
+        scrollTo(0, 0);
+      });   // what is still loading then is reported below
       // text is measured in its own face: a line set in the fallback font wraps and overflows differently
       await page.evaluate(() => document.fonts.ready.then(() => null));
       const r = await page.evaluate(measure, OVERFLOW_OK);
@@ -249,6 +270,7 @@ async function check(view, scheme) {
       for (const issue of r.style) note(`style regression: ${issue}`);
       for (const b of broken) note(`picture does not load: ${b}`);
       for (const s of slow) note(`picture did not finish loading: ${s}`);
+      if (scheme === 'light') for (const c of await page.evaluate(covered)) note(`cannot be clicked: ${c}`);
       if (shots) {
         const file = `${(p.replace(/\/$/, '').replace(/\//g, '_') || 'home')}--${view.name}-${scheme}.png`;
         await writeFile(join(shots, file), await page.screenshot({ fullPage: true }));
@@ -284,11 +306,11 @@ async function checkManualInteractions() {
     await page.waitForURL(rail[1]);
     await page.locator('.manual-pagination__prev').click();
     await page.waitForURL(manual);
-    await page.locator('.manual-header [data-theme-toggle]').click();
-    require(await page.locator('html').getAttribute('data-theme') === 'dark', 'Manual theme control did not switch to dark');
-    await page.locator('.manual-header [data-theme-toggle]').click();
-    require(await page.locator('html').getAttribute('data-theme') === 'light', 'Manual theme control did not switch back to light');
-    await page.locator('.manual-header__download').click();
+    await page.locator('.site-header [data-theme-toggle]').click();
+    require(await page.locator('html').getAttribute('data-theme') === 'light', 'Manual theme control did not switch to light');
+    await page.locator('.site-header [data-theme-toggle]').click();
+    require(await page.locator('html').getAttribute('data-theme') === 'dark', 'Manual theme control did not switch back to dark');
+    await page.locator('.nav__download').click();
     await page.waitForURL(origin + basePath + 'download/');
 
     await page.goto(manual + 'connectomics/connectomic-analyses/using-normative-connectomes/');
@@ -334,7 +356,9 @@ async function checkManualInteractions() {
     await page.locator('#manual-image[open]').waitFor();
     await page.waitForFunction(() => document.querySelector('#manual-image img').naturalWidth > 0);
     require(page.url() === articleURL, 'Image zoom navigated away from the article');
-    require(await page.locator('#manual-image img').evaluate((image) => image.src) === imageURL, 'Image viewer did not load the original');
+    // the small picture shows first, the original takes its place (lib/enlarge.js)
+    require(await page.waitForFunction((address) => { const image = document.querySelector('#manual-image img'); return image.src === address && image.complete && image.naturalWidth > 0; }, imageURL, { timeout: 15000 }).then(() => true, () => false),
+      'Image viewer did not load the original');
     await page.keyboard.press('Escape');
     await page.waitForFunction(() => !document.getElementById('manual-image').open && document.activeElement.matches('.img-zoom'));
 
@@ -380,7 +404,7 @@ async function checkManualInteractions() {
     require(await page.locator('#manual-contents').getAttribute('open') === null, 'Section navigation stayed open after choosing a heading');
     const target = await page.locator('#save-and-view-the-result').boundingBox();
     require(target.y >= toolbar.y + toolbar.height, 'Section heading is hidden beneath sticky navigation');
-    await page.locator('.manual-header [data-search-open]').click();
+    await page.locator('.site-header [data-search-open]').click();
     await page.locator('#site-search[open]').waitFor();
     await page.locator('#site-search .search__input').fill('coregistration');
     await page.locator('#site-search .search__hit').first().waitFor();
@@ -437,8 +461,8 @@ async function checkManualLayout() {
     return {
       gutter: innerWidth - document.documentElement.clientWidth,
       viewport: document.documentElement.clientWidth,
-      brand: rect('.manual-header__brand'), controls: rect('.manual-header__tools'),
-      download: rect('.manual-header__download'), rail: rect('.manual-nav'), article: rect('.manual-body'), bar: rect('.manual-header__bar'),
+      brand: rect('.nav__bar .site-logo'), controls: rect('.header-actions'), search: rect('.manual-search'),
+      download: rect('.nav__download'), rail: rect('.manual-nav'), article: rect('.manual-body'), bar: rect('.nav__bar'),
       outline: !!document.querySelector('.manual-outline'),
     };
   });
@@ -453,8 +477,7 @@ async function checkManualLayout() {
         if (chapter === outlinedChapter) require(box.outline, `${chapter} must have an outline for this check`);
         if (chapter === chapterWithoutOutline) require(!box.outline, `${chapter} must have no outline for this check`);
         require(box.gutter >= 12, `Scrollbar space is not reserved on ${chapter} at ${width}px`);
-        require(Math.abs(box.rail.x) <= 1, `Chapter rail drifts away from the viewport edge at ${width}px`);
-        require(box.brand.x >= 20, `Docs brand drifts away from the viewport edge at ${width}px`);
+        require(Math.abs(box.search.x - box.brand.x) <= 1, `Chapter rail does not start under the logo at ${width}px`);
         // Measure the action inset against the header's own content width.
         require(box.download.right <= box.bar.right + 1, `Header actions are inset at ${width}px`);
         require(box.controls.x > box.brand.right, `Manual controls overlap the brand at ${width}px`);
@@ -471,8 +494,8 @@ async function checkManualLayout() {
       await page.goto(manual + 'installation/');
       await ready();
       await page.evaluate(() => window.scrollTo(0, 600));
-      require(await page.evaluate(() => window.scrollY > 0 && Math.abs(document.querySelector('.manual-header').getBoundingClientRect().top) <= 1),
-        `Docs header does not stay at the top while scrolling at ${width}px`);
+      require(await page.evaluate(() => window.scrollY > 0 && Math.abs(document.querySelector('.site-header').getBoundingClientRect().top) <= 1),
+        `The header does not stay at the top while scrolling at ${width}px`);
     }
     await page.goto(manual + 'installation/');
     await ready();

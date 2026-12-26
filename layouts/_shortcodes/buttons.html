@@ -9,6 +9,6 @@
 {{- range $i, $m := $links -}}
 {{- $href := partial "resolve-url.html" (dict "url" (index $m 2) "page" $.Page) -}}
 {{- $out := findRE `^https?://` (index $m 2) -}}
-<a class="btn btn--{{ cond (eq $i 0) "primary" "secondary" }}" href="{{ $href }}">{{ index $m 1 }}{{ if $out }}<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>{{ end }}</a>
+<a class="btn btn--{{ cond (eq $i 0) "primary" "secondary" }}" href="{{ $href }}">{{ index $m 1 }}{{ if $out }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ end }}</a>
 {{- end -}}
 </div>

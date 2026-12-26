@@ -13,7 +13,7 @@
 {{ $p := .Params }}
 {{ $figs := hugo.Data.gallery.figures | default slice }}
 {{ $covers := partial "covers.html" 0 }}
-<main id="top" class="page gallery-page-dark" data-nav-dark>
+<main id="top" class="page">
   {{ partial "page-head.html" . }}
   <div class="wrap gallery-page">
     <div class="g-bar">
@@ -25,7 +25,7 @@
       </div>
     </div>
     <section class="g-sec" data-kind="render" id="renders" aria-labelledby="g-renders-h">
-      <h2 id="g-renders-h">Renders</h2>
+      <div class="sec__head"><h2 id="g-renders-h">Renders</h2></div>
       <ul class="g-wall g-wall--renders" data-gallery>
       {{- range $n, $file := $p.renders }}
       {{ $r := index hugo.Data.renders.renders $file }}{{ if not $r }}{{ errorf "gallery: the render %q (content/gallery/_index.md) is not in data/renders.yaml" $file }}{{ end }}
@@ -54,7 +54,7 @@
       </ul>
     </section>
     <section class="g-sec" data-kind="figure" aria-labelledby="g-figures-h">
-      <h2 id="g-figures-h">Published figures</h2>
+      <div class="sec__head"><h2 id="g-figures-h">Published figures</h2></div>
       <ul class="g-wall g-wall--figures" data-gallery>
       {{- range $f := $figs }}
       {{ range slice "authors" "title" "journal" "year" "figure" "doi" "license" "license_url" "modification" "shows" }}{{ if not (index $f .) }}{{ errorf "gallery: %s has no %q (data/gallery.yaml)" $f.file . }}{{ end }}{{ end }}
@@ -73,7 +73,7 @@
             <details class="g-info__cite"><summary>Full citation</summary><p>{{ $f.figure }} from {{ $f.authors }} ({{ $f.year }}). {{ $f.title }}. <em>{{ $f.journal }}</em>.{{ if ne (lower $f.modification) "none" }} Changed from the original: {{ $f.modification }}.{{ end }}</p></details>
           </div>
           <div class="g-info__side">
-            <a class="btn btn--primary btn--on-dark" href="https://doi.org/{{ $f.doi }}">Read the paper<span aria-hidden="true">↗</span></a>
+            <a class="btn btn--primary" href="https://doi.org/{{ $f.doi }}">Read the paper{{ partial "ext-mark.html" . }}</a>
             <p class="g-info__licence"><a href="{{ printf "gallery/%s" $f.file | relURL }}">Original file</a></p>
           </div>
         </div>
@@ -83,7 +83,7 @@
       </ul>
     </section>
     <section class="g-sec" data-kind="cover" id="covers" aria-labelledby="g-covers-h">
-      <h2 id="g-covers-h">Journal covers</h2>
+      <div class="sec__head"><h2 id="g-covers-h">Journal covers</h2></div>
       <ul class="g-wall g-wall--covers" data-gallery>
       {{- range $covers }}{{ $set := partial "gallery-srcset.html" (dict "src" .small "widths" (slice 240 360 480)) }}{{ $t := $set.fallback }}
       <li class="g-item" data-kind="cover">
@@ -93,7 +93,7 @@
             <p class="g-info__title">{{ .journal }}</p>
             <p class="g-info__meta">Journal cover · {{ .issue }}{{ with .date }} · {{ . }}{{ end }}</p>
           </div>
-          <div class="g-info__side"><a class="btn btn--primary btn--on-dark" href="{{ .large.RelPermalink }}">Full-size image<span aria-hidden="true">↗</span></a></div>
+          <div class="g-info__side"><a class="btn btn--primary" href="{{ .large.RelPermalink }}">Full-size image{{ partial "ext-mark.html" . }}</a></div>
         </div>
       </li>
       {{- end }}

@@ -1,8 +1,0 @@
-# What Lead-DBS needs besides the software requirements (MATLAB, toolboxes, SPM12 and memory come from
-# data/release.yaml), printed on the download page (layouts/download.html, #what-you-need). The installation
-# steps are in one place, the manual: content/manual/installation/_index.md. Markdown works in text.
-
-# Printed after the software requirements: a label, the value set large, one short line.
-requirements_more:
-  - {label: "Disk space", value: "12 GB", text: "For the zip file, plus the unpacked folder."}
-  - {label: "Your data", value: "MRI or CT", text: "Postoperative MRI, or postoperative CT with preoperative MRI."}

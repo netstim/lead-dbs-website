@@ -1,55 +1,72 @@
-/* An inner page (shell): its head (title, breadcrumb, render panel), the documentation text and its
+/* An inner page (shell): its head (breadcrumb, title, lead, picture), the documentation text and its
    tables and pictures, the sidebar and the table of contents. The manual shares the text rules. */
-/* ---------------------------------------------------------------- inner pages: the head
-   Nested pages show the breadcrumb above the title. News posts have a date below it.
-   Optional group renders use a 4:1 panel under the title (16:9 on a phone).
-   The Download page's head is the one black band (.page-head--render), its render on the right. */
+/* ---------------------------------------------------------------- the head of a page (page-head.html)
+   A word of the main menu (.page--main) opens with the largest title and may carry one picture without a frame,
+   beside its words on a desktop and under them on a phone. Every other page has a breadcrumb over a title a size
+   smaller. A muted line follows, its first words in the ink. */
 main.page { padding-top: var(--nav); }
-.page-head { padding: var(--s-7) 0 0; }
-.page-head h1 { max-width: 12.25em; margin-top: var(--s-4); font-size: var(--t-h1); font-weight: var(--title-weight); letter-spacing: var(--display-tracking-xl); line-height: var(--lh-h1); text-wrap: balance; overflow-wrap: break-word; }
-.page-head h1:first-child { margin-top: 0; }
-.page--doc .page-head h1, .page--contributors .page-head h1 { font-size: var(--t-h2); max-width: 20em; }
+.page:not(.page--main) { --sec: calc(var(--s-8) + var(--s-3)); }
+@media (max-width: 63.9375em) { .page:not(.page--main) { --sec: var(--s-7); } }
+.page-head { position: relative; padding-top: var(--s-4); }
+.page-head h1 { max-width: 17em; font-size: var(--t-title); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); overflow-wrap: break-word; }
+.page--main .page-head { padding-top: var(--s-6); }
+.page--main .page-head h1 { max-width: 12.25em; font-size: var(--t-display); }
 .page-head__meta { margin-top: var(--s-4); color: var(--muted); }
 .page-head__kicker { margin: 0; color: var(--muted); font-size: var(--t-small); font-weight: 500; }
 .page-head__kicker + h1 { margin-top: var(--s-3); }
-.page-head__panel { margin-top: var(--s-7); overflow: hidden; border-radius: var(--r-lg); background: var(--render); aspect-ratio: 4 / 1; }
-.page-head__panel > .page-head__render { display: block; width: 100%; height: 100%; object-fit: var(--fit, cover); object-position: var(--focus, 50% 70%); }
+.page-lead { max-width: 34em; margin-top: var(--s-4); font-size: var(--t-lead); line-height: var(--lh-lead); color: var(--muted); text-wrap: pretty; }
+.page-lead strong { font-weight: 400; color: var(--ink); }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); margin-top: var(--s-5); }
+.page-head--art { display: flex; flex-direction: column; overflow: hidden; }
+.page-head--art .page-lead { max-width: 22em; }
+.page-head__words { position: relative; z-index: 1; }
+.page-head__art { flex: none; margin-top: var(--s-5); }
+/* a render's edges fade into the black page; in the light theme it is a rounded black picture */
+img.page-head__art { width: 100%; height: auto; max-width: none; aspect-ratio: 4 / 3; object-fit: cover; }
+:root:not([data-theme="light"]) img.page-head__art { -webkit-mask: linear-gradient(transparent, var(--render) 12%, var(--render) 78%, transparent); mask: linear-gradient(transparent, var(--render) 12%, var(--render) 78%, transparent); }
+[data-theme="light"] img.page-head__art { width: calc(100% - 2 * var(--gut)); margin-inline: var(--gut); border-radius: var(--r-lg); }
+.lines.page-head__art { height: 72vw; max-height: 480px; margin-top: var(--s-4); }
+.page-head__credit { margin-top: var(--s-3); font-size: var(--t-label); color: var(--muted); }
+@media (min-width: 40em) { .page-head { padding-top: var(--s-6); } .page--main .page-head { padding-top: var(--s-7); } }
+@media (min-width: 64em) {
+  .page-head { padding-top: var(--s-7); }
+  .page--main .page-head { padding-top: var(--s-8); }
+  .page-head--art { justify-content: space-between; min-height: min(calc(100svh - var(--nav) - var(--s-8)), 600px); padding-bottom: var(--s-5); }
+  .page-head--art > .page-head__words { pointer-events: none; }
+  .page-head--art > .page-head__words > * { width: fit-content; pointer-events: auto; }
+  .page-head--art .page-lead { max-width: 20em; }
+  .page-head--art .page-head__art { position: absolute; inset: 0 0 0 26%; width: 74%; height: 100%; max-height: none; margin: 0; aspect-ratio: auto; }
+  .page-head--art img.page-head__art { --from: 30%; left: var(--from); width: calc(100% - var(--from)); }
+  @media (max-width: 79.9375em) { .page-head--art img.page-head__art { --from: 38%; } }
+  :root:not([data-theme="light"]) img.page-head__art { -webkit-mask: linear-gradient(90deg, transparent 6%, var(--render) 46%), linear-gradient(var(--render) 70%, transparent); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, transparent 6%, var(--render) 46%), linear-gradient(var(--render) 70%, transparent); mask-composite: intersect; }
+  [data-theme="light"] .page-head--art img.page-head__art { --side: max(var(--gut), (100% - var(--container)) / 2); inset: var(--s-7) var(--side) auto auto; width: min(calc(50% - var(--side)), 36rem); height: auto; aspect-ratio: 4 / 3; margin: 0; }
+  [data-theme="light"] .page-head--art:has(> img) { min-height: min(37.5vw + var(--s-7), 30rem); }
+  .page-head__credit { position: relative; z-index: 1; pointer-events: none; }
+  .page-head__credit a { pointer-events: auto; }
+}
+.breadcrumb { margin-bottom: var(--s-4); }
 .breadcrumb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); font-size: var(--t-small); color: var(--muted); }
 .breadcrumb li + li::before { content: "/"; margin-right: var(--s-2); opacity: .6; }
 /* each crumb a target at least 24px tall (44px below 1024px, where it is tapped) */
 .breadcrumb a { display: inline-block; padding-block: 4px; color: var(--muted); }
-@media (hover: hover) and (pointer: fine) { .breadcrumb a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; } }
-@media (max-width: 1023px) {
-  .breadcrumb a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding-block: 0; }
+@media (hover: hover) and (pointer: fine) { .breadcrumb a:hover { color: var(--ink); text-decoration: underline 1px; } }
+@media (max-width: 63.9375em) {
+  .breadcrumb { margin-bottom: var(--s-1); }
+  .breadcrumb a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding-block: 0; }
   .breadcrumb ol { row-gap: 0; }
-  .page-head h1 { margin-top: var(--s-1); }
 }
-/* a phone: the breadcrumb on one line, Home and the nearest linked ancestor (.breadcrumb__parent, set by
-   breadcrumb.html), "Home / … / Parent" when that is not the second crumb; the current page is the title
-   right under it. A long parent name ends in an ellipsis rather than wrapping. */
-@media (max-width: 639px) {
-  .breadcrumb ol { flex-wrap: nowrap; min-width: 0; }
-  .breadcrumb li { flex: none; white-space: nowrap; }
-  .breadcrumb li:not(:first-child, .breadcrumb__parent) { display: none; }
-  .breadcrumb .breadcrumb__parent:not(:first-child) { display: flex; align-items: center; flex: 0 1 auto; min-width: 0; overflow: hidden; }
-  .breadcrumb .breadcrumb__parent a { display: block; overflow: hidden; text-overflow: ellipsis; line-height: 44px; }
-}
-/* a phone: the title 44/46 on the page, a render panel 16:9 under it, the breadcrumb a size smaller */
-@media (max-width: 639px) {
-  .page-head { padding-top: var(--s-4); }
-  .page-head h1 { max-width: none; font-size: var(--t-h1); line-height: var(--lh-h1); }
-  .page-head__panel { margin-top: var(--s-5); aspect-ratio: 16 / 9; }
+/* a phone: one parent (.breadcrumb__parent, set by breadcrumb.html) over the title */
+@media (max-width: 39.9375em) {
   .breadcrumb ol { font-size: var(--t-label); }
-  .breadcrumb li + li::before { content: "\203A"; }
-  .breadcrumb .breadcrumb__parent--far::before { content: "\203A  \2026  \203A"; white-space: pre; }
+  .breadcrumb li:not(.breadcrumb__parent) { display: none; }
+  .breadcrumb .breadcrumb__parent::before { content: none; }
 }
 /* The article keeps its readable measure; navigation is a compact rail with a generous gutter.
    Below 1024px the rail follows the article. */
-:root { --col: 740px; --text: 612px; }
-@media (min-width: 1024px) { :root { --text: 648px; } }
+:root { --col: 46.25rem; --text: 38.25rem; }
+@media (min-width: 64em) { :root { --text: 40.5rem; } }
 .doc-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-7); padding: var(--s-6) 0 var(--band); align-items: start; }
-/* under a render panel a little more air than under a title */
-.page-head:has(.page-head__panel) + .doc-layout { padding-top: var(--s-7); }
 .doc-layout > :not(.sidebar) { max-width: var(--col); --measure: 100%; }
 /* a wide page (page types showcase and hub): the container's full width; running text keeps its measure */
 .doc-layout.doc-layout--wide { grid-template-columns: minmax(0, 1fr); }
@@ -63,13 +80,13 @@ main.page { padding-top: var(--nav); }
    labels 13; below 1024px each step is a little smaller. */
 .prose { min-width: 0; font-size: var(--t-doc); line-height: 1.7; color: var(--ink); overflow-wrap: break-word; }
 /* on a phone a long word in a big title hyphenates instead of being cut */
-@media (max-width: 639px) { .page-head h1, .prose :is(h2, h3) { -webkit-hyphens: auto; hyphens: auto; } }
+@media (max-width: 39.9375em) { .page-head h1, .prose :is(h2, h3) { -webkit-hyphens: auto; hyphens: auto; } }
 .prose > :first-child { margin-top: 0; }
 /* the first paragraph under the title is the page's lead: larger, so the eye has a way in */
 .prose:where(:not(.manual-prose)) > p:first-child:not([class]):not(:has(> img, > picture, > .img-zoom, > .btn, > iframe, > video)),
 .prose:where(:not(.manual-prose)) > .toc--top:first-child + p:not([class]):not(:has(> img, > picture, > .img-zoom, > .btn, > iframe, > video)) {
   font-size: var(--t-lead); line-height: 1.55; max-width: var(--measure); margin-bottom: 1.3em; }
-@media (min-width: 1024px) { .prose > .toc--top:first-child + * { margin-top: 0; } }
+@media (min-width: 64em) { .prose > .toc--top:first-child + * { margin-top: 0; } }
 .prose :is(p, ul, ol, dl, blockquote, figure, pre, .table-scroll, table, iframe) { margin: 0 0 1.1em; }
 .prose :is(p, li, dd, blockquote) { max-width: var(--measure); }
 /* the text keeps its measure; a paragraph that holds only a picture, a captioned picture, a video, a table
@@ -82,6 +99,9 @@ main.page { padding-top: var(--nav); }
 .prose :is(h1, h2, h3, h4, h5, h6) { position: relative; font-family: var(--font-display); font-weight: var(--display-weight); color: var(--ink); line-height: 1.25; letter-spacing: -0.015em; text-wrap: balance; text-transform: none; scroll-margin-top: calc(var(--nav) + var(--s-4)); }
 /* Shared section and subsection weights. */
 .prose h2 { font-size: var(--t-h3); font-weight: var(--title-weight); line-height: 1.2; margin: 1.7em 0 .5em; }
+.prose:not(.manual-prose) > h2 { margin: var(--sec) 0 var(--s-5); }
+.page--main .prose > h2 { margin-bottom: var(--s-6); font-size: var(--t-h2); line-height: 1.1; letter-spacing: var(--display-tracking); }
+@media (min-width: 64em) { .page--main .prose > h2 { margin-bottom: var(--s-7); } }
 .prose h3 { font-size: var(--t-sub); line-height: 1.25; margin: 1.5em 0 .4em; }
 .prose :is(h3, h4, h5, h6) { font-weight: var(--title-weight); }
 .prose :is(h4, h5, h6) { font-size: 1em; margin: 1.4em 0 .4em; }
@@ -91,7 +111,7 @@ main.page { padding-top: var(--nav); }
 .heading-anchor:active { color: var(--action); }
 @media (hover: hover) and (pointer: fine) { .prose :is(h2, h3, h4, h5, h6):hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; } }
 
-.prose :is(h2, h3, h4, h5, h6):not(*) .heading-anchor, .heading-anchor:focus-visible  { opacity: 1; }
+.heading-anchor:focus-visible { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .heading-anchor { display: none; } }
 .prose ul, .prose ol { padding-left: 1.4em; }
 .prose ul { list-style: disc; } .prose ol { list-style: decimal; }
@@ -101,7 +121,7 @@ main.page { padding-top: var(--nav); }
 /* links in text (the ones Markdown writes: no class): one underline, in the accent. A component's link has
    a class and its own style, so nothing here has to be undone; :where() keeps this at one class and one
    element, so a component's rule inside a page's text wins by its own specificity. */
-:where(.prose) a:not([class]) { color: var(--action); background-image: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, var(--action) 45%, transparent); }
+:where(.prose) a:not([class]) { color: var(--action); text-decoration: var(--underline); }
 /* a long address breaks anywhere rather than run out of its column; in a table a link's words stay whole
    (the column takes their width; a long address still breaks), so no cell splits a word such as
    "Connectomics" to save width */
@@ -112,13 +132,32 @@ main.page { padding-top: var(--nav); }
 .prose em { font-style: italic; }
 .prose img { max-width: 100%; height: auto; border-radius: var(--r-sm); }
 .prose picture { display: contents; }
+/* a fold ({{% fold %}}, and on Download): one line in a panel that opens in place, with a plus at the right end; the
+   summary is a block, so a name kept together ("Lead-DBS") is not a flex item of its own */
+.fold, .prose .fold { max-width: none; margin: 0 0 var(--s-2); padding-inline: var(--s-5); border-radius: var(--r-md); background: var(--surface); }
+.prose .fold:not(:has(+ .fold)) { margin-bottom: var(--s-5); }
+.fold > summary { position: relative; margin-inline: calc(-1 * var(--s-5)); padding: var(--s-4) var(--s-7) var(--s-4) var(--s-5); border-radius: inherit; font-weight: 500; line-height: var(--lh-lead); cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary:focus-visible { outline-offset: -2px; }
+.fold[open], .prose .fold[open] { padding-bottom: var(--s-5); }
+.fold > :last-child:not(summary) { margin-bottom: 0; }
+/* the plus of a fold and of a catalogue's row: two strokes; open, the upright one lies down on the other */
+.fold > summary::before, .fold > summary::after, .atlas__mark::before, .atlas__mark::after { content: ""; width: 12px; height: 2px; background: var(--muted); transition: background-color var(--t-out) var(--ease), rotate var(--dur) var(--ease-out); }
+.fold > summary::before, .fold > summary::after { position: absolute; right: var(--s-5); top: calc(50% - 1px); }
+.atlas__mark { display: grid; place-items: center; }
+.atlas__mark::before, .atlas__mark::after { grid-area: 1 / 1; }
+.fold > summary::after, .atlas__mark::after { rotate: 90deg; }
+.fold[open] > summary::after, .atlas__details[open] .atlas__mark::after { rotate: none; }
+@media (hover: hover) and (pointer: fine) {
+  .fold > summary:hover::before, .fold > summary:hover::after, .atlas__head:hover .atlas__mark::before, .atlas__head:hover .atlas__mark::after { background: var(--ink); }
+}
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
-.prose code { font-family: var(--font-mono); font-size: .88em; background: var(--surface); padding: .1em .35em; border-radius: var(--r-xs); overflow-wrap: anywhere; }
-.prose pre { font-family: var(--font-mono); font-size: var(--t-small); background: var(--surface); padding: var(--s-4); border-radius: var(--r-md); overflow-x: auto; }
+.prose code { font-family: var(--font-mono); font-size: .88em; background: var(--well); padding: .1em .35em; border-radius: var(--r-xs); overflow-wrap: anywhere; }
+.prose pre { font-family: var(--font-mono); font-size: var(--t-small); background: var(--well); padding: var(--s-4); border-radius: var(--r-md); overflow-x: auto; }
 .prose pre code { background: none; padding: 0; }
 .prose blockquote { padding: var(--s-4) 0; border-block: 1px solid var(--line); background: none; border-radius: 0; }
 .prose blockquote > :last-child { margin-bottom: 0; }
-.prose blockquote a:not([class]) { color: var(--ink); background-image: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--line-strong); overflow-wrap: break-word; }
+.prose blockquote a:not([class]) { color: var(--ink); text-decoration: var(--underline); overflow-wrap: break-word; }
 @media (hover: hover) and (pointer: fine) { .prose blockquote a:not([class]):hover { color: var(--action); } }
 .prose iframe { max-width: 100%; border: 0; }
 .prose video { max-width: 100%; height: auto; }
@@ -133,13 +172,13 @@ main.page { padding-top: var(--nav); }
 .prose thead th { padding-top: 0; padding-bottom: var(--s-3); border-bottom-color: var(--line-strong); background: none; color: var(--muted); font-weight: 500; }
 .prose tbody td { color: var(--muted); }
 .prose tbody td:first-child, .prose tbody th { color: var(--ink); font-weight: 500; background: none; }
-@media (min-width: 640px) {
+@media (min-width: 40em) {
 .prose .table--templates :is(th, td):nth-child(1) { width: 23%; }
 .prose .table--templates :is(th, td):nth-child(2) { width: 37%; }
 .prose .table--templates :is(th, td):nth-child(3) { width: 14%; }
 .prose .table--templates :is(th, td):nth-child(4) { width: 26%; }
 }
-@media (max-width: 639px) {
+@media (max-width: 39.9375em) {
   .prose .table--stack td { color: var(--ink); }
   .prose .table--stack :is(th, td) { width: auto; }
 }
@@ -148,7 +187,7 @@ main.page { padding-top: var(--nav); }
 .table-scroll { position: relative; }
 /* a Markdown table marked {.table--stack}: on a phone each row is a block, each cell under its column's
    name, so nothing scrolls sideways (the normative connectomes, the release history) */
-@media (max-width: 639px) {
+@media (max-width: 39.9375em) {
   .table-scroll:has(> .table--stack) { overflow: visible; border: 0; }
   .prose .table--stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .prose .table--stack, .prose .table--stack tbody, .prose .table--stack tr, .prose .table--stack td { display: block; }
@@ -182,7 +221,7 @@ main.page { padding-top: var(--nav); }
   background: rgb(31 48 56 / .72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/%3E%3C/svg%3E") center / 14px no-repeat; }
 @media (hover: hover) and (pointer: fine) { .img-zoom:is(:hover, :focus-visible)::after { opacity: 1; } }
 
-.img-zoom:is(:not(*), :focus-visible)::after  { opacity: 1; }
+.img-zoom:focus-visible::after { opacity: 1; }
 /* a Markdown image with a title: the picture and its caption under it, upright */
 .img-figure { display: block; margin: 0 0 .6em; }
 .img-figure > :is(img, a, picture) { display: block; }
@@ -220,20 +259,20 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
 .sidebar { display: grid; gap: var(--s-6); font-size: var(--t-small); line-height: 1.5; position: static; align-content: start; }
 .sidebar .t-label { margin: 0 0 var(--s-3); }
 .doc-layout--side > .sidebar { display: none; }
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .doc-layout.doc-layout--side { grid-template-columns: minmax(0, var(--col)) 220px; column-gap: clamp(48px, 5vw, 96px); justify-content: start; }
   .doc-layout--side > .sidebar { display: block; align-self: stretch; }
   .doc-layout--side .sidebar .toc--side { scrollbar-width: thin; }
 }
 /* below 1024px every row of the sidebar and of the table of contents is a 44px target */
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   :is(.side-block li, .toc li, .sidebar .t-label, .next-event__title) > a, .sidebar .link { min-height: 44px; }
 }
 
 /* below 1024px a link that stands on its own (in a list item, a table cell or a definition, a news or
    event title, "Back to the filter") is a 44px target: vertical padding on the inline link widens the
    area a finger hits without moving a line of text. Text links in a paragraph keep their size. */
-@media (max-width: 1023px) {
+@media (max-width: 63.9375em) {
   .prose :is(ul, ol):not([class]) > li > a:not([class]), .prose :is(ul, ol):not([class]) > li > :is(strong, b) > a:not([class]), .prose :is(td, dd) > a:not([class]), .prose .atlas__more a, :is(.event__title, .news-item__title) > a { padding-block: calc(23px - .68em); }
 }
 
@@ -245,7 +284,7 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
 .toc a[aria-current] { color: var(--action); border-left-color: var(--action); font-weight: 500; }
 .toc ol ol a { padding-left: var(--s-5); color: var(--muted); }
 .toc--side { display: none; }
-@media (min-width: 1024px) {
+@media (min-width: 64em) {
   .toc--side { display: block; position: sticky; top: calc(var(--nav) + var(--s-5)); max-height: calc(100svh - var(--nav) - 2 * var(--s-5)); overflow-y: auto;
     font-size: var(--t-small); padding: var(--s-1) 0; overscroll-behavior: contain; }
   .toc--side .t-label { margin-bottom: var(--s-3); font-size: var(--t-small); font-weight: 500; color: var(--ink); }
@@ -258,32 +297,9 @@ img.featured { display: block; margin: 0 0 var(--s-6); border-radius: var(--r-md
 .toc--top { margin: 0 0 var(--s-6); border-block: 1px solid var(--line); font-size: var(--t-body); }
 .toc--top summary { cursor: pointer; padding: var(--s-3) 0; font-weight: 500; min-height: 44px; display: flex; align-items: center; justify-content: space-between; list-style: none; }
 .toc--top summary::-webkit-details-marker { display: none; }
-.toc--top summary::after { content: ""; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: 45deg; translate: 0 -3px; transition: rotate var(--dur) var(--ease-out); }
+.toc--top summary::after { content: ""; width: 10px; height: 10px; margin-right: calc(var(--s-1) / 2); border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: 45deg; translate: 0 -3px; transition: rotate var(--dur) var(--ease-out); }
 .toc--top[open] summary::after { rotate: 225deg; translate: 0 3px; }
 .toc--top nav { padding: 0 0 var(--s-3); }
 .prose .toc--top ol { padding: 0; list-style: none; }
 
-@media (max-width: 639px) {
-  .page-head:has(.page-head__panel) + .doc-layout { padding-top: var(--s-5); }
-}
-
-/* Phone opening: one parent, one title, one content gap. */
-@media (max-width: 639px) {
-  .breadcrumb li:not(.breadcrumb__parent) { display: none; }
-  .breadcrumb .breadcrumb__parent::before { content: none; }
-  .page-head__panel { border-radius: var(--r-md); }
-  .prose .row:has(> .col-1-2) { grid-template-columns: minmax(0, 1fr); }
-}
-
-.page-opening { margin-top: var(--s-4); }
-.page-opening .page-intro { margin: 0; }
-/* On wide screens the title and introduction share the row with the research image. */
-@media (min-width: 1024px) {
-  .page-head > .wrap:has(> .page-head__panel) {
-    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: var(--s-7); align-content: center; grid-template-rows: 1fr auto auto 1fr;
-  }
-  .page-head__panel { grid-column: 2; grid-row: 1 / -1; margin: 0; aspect-ratio: 2 / 1; border-radius: var(--r-md); }
-  .page-head:has(.page-head__panel) h1 { grid-column: 1; grid-row: 2; }
-  .page-head:has(.page-head__panel) .page-opening { grid-column: 1; grid-row: 3; }
-}
+@media (max-width: 39.9375em) { .prose .row:has(> .col-1-2) { grid-template-columns: minmax(0, 1fr); } }

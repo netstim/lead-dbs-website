@@ -1,0 +1,7 @@
+{{- /* A funder's logo (data/funders.yaml), as every institution's: institution-logo.html. Argument: dict "funder", "name" (true where the
+       logo stands for the name). */ -}}
+{{- $f := .funder -}}
+{{- $img := site.Home.Resources.Get $f.file }}{{ if not $img }}{{ errorf "data/funders.yaml: %q is not next to content/_index.md" $f.file }}{{ else -}}
+{{- range $f.crop }}{{ $img = $img.Crop . }}{{ end -}}
+{{- partial "institution-logo.html" (dict "img" $img "name" (cond .name $f.name "") "area" 6600 "scale" $f.scale) -}}
+{{- end -}}

@@ -1,21 +1,15 @@
 {{ define "main" }}
-{{- /* Contribute (content/develop/index.md, front matter layout: contribute), drawn in the manner of the
-       download page (its .dl- styles): the page's text as one opening line
-       with its buttons, the ways to contribute as plain rows (a title, a sentence, its links) and the
-       set-up for development as rows with commands to copy. All of it comes from the page's front matter: actions, ways (id, title, text, actions),
-       setup, setup_note.
+{{- /* Contribute (content/develop/index.md, front matter layout: contribute): the page's text as the line under the title
+       with its buttons, the ways to contribute as rows of a panel (a title, a sentence, its links) and the set-up for
+       development as rows with commands to copy. All of it comes from the page's front matter: actions, ways (id,
+       title, text, actions), setup, setup_note.
        The ids #how-to-contribute and #add-your-atlas-or-dataset are linked from other pages: keep them. */ -}}
 {{- $page := . -}}
-<main id="top" class="page dl fs">
-  {{ partial "page-head.html" . }}
+<main id="top" class="page">
+  {{ partial "page-head.html" (dict "page" . "more" (partial "inline/contribute-actions.html" .)) }}
 
-  <section class="wrap dl-sec co-open" aria-label="Ways to contribute">
-    <div class="fs-lead co-lead">
-      {{ .Content }}
-      {{ with .Params.actions }}<p class="dl-step__actions co-actions">{{ range $k, $a := . }}{{ partial "contribute-link.html" (dict "a" $a "page" $page "class" (cond (eq $k 0) "btn btn--primary" "btn btn--secondary")) }}{{ end }}</p>{{ end }}
-    </div>
-    {{- /* the three ways: plain rows between hairlines, the title and its sentence, its links at the right */}}
-    <ul class="co-ways">
+  <section class="wrap" aria-label="Ways to contribute">
+    <ul class="panel co-ways">
       {{- range $w := .Params.ways }}
       <li class="co-way" id="{{ $w.id }}">
         <div class="co-way__t">
@@ -31,14 +25,12 @@
   </section>
 
   {{- with .Params.setup }}
-  <section class="wrap dl-sec" id="setup" aria-labelledby="setup-h">
-    <div class="dl-sec__head">
-      <h2 id="setup-h">Set up for development</h2>
-    </div>
-    <ol class="fs-fixes co-setup">
+  <section class="wrap sec" id="setup" aria-labelledby="setup-h">
+    <div class="sec__head"><h2 id="setup-h">Set up for development</h2></div>
+    <ol class="panel co-setup">
       {{- range $n, $s := . }}
       <li><span><i>{{ add $n 1 }}</i>{{ $s.text | $page.RenderString }}</span>
-        {{- with $s.command }}<code>{{ replace (. | htmlEscape) "/" "/<wbr>" | safeHTML }}</code><button type="button" class="fs-copy" data-copy-text="{{ . }}" hidden><span data-copy-label>Copy</span><span class="sr-only"> {{ . }}</span></button>{{ end -}}
+        {{- with $s.command }}<code>{{ replace (. | htmlEscape) "/" "/<wbr>" | safeHTML }}</code><button type="button" class="co-copy" data-copy-text="{{ . }}" hidden><span data-copy-label>Copy</span><span class="sr-only"> {{ . }}</span></button>{{ end -}}
         {{- with $s.link }}<span class="co-setup__link">{{ partial "contribute-link.html" (dict "a" . "page" $page "class" "link") }}</span>{{ end -}}
       </li>
       {{- end }}
@@ -50,3 +42,7 @@
   <div class="wrap page-related">{{ partial "next-steps.html" . }}</div>
 </main>
 {{ end }}
+{{- define "_partials/inline/contribute-actions.html" -}}
+<div class="page-lead">{{ .Content }}</div>
+{{ $page := . }}{{ with .Params.actions }}<p class="page-actions">{{ range $k, $a := . }}{{ partial "contribute-link.html" (dict "a" $a "page" $page "class" (cond (eq $k 0) "btn btn--primary" "btn btn--secondary")) }}{{ end }}</p>{{ end }}
+{{- end -}}

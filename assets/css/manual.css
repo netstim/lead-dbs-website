@@ -1,79 +1,51 @@
-/* The Manual header and both reading rails share a sticky offset. */
+/* The manual (layouts/manual.html) under the site's own header and footer: the chapters at the left, the article, its
+   outline at the right, in the same page margins as every other page. Headings, folds, rows and panels are the site's
+   (page.css, components.css); here are the three columns, the rails, code, notes and the phone's drawers. */
 /* ---------------------------------------------------------------- tokens */
-:root {
-  --manual-header-height: 3.75rem;
-  --manual-preview-height: 2rem;
-  --nav: var(--manual-header-height);
-  overflow-y: scroll;
-  scrollbar-gutter: stable;
-  overscroll-behavior-y: none;
-  background: var(--bg);
-}
-html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview-height)); }
+:root { overflow-y: scroll; scrollbar-gutter: stable; overscroll-behavior-y: none; background: var(--bg); }
 .section-manual {
-  --docs-rail: clamp(15rem, 22vw, 17rem);
-  --docs-measure: 46rem;
-  --docs-outline: 13rem;
   --manual-toolbar-size: 2.75rem;
   --manual-toolbar-height: 0px;
   --manual-contents-top: calc(var(--nav) + var(--manual-toolbar-height) + var(--s-2));
   --manual-anchor-offset: calc(var(--nav) + var(--manual-toolbar-height) + var(--s-4));
-  --docs-one: 1; --docs-leading: 1.7; --docs-tight: 1.15; --docs-nav-leading: 1.4; --docs-tracking: -.015em; --docs-title-tracking: var(--display-tracking);
-
-  /* the site's own fonts and palette (site.css): only the shell and the type scale are the manual's */
+  --docs-one: 1; --docs-leading: 1.7; --docs-tight: 1.15; --docs-nav-leading: 1.4;
   --docs-nav-ink: color-mix(in oklab, var(--ink) 80%, var(--bg));
-  --hover: color-mix(in oklab, var(--ink) 5%, transparent);
-  font-family: var(--font-text); font-size: var(--t-manual-body); font-weight: 400;
+  --hover: color-mix(in oklab, var(--ink) 7%, transparent);
+  font-size: var(--t-manual-body);
 }
 /* ---------------------------------------------------------------- layout */
-.manual { display: grid; grid-template-columns: var(--docs-rail) minmax(0, 1fr); align-items: start; min-height: calc(100dvh - var(--nav)); }
-/* In-flow sticky header shares the document width, including its reserved scrollbar. */
-.manual-header { position: sticky; top: 0; z-index: 50; background: var(--bg); }
-.manual-header .preview-banner { height: var(--manual-preview-height); }
-[data-theme="dark"] .manual-header .preview-banner { background: var(--surface); color: var(--ink); border-color: var(--line); }
-.manual-header__bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); height: var(--manual-header-height); padding-inline: var(--s-5); border-bottom: 1px solid var(--line); }
-.manual-header__brand, .manual-header__tools, .manual-header__home { display: flex; align-items: center; gap: var(--s-2); }
-.manual-header__brand { gap: var(--s-3); white-space: nowrap; font-size: var(--t-small); font-weight: 600; }
-.manual-header__brand a { display: inline-flex; align-items: center; min-height: var(--manual-toolbar-size); }
-.manual-header__manual::before { content: ""; width: 1px; height: 1.25em; margin-inline-end: var(--s-3); background: var(--line-strong); }
-.manual-header__tools { gap: var(--s-2); }
-.manual-header__theme { flex: none; display: grid; inline-size: var(--manual-toolbar-size); block-size: var(--manual-toolbar-size); }
-.manual-header :is(.skip-link) { left: var(--s-5); }
-.manual-header__search, .manual-header__download { display: inline-flex; align-items: center; min-height: var(--manual-toolbar-size); padding-inline: var(--s-3); gap: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--t-small); white-space: nowrap; }
-.manual-header__search { min-width: clamp(13rem, 26vw, 23rem); color: var(--muted); background: var(--surface); }
-.manual-header__search svg { flex: none; }
-.manual-header__search kbd { display: grid; place-items: center; margin-inline-start: auto; min-width: 1.4rem; min-height: 1.4rem; padding-inline: var(--s-1); border: 1px solid var(--line); border-radius: var(--r-xs); background: var(--bg); font-size: var(--t-xs); }
-.manual-header__download { font-weight: 500; border-radius: var(--r-pill); }
-@media (hover: hover) and (pointer: fine) {
-  .manual-header__brand a:hover { color: var(--action); }
-  .manual-header__tools a:hover { color: var(--ink); border-color: var(--line-strong); background: var(--surface); }
-}
-.manual-page { display: grid; grid-template-columns: minmax(0, var(--docs-measure)); justify-content: center; column-gap: var(--s-8); padding: 0 var(--s-6); align-items: start; }
-@media (width >= 1280px) {
+.manual { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); column-gap: 3.5rem; align-items: start; padding-top: var(--nav); }
+.manual-page { display: grid; grid-template-columns: minmax(0, 46rem); column-gap: var(--s-7); align-items: start; padding-bottom: var(--band); }
+@media (width >= 80em) {
   /* Reserve the outline track on every chapter so the reading column stays aligned. */
-  .manual-page { grid-template-columns: minmax(0, var(--docs-measure)) var(--docs-outline); }
+  .manual-page { grid-template-columns: minmax(0, 46rem) minmax(11rem, 1fr); }
 }
 .manual-body { min-width: 0; padding-top: var(--s-6); }
 .manual-body :is([id], .manual-code) { scroll-margin-top: var(--manual-anchor-offset); }
 
 /* ---------------------------------------------------------------- chapter rail */
-.manual-nav { position: sticky; top: var(--nav); height: calc(100dvh - var(--nav)); padding: var(--s-5) var(--s-3) var(--s-6) var(--s-4); overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: var(--s-3); scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: var(--line) transparent; border-right: 1px solid var(--line); }
+.manual-nav { position: sticky; top: var(--nav); height: calc(100dvh - var(--nav)); margin-left: calc(-1 * var(--s-2)); padding: 0 var(--s-2) var(--s-6) 0; overflow-y: auto; overscroll-behavior: contain; scroll-padding-block: 6.5rem var(--s-3); scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .manual-nav:is(:hover, :focus-within) { scrollbar-color: var(--line-strong) transparent; }
+/* the search of the manual, a pill as on /search/, stays above the chapters that scroll under it */
+.manual-nav__top { position: sticky; top: 0; z-index: 1; padding: var(--s-6) 0 var(--s-4) var(--s-2); background: linear-gradient(var(--bg) 80%, transparent); }
+.manual-search { display: flex; align-items: center; gap: var(--s-2); min-height: var(--manual-toolbar-size); padding-inline: var(--s-4) var(--s-3); border-radius: var(--r-pill); background: var(--surface); color: var(--muted); font-size: var(--t-small); }
+.manual-search svg { flex: none; width: 1rem; height: 1rem; }
+.manual-search kbd { display: grid; place-items: center; min-width: 1.4rem; min-height: 1.4rem; margin-inline-start: auto; border-radius: var(--r-xs); background: var(--line); font: 500 var(--t-xs)/1 var(--font-text); }
+@media (hover: hover) and (pointer: fine) { .manual-search:hover { color: var(--ink); } }
 .manual-nav__fold > summary { min-height: var(--manual-toolbar-size); align-content: center; cursor: pointer; }
 .manual-nav__tree { --chapter-toggle-size: 1.75rem; --chapter-toggle-inset: var(--s-1); }
 .manual-nav__tree ul { list-style: none; margin: 0; padding: 0; }
 .manual-nav__group + .manual-nav__group { margin-top: var(--s-5); }
-.manual-nav__group h2 { margin: 0 0 var(--s-1); padding: var(--s-1) var(--s-2); font-size: var(--t-manual-nav); font-weight: 600; letter-spacing: var(--docs-tracking); line-height: var(--docs-nav-leading); color: var(--ink); }
+.manual-nav__group h2 { margin: 0 0 var(--s-1); padding: var(--s-1) var(--s-2); font: 500 var(--t-manual-nav)/var(--docs-nav-leading) var(--font-text); letter-spacing: 0; color: var(--ink); }
 .manual-nav__group h2 a { display: flex; align-items: center; gap: var(--s-2); }
 .manual-nav__group h2 svg { color: var(--muted); }
-@media (hover: hover) and (pointer: fine) { .manual-nav__group h2 a:hover { text-decoration: underline; text-underline-offset: .2em; } }
-.manual-nav__group h2 a[aria-current] { color: var(--action); }
+@media (hover: hover) and (pointer: fine) { .manual-nav__group h2 a:hover { text-decoration: underline 1px; } }
 .manual-nav__row { display: flex; align-items: center; border-radius: var(--r-sm); }
 @media (hover: hover) and (pointer: fine) { .manual-nav__row:hover { background: var(--hover); } }
 .manual-nav__row > a { flex: 1; min-width: 0; padding: .375rem var(--s-2); color: var(--docs-nav-ink); font-size: var(--t-manual-nav); line-height: var(--docs-nav-leading); }
 @media (hover: hover) and (pointer: fine) { .manual-nav__row > a:hover { color: var(--ink); } }
-.manual-nav__row:has(> a[aria-current]) { background: color-mix(in oklab, var(--action) 8%, transparent); }
-.manual-nav__row > a[aria-current="page"] { color: var(--action); font-weight: 500; }
+.manual-nav__row:has(> a[aria-current]) { background: var(--surface); }
+.manual-nav__row > a[aria-current="page"] { color: var(--ink); font-weight: 500; }
 .manual-nav__branch { position: relative; }
 .manual-nav__branch > .manual-nav__row { padding-inline-end: calc(var(--chapter-toggle-size) + var(--chapter-toggle-inset)); }
 .manual-nav__toggle { position: absolute; inset-block-start: 0; inset-inline-end: var(--chapter-toggle-inset); display: grid; place-items: center; width: var(--chapter-toggle-size); height: var(--chapter-toggle-size); border-radius: var(--r-xs); color: var(--muted); cursor: pointer; }
@@ -84,34 +56,33 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 .manual-nav__tree ul ul { margin: var(--s-1) 0 var(--s-2) var(--s-3); padding-left: var(--s-2); border-left: 1px solid var(--line); }
 
 /* ---------------------------------------------------------------- article head */
-.manual-crumbs { display: flex; align-items: center; gap: var(--s-1); flex-wrap: wrap; margin: 0 0 var(--s-3); padding: 0; list-style: none; color: var(--muted); font-size: var(--t-small); }
-.manual-crumbs li + li::before { content: "/"; margin-inline-end: var(--s-1); color: var(--line-strong); }
+.manual-crumbs { display: flex; align-items: center; gap: var(--s-1) var(--s-2); flex-wrap: wrap; margin: 0 0 var(--s-3); padding: 0; list-style: none; color: var(--muted); font-size: var(--t-small); }
+.manual-crumbs li + li::before { content: "/"; margin-inline-end: var(--s-2); opacity: .6; }
 @media (hover: hover) and (pointer: fine) { .manual-crumbs a:hover { color: var(--ink); } }
-.manual-head { margin-bottom: var(--s-5); }
-.manual-head h1 { font-size: var(--t-manual-title); line-height: var(--docs-tight); font-weight: var(--title-weight); letter-spacing: var(--docs-title-tracking); text-wrap: pretty; }
-.manual-head p { margin-top: var(--s-3); color: var(--muted); font-size: var(--t-doc); line-height: var(--docs-nav-leading); max-width: 60ch; }
+.manual-head { margin-bottom: var(--s-6); }
+.manual-head h1 { font-size: var(--t-manual-title); line-height: var(--docs-tight); text-wrap: pretty; }
+.manual-head p { margin-top: var(--s-3); color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); max-width: 34em; }
 
 /* ---------------------------------------------------------------- prose */
 .manual-prose { --measure: 100%; font-size: var(--t-manual-body); line-height: var(--docs-leading); max-width: none; overflow-wrap: break-word; }
 .manual-prose > p:first-child:not([class]) { font-size: var(--t-manual-body); line-height: var(--docs-leading); }
-.manual-prose :is(p, ul, ol, dl, table, figure) { margin: 0 0 var(--s-4); }
-.manual-prose :is(h2, h3, h4) { font-weight: 600; letter-spacing: var(--docs-tracking); }
-.manual-prose h2 { margin: var(--s-7) 0 var(--s-3); font-size: var(--t-manual-section); line-height: var(--docs-tight); }
+.manual-prose :is(p, ul, ol, dl, table, figure):not(.rows) { margin: 0 0 var(--s-4); }
+.prose.manual-prose > h2, .manual-section-pages h2 { margin: var(--s-7) 0 var(--s-4); font-size: var(--t-manual-section); line-height: 1.25; }
 .manual-prose h3 { margin: var(--s-6) 0 var(--s-2); font-size: var(--t-card); }
-.manual-prose h4 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-manual-body); }
+.manual-prose h4 { margin: var(--s-5) 0 var(--s-2); font-size: var(--t-manual-body); font-weight: 600; }
 .manual-prose :is(h2, h3, h4) + :is(h3, h4) { margin-top: var(--s-4); }
 .manual-prose li + li { margin-top: var(--s-1); }
 .manual-prose li > :is(ul, ol) { margin: var(--s-1) 0 0; }
-.manual-prose strong { font-weight: 600; }
-.manual-prose :not(pre) > code { padding: .125em .375em; border: 1px solid var(--line); border-radius: var(--r-xs); background: var(--surface); font-size: .85em; overflow-wrap: anywhere; }
+.manual-prose :not(pre) > code { padding: .125em .375em; border-radius: var(--r-xs); background: var(--well); font-size: .85em; overflow-wrap: anywhere; }
 .manual-prose hr { margin-block: var(--s-6); }
-.manual-prose > :first-child { margin-top: 0; }
+.prose.manual-prose > :first-child { margin-top: 0; }
+.manual-body .rows { margin-top: var(--s-4); }
 
 /* ---------------------------------------------------------------- steps
    A top-level ordered list is a procedure: small numbered markers joined by a line. */
 .manual-prose > ol { list-style: none; padding-left: 0; }
-.manual-prose > ol > li { position: relative; margin: 0; padding: 0 0 var(--s-4) var(--s-6); }
-.manual-prose > ol > li::before { content: counter(list-item); position: absolute; left: 0; top: .2em; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--bg); font-size: var(--t-xs); font-weight: 500; line-height: var(--docs-one); }
+.manual-prose > ol > li { position: relative; margin: 0; padding: 0 0 var(--s-4) 2rem; }
+.manual-prose > ol > li::before { content: counter(list-item); position: absolute; left: 0; top: .2em; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--line); font-size: var(--t-xs); font-weight: 500; line-height: var(--docs-one); }
 .manual-prose > ol > li:not(:last-child)::after { content: ""; position: absolute; left: .75rem; top: 2em; bottom: var(--s-1); border-left: 1px solid var(--line); }
 .manual-prose > ol > li > :last-child { margin-bottom: 0; }
 /* a picture or an example between two steps belongs to the step above it */
@@ -119,8 +90,8 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 
 /* ---------------------------------------------------------------- code */
 .manual-prose pre code{ font: inherit; }
-.manual-code { margin-block: var(--s-5); border: 1px solid var(--line-strong); border-radius: var(--r-md); overflow: hidden; background: var(--bg); }
-.manual-code__head, .manual-code__foot { min-height: var(--manual-toolbar-size); padding-inline: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); background: var(--surface); font-size: var(--t-label); color: var(--muted); }
+.manual-code { margin-block: var(--s-5); border-radius: var(--r-md); overflow: hidden; background: var(--well); }
+.manual-code__head, .manual-code__foot { min-height: var(--manual-toolbar-size); padding-inline: var(--s-3); display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--s-2); font-size: var(--t-label); color: var(--muted); }
 .manual-code__head { border-bottom: 1px solid var(--line); }
 .manual-code__label { display: inline-flex; align-items: center; gap: var(--s-1); }
 .manual-code__tools { display: flex; align-items: center; gap: var(--s-1); margin-inline-start: auto; }
@@ -134,11 +105,11 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 .manual-code__copy svg { flex: none; width: 1rem; height: 1rem; }
 .manual-code__copy :is([data-icon="check"], [data-icon="close"]) { display: none; }
 .manual-code__copy[data-copy-state] [data-icon="copy"] { display: none; }
-.manual-code__copy[data-copy-state="copied"] [data-icon="check"] { display: block; color: var(--action); }
+.manual-code__copy[data-copy-state="copied"] [data-icon="check"] { display: block; color: var(--ink); }
 .manual-code__copy[data-copy-state="error"] [data-icon="close"] { display: block; color: var(--p-accent-text); }
 .manual-code__overflow { color: var(--muted); }
 .manual-code .highlight { margin: 0; }
-.manual-code pre { margin: 0; border: 0; border-radius: 0; padding: var(--s-4); overflow-x: auto; color: var(--ink); background: var(--bg); font: 400 var(--t-manual-code)/var(--docs-leading) var(--font-mono); }
+.manual-code pre { margin: 0; border: 0; border-radius: 0; padding: var(--s-4); overflow-x: auto; color: var(--ink); background: none; font: 400 var(--t-manual-code)/var(--docs-leading) var(--font-mono); }
 .manual-code :is(.k, .kd, .kn, .kp, .kr, .kt) { color: var(--docs-code-keyword); }
 .manual-code :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss) { color: var(--docs-code-string); }
 .manual-code :is(.c, .c1, .cm, .cp, .cs) { color: var(--muted); }
@@ -155,15 +126,15 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 .manual-code--wrapped .manual-code__newline { display: none; }
 
 /* ---------------------------------------------------------------- notes */
-.manual-note { display: flex; gap: var(--s-3); margin-block: var(--s-5); padding: var(--s-3) var(--s-4); border: 1px solid color-mix(in oklab, var(--action) 25%, transparent); border-radius: var(--r-sm); background: color-mix(in oklab, var(--action) 5%, var(--bg)); font-size: var(--t-small); line-height: var(--docs-leading); }
+.manual-note { display: flex; gap: var(--s-3); margin-block: var(--s-5); padding: var(--s-4) var(--s-5); border-radius: var(--r-md); background: var(--surface); font-size: var(--t-note); line-height: var(--docs-leading); }
 .manual-note > svg { flex: none; width: 1rem; height: 1rem; margin-top: .3em; color: var(--action); }
 .manual-note > div { min-width: 0; }
 .manual-note > div > :last-child { margin-bottom: 0; }
-.manual-note--warning { border-color: color-mix(in oklab, var(--accent) 35%, transparent); background: color-mix(in oklab, var(--accent) 6%, var(--bg)); }
+.manual-note--warning { background: color-mix(in oklab, var(--accent) 14%, var(--surface)); }
 .manual-note--warning > svg { color: var(--p-accent-text); }
 
 /* ---------------------------------------------------------------- figures, tables, folds */
-.manual-prose img { border: 1px solid var(--line); border-radius: var(--r-sm); }
+.manual-prose img { border-radius: var(--r-md); }
 .manual-prose p:has(> :is(.img-figure, .img-zoom, picture):only-child) { margin-block: var(--s-6); }
 .manual-prose > p:first-child:has(> :is(.img-figure, .img-zoom, picture):only-child) { margin-top: 0; }
 .manual-prose .img-figure { width: fit-content; max-width: 100%; margin: 0; }
@@ -171,28 +142,22 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 .manual-prose :is(figcaption, .img-figure__caption) { max-width: 68ch; margin-top: var(--s-3); color: var(--muted); font-size: var(--t-small); }
 .manual-prose > .manual-toolbar-icon.manual-toolbar-icon { display: block; margin-bottom: var(--s-4); }
 .manual-prose .manual-toolbar-icon { display: inline-block; border: 0; border-radius: 0; vertical-align: middle; }
-.manual-image { box-sizing: border-box; inline-size: min(64rem, calc(100% - 2 * var(--s-4))); block-size: min(52rem, calc(100dvh - 2 * var(--s-4))); max-inline-size: none; max-block-size: none; margin: auto; padding: var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--bg); color: var(--ink); }
+.manual-image { box-sizing: border-box; inline-size: min(64rem, calc(100% - 2 * var(--s-4))); block-size: min(52rem, calc(100dvh - 2 * var(--s-4))); max-inline-size: none; max-block-size: none; margin: auto; padding: var(--s-3); border: 0; border-radius: var(--r-lg); background: var(--surface); color: var(--ink); }
 .manual-image[open] { display: grid; gap: var(--s-2); grid-template-rows: auto minmax(0, 1fr) auto; }
 .manual-image::backdrop { background: color-mix(in oklab, var(--render) 75%, transparent); }
 .manual-image__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-size: var(--t-small); }
-.manual-image__original { padding: var(--s-3); text-decoration: underline; text-underline-offset: .2em; }
+.manual-image__original { padding: var(--s-3); text-decoration: underline 1px; }
 .manual-image__picture { inline-size: 100%; block-size: 100%; object-fit: contain; }
 .manual-image__caption { margin: 0; padding: var(--s-2) var(--s-3); max-height: 25dvh; overflow-y: auto; font-size: var(--t-small); color: var(--muted); }
 .manual-prose table { display: table; width: 100%; font-size: var(--t-small); overflow-wrap: normal; border-collapse: collapse; }
 .manual-prose th { color: var(--muted); font-weight: 500; text-align: left; }
-.manual-prose :is(th, td) { padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+.manual-prose :is(th, td) { padding: var(--s-2) var(--s-4) var(--s-2) 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 /* a code name in a table (an option, a flag) is one token: it never breaks; a long one widens its column
    and the table scrolls sideways in its box (render-table.html) */
 .manual-prose :is(td, th) > code { white-space: nowrap; overflow-wrap: normal; }
 /* a phone: a two-column reference of code names (command-line options) reads as a list, each name over
    what it does; the column heads stay for screen readers */
-@media (max-width: 639px) {
-  .manual-header__bar { padding-inline: var(--s-4); gap: var(--s-2); }
-  .manual-header .skip-link { left: var(--s-4); }
-  .manual-header__brand, .manual-header__tools { gap: var(--s-1); }
-  .manual-header__manual::before { display: none; }
-  .manual-header__home span, .manual-header__search span span, .manual-header__search kbd, .manual-header__download { display: none; }
-  .manual-header__search { min-width: var(--manual-toolbar-size); justify-content: center; padding-inline: var(--s-3); }
+@media (max-width: 39.9375em) {
   .manual-prose table:has(> tbody > tr > td:first-child > code:only-child):not(:has(> tbody > tr > td:nth-child(3))) :is(thead) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .manual-prose table:has(> tbody > tr > td:first-child > code:only-child):not(:has(> tbody > tr > td:nth-child(3))) :is(tbody, tr, td) { display: block; }
   .manual-prose table:has(> tbody > tr > td:first-child > code:only-child):not(:has(> tbody > tr > td:nth-child(3))) > tbody { border-top: 1px solid var(--line); }
@@ -200,14 +165,6 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
   .manual-prose table:has(> tbody > tr > td:first-child > code:only-child):not(:has(> tbody > tr > td:nth-child(3))) td { padding: 0; border: 0; }
   .manual-prose table:has(> tbody > tr > td:first-child > code:only-child):not(:has(> tbody > tr > td:nth-child(3))) td + td { margin-top: var(--s-1); }
 }
-.manual-prose details { margin-block: var(--s-4); padding-inline: var(--s-5); border: 1px solid var(--line-strong); border-radius: var(--r-md); }
-.manual-prose details > summary { margin-inline: calc(-1 * var(--s-5)); padding: var(--s-3) var(--s-5); border-radius: inherit; cursor: pointer; font-weight: 500; }
-.manual-prose details > summary:focus-visible { outline-offset: -2px; }
-@media (hover: hover) and (pointer: fine) { .manual-prose details > summary:hover { background: var(--hover); } }
-.manual-prose details[open] { padding-bottom: var(--s-4); }
-.manual-prose details[open] > summary { border-bottom: 1px solid var(--line); border-end-start-radius: 0; border-end-end-radius: 0; margin-bottom: var(--s-4); background: var(--surface); }
-.manual-prose details > :last-child:not(summary) { margin-bottom: 0; }
-
 /* References are reading material, with a copy action for each entry. */
 .manual-references blockquote { margin-inline: 0; padding: 0; border: 0; }
 .manual-prose .manual-references :is(ol, ul) { padding-inline-start: var(--s-5); }
@@ -215,58 +172,40 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 .manual-references li:has(> button:not([hidden])) { position: relative; min-block-size: calc(var(--manual-toolbar-size) + var(--s-4)); padding-inline-end: calc(var(--manual-toolbar-size) + var(--s-2)); }
 .manual-references .manual-code__copy { position: absolute; inset-block-start: var(--s-2); inset-inline-end: 0; }
 
-/* ---------------------------------------------------------------- chapter links */
-.manual-cards { border-top: 1px solid var(--line); }
-.manual-cards a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-1) var(--s-4); padding-block: var(--s-4); border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.manual-cards strong { font-weight: 500; }
-.manual-cards span { grid-column: 1; color: var(--muted); font-size: var(--t-small); line-height: var(--docs-nav-leading); }
-.manual-cards svg { grid-column: 2; grid-row: 1 / 3; }
 .manual-section-pages { margin-top: var(--s-7); }
-.manual-section-pages h2 { margin-bottom: var(--s-4); font-size: var(--t-card); font-weight: 600; }
 
 /* ---------------------------------------------------------------- outline */
-.manual-outline { position: sticky; top: var(--nav); max-height: calc(100dvh - var(--nav)); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; padding-block: var(--s-6) var(--s-4); font-size: var(--t-label); }
-.manual-outline__title { margin: 0 0 var(--s-3); font-size: var(--t-small); font-weight: 600; }
-.manual-outline .manual-toc a { padding-block: var(--s-1); border-left: 1px solid var(--line); color: var(--muted); }
-.manual-outline .manual-toc a[aria-current] { color: var(--ink); }
+.manual-outline { position: sticky; top: var(--nav); max-height: calc(100dvh - var(--nav)); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: transparent transparent; padding-block: var(--s-6) var(--s-4); font-size: var(--t-label); }
+.manual-outline:is(:hover, :focus-within) { scrollbar-color: var(--line-strong) transparent; }
+.manual-outline__title { margin: 0 0 var(--s-3); font-size: var(--t-small); font-weight: 500; }
+.manual-outline .manual-toc a { padding-block: 6px; border-left: 2px solid var(--line); color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .manual-outline .manual-toc a:hover { color: var(--ink); } }
-.manual-outline .manual-toc a[aria-current] { color: var(--action); border-left-color: currentColor; }
+.manual-outline .manual-toc a[aria-current] { color: var(--ink); border-left-color: currentColor; }
 .manual-toc .manual-toc__sub a { padding-inline-start: var(--s-5); }
 .manual-page .manual-toc-fold { display: none; position: static; margin-bottom: var(--s-5); }
 
-/* ---------------------------------------------------------------- pagination and footer */
-.manual-pagination { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); margin-top: var(--s-7); }
-.manual-pagination a { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); overflow-wrap: anywhere; }
-@media (hover: hover) and (pointer: fine) { .manual-pagination a:hover { border-color: var(--line-strong); background: var(--hover); } }
+/* ---------------------------------------------------------------- pagination, and what to do about a chapter */
+.manual-pagination { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); margin-top: var(--s-8); }
+.manual-pagination a { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-4) var(--s-5); border-radius: var(--r-lg); background: var(--surface); overflow-wrap: anywhere; transition: background-color var(--t-out) var(--ease), opacity 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .manual-pagination a:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } }
 .manual-pagination span { display: flex; align-items: center; gap: var(--s-1); color: var(--muted); font-size: var(--t-label); }
 .manual-pagination span svg { width: 0.875rem; height: 0.875rem; }
 .manual-pagination__prev svg { rotate: 180deg; }
 .manual-pagination strong { font-weight: 500; }
 .manual-pagination__next { grid-column: 2; text-align: right; }
 .manual-pagination__next span { justify-content: flex-end; }
-/* the footer: one quiet line, the site and its research-use line at the left, the source at the right */
-.manual-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-5); margin-top: var(--s-7); padding: var(--s-5) 0 var(--s-6); border-top: 1px solid var(--line); color: var(--muted); font-size: var(--t-label); }
-.manual-footer > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-4); margin: 0; }
-@media (hover: hover) and (pointer: fine) { .manual-footer a:hover { color: var(--ink); } }
+.manual-actions { display: flex; flex-wrap: wrap; gap: 0 var(--s-5); margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); }
+@media (hover: hover) and (pointer: fine) { .manual-actions a:hover { color: var(--ink); } }
 
 /* ---------------------------------------------------------------- the start page (/manual/) */
-.manual--home .manual-head h1 { font-size: var(--t-manual-home); }
-/* the site's two actions: the ink pill and a plain link beside it */
-.manual-research-note { margin-block: var(--s-5); padding: var(--s-3) 0; border-block: 1px solid var(--line); font-size: var(--t-small); line-height: var(--docs-leading); color: var(--muted); }
+.manual--home .manual-head h1 { font-size: var(--t-title); line-height: var(--lh-h1); }
+.manual-research-note { margin-top: var(--s-7); font-size: var(--t-small); line-height: var(--docs-leading); color: var(--muted); }
 .manual-research-note strong { color: var(--ink); font-weight: 500; }
 .manual-research-note p { margin: var(--s-1) 0 0; }
 .manual-research-note details { margin-top: var(--s-2); }
-.manual-research-note summary { cursor: pointer; font-size: var(--t-label); }
+.manual-research-note summary { width: fit-content; cursor: pointer; list-style: none; font-size: var(--t-label); text-decoration: var(--underline); }
+.manual-research-note summary::-webkit-details-marker { display: none; }
 @media (hover: hover) and (pointer: fine) { .manual-research-note summary:hover { color: var(--ink); } }
-.manual-start > h2:not(:first-child) { margin-top: var(--s-6); }
-.manual-start > h2 { margin-bottom: var(--s-1); font-size: var(--t-manual-section); font-weight: 600; letter-spacing: var(--docs-tracking); }
-/* Workflows use the shared action arrow at the right of each hairline row. */
-.manual-workflows { list-style: none; margin: var(--s-3) 0 0; padding: 0; border-top: 1px solid var(--line); }
-.manual-workflows a { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 3rem; border-bottom: 1px solid var(--line); font-weight: 500; }
-:is(.manual-cards, .manual-workflows) svg { flex: none; width: 14px; height: 14px; color: var(--muted); }
-@media (hover: hover) and (pointer: fine) { :is(.manual-cards, .manual-workflows) a:hover { color: var(--action); } }
-@media (hover: hover) and (pointer: fine) { :is(.manual-cards, .manual-workflows) a:hover svg { color: currentColor; } }
-.manual--home .manual-prose { margin-top: var(--s-7); }
 
 /* ---------------------------------------------------------------- narrow-screen drawers */
 .manual-mobile-bar { display: none; align-items: center; justify-content: space-between; gap: var(--s-5); }
@@ -300,13 +239,13 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
 .manual-contents__list a { min-height: 2.75rem; display: flex; align-items: center; }
 
 /* ---------------------------------------------------------------- responsive shell */
-@media (width < 1280px) {
+@media (width < 80em) {
   .manual-outline { display: none; }
   .manual-page .manual-toc-fold { display: block; }
 }
 
 /* Keep the full reading column on tablets. Match the drawer breakpoint in main/manual.js. */
-@media (width >= 1024px) {
+@media (width >= 64em) {
   .manual-nav__fold[open][data-rail-ready] > summary { display: none; }
   @supports selector(details::details-content) {
     .manual-nav__fold > summary { display: none; }
@@ -314,33 +253,32 @@ html.is-preview { --nav: calc(var(--manual-header-height) + var(--manual-preview
   }
 }
 
-@media (width < 1024px) {
+@media (width < 64em) {
   .manual { display: block; position: relative; }
-  .manual-nav { position: relative; top: auto; height: auto; padding: 0 var(--gut); border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; }
+  .manual-nav__top { display: none; }   /* the header's button opens the same search */
+  .manual-nav { position: relative; top: auto; height: auto; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut); border-bottom: 1px solid var(--line); overflow: visible; }
   .manual-ready .section-manual { --manual-toolbar-height: var(--manual-toolbar-size); }
   .manual-ready .manual-nav { position: sticky; top: var(--nav); z-index: 40; background: var(--bg); }
   .manual-ready .manual-mobile-bar { display: flex; }
   .manual-ready .manual-nav__fold, .manual-ready .manual-toc-fold { display: none; }
   /* Give the native fallback the same row as the enhanced toolbar. */
-  .manual-page .manual-toc-fold { position: absolute; z-index: 1; inset: 0 var(--gut) auto auto; margin: 0; border: 0; font-size: var(--t-small); }
+  .manual-page .manual-toc-fold { position: absolute; z-index: 1; inset: var(--nav) 0 auto auto; margin: 0; border: 0; font-size: var(--t-small); }
   .manual-toc-fold > summary { min-height: var(--manual-toolbar-size); padding: 0; gap: var(--s-2); }
   .manual-toc-fold .manual-toc { position: absolute; inset: 100% 0 auto auto; width: min(24rem, calc(100vw - 2 * var(--gut))); max-height: 55dvh; padding: var(--s-2); overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-sm); }
   .manual-toc-fold .manual-toc a { display: flex; align-items: center; min-height: var(--manual-toolbar-size); }
   .manual-nav__tree { max-height: 55dvh; overflow: auto; }
   .manual-drawer__body .manual-nav__tree { max-height: none; overflow: visible; }
-  .manual-page { padding: 0 var(--gut); }
   .manual-body { padding-top: var(--s-5); }
-  .manual-head p { font-size: var(--t-manual-body); }
   .manual-code--collapsed .manual-code__source { max-height: 18rem; }
   .manual-research-note summary { min-height: 2.75rem; align-content: center; }
-  :is(.manual-crumbs, .manual-footer) a { display: inline-flex; align-items: center; min-height: var(--manual-toolbar-size); }
+  .manual-crumbs { margin-bottom: var(--s-1); }
+  .manual-crumbs a { display: inline-flex; align-items: center; min-height: var(--manual-toolbar-size); }
+  p.manual-actions a:not([class]) { padding-block: var(--s-3); }
 }
 
-@media (max-width: 639px) {
+@media (max-width: 39.9375em) {
   .manual-crumbs li:not(:last-child), .manual-crumbs li::before { display: none; }
   .manual-head p { margin-top: var(--s-2); }
-  .manual--home .manual-prose { margin-top: var(--s-5); }
   .manual-pagination { grid-template-columns: minmax(0, 1fr); }
   .manual-pagination__next { grid-column: auto; }
-  .manual-footer > div { flex-basis: 100%; }
 }

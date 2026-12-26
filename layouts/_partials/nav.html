@@ -3,7 +3,8 @@
        An item with children:
        - header bar: the title stays a link to the item's page; the chevron button after it opens the sheet
          of child links (visible on touch screens and keyboard focus; with a mouse the sheet opens on hover).
-       - phone sheet: the whole row is a button that unfolds the overview and child links; the current group starts open. */ -}}
+       - phone sheet: the same split. The word opens the item's page; the arrow button at the row's end unfolds
+         the child links. The current group starts open. */ -}}
 {{- $page := .page -}}
 {{- $here := $page.RelPermalink -}}
 {{- $phone := .phone -}}
@@ -24,22 +25,13 @@
       {{- $children := .Children }}
       <li class="nav-item{{ if $hasSub }} has-sub{{ end }}{{ if $current }} is-current{{ end }}">
         <div class="nav-row">
-          {{- if and $phone $hasSub }}
-            <button type="button" class="nav-group press-row" aria-expanded="{{ if $current }}true{{ else }}false{{ end }}" aria-controls="{{ $sub }}"><span>{{ partial "nobreak-html.html" ($label | htmlEscape) }}</span>{{ $chev }}</button>
-          {{- else }}
-            <a class="nav-link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>{{ partial "nobreak-html.html" ($label | htmlEscape) }}</a>
-            {{- if $hasSub }}<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="{{ $sub }}" aria-label="{{ .Name }} pages">{{ $chev }}</button>{{ end }}
-          {{- end }}
+          <a class="nav-link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>{{ partial "nobreak-html.html" ($label | htmlEscape) }}</a>
+          {{- if $hasSub }}<button type="button" class="{{ if $phone }}nav-group{{ else }}nav-toggle{{ end }}" aria-expanded="{{ if and $phone $current }}true{{ else }}false{{ end }}" aria-controls="{{ $sub }}" aria-label="{{ .Name }} pages">{{ $chev }}</button>{{ end }}
         </div>
         {{- if $hasSub }}
           {{- $wide := gt (len $children) 6 }}
           <div class="nav-panel{{ if $wide }} nav-panel--wide{{ end }}" id="{{ $sub }}"{{ if and $phone (not $current) }} hidden{{ end }}>
             <ul class="nav-sub{{ if $wide }} nav-sub--cols{{ end }}">
-              {{- if $phone }}
-                <li><a class="nav-sub__link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
-                  <span class="nav-sub__title">Overview<span class="sr-only"> of {{ .Name }}</span></span>
-                </a></li>
-              {{- end }}
               {{- range $children }}
                 <li>
                   <a class="nav-sub__link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
@@ -53,7 +45,7 @@
       </li>
     {{- end }}
   {{- end }}
-  {{- if $phone }}{{ with site.Params.github }}
+  {{- if $phone }}{{ with site.Params.readme }}
   <li class="nav-item">
     <div class="nav-row">
       <a class="nav-link" href="{{ . }}" rel="noopener">Lead-DBS on GitHub</a>

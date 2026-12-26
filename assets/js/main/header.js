@@ -1,10 +1,10 @@
-// The header (layouts/_partials/header.html, nav.html): adapted from NetStim's header script, plus
-// Lead-DBS dark-ground awareness for dark pages (Download, Gallery).
+// The header (layouts/_partials/header.html, nav.html): adapted from NetStim's header script.
 // The phone menu sheet (lib/dialog.js), its groups that unfold, and the sheets of the desktop menu:
 // a sheet opens from its arrow button (click, Enter, Space; a second press closes it), on hover with a
 // mouse, and with the Down arrow key. Escape closes it and hands focus back to the button; it also closes
 // on a press outside and when focus moves on. Without this script the sheets open on hover and focus.
 import { wireDialog } from '../lib/dialog.js';
+import { unfold } from '../lib/unfold.js';
 
 (() => {
   const phone = document.querySelector('.phone-menu');
@@ -12,15 +12,17 @@ import { wireDialog } from '../lib/dialog.js';
   const nav = document.querySelector('.desktop-nav');
   const header = document.querySelector('.site-header');
   if (!nav || !header) return;
-  const wide = matchMedia('(min-width: 1024px)');
+  const wide = matchMedia('(min-width: 64em)');
 
   if (phone && menu) {
     wireDialog(phone, [menu]);
     for (const button of phone.querySelectorAll('.nav-group')) {
       button.addEventListener('click', () => {
         const open = button.getAttribute('aria-expanded') !== 'true';
-        button.setAttribute('aria-expanded', String(open));
-        document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+        unfold(button.closest('.nav-item'), () => {
+          button.setAttribute('aria-expanded', String(open));
+          document.getElementById(button.getAttribute('aria-controls')).hidden = !open;
+        });
       });
     }
     phone.addEventListener('click', (event) => {
@@ -129,31 +131,4 @@ import { wireDialog } from '../lib/dialog.js';
     if (!event.matches) hide(false);
   });
   nav.classList.add('is-ready');
-})();
-
-// Dark-ground awareness for Lead-DBS dark pages (Download, Gallery): while a [data-nav-dark] region sits
-// directly beneath the header, the bar takes the dark ground too.
-(() => {
-  const header = document.querySelector('.site-header');
-  if (!header) return;
-  const grounds = [...document.querySelectorAll('[data-nav-dark]')];
-  let queued = false;
-  const update = () => {
-    queued = false;
-    const box = header.getBoundingClientRect();
-    const top = box.bottom;
-    const bottom = box.bottom + box.height;
-    const overlap = grounds.reduce((sum, g) => {
-      const r = g.getBoundingClientRect();
-      return sum + Math.max(0, Math.min(r.bottom, bottom) - Math.max(r.top, top));
-    }, 0);
-    const dark = overlap / Math.max(1, box.height) > 0.5;
-    header.classList.toggle('is-dark', dark);
-    header.classList.toggle('is-scrolled', window.scrollY > 0);
-  };
-  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
-  addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', queue);
-  update();
-  requestAnimationFrame(() => document.documentElement.classList.add('nav-ready'));
 })();

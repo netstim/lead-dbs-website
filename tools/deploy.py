@@ -61,7 +61,7 @@ CSP_MARKER = "INLINE_SCRIPT_HASHES"
 GRACE_DAYS = 7
 # files whose name changes with their content (Hugo's fingerprints and processed images): a page that is
 # already open may still ask for the old name, so a deploy keeps the old file for a while
-FINGERPRINTED = re.compile(r"(\.[0-9a-f]{64}\.(css|js|json|woff2)|_hu_[0-9a-f]{8,}\.(webp|avif|png|jpe?g|gif))$")
+FINGERPRINTED = re.compile(r"(\.[0-9a-f]{64}\.(css|js|json|bin|woff2)|_hu_[0-9a-f]{8,}\.(webp|avif|png|jpe?g|gif))$")
 HISTORY = 20
 
 
@@ -247,8 +247,9 @@ def git(*args, cwd=ROOT):
 
 def export(repo, commit, dest):
     """a fresh clone of repo at commit: the tracked files only (nothing untracked or ignored can enter the
-    build), with the history Hugo reads each page's last change from"""
-    subprocess.run(["git", "clone", "--quiet", "--no-checkout", repo, dest], check=True)
+    build), with the history Hugo reads each page's last change from. --no-local: git reads the objects instead of
+    linking the files they lie in, which may change under it while git tidies the repository in the background"""
+    subprocess.run(["git", "clone", "--quiet", "--no-checkout", "--no-local", repo, dest], check=True)
     r = subprocess.run(["git", "-C", dest, "checkout", "--quiet", "--detach", commit])
     if r.returncode:
         fail("commit {} is not on a branch or tag of {}".format(commit, repo))

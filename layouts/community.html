@@ -1,36 +1,70 @@
 {{ define "main" }}
-{{ $p := .Params }}
-<main id="top" class="page">
-  {{ partial "page-head.html" . }}
-  <div class="wrap cm">
-    {{ with $p.lead }}<p class="cm-hero__lead">{{ . }}</p>{{ end }}
-    {{ with $p.photo }}{{ $pg := site.GetPage .page }}{{ $img := $pg.Resources.Get .file }}{{ if not $img }}{{ errorf "community: no photo %q on %s" .file .page }}{{ end }}{{ $t := $img.Fill "1000x620 webp q82 Top" }}
-    <figure class="cm-hero__photo"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}" fetchpriority="high"><figcaption>{{ .caption }}</figcaption></figure>
-    {{ end }}
+{{- /* Community: the title beside a drawing of real fiber pathways (front matter lead, drawing: page-head.html), then four
+       sections: the next event (data/events.yaml, picked at build time) with the workshop photo and the workshops on a map
+       (read from their page; the panel leads there, a year to its workshop), common questions (front matter ask), the ways to contribute (contribute) and the newest
+       newsletters (newsletter). */ -}}
+{{ $p := .Params }}{{ $page := . }}
+{{ $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
+{{ $next := false }}{{ range where (partial "events/list.html" .) "over" false }}{{ if not $next }}{{ $next = . }}{{ end }}{{ end }}
+{{ $shops := site.GetPage "/helpsupport/workshops" }}
+{{ $go := printf `<p class="page-actions"><a class="btn btn--primary" href="%s">%s%s</a><a class="btn btn--secondary" href="%s">All events</a></p>` (site.GetPage $p.ask.page).RelPermalink $p.ask.button $arrow (site.GetPage "/events").RelPermalink | safeHTML }}
+<main id="top" class="page page--main cm">
+  {{ partial "page-head.html" (dict "page" . "more" $go) }}
 
-    <div class="prose cm-sections">
-      <section class="hub-section hub-section--cards" aria-labelledby="take-part">
-        <h2 id="take-part">Take part</h2>
-        {{ with $p.partLead }}<p>{{ . | markdownify }}</p>{{ end }}
-        <ul class="link-cards link-cards--{{ partial "link-cards-cols.html" (len $p.tiles) }}">
-          {{ range $p.tiles }}{{ $pg := site.GetPage .page }}{{ if not $pg }}{{ errorf "community: no page %q" .page }}{{ end }}
-          {{ $card := "" }}{{ range site.Menus.main }}{{ range .Children }}{{ if eq .Page $pg }}{{ $card = .Params.card }}{{ end }}{{ end }}{{ end }}
-          {{ partial "link-card.html" (dict "href" $pg.RelPermalink "title" .title "text" ($card | default $pg.Description)) }}
-          {{ end }}
-        </ul>
-      </section>
-    </div>
-    <div class="cm-follow" id="follow-lead-dbs">
-      {{ range $p.channels }}
-      <div>
-        <h2 class="cm-follow__label">{{ .title }}</h2>
-        <ul class="cm-follow__list">
-          {{ range .links }}<li><a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span></a></li>{{ end }}
-        </ul>
+  <section class="wrap sec" aria-labelledby="next-event">
+    <div class="sec__head"><h2 id="next-event">{{ if $next }}Next event{{ else }}Events{{ end }}</h2></div>
+    <div class="cm-grid">
+      {{ partial "events/panel.html" (dict "ev" $next "page" .) }}
+      {{ with $p.photo }}{{ $pg := site.GetPage .page }}{{ $img := $pg.Resources.Get .file }}{{ if not $img }}{{ errorf "community: no photo %q on %s" .file .page }}{{ end }}{{ $t := $img.Fill "1030x656 webp q84 Top" }}
+      <figure class="cm-photo"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ .alt }}" loading="lazy" decoding="async"><figcaption>{{ .caption }}</figcaption></figure>
+      {{ end }}
+      {{- /* the workshops: the next one from the events, then the headings "City, Month Year" of their page */ -}}
+      {{ $past := findRESubmatch `(?m)^## ([^,\n]+), ([A-Z][a-z]+ \d{4}) \{#([a-z0-9-]+)\}` $shops.RawContent }}
+      {{ if not $past }}{{ errorf "community: no workshops found on %s" $shops.File.Path }}{{ end }}
+      <div class="panel cm-line">
+        <h3><a class="cm-line__all" href="{{ $shops.RelPermalink }}">Workshops{{ $arrow }}</a></h3>
+        {{ $stops := slice }}
+        {{ with $next }}{{ if in .id "workshop" }}{{ $to := printf "%s#%s" (site.GetPage "/events").RelPermalink .id }}{{ with site.GetPage (printf "/events/%s" .id) }}{{ $to = .RelPermalink }}{{ end }}{{ $stops = slice (dict "city" (.e.city | default .e.where) "date" (time.Format "January 2006" .start) "url" $to "next" true) }}{{ end }}{{ end }}
+        {{ range $past }}{{ $stops = $stops | append (dict "city" (index . 1) "date" (index (findRE `\d{4}` (index . 2)) 0) "url" (printf "%s#%s" $shops.RelPermalink (index . 3)) "next" false) }}{{ end }}
+        {{ partial "workshop-map.html" (collections.Reverse $stops) }}
       </div>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="ask">
+    {{ with $p.ask }}
+    <div class="sec__head"><h2 id="ask">{{ .title }}</h2><a class="link" href="{{ (site.GetPage .page).RelPermalink }}">{{ .link }}{{ $arrow }}</a></div>
+    <ul class="rows">{{ range .links }}
+      {{ partial "link-row.html" (dict "href" (partial "resolve-url.html" (dict "url" .url "page" $page)) "label" .topic "title" .name) }}{{ end }}
+    </ul>
+    {{ end }}
+  </section>
+
+  <section class="wrap sec" aria-labelledby="contribute">
+    {{ with $p.contribute }}{{ $pg := site.GetPage .page }}
+    <div class="sec__head"><h2 id="contribute">{{ .title }}</h2><a class="link" href="{{ $pg.RelPermalink }}">{{ .link }}{{ $arrow }}</a></div>
+    <div class="cm-ways">
+      {{ range $i, $w := .ways }}{{ $way := index (where $pg.Params.ways "id" .id) 0 }}{{ if not $way }}{{ errorf "community: no way %q on %s" .id $pg.Path }}{{ end }}
+      <a class="panel cm-way" href="{{ $pg.RelPermalink }}#{{ .id }}">
+        {{ if eq $i 0 }}{{ partial "line-drawing.html" (dict "name" "nuclei" "class" "cm-way__art" "alt" "" "quiet" true) }}{{ end }}
+        <h3>{{ $way.title }}</h3>
+        <p>{{ .text }}</p>
+        {{ $arrow }}
+      </a>
       {{ end }}
     </div>
+    {{ end }}
+  </section>
+
+  <section class="wrap sec" aria-labelledby="newsletter">
+    {{ with $p.newsletter }}{{ $pg := site.GetPage .page }}
+    <div class="sec__head"><h2 id="newsletter">{{ .title }}</h2><a class="link" href="{{ $pg.RelPermalink }}">{{ .link }}{{ $arrow }}</a></div>
+    {{ partial "issues.html" (dict "page" $pg "first" 3) }}
+    {{ end }}
+  </section>
+
+  <div class="wrap cm-follow" id="follow-lead-dbs">
+    <ul>{{ range $p.channels }}<li><a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span></a></li>{{ end }}</ul>
   </div>
-  <div class="wrap page-related">{{ partial "next-steps.html" . }}</div>
 </main>
 {{ end }}

@@ -17,7 +17,7 @@
 
 ### {{ $title }} {#papers-{{ $g }}}
 
-<ol class="paper-rows">{{ range sort . "year" "desc" }}{{ partial "paper/row.html" . }}{{ end }}</ol>
+<ol class="rows rows--stacked paper-rows">{{ range sort . "year" "desc" }}{{ partial "paper/row.html" . }}{{ end }}</ol>
 {{- end -}}
 {{- end -}}
 {{- end -}}

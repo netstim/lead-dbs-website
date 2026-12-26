@@ -3,6 +3,7 @@
                     (partial sidebar.html; below 1024px it folds under the title)
          showcase   one tool or atlas: the full width
          hub        a menu group's own page: the full width; its body is the section's list
+       A word of the main menu is a main page (.page--main): the largest title, larger sections, more air.
        A page ends with "Related" (front matter next, partial next-steps.html) only where there is a real
        next step; the header lists the section's other pages. */ -}}
 {{- /* Argument: the page, or dict "page" "body" (the rendered body of a type with its own template) "class". */ -}}
@@ -11,25 +12,15 @@
 {{ with $p }}
 {{ $t := partial "page-type.html" . }}
 {{ $toc := and $t.side (partial "has-toc.html" .) }}
-{{ $side := $toc }}
-{{- /* the workshop archive (one h2 per workshop, newest first; layouts/events/list.html reads it too) is
-       drawn as a timeline (assets/css/content.css, .ws-archive) */ -}}
-{{ if eq . (site.GetPage "/helpsupport/workshops") }}{{ $class = trim (printf "%s ws-archive" $class) " " }}{{ end }}
-<main id="top" class="page page--{{ $t.name }}{{ if $side }} page--side{{ end }}{{ with $class }} {{ . }}{{ end }}">
-  {{ $rendered := $body }}{{ if not $rendered }}{{ $rendered = partial "nobreak-html.html" $p.Content }}{{ end }}
-  {{ $opening := "" }}
-  {{ if in (slice "hub" "showcase") $t.name }}
-    {{ $matches := findRE `(?s)^\s*<div class="page-intro">.*?</div>\s*(?:<p class="page-intro__actions">.*?</p>\s*)?</div>` $rendered 1 }}
-    {{ with $matches }}{{ $opening = index . 0 }}{{ $rendered = strings.TrimPrefix $opening $rendered }}{{ end }}
-  {{ end }}
-  {{ partial "page-head.html" (dict "page" . "opening" $opening) }}
-  <div class="wrap doc-layout{{ if $t.wide }} doc-layout--wide{{ else if $side }} doc-layout--side{{ end }}">
+<main id="top" class="page page--{{ $t.name }}{{ if partial "is-main.html" . }} page--main{{ end }}{{ with $class }} {{ . }}{{ end }}">
+  {{ partial "page-head.html" . }}
+  <div class="wrap doc-layout{{ if $t.wide }} doc-layout--wide{{ else if $toc }} doc-layout--side{{ end }}">
     <article class="prose">
       {{ if $toc }}{{ partial "toc.html" (dict "page" . "variant" "top") }}{{ end }}
-      {{ $rendered | safeHTML }}
+      {{ $body | default (partial "nobreak-html.html" .Content) | safeHTML }}
       {{ partial "next-steps.html" . }}
     </article>
-    {{ if $side }}<aside class="sidebar" aria-label="Page contents">{{ partial "sidebar.html" (dict "page" . "toc" $toc) }}</aside>{{ end }}
+    {{ if $toc }}<aside class="sidebar" aria-label="Page contents">{{ partial "sidebar.html" (dict "page" . "toc" $toc) }}</aside>{{ end }}
   </div>
 </main>
 {{ end }}

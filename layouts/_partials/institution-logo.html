@@ -1,0 +1,25 @@
+{{- /* An institution's logo in one colour, that of the words around it (.inst-logo, components.css). The picture is only a stencil: the
+       colours of the file don't matter, nor whether its ground is white or transparent, and all logos get about the same area.
+       Argument: dict "img" (a resource: an SVG on a transparent ground, or a PNG, JPEG or WebP), "name" (read out where the logo stands
+       for the institution; leave it out beside the name), "area" (px²), "most" (px it may be high) and "scale" (below 1 makes a heavy one smaller), all optional. */ -}}
+{{- $img := .img }}{{ $w := 0.0 }}{{ $h := 0.0 -}}
+{{- if eq $img.MediaType.SubType "svg" }}
+  {{- with findRESubmatch `<svg[^>]*\sviewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"` $img.Content 1 }}{{ $w = float (index . 0 1) }}{{ $h = float (index . 0 2) }}
+  {{- else }}
+    {{- with findRESubmatch `<svg[^>]*\swidth="([\d.]+)` $img.Content 1 }}{{ $w = float (index . 0 1) }}{{ end }}
+    {{- with findRESubmatch `<svg[^>]*\sheight="([\d.]+)` $img.Content 1 }}{{ $h = float (index . 0 1) }}{{ end }}
+  {{- end }}
+  {{- if not (and $w $h) }}{{ warnf "%s does not say how wide and high it is (viewBox); it is shown as 3 to 1" $img.Name }}{{ $w = 3.0 }}{{ $h = 1.0 }}{{ end }}
+{{- else }}
+  {{- $w = float $img.Width }}{{ $h = float $img.Height }}
+{{- end -}}
+{{- $aspect := div $w $h -}}
+{{- $high := math.Round (mul (math.Max 18 (math.Min (.most | default 60) (math.Sqrt (div (float (.area | default 2600)) $aspect)))) (float (.scale | default 1))) -}}
+{{- if ne $img.MediaType.SubType "svg" }}
+  {{- /* dark on white becomes opaque on clear: flattened on white, turned around, the greys pushed apart */}}
+  {{- $size := printf "x%d" (int (math.Min $h (mul 3 $high))) }}
+  {{- $dark := ($img.Resize (printf "%s jpg #ffffff q100" $size)).Filter images.Grayscale images.Invert (images.Sigmoid 0.2 22) }}
+  {{- $img = ($img.Resize (printf "%s png" $size)).Filter (images.Mask $dark) }}
+{{- end -}}
+<span class="inst-logo" style="--logo: url({{ $img.RelPermalink }}); width: {{ int (math.Round (mul $high $aspect)) }}px; height: {{ int $high }}px"{{ with .name }} role="img" aria-label="{{ . }}"{{ else }} aria-hidden="true"{{ end }}></span>
+{{- /**/ -}}

@@ -7,15 +7,18 @@ aliases: ["/newsletter/"]
 keywords: ["newsletter", "subscribe", "email"]
 # the picture shown when the page is shared (head.html)
 share: "images/renders/head-community.jpg"
+# the issues, newest first (layouts/_shortcodes/issues.html); Community shows the first three
+issues:
+  - {name: "Meet FOCUS", month: "December 2026", url: "https://www.lead-dbs.org/?na=view&id=36"}
+  - {name: "Lead-DBS in Python, 2027 workshop", month: "November 2026", url: "https://www.lead-dbs.org/?na=view&id=34"}
+  - {name: "Critical update: Lead-DBS 3.2.1", month: "March 2026", url: "/critical-update-lead-dbs-3-2-1/"}
+  - {name: "Lead-DBS 3.2", month: "February 2025", url: "/lead-dbs-3-2-out-now/"}
+  - {name: "Lead-DBS 3.1", month: "February 2024", url: "/lead-dbs-3-1-out-now/"}
+  - {name: "Lead-DBS 3.0", month: "October 2023", url: "/lead-dbs-3-0-out-now/"}
 ---
 
 {{< newsletter >}}
 
 ## Recent issues
 
-- [Meet FOCUS](https://www.lead-dbs.org/?na=view&id=36), December 2026
-- [Lead-DBS in Python, workshop and developer meeting](https://www.lead-dbs.org/?na=view&id=34), November 2026
-- [Critical update: Lead-DBS 3.2.1](/critical-update-lead-dbs-3-2-1/), March 2026
-- [Lead-DBS 3.2](/lead-dbs-3-2-out-now/), February 2025
-- [Lead-DBS 3.1](/lead-dbs-3-1-out-now/), February 2024
-- [Lead-DBS 3.0](/lead-dbs-3-0-out-now/), October 2023
+{{< issues >}}

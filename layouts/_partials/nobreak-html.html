@@ -1,12 +1,12 @@
-{{- /* Rendered HTML in which the product's name never breaks at its hyphen: every "Lead-DBS" (also
-       "LEAD-DBS") in the text, not inside tags, attributes, scripts, styles or text areas, is wrapped in
+{{- /* Rendered HTML in which the product's name and a range of numbers never break: every "Lead-DBS" (also
+       "LEAD-DBS") and every "11–12" in the text, not inside tags, attributes, scripts, styles or text areas, is wrapped in
        <span class="nowrap">. The characters stay the ordinary ones, so find in page, copying and search
        work as before. Use it wherever rendered text is printed:
          {{ partial "nobreak-html.html" .Content }}
        Returns HTML. */ -}}
 {{- $html := string . -}}
-{{- $re := `\b(Lead|LEAD|OSS)-DBS\b` -}}
-{{- $wrap := `<span class="nowrap">$1-DBS</span>` -}}
+{{- $re := `\b((?:Lead|LEAD|OSS)-DBS|\d{1,4}–\d{1,4})\b` -}}
+{{- $wrap := `<span class="nowrap">$1</span>` -}}
 {{- if not (findRE $re $html 1) -}}
   {{- return ($html | safeHTML) -}}
 {{- end -}}

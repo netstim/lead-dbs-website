@@ -3,7 +3,7 @@
        forum's button opens a new question with the points of "What to include" to fill in. */ -}}
 {{- $s := partial "support.html" . -}}
 {{- $join := "https://inviter.co/lead-dbs" -}}
-{{- $ext := `<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>` | safeHTML -}}
+{{- $ext := printf `%s<span class="sr-only"> (another site)</span>` (partial "ext-mark.html" .) | safeHTML -}}
 {{- if eq (.Get 0) "slack" -}}
 {{- if $s.forum }}
 {{- if $s.slack }}

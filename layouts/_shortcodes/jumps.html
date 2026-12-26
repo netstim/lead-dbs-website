@@ -1,9 +1,0 @@
-{{- /* Use the actual chapter headings so names and destinations stay in sync. */ -}}
-<nav class="jumps" aria-label="On this page">
-  <button type="button" class="press-row needs-js" aria-controls="method-chapters" aria-expanded="false">On this page</button>
-  <div id="method-chapters">
-  {{- range partial "toc-sections.html" .Page.Fragments.Headings }}
-    <a class="jumps__link" href="#{{ .ID }}">{{ .Title | plainify | htmlUnescape }}<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-  {{- end }}
-  </div>
-</nav>

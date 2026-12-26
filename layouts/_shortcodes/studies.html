@@ -8,12 +8,12 @@
 {{- if and (not .IsNamedParams) (eq (.Get 0) "count") -}}
 {{ len $all }}
 {{- else if .Get "limit" -}}
-<ol class="paper-rows">{{ range first (int (.Get "limit")) $all }}{{ partial "paper/study.html" (dict "study" . "year" true) }}{{ end }}</ol>
+<ol class="rows rows--stacked paper-rows">{{ range first (int (.Get "limit")) $all }}{{ partial "paper/study.html" (dict "study" . "year" true) }}{{ end }}</ol>
 {{- else -}}
 <div class="atlas-index" data-atlas-index>
 <div class="atlas-filter needs-js">
 <label class="sr-only" for="study-filter">Filter the {{ len $all }} studies</label>
-<input id="study-filter" type="search" placeholder="Filter by title, author, journal or year" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false" data-atlas-filter>
+<input id="study-filter" type="search" placeholder="Filter by title or author" autocomplete="off" autocapitalize="none" autocorrect="off" enterkeyhint="done" spellcheck="false" data-atlas-filter>
 <p class="atlas-filter__count" aria-live="polite" data-atlas-count></p>
 </div>
 <p class="atlas-filter__none" hidden data-atlas-none>No matches. Try another search term, or <a href="{{ (site.GetPage "/contact").RelPermalink }}">tell us about a missing study</a>.</p>
@@ -23,6 +23,6 @@
 
 ## {{ $y }} {#y{{ $y }}}
 
-<ol class="paper-rows paper-rows--year" data-atlas-group="y{{ $y }}">{{ range where $all "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol>
+<ol class="rows rows--stacked paper-rows" data-atlas-group="y{{ $y }}">{{ range where $all "year" $y }}{{ partial "paper/study.html" (dict "study" .) }}{{ end }}</ol>
 {{ end -}}
 {{- end -}}

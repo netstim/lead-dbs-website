@@ -85,7 +85,7 @@ import { closeOnBackdrop } from './lib/backdrop.js';
     const fallback = document.createElement('div');
     fallback.className = 'search__fallback';
     fallback.hidden = true;
-    fallback.innerHTML = `<a class="search__hit search__hit--manual" href="${MANUAL}">Browse the Lead-DBS manual →</a>`;
+    fallback.innerHTML = `<a class="search__hit search__hit--manual" href="${MANUAL}">Browse the Lead-DBS manual<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M7.5 2.5 11 6l-3.5 3.5"/></svg></a>`;
     list.after(fallback);
     let timer = 0, generation = 0;
     const start = box.querySelector('.search__start');

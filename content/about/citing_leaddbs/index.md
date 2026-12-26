@@ -9,7 +9,6 @@ keywords: ["cite", "citation", "citing", "reference", "references", "rrid", "met
 share: "images/renders/stn-tracts.jpg"
 ---
 Cite the **v3 paper** in every study that uses Lead-DBS.
-{.dataset-intro}
 
 {{< paper neudorfer2023 "full" >}}
 

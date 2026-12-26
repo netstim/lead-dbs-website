@@ -1,4 +1,4 @@
-{{- if eq . "arrow" -}}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{- else if eq . "external" -}}<span class="ext-mark" aria-hidden="true">↗</span>{{- else -}}
+{{- if eq . "arrow" -}}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{- else if eq . "external" -}}{{ partial "ext-mark.html" . }}{{- else -}}
 {{- $paths := dict
   "check" `<path d="m5 12 4 4L19 6"/>`
   "menu" `<path d="M4 6h16M4 12h16M4 18h16"/>`

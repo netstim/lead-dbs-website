@@ -1,8 +1,8 @@
 {{- /* The page's family: the names of the style sheets (assets/css/<name>.css) and scripts
        (assets/js/bundles/<name>.js, where there is one) it loads after the shared ones, in that order
        (head.html, baseof.html; docs/design.md). The home page, the manual and the gallery have their own;
-       every other page takes "content" (the content building blocks), and the events pages, the download
-       family (Download, Contribute) and a page with the showcase shortcodes add theirs. */ -}}
+       every other page takes "content" (the content building blocks), and the events pages and the download
+       family (Download, Contribute) add theirs. */ -}}
 {{- $family := slice -}}
 {{- if .IsHome }}{{ $family = slice "home" -}}
 {{- else if eq .Layout "manual" }}{{ $family = slice "manual" -}}
@@ -11,6 +11,5 @@
   {{- $family = slice "content" -}}
   {{- if eq .Section "events" }}{{ $family = $family | append "events" }}{{ end -}}
   {{- if in (slice "download" "contribute") .Layout }}{{ $family = $family | append "download" }}{{ end -}}
-  {{- if or (.HasShortcode "capabilities") (.HasShortcode "tools") (.HasShortcode "chapter") (.HasShortcode "jumps") }}{{ $family = $family | append "features" }}{{ end -}}
 {{- end -}}
 {{- return $family -}}

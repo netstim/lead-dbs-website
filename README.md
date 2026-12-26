@@ -42,7 +42,7 @@ pictures a screen-reader user cannot see. Write the alt text and the warning goe
 | [docs/editing.md](docs/editing.md) | pictures and videos, writing, shortcodes, atlas catalogues, events, news posts, releases |
 | [docs/structure.md](docs/structure.md) | the menu and the footer, search, metadata, old addresses |
 | [docs/design.md](docs/design.md) | the design tokens, the palette and type, motion, the CSS and JS files |
-| [docs/home-and-media.md](docs/home-and-media.md) | the home page's renders and clip, the electrode insertion, the gallery, the usage figures |
+| [docs/home-and-media.md](docs/home-and-media.md) | the renders, the home page's journey, the drawings, the gallery, the usage figures |
 
 ## Page types
 
@@ -64,10 +64,9 @@ The right rail holds only **"On this page"**, when the page has three or more `#
 (`site.Params.tocMinHeadings`), sticky while the page is read; a shorter page has no rail. Below 1024px it
 folds under the title. `check-site.py` fails on an empty sidebar.
 
-Hubs, showcases and Download open with their menu group's render under the title;
-every other page
-opens with its title and its task. Front matter `headRender: true` or `false` overrides that for one page
-(`layouts/_partials/page-head-render.html`).
+Every page opens the same way (`layouts/_partials/page-head.html`): its title and, with front matter `lead`, one line under
+it. A word of the main menu may carry one picture beside that: `drawing` (a line drawing) or `art` (a render). The parts all
+pages are built from: [docs/design.md](docs/design.md#one-look).
 
 A page ends with **"Related"** (`layouts/_partials/next-steps.html`, up to three `next:` links) only where there is a
 real next step, such as Practice with Lead Tutor after Download. Leave it out otherwise: the header lists the section's
@@ -103,9 +102,11 @@ Give it a `title`, a `description` (at most 155 characters) and, if it belongs i
 | A news post | `content/news/<slug>/index.md`; appears at `/<slug>/` (see [Add a news post](docs/editing.md#add-a-news-post)) |
 | **A new release** | `data/release.yaml` and `data/releases.yaml`, plus a news post (see [Cut a release](docs/editing.md#cut-a-release)) |
 | A paper about Lead-DBS, a method or a tool | `data/papers.yaml` (see [Building blocks](docs/editing.md#building-blocks): `paper`, `papers`) |
-| Requirements (download page; the install steps are in the manual, `content/manual/installation/`) | `data/release.yaml` (MATLAB, toolboxes, SPM12, memory) and `data/install.yaml` (disk space, data) |
+| Requirements (download page; the install steps are in the manual, `content/manual/installation/`) | `data/release.yaml` (MATLAB, systems, toolboxes, SPM12, memory) |
 | An atlas or parcellation | `atlases.yaml` next to the atlas page's `index.md` (see [Atlas catalogues](docs/editing.md#atlas-catalogues)) |
-| Home page texts, quotes, help links, history, funders, citation; the hero's `proof` (a list of short parts) and `manual` (`{label, url}`, shown as a fact) | `content/_index.md` (front matter only; the layout is `layouts/home.html`) |
+| Home page texts, help links, citation, the next version | `content/_index.md` (front matter only; the layout is `layouts/home.html`) |
+| Quotes (home page and Publications) | `data/quotes.yaml`, the logos in `assets/images/logos/` |
+| Funders and their logos (home page and About) | `data/funders.yaml`, the logo files next to `content/_index.md` |
 | **Events** (developer meetings, workshops) | `data/events.yaml` (see [Events](docs/editing.md#events)) |
 | Home page pictures | `assets/images/renders/` (see [Pictures on the home page](docs/home-and-media.md#pictures-on-the-home-page)) |
 | Gallery ("Made with Lead-DBS", `/gallery/`) | Figures from papers: `data/gallery.yaml` + image files in `static/gallery/`. Lab renders: their alt text and captions in `data/renders.yaml` (also read by Features), the ones the gallery shows and their order in `content/gallery/_index.md` (see [Gallery](docs/home-and-media.md#the-gallery-of-published-figures)) |
@@ -142,9 +143,8 @@ requests to other servers (it measures once the fonts are in, with reduced motio
 with the run (Summary → Artifacts). Then `check-interactions.mjs` uses the phone menu (also by Tab and
 Shift+Tab, at 820 and 390 px), the search (with "/" and the button), the atlas filter, the download page's terms
 dialog and the gallery's lightbox with the mouse and the keyboard, and fails when one stops opening, closing or
-giving the focus back, or lets the page scroll behind it. It also opens the home page with motion (the hero's
-words and actions show at once; the video, quotes and figure grid can be paused, and the quotes' button is not
-covered), the manual at a malformed address fragment (`#%`), the phone menu, the manual's chapters and the videos
+giving the focus back, or lets the page scroll behind it. It also opens the home page with motion (its opening
+words and actions show at once; the figures and the globe follow the hand, and nothing moves by itself), a dozen pages with larger letters, the manual at a malformed address fragment (`#%`), the phone menu, the manual's chapters and the videos
 without script, and a short WebKit run (menu, manual drawer, search), skipped with a note when WebKit is not
 installed. The Pages workflow runs both on the production build before it deploys. They need Node:
 

@@ -1,0 +1,32 @@
+{{- /* The methods of a section of the Methods page, each a large picture with its name and one line, from the
+       page's front matter under the key given. On the black of {{% chapter night %}} the renders have no frame:
+       their edges fade into the page.
+         groups:
+           - {id: "group", name: "Sweet spot mapping", url: "/manual/…/", img: "images/renders/….jpg", shape: "wide", text: "…"}
+       shape: wide (words left, picture right), "wide flip" (the other way round) or half (two beside each
+       other, words under the picture). crop: one or more of Hugo's crops, "1880x1440 Right".
+       The whole of it is one link. A published figure ("gallery/<file>") is shown whole and credited under
+       it, with a link to its entry in the gallery. */ -}}
+{{- $rows := index .Page.Params (.Get "key") -}}
+{{- if not $rows }}{{ errorf "method-scenes: %s has no front matter %q" .Page.File.Path (.Get "key") }}{{ end -}}
+{{- $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
+<ul class="scenes">
+{{- range $rows }}
+{{- $s := . }}{{ $img := resources.Get .img }}{{ if not $img }}{{ errorf "method-scenes: %q: no picture %q" .name .img }}{{ end -}}
+{{- $shapes := split (.shape | default "wide") " " }}{{ range $shapes }}{{ if not (in (slice "wide" "flip" "half") .) }}{{ errorf "method-scenes: %q: unknown shape %q" $s.name . }}{{ end }}{{ end -}}
+{{- $fig := false }}{{ range hugo.Data.gallery.figures }}{{ if eq (printf "gallery/%s" .file) $s.img }}{{ $fig = . }}{{ end }}{{ end -}}
+{{- if and (hasPrefix .img "gallery/") (not $fig) }}{{ errorf "method-scenes: %q: %s is not in data/gallery.yaml" .name .img }}{{ end -}}
+{{- with .crop }}{{ range split . ", " }}{{ $img = $img.Crop (printf "%s jpg q95" .) }}{{ end }}{{ end -}}
+{{- $set := slice }}{{ $mid := false -}}
+{{- range slice 480 800 1280 1920 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q82" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink $r.Width) }}{{ if le . 800 }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
+<li class="scene{{ range $shapes }} scene--{{ . }}{{ end }}{{ if $fig }} scene--figure{{ end }}" id="{{ .id }}"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $.Page) }}">
+<span class="scene__media"><img src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 1440px) {{ cond (in $shapes "half") "720px" "960px" }}, (min-width: 900px) {{ cond (in $shapes "half") "50vw" "67vw" }}, 100vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}" alt="" loading="lazy" decoding="async"></span>
+<span class="scene__words"><span class="scene__title">{{ partial "nobreak-html.html" (.name | htmlEscape) }}{{ $arrow }}</span>
+<span class="scene__text">{{ partial "nobreak-html.html" (.text | htmlEscape) }}</span></span>
+</a>
+{{- with $fig }}{{ $first := index (split .authors " ") 0 }}
+<p class="scene__credit">Figure: <a href="{{ (site.GetPage "/gallery").RelPermalink }}#fig-{{ path.BaseName .file }}">{{ $first }} et al. {{ .year }} · {{ .license }}</a></p>
+{{- end }}
+</li>
+{{- end }}
+</ul>

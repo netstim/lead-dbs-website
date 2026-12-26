@@ -71,15 +71,13 @@
   });
 })();
 
-// The countdown at the end of an event's meta line (events/card.html, home.html): "today", "tomorrow",
+// The countdown beside an event's date (events/card.html, event.html, home.html): "today", "tomorrow",
 // "in 6 days", "in 3 months", by the visitor's clock; it stays hidden once the event has started.
 document.querySelectorAll('[data-ev-countdown]').forEach((chip) => {
   const start = Number(chip.dataset.evCountdown) * 1000;
   const day = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
   const days = Math.round((day(start) - day(Date.now())) / 864e5);
   if (start <= Date.now() && days < 0) return;
-  // [data-ev-near] (the phone's rail of /events/): only while the event is days away, not months
-  if (chip.hasAttribute('data-ev-near') && days >= 45) return;
   chip.textContent = days <= 0 ? 'today' : days === 1 ? 'tomorrow' : days < 46 ? `in ${days} days` : `in ${Math.round(days / 30.4)} months`;
   chip.hidden = false;
 });

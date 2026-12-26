@@ -28,7 +28,7 @@ See the *Nature Reviews Neurology* editorial by [Ridler 2017, “Parkinson disea
 
 The resulting map identifies connections associated with clinical improvement. Researchers can test how well it predicts outcomes in a separate cohort.
 
-{{% fold title="The method step by step, from the 2017 paper" wide="true" %}}
+{{% fold title="The method step by step, from the 2017 paper" %}}
 
 ![Functional connectivity profiles of the DBS sites of 12 patients on cortical surfaces](cbm1-1030x676.png "Fig. 2. Functional connectivity profiles in 12 patients with Parkinson’s disease. All electrodes were implanted in the STN, but the profiles vary slightly.")
 

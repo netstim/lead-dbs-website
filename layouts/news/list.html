@@ -1,17 +1,12 @@
 {{ define "main" }}
-<main id="top" class="page newsroom">
-  <header class="newsroom__head page-head wrap">
-    {{ partial "breadcrumb.html" . }}
-    <h1>{{ .Title }}</h1>
-    {{ with .Params.lead }}<p class="newsroom__lead">{{ . }}</p>{{ end }}
-  </header>
-  {{- /* netstim.org's News grammar (one company, two sites): the three newest posts as cards with their pictures
-         (one large, two beside it), then every other post by year: a large year numeral that stays in view, and
-         a row per post (date, title, its one line, an arrow). Rows carry no thumbnail; with a mouse, the post's
-         own picture (not the shared render) follows the pointer over its row (assets/js/main/news.js). One page, newest first. */}}
-  <div class="wrap newsroom__content">
+{{- /* News: the three newest posts as cards with their pictures (one large, two beside it), then every other post by year:
+       the year, which stays in view, beside a panel with a row per post (date, title, its one line). With a mouse, the
+       post's own picture (not the shared render) follows the pointer over its row (assets/js/main/news.js). One page,
+       newest first. */ -}}
+<main id="top" class="page page--main">
+  {{ partial "page-head.html" . }}
+  <div class="wrap">
     {{ partial "nobreak-html.html" .Content }}
-    {{ $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
     {{ $items := slice }}
     {{ range .Pages.ByDate.Reverse }}
       {{- /* the post's own one-line description; an older post without one shows the start of its text */}}
@@ -32,7 +27,7 @@
         {{ $img := $it.img }}{{ $render := $it.render }}
         {{ if not $img }}{{ $img = resources.Get "images/renders/lead-closeup.jpg" }}{{ $render = true }}{{ end }}
         <div class="news-card__image{{ if $render }} news-card__image--render{{ else if ge $img.Width $img.Height }} news-card__image--fill{{ end }}">
-          {{ $t := $img.Resize (cond (eq $i 0) "1200x webp q82" "720x webp q82") }}
+          {{ $t := $img.Resize (cond (eq $i 0) "1600x webp q82" "720x webp q82") }}
           <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt=""{{ if eq $i 0 }} fetchpriority="high"{{ else }} loading="lazy"{{ end }} decoding="async">
         </div>
         <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
@@ -42,25 +37,17 @@
       {{ end }}{{ end }}
     </div>
     <div class="news-archive">
-      {{ $year := 0 }}
-      {{ range after 3 $items }}{{ $it := . }}{{ with .page }}
-        {{ if ne .Date.Year $year }}
-          {{ if $year }}</ol></section>{{ end }}
-          {{ $year = .Date.Year }}
-          <section class="news-year" aria-labelledby="year-{{ $year }}">
-            <h2 class="news-year__label" id="year-{{ $year }}">{{ $year }}</h2>
-            <ol class="news-rows">
-        {{ end }}
-        <li class="news-row"{{ with and (not $it.render) $it.img }} data-preview="{{ (.Resize "480x webp q80").RelPermalink }}"{{ end }}>
-          <time class="news-row__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 Jan" }}<span class="news-row__year"> {{ .Date.Year }}</span></time>
-          <div class="news-row__body">
-            <h3 class="news-row__title"><a href="{{ .RelPermalink }}">{{ partial "nobreak-html.html" (.Title | htmlEscape) }}</a></h3>
-            <p>{{ partial "nobreak-html.html" ($it.text | truncate 160 | htmlEscape) }}</p>
-          </div>
-          {{ $arrow }}
-        </li>
-      {{ end }}{{ end }}
-      {{ if $year }}</ol></section>{{ end }}
+      {{ $older := after 3 $items }}{{ $years := slice }}{{ range $older }}{{ $years = $years | append .page.Date.Year }}{{ end }}
+      {{ range uniq $years }}{{ $year := . }}
+      <section class="sec--side" aria-labelledby="year-{{ $year }}">
+        <h2 id="year-{{ $year }}">{{ $year }}</h2>
+        <ol class="rows rows--stacked">
+          {{- range $older }}{{ $it := . }}{{ with .page }}{{ if eq .Date.Year $year }}
+          {{ partial "link-row.html" (dict "href" .RelPermalink "label" (.Date.Format "2 Jan") "time" (.Date.Format "2006-01-02") "title" .Title "text" ($it.text | truncate 160) "preview" (cond (and $it.img (not $it.render)) (partial "news-preview.html" $it.img) "")) }}
+          {{- end }}{{ end }}{{ end }}
+        </ol>
+      </section>
+      {{ end }}
     </div>
   </div>
   <img class="news-preview" alt="" aria-hidden="true" hidden data-news-preview>

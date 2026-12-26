@@ -1,6 +1,5 @@
 {{- /* The end of a page: "Related", one to three links to pages outside the page's own section (the header
-       lists that section; without these the page ends with "More in …", section-nav.html), the same
-       everywhere: one hairline row each, the page's name.
+       lists that section), the same everywhere: one row each, the page's name.
        From the page's front matter:
          next:
            - {page: "/manual/installation/"}
@@ -38,9 +37,9 @@
 {{- with $items }}
 <nav class="next-steps" aria-labelledby="next">
   <h2 class="next-steps__h" id="next">Related</h2>
-  <ul class="next-steps__list">
+  <ul class="rows">
     {{- range . }}
-    {{ partial "link-row.html" (dict "kind" "next" "href" .href "title" .name "ext" .ext "rel" .rel) }}
+    {{ partial "link-row.html" (dict "href" .href "title" .name "ext" .ext "rel" .rel) }}
     {{- end }}
   </ul>
 </nav>

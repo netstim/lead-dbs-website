@@ -1,0 +1,23 @@
+{{- /* The next event as one large panel: its name, when and where, a sentence, a button to its page, the flyer beside
+       them (Community, the home page). Without an upcoming event, where new dates are announced. Argument: dict "ev" (an entry of
+       events/list.html, or false) "page". */ -}}
+{{- $page := .page -}}
+{{- $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML -}}
+{{ with .ev }}{{ $e := .e }}{{ $details := "" }}{{ $flyer := false }}
+{{ with $e.links }}{{ $u := (index . 0).url }}{{ $details = partial "resolve-url.html" (dict "url" $u "page" $page) }}{{ with site.GetPage (strings.TrimSuffix "/" (urls.Parse $u).Path) }}{{ $flyer = .Resources.GetMatch "*flyer*" }}{{ end }}{{ end }}
+<div class="panel ev-panel">
+  <div class="ev-panel__words">
+    <div><h3>{{ partial "nobreak.html" $e.title }}</h3>
+    <p class="ev-panel__when"><time datetime="{{ .iso_start }}">{{ .when }}</time><br>{{ $e.where }}</p></div>
+    <div class="ev-panel__go"><p>{{ $e.text }}</p>{{ with $details }}<a class="btn btn--primary" href="{{ . }}">Details{{ $arrow }}</a>{{ end }}</div>
+  </div>
+  {{ with $flyer }}{{ $f := .Fit "840x1120 webp q86" }}<img class="ev-panel__flyer" src="{{ $f.RelPermalink }}" width="{{ $f.Width }}" height="{{ $f.Height }}" alt="" loading="lazy" decoding="async">{{ end }}
+</div>
+{{ else }}{{ $up := partial "updates.html" $page }}
+<div class="panel ev-panel">
+  <div class="ev-panel__words">
+    <h3>No dates are set right now</h3>
+    <p class="ev-panel__when">New ones are announced in <a href="{{ $up.href }}">{{ $up.name }}</a>.</p>
+  </div>
+</div>
+{{ end }}

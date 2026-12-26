@@ -1,28 +1,21 @@
 {{- /* The manual's first page, the one place where documentation starts: what to do first, the workflows (the
        groups of data/manual.json), where to get help, and the research-use notice. */ -}}
-{{- $arrow := partial "manual-icon.html" "arrow" -}}
-<div class="manual-start">
+{{- define "_partials/inline/manual-row.html" -}}
+{{ with site.GetPage .path }}{{ partial "link-row.html" (dict "href" .RelPermalink "title" ($.title | default .Title)) }}{{ end }}
+{{- end -}}
+<div class="prose manual-prose manual-start">
   <h2 id="start-here">Start here</h2>
-  <ul class="manual-workflows">
-    {{- range slice "/manual/installation" "/manual/lead-dbs/self-tutoring-with-lead-tutor" "/helpsupport/knowledge-base/walkthrough-videos" }}
-    {{ with site.GetPage . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}{{ $arrow }}</a></li>{{ end }}
-    {{- end }}
+  <ul class="rows">
+    {{- range slice "/manual/installation" "/manual/lead-dbs/self-tutoring-with-lead-tutor" "/helpsupport/knowledge-base/walkthrough-videos" }}{{ partial "inline/manual-row.html" (dict "path" .) }}{{ end }}
   </ul>
   <h2 id="workflows">Workflows</h2>
-  <ul class="manual-workflows">
-  {{ range (partialCached "manual-groups.html" "all") }}
-    {{ $group := . }}
-    {{ with site.GetPage (printf "/manual/%s" .id) }}
-    <li><a href="{{ .RelPermalink }}">{{ $group.title }}{{ $arrow }}</a></li>
-    {{ end }}
-  {{ end }}
+  <ul class="rows">
+    {{- range (partialCached "manual-groups.html" "all") }}{{ partial "inline/manual-row.html" (dict "path" (printf "/manual/%s" .id) "title" .title) }}{{ end }}
   </ul>
   <h2 id="help">Help</h2>
-  <ul class="manual-workflows">
-    {{- range slice "/manual/common-questions" "/manual/appendix/troubleshooting-specific-help" "/helpsupport/ask" }}
-    {{ with site.GetPage . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}{{ $arrow }}</a></li>{{ end }}
-    {{- end }}
-    <li><a href="{{ site.Params.github }}/issues">Report a bug on GitHub{{ partial "manual-icon.html" "external" }}</a></li>
+  <ul class="rows">
+    {{- range slice "/manual/common-questions" "/manual/appendix/troubleshooting-specific-help" "/helpsupport/ask" }}{{ partial "inline/manual-row.html" (dict "path" .) }}{{ end }}
+    {{ partial "link-row.html" (dict "href" (printf "%s/issues" site.Params.github) "title" "Report a bug on GitHub" "ext" true) }}
   </ul>
   <aside class="manual-research-note" id="research-use" aria-label="Research use"><strong>For retrospective research only</strong><p>Do not use outputs for diagnosis, treatment planning, surgical targeting, DBS programming, patient management or any other individual clinical decision.</p><details><summary>Full research-use notice</summary><p>Lead-DBS is research software intended for retrospective scientific analysis of neuroimaging data, electrode locations and group-level associations in research studies. It is not intended for diagnosis, treatment planning, surgical targeting, DBS programming, patient management, or any other clinical decision concerning an individual patient. Outputs must not be used as a basis for clinical care.</p></details></aside>
 </div>

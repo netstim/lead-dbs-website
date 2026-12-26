@@ -1,0 +1,11 @@
+{{- /* Who supported Lead-DBS (About), from data/funders.yaml: the logo, the name and, where it is documented, what for:
+         {{< funders >}} */ -}}
+<ul class="funder-list">
+  {{- range hugo.Data.funders }}
+  <li>
+    <span class="funder-list__logo">{{ partial "funder-logo.html" (dict "funder" .) }}</span>
+    <span class="funder-list__name">{{ with .url }}<a href="{{ . }}">{{ end }}{{ .name }}{{ if .url }}</a>{{ end }}</span>
+    {{ with .text }}<span class="funder-list__text">{{ . | $.Page.RenderString }}</span>{{ end }}
+  </li>
+  {{- end }}
+</ul>

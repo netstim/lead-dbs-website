@@ -1,0 +1,9 @@
+{{- /* Who said a quote of data/quotes.yaml: the name without its degrees, and the role, written "what, where". Beside a logo the
+       "where" is the logo's, unless the logo has no readable name (seal). Argument: the quote. Returns dict "name", "role", "place". */ -}}
+{{- $role := .role }}{{ $place := "" -}}
+{{- if and .logo (not .seal) }}
+  {{- $parts := split .role ", " }}
+  {{- if lt (len $parts) 2 }}{{ warnf "quotes: the role of %s names no institution (\"what, where\")" .name }}
+  {{- else }}{{ $place = index (last 1 $parts) 0 }}{{ $role = delimit (first (sub (len $parts) 1) $parts) ", " }}{{ end }}
+{{- end -}}
+{{- return dict "name" (index (split .name ", ") 0) "role" $role "place" $place -}}

@@ -14,110 +14,50 @@ searchEntries:
   - {title: "Lead Group", id: "lead-group", keywords: "Lead Group LeadGroup group analysis cohort tool", description: "Relate electrode placement, stimulation volumes, sweet spots and brain networks to clinical outcomes across patients."}
   - {title: "Lead Connectome", id: "lead-connectome", keywords: "Lead Connectome Mapper connectome tractography diffusion resting-state fMRI tool", description: "Build connectomes from diffusion MRI and resting-state fMRI. Use Lead Connectome Mapper to estimate connectivity from a seed region."}
   - {title: "OSS-DBS", id: "oss-dbs", keywords: "OSS-DBS OSSDBS stimulation modeling electric field VTA pathway activation tool", description: "OSS-DBS v2, developed with the University of Rostock, supports stimulation modeling in Lead-DBS 3.1 onwards; installs on first use."}
-# the named tools, as one compact row of links at the end of the page (layouts/_shortcodes/tools.html)
+# the methods of each section (layouts/_shortcodes/method-scenes.html): the whole of each is one link, to the
+# method's page on this site or its manual chapter. id: the anchor other pages link to. img: a render under
+# assets/images/renders/ or a figure "gallery/<file>" (credited under it). shape: wide, "wide flip" or half.
+# crop: the part of the picture that is shown.
+patients:
+  - {id: "normalization", name: "Registration and normalization", url: "/manual/lead-dbs/step3-volume-registrations/", img: "images/renders/head-about.jpg", crop: "1880x1440 Right", shape: "wide", text: "Align postoperative scans with preoperative MRI and refine the fit to MNI space."}
+  - {id: "localization", name: "Electrode localization", url: "/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/", img: "images/renders/lead-closeup.jpg", shape: "half", text: "Locate electrodes on postoperative MRI or CT, automatically or by hand."}
+  - {id: "stimulation", name: "Stimulation modeling", url: "/manual/lead-group/calculate-vta-and-stats/", img: "images/renders/head-features.jpg", crop: "2060x1440 Right, 1640x1093 TopLeft", shape: "half", text: "Estimate the electric field, the tissue activated and the pathways reached."}
+  - {id: "connectivity", name: "Connectivity", url: "/manual/connectomics/connectomic-analyses/", img: "images/renders/stn-tracts.jpg", shape: "wide flip", text: "Map connections with the patient’s own data or a normative connectome."}
+groups:
+  - {id: "group", name: "Sweet spot mapping", url: "/manual/lead-group/sweetspot-explorer/", img: "images/renders/cohort-black.jpg", shape: "wide", text: "Map stimulation sites associated with better or worse clinical outcomes."}
+  - {id: "network-mapping", name: "Network mapping and fiber filtering", url: "/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/", img: "images/renders/fiber-filtering-wide.jpg", shape: "wide flip", text: "Find connections associated with improvement and test them in other cohorts."}
+surgery:
+  - {id: "lead-or", name: "Lead-OR", url: "/about/lead-or/", img: "gallery/oxenford2022_fig1.jpg", text: "Show recordings on patient images and model test stimulation in real time."}
+# the rows under "Tools" (layouts/_shortcodes/link-rows.html)
 tools:
-  - {id: "lead-group", name: "Lead Group", manual: "Lead Group|/manual/lead-group/group-analyses-with-lead-dbs/", papers: "treu2020"}
-  - {id: "lead-connectome", name: "Lead Connectome", manual: "Lead Connectome Mapper|/manual/connectomics/lead-mapper/", papers: "horn2014"}
-  - {id: "oss-dbs", name: "OSS-DBS", manual: "Calculate VTA and stats|/manual/lead-group/calculate-vta-and-stats/", code: "https://github.com/SFB-ELAINE/OSS-DBSv2", papers: "butenko2020 zimmermann2026"}
-  - {id: "lead-tutor", name: "Lead Tutor", manual: "Practice with Lead Tutor|/manual/lead-dbs/self-tutoring-with-lead-tutor/", papers: "madan2025"}
+  - {id: "visualization", name: "3D visualization", text: "Leads, atlases, tracts and stimulation volumes", url: "/manual/lead-dbs/step7-visualization/"}
+  - {id: "acpc", name: "AC/PC to MNI conversion", text: "Convert surgical coordinates, both ways", url: "/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/"}
+  - {id: "sem", name: "Electrophysiology mapping", text: "Recordings across patients in one 3D map", url: "/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/"}
+  - {id: "lead-group", name: "Lead Group", text: "Compare patients in a common space", url: "/manual/lead-group/group-analyses-with-lead-dbs/"}
+  - {id: "lead-connectome", name: "Lead Connectome", text: "Connectomes and seed-based connectivity", url: "/manual/connectomics/lead-mapper/"}
+  - {id: "oss-dbs", name: "OSS-DBS", text: "Electric fields and pathway activation", url: "https://github.com/SFB-ELAINE/OSS-DBSv2"}
+  - {id: "lead-tutor", name: "Lead Tutor", text: "Practice on example patients", url: "/manual/lead-dbs/self-tutoring-with-lead-tutor/"}
 layout: "showcase"
-headRender: false
+# the line under the title, its first words in the ink, and the drawing beside it (layouts/_partials/page-head.html)
+lead: "**Localize electrodes, model stimulation** and compare outcomes across patients."
+drawing: {name: "electrode", alt: "A DBS electrode with four contacts in its coordinate system, drawn in dots"}
 ---
 
-<div class="page-intro"><div class="page-intro__text">
+## Single-patient analysis {#single-patients}
 
-Localize electrodes, model stimulation and compare outcomes across patients.
+{{< method-scenes key="patients" >}}
 
-</div></div>
-
-{{< jumps >}}
-
-{{% chapter n="1" %}}
-## Individual patients {#single-patients}
-
-{{< capabilities >}}
-{{< capability title="Registration and normalization" id="normalization" img="images/renders/cohort-top.jpg"
-    manual="Volume registrations|/manual/lead-dbs/step3-volume-registrations/"
-    papers="ewert2019 oxenford2024" >}}
-Align postoperative scans with preoperative MRI, then refine the fit to [MNI space](/about-the-mni-spaces/) with WarpDrive.
-{{< /capability >}}
-
-{{< capability title="Electrode localization" id="localization" img="images/renders/lead-closeup.jpg"
-    manual="Reconstruction of electrode trajectories|/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/"
-    papers="horn2015 husch2018" >}}
-Locate electrodes on postoperative MRI or CT, automatically or by hand.
-{{< /capability >}}
-
-{{< capability title="Stimulation modeling" id="stimulation" img="images/renders/pathway-activation.jpg"
-    manual="Calculate VTA and stats|/manual/lead-group/calculate-vta-and-stats/"
-    papers="butenko2020 zimmermann2026" >}}
-Use [OSS-DBS](#oss-dbs) to estimate the electric field, volume of tissue activated and pathway activation for a given stimulation setting.
-{{< /capability >}}
-
-{{< capability title="Visualization" id="visualization" img="images/renders/cohort-hero.jpg"
-    manual="Visualization|/manual/lead-dbs/step7-visualization/"
-    papers="horn2015" >}}
-View electrodes, atlases, fiber tracts and stimulation volumes in 2D or 3D.
-{{< /capability >}}
-
-{{< capability title="Connectivity" id="connectivity" img="images/renders/stn-tracts.jpg"
-    manual="Connectomics|/manual/connectomics/connectomic-analyses/"
-    papers="horn2016" >}}
-Map connections from the stimulation site using the patient’s own data or a [normative connectome](/helpsupport/knowledge-base/atlasesresources/normative-connectomes/).
-{{< /capability >}}
-
-{{< capability title="AC/PC to MNI conversion" id="acpc" link="/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/"
-    img="images/renders/head-docs.jpg" focus="Right"
-    alt="An electrode with its tip at the origin of three coordinate axes, above a grid"
-    papers="horn2017acpc" >}}
-Convert surgical coordinates to MNI space or back to AC/PC coordinates.
-{{< /capability >}}
-{{< /capabilities >}}
-{{% /chapter %}}
-
-{{% chapter n="2" %}}
 ## Group analysis {#groups-of-patients}
 
-Compare patients in a common coordinate space with [Lead Group](#lead-group).
+{{< method-scenes key="groups" >}}
 
-{{< capabilities >}}
-{{< capability title="Sweet spot mapping" id="group" img="images/renders/cohort-black.jpg"
-    manual="Lead Group|/manual/lead-group/group-analyses-with-lead-dbs/; Sweetspot Explorer|/manual/lead-group/sweetspot-explorer/"
-    papers="treu2020 neudorfer2023" >}}
-Map stimulation sites associated with better or worse clinical outcomes.
-{{< /capability >}}
+## In the operating room {#operating-theatre}
 
-{{< capability title="Network mapping and fiber filtering" id="network-mapping" link="/helpsupport/knowledge-base/lead-dbs-methods/connectivity-benefit-mapping/"
-    img="images/renders/fiber-filtering.jpg" focus="Right"
-    manual="Connectomics|/manual/connectomics/connectomic-analyses/"
-    papers="horn2017ana neudorfer2023" >}}
-Find connections associated with clinical improvement and test predictions in other cohorts.
-{{< /capability >}}
+{{< method-scenes key="surgery" >}}
 
-{{< capability title="Electrophysiology mapping" id="sem" link="/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/"
-    img="/helpsupport/knowledge-base/lead-dbs-methods/subcortical-electrophysiology-mapping-sem/betaalpha3d.png"
-    alt="Beta and alpha peaks within the STN in 3D, with electrode trajectories"
-    manual="Lead Group|/manual/lead-group/group-analyses-with-lead-dbs/"
-    papers="horn2017hbm" >}}
-Combine recordings across patients in a single 3D map.
-{{< /capability >}}
-{{< /capabilities >}}
-{{% /chapter %}}
-
-{{% chapter n="3" %}}
-## Operating room {#operating-theatre}
-
-{{< capabilities >}}
-{{< capability title="Lead-OR" id="lead-or" link="/about/lead-or/" img="gallery/oxenford2022_fig1.jpg"
-    manual="Lead-OR: imaging setup|/manual/lead-or/imaging-setup/"
-    papers="oxenford2022" >}}
-Display recordings on patient images and model test stimulation in real time with the [SlicerNetstim](https://github.com/netstim/SlicerNetstim) extension for [3D Slicer](https://www.slicer.org/).
-{{< /capability >}}
-{{< /capabilities >}}
-{{% /chapter %}}
-
-{{% chapter n="4" %}}
 ## Tools {#tools}
 
-{{< tools >}}
-{{% /chapter %}}
+{{< link-rows key="tools" >}}
+
+The papers behind each method are listed under [Publications](/about/publications/).
+{.fine-print}

@@ -9,11 +9,9 @@ keywords: ["video", "videos", "tutorial", "screencast"]
 # the picture shown when the page is shared (head.html)
 share: "video-CYCodpND7TE.jpg"
 layout: "showcase"
-headRender: false
 ---
 
 These recordings show earlier releases. For current instructions, see the [manual](/manual/).
-{.video-intro}
 
 {{% video-grid %}}
 {{% video-card tag="March 2022 · for experienced users" lead="true" %}}

@@ -35,7 +35,7 @@
           {{- if not $ev.over }}
           <p class="btn-row ev-head__actions" id="register" data-ev-live data-ev-ends="{{ $ev.iso_ends }}">
             {{- with $e.register_url }}
-            <a class="btn btn--primary" href="{{ partial "resolve-url.html" (dict "url" . "page" $page) }}">Register{{ if $ext }}<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>{{ end }}</a>
+            <a class="btn btn--primary" href="{{ partial "resolve-url.html" (dict "url" . "page" $page) }}">Register{{ if $ext }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ end }}</a>
             {{- else }}
             <a class="btn btn--primary" href="{{ $up.href }}">{{ $up.label }}</a>
             {{- end }}

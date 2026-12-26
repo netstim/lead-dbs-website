@@ -15,10 +15,10 @@
     <div class="prose notfound">
       <p class="notfound__forum notice" hidden data-forum-note>The old Lead-DBS forum has closed, and its threads were not moved to this site. You can <a href="{{ (site.GetPage "/helpsupport/ask").RelPermalink }}">ask your question here</a>.</p>
       {{ partial "search-form.html" (dict "id" "nf") }}
-      <ul class="next-steps__list notfound__ways">
-        {{ partial "link-row.html" (dict "kind" "next" "href" site.Home.RelPermalink "title" "Home") }}
-        {{ with site.GetPage "/manual" }}{{ partial "link-row.html" (dict "kind" "next" "href" .RelPermalink "title" .LinkTitle) }}{{ end }}
-        {{ with $dl }}{{ partial "link-row.html" (dict "kind" "next" "href" . "title" "Download Lead-DBS") }}{{ end }}
+      <ul class="rows">
+        {{ partial "link-row.html" (dict "href" site.Home.RelPermalink "title" "Home") }}
+        {{ with site.GetPage "/manual" }}{{ partial "link-row.html" (dict "href" .RelPermalink "title" .LinkTitle) }}{{ end }}
+        {{ with $dl }}{{ partial "link-row.html" (dict "href" . "title" "Download Lead-DBS") }}{{ end }}
       </ul>
     </div>
   </div>

@@ -40,6 +40,7 @@ AddDefaultCharset utf-8
   AddType image/gif .gif
   AddType image/x-icon .ico
   AddType font/woff2 .woff2
+  AddType application/octet-stream .bin
   AddType video/mp4 .mp4
   AddType video/webm .webm
   AddType application/pdf .pdf
@@ -125,7 +126,7 @@ AddDefaultCharset utf-8
   </FilesMatch>
   # Files whose name changes when their content does (Hugo's fingerprints and processed images) are kept for a
   # year. Last, so it wins over the two blocks above.
-  <FilesMatch "(\.[0-9a-f]{64}\.(css|js|json|woff2)|_hu_[0-9a-f]{8,}\.(webp|avif|png|jpe?g|gif))$">
+  <FilesMatch "(\.[0-9a-f]{64}\.(css|js|json|bin|woff2)|_hu_[0-9a-f]{8,}\.(webp|avif|png|jpe?g|gif))$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
@@ -138,5 +139,7 @@ AddDefaultCharset utf-8
 </IfModule>
 
 <IfModule mod_deflate.c>
+  # what the drawings are made from (assets/data/*.bin)
+  AddOutputFilter DEFLATE .bin
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml text/javascript application/javascript application/json application/manifest+json application/rss+xml application/xml image/svg+xml
 </IfModule>

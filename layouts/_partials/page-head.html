@@ -1,22 +1,31 @@
-{{ $opening := "" }}{{ $page := . }}{{ if reflect.IsMap . }}{{ $opening = .opening }}{{ $page = .page }}{{ end }}
+{{- /* The head of a page: the breadcrumb (breadcrumb.html; a word of the main menu has none), the title, the line
+       under it (front matter lead, Markdown: its first words in bold stand in the ink, the rest muted), and what the
+       template adds under that ("more": buttons, facts). Under a news post's title stands its date, under a background
+       article (front matter showDate: true) when it was written and last changed (archived: true adds that it is kept for
+       the record). "title" replaces the page's title (Download shows the version).
+       A page that is a word of the main menu may carry one picture beside its words, without a frame on the page's black:
+         drawing: {name: "tracts", alt: "…", caption: "…", url: "…"}   a line drawing (line-drawing.html); without a caption when it shows no atlas
+         art: {img: "images/renders/cohort-front.jpg", focus: "50% 60%"}   a render, its edges fading out
+       Argument: the page, or dict "page" "title" "more" (both HTML). */ -}}
+{{ $page := . }}{{ $title := "" }}{{ $more := "" }}{{ if reflect.IsMap . }}{{ $page = .page }}{{ $title = .title }}{{ $more = .more }}{{ end }}
 {{ with $page }}
-{{- /* The head of an inner page, on the page's own ground: the breadcrumb (breadcrumb.html), the title,
-       under a news post its date, under a background article (front matter showDate: true) when it was
-       written and last changed (archived: true adds that it is kept for the record). A page whose head
-       carries a render (page-head-render.html decides: hubs, showcases and Download, or front matter
-       headRender) shows it in a wide rounded black panel under the words. The gallery (its black page is
-       all renders) and Community (its workshop photo) never do. */ -}}
+{{ $p := .Params }}
 {{ $post := and (eq .Section "news") .IsPage }}
-<header class="page-head">
-  <div class="wrap">
+<header class="page-head{{ if or $p.drawing $p.art }} page-head--art{{ end }}">
+  <div class="wrap page-head__words">
     {{ partial "breadcrumb.html" . }}
-    <h1>{{ partial "nobreak.html" .Title }}</h1>
+    <h1{{ if eq .Layout "download" }} id="normal-version"{{ end }}>{{ with $title }}{{ . }}{{ else }}{{ partial "nobreak.html" .Title }}{{ end }}</h1>
     {{- /* a release's announcement that came later than the release itself says both (data/releases.yaml) */}}
-    {{ if $post }}<p class="page-head__meta">{{ with partial "release-of.html" . }}{{ if ne (time.Format "2006-01-02" .date) ($.Date.Format "2006-01-02") }}Released <time datetime="{{ time.Format "2006-01-02" .date }}">{{ time.Format "2 January 2006" .date }}</time> · announced {{ end }}{{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>
-    {{ else if .Params.showDate }}<p class="page-head__meta">Written <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2006" }}</time>{{ if gt (.Lastmod.Sub .Date).Hours 720.0 }}, updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "January 2006" }}</time>{{ end }}{{ if .Params.archived }}, kept for the record{{ end }}</p>{{ end }}
-    {{ with $opening }}<div class="prose page-opening">{{ . | safeHTML }}</div>{{ end }}
-    {{ if and (ne .Section "gallery") (ne .Layout "community") }}{{ with partial "page-head-render.html" . }}<div class="page-head__panel">{{ . }}</div>{{ end }}{{ end }}
+    {{ if $post }}<p class="page-head__meta">{{ with partial "release-of.html" . }}{{ if ne (time.Format "2006-01-02" .date) ($page.Date.Format "2006-01-02") }}Released <time datetime="{{ time.Format "2006-01-02" .date }}">{{ time.Format "2 January 2006" .date }}</time> · announced {{ end }}{{ end }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time></p>
+    {{ else if $p.showDate }}<p class="page-head__meta">Written <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "January 2006" }}</time>{{ if gt (.Lastmod.Sub .Date).Hours 720.0 }}, updated <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format "January 2006" }}</time>{{ end }}{{ if $p.archived }}, kept for the record{{ end }}</p>{{ end }}
+    {{ with $p.lead }}<p class="page-lead">{{ . | $page.RenderString }}</p>{{ end }}
+    {{ with $more }}{{ . }}{{ end }}
   </div>
+  {{ with $p.drawing }}{{ partial "line-drawing.html" (dict "name" .name "alt" .alt "class" "page-head__art") }}
+  {{ if .caption }}<p class="wrap page-head__credit"><a href="{{ partial "resolve-url.html" (dict "url" .url "page" $page) }}">{{ .caption }}</a></p>{{ end }}
+  {{ else }}{{ with $p.art }}{{ $img := resources.Get .img }}{{ if not $img }}{{ errorf "%s: art: no picture %q" $page.File.Path .img }}{{ end }}
+  {{- $set := slice }}{{ $mid := false }}{{ range slice 640 1200 1800 }}{{ if le . $img.Width }}{{ $r := $img.Resize (printf "%dx webp q84" .) }}{{ $set = $set | append (printf "%s %dw" $r.RelPermalink .) }}{{ if not $mid }}{{ $mid = $r }}{{ end }}{{ end }}{{ end }}
+  <img class="page-head__art" src="{{ $mid.RelPermalink }}" srcset="{{ delimit $set ", " }}" sizes="(min-width: 1024px) 74vw, 100vw" width="{{ $mid.Width }}" height="{{ $mid.Height }}"{{ with .focus }} style="object-position: {{ . }}"{{ end }} alt="" fetchpriority="high" decoding="async">
+  {{ end }}{{ end }}
 </header>
-
 {{ end }}

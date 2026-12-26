@@ -41,7 +41,9 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const origin = `http://127.0.0.1:${server.address().port}`;
 const url = (p) => origin + basePath + p;
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+// a machine without a graphics card (CI) draws WebGL in software, which Chromium only does when asked
+const args = ['--enable-unsafe-swiftshader'];
+const browser = await chromium.launch(process.env.CHROME_PATH ? { args, executablePath: process.env.CHROME_PATH } : { args });
 const problems = [];
 let passed = 0;
 
@@ -105,81 +107,60 @@ await journey('phone menu: the button opens the sheet, Escape and the close butt
 });
 
 const METHODS = 'helpsupport/knowledge-base/lead-dbs-methods/';
-await journey('phone menu reaches each section overview', phone, async (page, fail) => {
+await journey('phone menu: the word opens the section, the arrow unfolds its pages', phone, async (page, fail) => {
   await page.goto(url(''));
   await page.locator('[data-menu-open]').click();
-  const groups = page.locator('#phone-menu .nav-group');
+  const rows = page.locator('#phone-menu .has-sub');
   const expected = await page.locator('.desktop-nav .has-sub .nav-link').evaluateAll(links => links.map(a => a.href));
-  if (!expected.length || await groups.count() !== expected.length) fail('phone and desktop groups differ');
+  if (!expected.length || await rows.count() !== expected.length) fail('phone and desktop groups differ');
   for (const [index, href] of expected.entries()) {
-    const group = groups.nth(index);
-    await group.click();
-    const overview = page.locator('#' + await group.getAttribute('aria-controls')).getByRole('link', { name: /^Overview/ });
-    if (!await overview.isVisible() || await overview.evaluate(a => a.href) !== href) fail('missing overview for ' + href);
+    const row = rows.nth(index);
+    if (await row.locator('.nav-link').evaluate(a => a.href) !== href) fail('the word does not lead to ' + href);
+    const arrow = row.locator('.nav-group');
+    const box = await arrow.boundingBox();
+    if (box.width < 44 || box.height < 44) fail('the arrow is too small for a thumb');
+    await arrow.tap();
+    if (!await row.locator('.nav-sub__link').first().isVisible()) fail('the arrow does not unfold ' + href);
+    await arrow.tap();
+    if (await row.locator('.nav-sub__link').first().isVisible()) fail('the arrow does not fold ' + href);
   }
-  await page.getByRole('link', { name: 'Overview of Methods' }).click();
+  await rows.first().locator('.nav-link').tap();
   await page.waitForURL(url(METHODS));
 });
 
-await journey('Methods links, accordion, figure and manual destination', desktop, async (page, fail) => {
+async function methodTiles(page, fail) {
   await page.goto(url(METHODS));
-  if (!await page.evaluate(() => {
-    const chapters = [...document.querySelectorAll('.chapter > h2')];
-    const jumps = [...document.querySelectorAll('.jumps a')];
-    return chapters.length === 4 && jumps.length === chapters.length && jumps.every((a, i) => a.hash === '#' + chapters[i].id);
-  })) fail('chapter navigation is incomplete');
-  const button = page.locator('#localization button');
-  await button.click();
-  if (!await page.locator('[data-cap-fig="localization"].is-active').isVisible()) fail('figure did not change');
-  if (await button.getAttribute('aria-expanded') !== 'true' || !page.url().endsWith('#localization')) fail('selection not reflected in the control and URL');
-  await button.click();
-  if (await button.getAttribute('aria-expanded') !== 'false') fail('cannot collapse an open method');
-  await button.click();
-  await page.locator('#localization a[href*="/manual/"]').click();
+  await fonts(page);
+  const issues = await page.evaluate(() => {
+    const issues = [];
+    const tiles = [...document.querySelectorAll('.scenes > li')];
+    if (tiles.length < 5) issues.push('methods missing');
+    for (const tile of tiles) {
+      if (tile.querySelectorAll('.scene__media, .scene__title, .scene__text').length !== 3) issues.push(tile.id + ' is incomplete');
+      if (tile.querySelector('.scene__media').offsetWidth < 280) issues.push(tile.id + ': small picture');
+    }
+    // the words of a section never lie on its picture (the opening's heading may touch the fading brain)
+    const box = s => document.querySelector(s).getBoundingClientRect();
+    const range = document.createRange(); range.selectNodeContents(document.querySelector('#operating-theatre'));
+    const heading = range.getBoundingClientRect(), figure = box('#lead-or img');
+    if (heading.right > figure.left && heading.bottom > figure.top) issues.push('a heading lies on the Lead-OR figure');
+    // old addresses and the site search lead to these anchors
+    for (const id of ['single-patients', 'groups-of-patients', 'operating-theatre', 'tools', 'normalization', 'localization', 'stimulation',
+      'visualization', 'connectivity', 'acpc', 'group', 'network-mapping', 'sem', 'lead-or', 'lead-group', 'lead-connectome', 'oss-dbs', 'lead-tutor'])
+      if (!document.getElementById(id)) issues.push('no anchor #' + id);
+    return issues;
+  });
+  issues.forEach(fail);
+  await page.locator('#localization a').click();
   await page.waitForURL(url('manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/'));
-});
-
-await journey('Methods remains readable when the interactive bundle fails', phone, async (page, fail) => {
-  await page.route('**/features.min.*.js', route => route.abort());
-  await page.goto(url(METHODS));
-  if (!await page.locator('#localization .cap-fig--inline').isVisible() ||
-      !await page.locator('#localization .capability__links').isVisible()) fail('method details hidden without JavaScript');
-});
-
-async function phoneMethods(page, fail) {
-  await page.goto(url(METHODS));
-  const index = page.locator('.jumps');
-  const group = index.locator('a[href="#groups-of-patients"]');
-  if (await group.isVisible()) fail('chapter list starts expanded');
-  await index.locator('button').tap();
-  await group.tap();
-  if (await group.isVisible()) fail('index did not close');
-  if (!await until(page, () => {
-    const rect = document.querySelector('#groups-of-patients').getBoundingClientRect();
-    return rect.top >= document.querySelector('.nav').offsetHeight && rect.bottom < innerHeight;
-  })) fail('chapter heading is obscured');
-  const references = page.locator('#group .method-papers');
-  await references.locator('summary').tap();
-  if (await references.locator('a[href^="https://doi.org/"]:visible').count() !== 2) fail('group references unavailable');
-  await references.locator('summary').tap();
-  await page.locator('#sem button').tap();
-  if (!await until(page, () => {
-    const frame = document.querySelector('[data-cap-fig="sem"]');
-    return frame.classList.contains('is-active') &&
-      Math.abs(frame.getBoundingClientRect().left - document.querySelector('#sem').getBoundingClientRect().left) < 2;
-  })) fail('chosen method and illustration differ');
-  // iOS Safari left part of a picture blank when it sat in a clipped, filtered layer inside the scroller
-  if (!await page.evaluate(() => [...document.querySelectorAll('.cap-show__stage .cap-fig')].every(fig => {
-    const box = getComputedStyle(fig), img = getComputedStyle(fig.querySelector('img')), rect = fig.querySelector('img').getBoundingClientRect();
-    return box.overflow === 'visible' && box.containerType !== 'size' && img.filter === 'none' && Math.abs(rect.width / rect.height - 4 / 3) < .01;
-  }))) fail('a method picture is clipped, filtered or not 4:3');
 }
+await journey('Methods: every method in sight, each tile a link', desktop, methodTiles);
 
 async function phoneNews(page, fail) {
   await page.goto(url('news/'));
   await fonts(page);
   const pair = await page.evaluate(() => {
-    const groups = [...document.querySelectorAll('.news-year')];
+    const groups = [...document.querySelectorAll('.news-archive .sec--side')];
     const header = document.querySelector('.nav').offsetHeight;
     return groups.slice(-2).map(group => {
       const label = group.querySelector('h2');
@@ -202,16 +183,18 @@ async function phoneNews(page, fail) {
 async function phoneAtlasHub(page, fail) {
   await page.goto(url('helpsupport/knowledge-base/atlasesresources/'));
   await fonts(page);
-  const cards = page.locator('.atlas-tiles:first-child a');
+  await page.evaluate(() => document.getElementById('catalogs').scrollIntoView({ behavior: 'instant' }));
+  await until(page, () => [...document.querySelectorAll('#catalogs + .tiles img')].every(img => img.complete));
+  const cards = page.locator('#catalogs + .tiles a');
   if (await cards.count() !== 3 || !await cards.evaluateAll(links => links.every(a =>
     a.getBoundingClientRect().bottom <= innerHeight && a.querySelector('img')?.naturalWidth &&
-    parseInt(a.querySelector('.atlas-tile__count')?.textContent) > 0
+    parseInt(a.querySelector('.tile__count')?.textContent) > 0
   ))) fail('catalogues, previews and counts should be visible together');
   await cards.first().tap();
   await page.waitForURL(url(ATLASES));
 }
 
-await journey('phone Methods index, references and figures', phone, phoneMethods);
+await journey('phone Methods: every method in sight, each tile a link', phone, methodTiles);
 await journey('phone News keeps the current year visible', phone, phoneNews);
 await journey('phone atlas directory', phone, phoneAtlasHub);
 
@@ -298,6 +281,22 @@ await journey('studies filter: accents and co-authors, and years without a match
   if (empty) fail(`${empty} years without a match still show`);
 });
 
+await journey('Download shows the button and the steps; the rest is a row each, which a link into it opens', phone, async (page, fail) => {
+  await page.goto(url(DOWNLOAD));
+  if (!await page.locator('[data-copy-text="lead dbs"]').isVisible()) fail('no button to copy the command');
+  const rows = await page.locator('.dl-more details').evaluateAll((all) => all.map((row) => ({ id: row.id, open: row.open, lines: row.querySelectorAll('.dl-list > *').length })));
+  if (rows.map(({ id }) => id).join() !== 'what-you-need,servers,standalone-version,releases') fail(`other rows than expected: ${rows.map(({ id }) => id)}`);
+  for (const { id, open, lines } of rows) if (open || lines < 4) fail(`#${id} ${open ? 'is open before anyone asked' : `holds only ${lines} lines`}`);
+  for (const [id, row] of [['what-you-need', 'what-you-need'], ['standalone-version', 'standalone-version'], ['lead-dbs-4', 'standalone-version'], ['releases', 'releases']]) {
+    await page.goto(url('contact/'));
+    await page.goto(url(`${DOWNLOAD}#${id}`));
+    const there = await until(page, ([id, row]) => {
+      const { top } = document.getElementById(id).getBoundingClientRect();
+      return [...document.querySelectorAll('.dl-more details[open]')].map((open) => open.id).join() === row && top >= document.querySelector('.site-header').getBoundingClientRect().bottom && top < innerHeight - 40;
+    }, [id, row]);
+    if (!there) fail(`a link to #${id} does not open its row and show it`);
+  }
+});
 await journey('dialog by keyboard: "Terms of use" opens with Enter, closes with Escape', desktop, async (page, fail) => {
   await page.goto(url(DOWNLOAD), { waitUntil: 'load' });
   const button = page.locator('[data-terms-open]');
@@ -377,7 +376,7 @@ for (const view of [desktop, phone]) {
   });
 }
 
-// Measure to the first and last content boxes. Padding alone misses nested margins.
+// Every section of the home page starts with its name, the same distance after the one before it.
 async function phoneSpacing(page, fail) {
   await page.goto(url(''));
   await fonts(page);
@@ -387,60 +386,73 @@ async function phoneSpacing(page, fail) {
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     const issues = await page.evaluate(() => {
       const issues = [];
-      const sections = [
-        ['#features', '.atlases-band__h', '.atlases-band__more'],
-        ['#worldwide', '.worldwide__stats', '.voice'],
-        ['#research', '#research-h', '.made-card__link'],
-        ['#events', '#events-h', '.pulse__links'],
-        ['#help', '.closing__card', '.closing__card'],
-        ['.funders-sec', '#funders-h', '.funders'],
-      ];
-      for (const [selector, first, last] of sections) {
-        const section = document.querySelector(selector);
-        const box = section.getBoundingClientRect();
-        const top = section.querySelector(first).getBoundingClientRect().top - box.top;
-        const bottom = box.bottom - Math.max(...[...section.querySelectorAll(last)].map(el => el.getBoundingClientRect().bottom));
-        if (Math.abs(top - 48) > 1 || Math.abs(bottom - 48) > 1) issues.push(selector + ' insets ' + [top, bottom]);
+      const box = el => el.getBoundingClientRect();
+      const sections = [...document.querySelectorAll('.home > .sec')];
+      if (sections.length !== 6) issues.push(sections.length + ' sections');
+      for (const [i, section] of sections.entries()) {
+        const before = i ? sections[i - 1] : document.querySelector('.story');
+        if (Math.abs(box(section).top - box(before).bottom - 64) > 1) issues.push('section ' + i + ' stands ' + (box(section).top - box(before).bottom) + ' px after the one before');
+        const head = section.querySelector('.sec__head');
+        if (head && Math.abs(box(head).top - box(section).top) > 1) issues.push('section ' + i + ' does not start with its head');
+        if (Math.max(...[...section.querySelectorAll('a, p, li')].filter(el => el.offsetHeight && !el.closest('.shelf')).map(el => box(el).bottom)) > box(section).bottom + 1) issues.push('section ' + i + ' overflows');
       }
-      const cards = [...document.querySelectorAll('.closing__card')];
-      for (const card of cards) {
-        const heading = card.querySelector('h2 a').getBoundingClientRect();
-        const actions = card.querySelector('.closing__shortcuts').getBoundingClientRect();
-        if (Math.abs(actions.top - heading.bottom - 4) > 1 || Math.abs(actions.left - heading.left) > .5 ||
-            heading.height < 43.9 || Math.abs(actions.height - 44) > .5) issues.push('support and citation spacing');
-        const shortcuts = [...card.querySelectorAll('.closing__shortcuts a')];
-        if (shortcuts.some(link => link.offsetHeight < 44)) issues.push('small closing link');
-      }
-      const support = cards[0].querySelector('.closing__shortcuts').getBoundingClientRect();
-      const divider = cards[1].getBoundingClientRect().top;
-      const cite = cards[1].querySelector('h2').getBoundingClientRect();
-      if (Math.abs(divider - support.bottom - 24) > 1 || Math.abs(cite.top - divider - 25) > 1) issues.push('unequal space around divider');
-      const citeTitle = cards[1].querySelector('h2 a');
-      if (citeTitle.innerText.trim() !== 'Cite Lead-DBS' || citeTitle.firstElementChild.offsetWidth > 200) issues.push('citation heading spread apart');
-      const catalogues = document.querySelectorAll('.atlases-card__link');
-      const more = document.querySelector('.atlases-band__more').getBoundingClientRect();
-      if (catalogues.length !== 3 || [...catalogues].some(a =>
-        a.getBoundingClientRect().bottom > more.top - 16 || !a.querySelector('img')?.offsetWidth
-      )) issues.push('catalogue previews or gap before the browse link');
+      const heads = [...document.querySelectorAll('.closing .sec__head')];
+      if (heads.length !== 2 || Math.abs(box(heads[1]).top - box(heads[0].parentElement).bottom - 64) > 1) issues.push('support and citation spacing');
+      if ([...document.querySelectorAll('.home .rows a')].some(link => link.offsetHeight < 44)) issues.push('small row');
+      const tiles = document.querySelectorAll('.tiles a');
+      if (tiles.length !== 3 || [...tiles].some(a => !a.querySelector('img')?.offsetWidth)) issues.push('catalogue previews');
       const links = [...document.querySelectorAll('#events a')].filter(el => el.offsetHeight);
       if (new Set(links.map(a => a.href)).size !== links.length) issues.push('duplicate news destination');
-      const footer = document.querySelector('.voice__footer');
-      if (footer.clientHeight > 60) issues.push('quote controls wrapped');
       return issues;
     });
     for (const issue of issues) fail(width + 'px ' + issue);
   }
   await page.goto(url('community/'));
   await fonts(page);
-  const [title, lead, caption, heading, cards, links] = await page.evaluate(() =>
-    ['.page-head h1', '.cm-hero__lead', '.cm-hero__photo figcaption', '#take-part', '.cm-sections .link-cards', '#follow-lead-dbs'].map(s => {
-      const { top, bottom } = document.querySelector(s).getBoundingClientRect();
-      return { top, bottom };
-    }));
-  if (Math.abs(lead.top - title.bottom - 16) > 1) fail('community intro has inconsistent spacing');
-  const gap = heading.top - caption.bottom;
-  if (Math.abs(gap - 48) > 1) fail('community photo to heading gap is ' + gap);
-  if (links.top < cards.bottom) fail('external links separate the workshop photo from participation');
+  const tops = await page.evaluate(() => ['.page-head h1', '.page-lead', '.page-actions', '#next-event', '.ev-panel', '#ask', '#contribute', '#newsletter', '#follow-lead-dbs'].map(s => {
+    const { top, bottom } = document.querySelector(s).getBoundingClientRect();
+    return { top, bottom };
+  }));
+  if (Math.abs(tops[1].top - tops[0].bottom - 16) > 1) fail('community intro has inconsistent spacing');
+  if (tops.some((box, i) => i && box.top < tops[i - 1].bottom)) fail('community sections overlap or stand in the wrong order');
+  for (const width of [320, 360, 390, 402, 430, 820, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    if (await page.evaluate(() => {
+      const range = document.createRange();
+      const flyer = document.querySelector('.ev-panel__flyer')?.getBoundingClientRect();
+      return flyer && [...document.querySelectorAll('.ev-panel h3, .ev-panel__when, .ev-panel__go')].some(el => {
+        range.selectNodeContents(el);
+        return [...range.getClientRects()].some(r => r.right > flyer.left && r.left < flyer.right && r.bottom > flyer.top && r.top < flyer.bottom);
+      });
+    })) fail('the flyer covers words of the next event at ' + width);
+    const names = await page.evaluate(() => {
+      const panel = document.querySelector('.cm-line').getBoundingClientRect(), boxes = [...document.querySelectorAll('.ws-map__label')].map((el) => el.getBoundingClientRect());
+      // a label's words begin 4px inside its box
+      if (boxes.some((b) => b.left + 4 < panel.left || b.right - 4 > panel.right || b.bottom > panel.bottom)) return 'cut off';
+      return boxes.some((a, i) => boxes.slice(i + 1).some((b) => a.left < b.right - 4 && b.left < a.right - 4 && a.top < b.bottom - 4 && b.top < a.bottom - 4)) ? 'on top of each other' : '';
+    });
+    if (names) fail(`names on the map of the workshops are ${names} at ${width}`);
+  }
+  if (await page.locator('.cm .rows li a').count() < 7 || await page.locator('.cm-way').count() < 4 || await page.locator('.ws-map__city a').count() < 6) fail('the community sections are missing links');
+  // the panel of the workshops leads to their page wherever it is pressed, a year on its map to that workshop
+  const targets = await page.evaluate(() => {
+    const panel = document.querySelector('.cm-line');
+    panel.scrollIntoView({ block: 'center', behavior: 'instant' });
+    const box = panel.getBoundingClientRect(), at = (x, y) => document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href') || 'nothing';
+    return { panel: [[.5, .06], [.35, .75], [.6, .6], [.05, .95]].map(([x, y]) => at(box.left + x * box.width, box.top + y * box.height)),
+      years: [...panel.querySelectorAll('.ws-map__city a')].filter((a) => { const r = a.getBoundingClientRect(); return at(r.left + r.width / 2, r.top + r.height / 2) !== a.getAttribute('href'); }).length };
+  });
+  if (targets.panel.some((href) => !href.endsWith('/helpsupport/workshops/'))) fail(`the panel of the workshops leads to ${targets.panel}`);
+  if (targets.years) fail(`${targets.years} years on the map cannot be pressed`);
+  // pressed for real: while it is held down the link must not slip under the map
+  const map = await page.locator('.cm-line').boundingBox(), here = page.url();
+  await page.mouse.click(map.x + map.width * .35, map.y + map.height * .75);
+  await page.waitForURL('**/helpsupport/workshops/', { timeout: 5000 }).catch(() => fail('a click on the map does not open the workshops'));
+  await page.goto(here);
+  if (await page.locator('.cm .rows a[href*="&amp;"]').count()) fail('a newsletter link is escaped twice');
+  // the drawing: it runs, or its still picture stands in for it
+  if (!await until(page, () => document.querySelector('.page-head__art').matches('.is-drawn, .is-still'))) fail('the drawing neither starts nor shows its still picture');
+  else if (await page.locator('.page-head__art.is-still').count() && !await page.locator('.page-head__art img').evaluate((img) => img.offsetWidth)) fail('the still picture of the drawing is hidden');
 }
 async function sectionLinks(page, fail) {
   for (const [path, selector] of [
@@ -462,130 +474,245 @@ async function sectionLinks(page, fail) {
 await journey('phone links reveal their section below the fixed header', phone, sectionLinks);
 await journey('phone section spacing and reading order', phone, phoneSpacing);
 
-await journey('phone news retires the workshop invitation with its event', phone, async (page, fail) => {
+await journey('phone news retires the next event once it is over', phone, async (page, fail) => {
   await page.goto(url(''));
-  const untilDate = await page.locator('.pulse-next [data-ev-until]').first().evaluateAll(nodes => nodes[0]?.dataset.evUntil);
-  if (!untilDate) return; // A build made after the workshop already omitted the invitation.
-  await page.clock.setFixedTime(new Date(Date.parse(untilDate) + 1000));
+  const ends = await page.locator('.pulse [data-ev]').evaluateAll(nodes => nodes[0]?.dataset.evEnds);
+  if (!ends) return; // no event was upcoming when the site was built
+  await page.clock.setFixedTime(new Date(Date.parse(ends) + 1000));
   await page.reload();
-  if (await page.locator('.pulse-next [data-ev-until]:visible').count()) fail('expired invitation is visible');
-  if (await page.locator('.pulse__row [data-ev-ends="' + untilDate + '"]:visible').count()) fail('expired workshop is visible');
-  if (!await page.locator('.pulse-next__text').isVisible()) fail('release note disappeared with the event');
+  if (await page.locator('.pulse [data-ev-ends="' + ends + '"]:visible').count()) fail('the event that is over is visible');
+  if (!await page.locator('.pulse-card:not([data-ev]):visible').count()) fail('the news disappeared with the event');
 });
 
-// Read the pixels rather than relying on a class or a scroll callback. The
-// asynchronous renderer can deliver frames after the initiating gesture.
-async function phoneMotion(page, fail) {
+// The journey on the home page (assets/js/story.js). The section names the scene it shows (data-scene); what stands on the
+// screen is read from a screenshot, so a blank or a stuck drawing is found.
+const scene = (page, n) => until(page, (n) => document.querySelector('.story').dataset.scene === String(n), n);
+// where a scene is at rest: in a wide window the place where its caption is in the middle, on a phone the one where its picture is
+const holds = (page) => page.evaluate(() => [...document.querySelectorAll('[data-story-step]')].map((step, i) => {
+  if (!i) return 0;
+  const text = step.querySelector('.story__text').getBoundingClientRect(), beside = getComputedStyle(document.querySelector('.story__stage')).position === 'sticky';
+  return Math.round(scrollY + ((beside ? text.bottom : step.getBoundingClientRect().top) + text.top - innerHeight) / 2);
+}));
+const go = (page, top) => page.evaluate((top) => scrollTo({ top, behavior: 'instant' }), top);
+// the light in an 8 x 8 grid over the window, without the words, as it arrives on the screen. A test browser whose screenshots
+// leave out every WebGL canvas (some builds of WebKit) reads the drawing itself: a change of the theme's attribute makes it
+// draw, and the same frame can be read
+const shoots = new Map();
+async function photographsWebGL(page) {
+  const browser = page.context().browser();
+  if (!shoots.has(browser)) {
+    const probe = await browser.newPage();
+    await probe.setContent('<body style="margin:0;background:#000"><canvas width="50" height="50" style="display:block"></canvas>');
+    await probe.evaluate(() => { const gl = document.querySelector('canvas').getContext('webgl'); gl?.clearColor(1, 1, 1, 1); gl?.clear(gl.COLOR_BUFFER_BIT); });
+    await probe.waitForTimeout(200);
+    const shot = await probe.screenshot({ clip: { x: 0, y: 0, width: 50, height: 50 } });
+    shoots.set(browser, await probe.evaluate(async (data) => {
+      const image = Object.assign(new Image(), { src: data }), ctx = document.createElement('canvas').getContext('2d');
+      await image.decode();
+      ctx.drawImage(image, 0, 0);
+      return ctx.getImageData(25, 25, 1, 1).data[0] > 200;
+    }, 'data:image/png;base64,' + shot.toString('base64')));
+    await probe.close();
+  }
+  return shoots.get(browser);
+}
+async function light(page) {
+  const shot = await photographsWebGL(page) && await page.screenshot({ scale: 'css', style: '.story__text, .story__label, .site-header { visibility: hidden !important; }' });
+  return page.evaluate(async (data) => {
+    const { innerWidth: width, innerHeight: height } = window, canvas = Object.assign(document.createElement('canvas'), { width, height });
+    const ctx = canvas.getContext('2d');   // not willReadFrequently: WebKit would copy nothing from a WebGL canvas
+    ctx.fillRect(0, 0, width, height);
+    if (data) {
+      const image = Object.assign(new Image(), { src: data });
+      await image.decode();
+      ctx.drawImage(image, 0, 0);
+    } else {
+      document.documentElement.dataset.theme = String(document.documentElement.dataset.theme);
+      await new Promise((resolve) => setTimeout(resolve));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const drawing = document.querySelector('.story__stage canvas'), box = drawing.getBoundingClientRect();
+      ctx.drawImage(drawing, box.left, box.top, box.width, box.height);
+    }
+    const pixels = ctx.getImageData(0, 0, width, height).data, cells = Array(64).fill(0);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) cells[Math.floor(y * 8 / height) * 8 + Math.floor(x * 8 / width)] += pixels[(y * width + x) * 4 + 2];
+    return cells;
+  }, shot && 'data:image/png;base64,' + shot.toString('base64'));
+}
+const sum = (cells) => cells.reduce((total, value) => total + value, 0);
+const apart = (a, b) => sum(a.map((value, i) => Math.abs(value - b[i]))) / Math.max(1, sum(a), sum(b));
+// a scene that has come to rest: three pictures in a row are alike (a machine without a graphics card needs far longer than a phone)
+async function settled(page) {
+  let last = await light(page), alike = 0;
+  for (let n = 0; n < 60 && alike < 2; n++) {
+    await page.waitForTimeout(300);
+    const next = await light(page);
+    alike = apart(last, next) < .004 ? alike + 1 : 0;
+    last = next;
+  }
+  return last;
+}
+// where there is no WebGL at all the steps show their pictures, and there is no journey to follow
+const drawn = (page) => page.evaluate(() => Boolean(document.createElement('canvas').getContext('webgl')));
+const pictures = async (page, fail) => { if (!await until(page, () => document.querySelector('.story__still').offsetHeight > 0)) fail('neither the drawing nor its pictures show'); };
+async function theJourney(page, fail) {
   await page.goto(url(''));
   await fonts(page);
-  await page.locator('.story.is-live').waitFor();
-  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const sketches = page.locator('.story__sketch');
-  if (await sketches.count() !== 4) return fail('expected four illustrations');
-  for (let i = 0; i < 4; i++) {
-    const sketch = sketches.nth(i);
-    const start = i ? await sketch.evaluate(el => Math.round(el.getBoundingClientRect().top + scrollY - innerHeight * 0.62)) : 0;
-    // Wait until two readings in a row agree: a machine without a GPU (CI) needs far longer than a phone.
-    const at = async y => {
-      await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), y);
-      let last = null;
-      for (let n = 0; n < 40; n++) {
-        await page.waitForTimeout(180);
-        const cells = await read();
-        const total = cells.reduce((sum, value) => sum + value, 0);
-        if (last && cells.reduce((sum, value, j) => sum + Math.abs(value - last[j]), 0) <= total * 0.002) return cells;
-        last = cells;
-      }
-      return last;
-    };
-    const read = () => sketch.evaluate(el => {
-        // Read a copy. Repeated readback from the live canvas itself can
-        // change Chromium's rasterizer halfway through the comparison.
-        const copy = document.createElement('canvas');
-        copy.width = el.width;
-        copy.height = el.height;
-        const ctx = copy.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(el, 0, 0);
-        const { width, height } = copy;
-        const pixels = ctx.getImageData(0, 0, width, height).data;
-        const cells = Array(64).fill(0);
-        for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-          cells[Math.floor(y * 8 / height) * 8 + Math.floor(x * 8 / width)] += pixels[(y * width + x) * 4 + 3];
-        }
-        return cells;
-      });
-    const first = await at(start);
-    const next = await at(start + (i ? 265 : 130));
-    const settled = i ? null : await at(280);
-    const back = await at(start);
-    const delta = other => first.reduce((sum, value, j) => sum + Math.abs(other[j] - value), 0);
-    const total = first.reduce((sum, value) => sum + value, 0);
-    if (!total || !next.some(Boolean)) fail('missing drawing ' + i);
-    if (reduced ? delta(next) > total * 0.02 : delta(next) < total * 0.05) fail('unexpected motion in chapter ' + i);
-    if (settled && (reduced ? delta(settled) > total * 0.02 :
-      settled.reduce((sum, v, j) => sum + Math.abs(v - next[j]), 0) < total * 0.05)) fail('unexpected localization reveal');
-    if (delta(back) > total * 0.02) fail('scrolling back did not restore chapter ' + i);
+  if (!await drawn(page)) return pictures(page, fail);
+  if (!await page.locator('.story.is-live').waitFor({ timeout: 20000 }).then(() => true, () => false)) return fail('the drawing does not start');
+  const still = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const stops = await holds(page), seenBefore = [];
+  if (stops.length !== 5 || stops.some((y, i) => i && y <= stops[i - 1])) return fail('the steps are out of order: ' + stops);
+  for (const i of [0, 1, 2, 3, 4, 2, 0]) {
+    await go(page, stops[i]);
+    if (!await scene(page, i)) return fail(`scene ${i} does not come (it is ${await page.locator('.story').getAttribute('data-scene')})`);
+    const seen = await settled(page);
+    if (sum(seen) < 20000) fail(`scene ${i} is blank`);
+    if (seenBefore[i] && apart(seenBefore[i], seen) > (still ? .08 : .3)) fail(`scene ${i} is another one on the way back`);
+    if (i && !seenBefore[i] && apart(seenBefore[i - 1], seen) < .3) fail(`scene ${i} looks like the one before`);
+    seenBefore[i] = seen;
+    const words = await page.locator('[data-story-step]').nth(i).evaluate((step, i) => {
+      const text = step.querySelector('.story__text'), top = () => text.getBoundingClientRect().top, before = top();
+      const covered = [...text.querySelectorAll('h1, h2, a')].some((el) => { const r = el.getBoundingClientRect(); return !el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); });
+      scrollBy({ top: 40, behavior: 'instant' });
+      const moved = before - top(), { opacity } = getComputedStyle(text);
+      scrollBy({ top: -40, behavior: 'instant' });
+      return { covered, moved, opacity };
+    }, i);
+    if (words.covered) fail(`the words of step ${i} are covered`);
+    if (words.opacity !== '1') fail(`the words of step ${i} are faded where they are read (${words.opacity})`);
+    if (Math.abs(words.moved - 40) > 1) fail(`the words of step ${i} do not scroll with the page (${words.moved} px)`);
+    if (still && apart(seen, await settled(page)) > .08) fail(`scene ${i} moves although the reader wants no motion`);
   }
+  await page.evaluate(() => document.getElementById('atlases-h').scrollIntoView({ behavior: 'instant' }));
+  if (!await until(page, () => document.querySelector('.story__stage').getBoundingClientRect().bottom < innerHeight / 2)) fail('the drawing does not scroll away at its end');
 }
-await journey('phone drawing tracks scroll in both directions', phone, phoneMotion, { motion: 'no-preference' });
-await journey('phone reduced motion keeps drawings still', phone, phoneMotion);
-await journey('phone scroll without worker drawing', phone, async (page, fail) => {
-  await page.addInitScript(() => { window.Worker = undefined; });
-  await phoneMotion(page, fail);
+await journey('phone: the pictures of the journey come with the scroll, forwards and back', phone, theJourney, { motion: 'no-preference' });
+await journey('phone: the pictures of the journey stand still without motion', phone, theJourney);
+// On a phone the canvas is not much larger than the window and rides on the page: wherever the page goes, it covers the window,
+// and what it shows keeps its place among the words.
+async function ridingCanvas(page, fail) {
+  await page.goto(url(''));
+  await fonts(page);
+  if (!await drawn(page)) return pictures(page, fail);
+  if (!await page.locator('.story.is-live').waitFor({ timeout: 20000 }).then(() => true, () => false)) return fail('the drawing does not start');
+  if (await page.evaluate(() => getComputedStyle(document.querySelector('.story__stage')).position === 'sticky')) return fail('the drawing is pinned on a phone');
+  const long = await page.evaluate(() => document.querySelector('.story__stage canvas').offsetHeight / innerHeight);
+  if (long > 1.8) fail(`the canvas is ${long.toFixed(1)} windows high`);
+  const covers = () => {
+    const canvas = document.querySelector('.story__stage canvas').getBoundingClientRect(), story = document.querySelector('.story').getBoundingClientRect();
+    return canvas.top <= Math.max(0, story.top) + 1 && canvas.bottom >= Math.min(innerHeight, story.bottom) - 1;
+  };
+  for (const y of [0, 90, 400, 1300, 1900, 700, 2600, 3000, 40]) {
+    await go(page, y);
+    if (!await until(page, covers)) fail(`${y} px down the canvas does not cover the window`);
+  }
+  // a name in the drawing scrolls by exactly as much as the caption under it
+  await go(page, (await holds(page))[1]);
+  const at = () => page.evaluate(() => ['[data-label="STN"]', '#localize-h'].map((part) => document.querySelector(part).getBoundingClientRect().top));
+  if (!await until(page, () => getComputedStyle(document.querySelector('[data-label="STN"]')).opacity === '1')) return fail('the nuclei have no names');
+  await settled(page);
+  const before = await at();
+  await page.evaluate(() => { scrollBy({ top: 200, behavior: 'instant' }); });
+  const after = await at(), [name, caption] = before.map((y, i) => Math.round(y - after[i]));
+  if (caption !== 200 || Math.abs(name - 200) > 14) fail(`the page scrolled 200 px, the caption ${caption}, the drawing ${name}`);   // it turns a little as it passes
+}
+await journey('phone: the drawing rides on the page and is never missing', phone, ridingCanvas, { motion: 'no-preference' });
+await journey('desktop: the journey plays beside its words', desktop, theJourney, { motion: 'no-preference' });
+// In a wide window the drawing holds the page for less than three windows, and the picture changes with every part of the way:
+// no stretch where the page scrolls and nothing happens (until December 2026 there were four, over five windows).
+await journey('desktop: the journey is short and never stands still under the scroll', desktop, async (page, fail) => {
+  await page.goto(url(''));
+  await fonts(page);
+  if (!await drawn(page)) return;
+  if (!await page.locator('.story.is-live').waitFor({ timeout: 20000 }).then(() => true, () => false)) return fail('the drawing does not start');
+  const long = await page.evaluate(() => document.querySelector('.story').offsetHeight - document.querySelector('.story__stage').offsetHeight), high = await page.evaluate(() => innerHeight);
+  if (long > 3 * high) fail(`the drawing holds the page for ${(long / high).toFixed(1)} windows`);
+  let before = await settled(page);
+  for (let y = 0; y + .2 * high <= long; y += .2 * high) {
+    await go(page, Math.round(y + .2 * high));
+    const now = await settled(page), changed = apart(before, now);
+    if (changed < .18) fail(`between ${Math.round(y)} and ${Math.round(y + .2 * high)} px the picture hardly changes (${changed.toFixed(3)})`);
+    before = now;
+  }
+  // before the page goes on, the whole brain is in the window: nothing of it at the sides or the upper edge
+  await go(page, long);
+  if (!await scene(page, 5)) return fail('the brain does not come back at the end');
+  const whole = await settled(page), edge = whole.filter((_, i) => i < 8 || i % 8 === 0 || i % 8 === 7);
+  if (sum(whole) < 20000 || sum(edge) > .02 * sum(whole)) fail(`the brain is not whole at the end (${Math.round(100 * sum(edge) / sum(whole))}% of its light at the edges)`);
 }, { motion: 'no-preference' });
 
-// Check the actual illustration and its text, including backward scroll and rotation.
-async function phoneStory(page, fail) {
+// Every drawing in dots can be seen in both themes. A pixel brighter than its opacity allows is no valid one: some browsers show
+// it, macOS shows black. The dark theme was drawn like that until December 2026: a Mac showed an empty page where the checks,
+// which run without a window, saw a brain.
+async function visibleDrawings(page, fail) {
+  await page.addInitScript(() => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (kind, options) { return getContext.call(this, kind, kind === 'webgl' ? { ...options, preserveDrawingBuffer: true } : options); };
+  });
+  for (const theme of ['dark', 'light']) {
+    await page.goto(url('contact/'));
+    await page.evaluate((theme) => localStorage.setItem('theme', theme), theme);
+    for (const [path, part] of [['', '.story__stage canvas'], ['', '[data-globe]'], ['helpsupport/knowledge-base/lead-dbs-methods/', '.page-head__art canvas'],
+      ['helpsupport/knowledge-base/atlasesresources/', '.page-head__art canvas'], ['community/', '.page-head__art canvas']]) {
+      await page.goto(url(path));
+      if (!await drawn(page)) return;
+      await page.locator(part).scrollIntoViewIfNeeded();
+      const pixels = () => page.locator(part).evaluate((canvas) => {
+        const gl = canvas.getContext('webgl'), { drawingBufferWidth: width, drawingBufferHeight: height } = gl, all = new Uint8Array(width * height * 4);
+        gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, all);
+        let drawn = 0, invalid = 0;
+        for (let i = 0; i < all.length; i += 4) {
+          const light = Math.max(all[i], all[i + 1], all[i + 2]);
+          if (light > 24 || all[i + 3] > 24) drawn++;
+          if (light > all[i + 3] + 2) invalid++;
+        }
+        return { drawn: drawn / (width * height), invalid };
+      });
+      let seen = await pixels();
+      for (let n = 0; n < 40 && seen.drawn < .01; n++) { await page.waitForTimeout(300); seen = await pixels(); }
+      if (seen.drawn < .01) fail(`/${path} ${part}: nothing is drawn in the ${theme} theme`);
+      else if (seen.invalid) fail(`/${path} ${part}: ${seen.invalid} pixels are brighter than their opacity in the ${theme} theme`);
+    }
+  }
+}
+await journey('every drawing can be seen, dark and light', desktop, visibleDrawings, { motion: 'no-preference' });
+
+async function turnedPhone(page, fail) {
   await page.goto(url(''));
   await fonts(page);
-  await page.locator('.story.is-live').waitFor({ timeout: 5000 });
-  const steps = page.locator('[data-story-step]');
-  const stops = await steps.evaluateAll(nodes => nodes.map(n => n.offsetTop - nodes[0].offsetTop));
-  if (stops.length !== 5 || stops.some((v, i) => i && v <= stops[i - 1])) return fail('chapters overlap');
-  for (const i of [0, 1, 2, 3, 4, 3, 1, 0, 3]) {
-    await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), stops[i]);
-    if (!await until(page, index => {
-      const current = document.querySelectorAll('[data-story-step]')[index];
-      const sketch = (index ? current : current.nextElementSibling).querySelector('.story__sketch');
-      return sketch.offsetHeight > 0 && sketch.height !== 150 &&
-        [...current.querySelectorAll('h1,h2,a')].every(el => {
-          const r = el.getBoundingClientRect();
-          return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
-        });
-    }, i)) return fail(`chapter ${i} or its links are obscured`);
-    const moved = await steps.nth(i).evaluate(step => {
-      const sketch = (step.matches('.story__step--first') ? step.nextElementSibling : step).querySelector('.story__sketch');
-      const positions = () => [sketch, step.querySelector('.story__text')].map(el => el.getBoundingClientRect().top);
-      const before = positions();
-      scrollBy({ top: 80, behavior: 'instant' });
-      return positions().every((y, j) => Math.abs(before[j] - y - 80) <= 1);
-    });
-    if (!moved) fail('illustration and text do not move together in chapter ' + i);
-  }
-  await page.evaluate(() => document.getElementById('features').scrollIntoView({ behavior: 'instant' }));
-  if (!await until(page, () => document.querySelector('.story').getBoundingClientRect().bottom <= document.querySelector('.nav').offsetHeight + 1)) fail('drawing did not release');
-  await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), stops[3] + 80);
-  await page.setViewportSize({ width: phone.height, height: phone.width });
-  // Playwright's WebKit for Linux gives a turned phone a 180 x 83 px window: nothing to learn from that.
-  if (!await until(page, width => innerWidth === width, phone.height)) return;
-  if (!await until(page, () => document.querySelector('.story__still').offsetHeight > 0)) fail('landscape has no fallback');
-  const headingVisible = () => {
+  if (!await drawn(page)) return pictures(page, fail);
+  await page.locator('.story.is-live').waitFor({ timeout: 20000 });
+  await go(page, (await holds(page))[3]);
+  if (!await scene(page, 3)) return fail('scene 3 does not come');
+  const visible = () => {
     const box = document.querySelectorAll('[data-story-step] h2')[2].getBoundingClientRect();
-    return box.top >= document.querySelector('.nav').offsetHeight && box.bottom < innerHeight;
+    return document.querySelector('.story').dataset.scene === '3' && box.top >= document.querySelector('.nav').offsetHeight && box.bottom < innerHeight;
   };
-  if (!await until(page, headingVisible)) fail('lost the current chapter in landscape');
-  await page.setViewportSize({ width: phone.width, height: phone.height });
-  if (!await until(page, headingVisible)) fail('lost the current chapter after returning to portrait');
-  if (!await until(page, () => document.querySelector('.story.is-live .story__sketch')?.offsetHeight > 0)) fail('portrait did not resume');
+  // a phone may report a turn in two steps, the width before the height
+  const turn = async (width, height) => { await page.setViewportSize({ width, height: width }); await page.waitForTimeout(80); await page.setViewportSize({ width, height }); };
+  await turn(phone.height, phone.width);
+  // Playwright's WebKit for Linux gives a turned phone a 180 x 83 px window: nothing to learn from that.
+  if (!await until(page, (width) => innerWidth === width, phone.height)) return;
+  if (!await until(page, visible)) fail('a phone turned on its side loses the scene');
+  await turn(phone.width, phone.height);
+  if (!await until(page, visible)) fail('a phone turned back loses the scene');
+  const dead = await page.evaluate(() => [...document.querySelectorAll('.story__text')].filter((text) => { const { opacity, pointerEvents } = getComputedStyle(text); return opacity !== '1' || pointerEvents === 'none'; }).length);
+  if (dead) fail(`${dead} captions are faded or cannot be tapped after the turn`);
 }
-await journey('phone story scrolls both ways and survives rotation', phone, phoneStory, { motion: 'no-preference' });
+await journey('a turned phone keeps the scene of the journey', phone, turnedPhone, { motion: 'no-preference' });
+await journey('without WebGL the journey shows its pictures', phone, async (page, fail) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto(url(''));
+  if (!await until(page, () => document.querySelector('.story__still')?.offsetHeight > 0 && !document.querySelector('.story__stage').offsetHeight)) fail('no picture beside the first step');
+});
 
+// the lightbox shows the small picture first (lib/enlarge.js): the first render's large one has replaced it
+const largeRender = (page) => until(page, () => { const img = document.querySelector('.g-box__img'); return img.complete && img.src === document.querySelector('.g-wall--renders .g-item__img').href; });
 await journey('swiping a render changes the picture and caption together', phone, async (page, fail) => {
   await page.goto(url(GALLERY + '#renders'));
   const links = page.locator('.g-wall--renders .g-item__img');
   await links.first().tap();
-  const img = page.locator('.g-box__img');
-  await img.evaluate(el => el.decode());
+  await largeRender(page);
   const cdp = await page.context().newCDPSession(page);
   for (const i of [1, 0]) {
     const { x, y, width, height } = await page.locator('.g-box__stage').boundingBox();
@@ -608,7 +735,7 @@ await journey('a dragged render follows the finger and springs back from a short
   await page.goto(url(GALLERY + '#renders'));
   await page.locator('.g-wall--renders .g-item__img').first().tap();
   const img = page.locator('.g-box__img');
-  await img.evaluate(el => el.decode());
+  await largeRender(page);
   await page.waitForTimeout(300);
   const src = await img.getAttribute('src');
   const box = await img.boundingBox();
@@ -692,109 +819,313 @@ await journey('home with motion: the opening words and actions show at once', de
   });
   for (const d of dim) fail(`500 ms after the page's HTML: ${d}`);
 }, { motion: 'no-preference' });
-const quoteAt = (page, index) => until(page, i => {
-  const stage = document.querySelector('.voice__stage');
-  return document.querySelectorAll('.voice__btn')[i].hasAttribute('aria-current') &&
-    Math.abs(stage.children[i].getBoundingClientRect().left - stage.getBoundingClientRect().left) < 2;
-}, index);
-await journey('quote pager selects the requested researcher by mouse and keyboard', desktop, async (page, fail) => {
+// What researchers say: one quote at a time in a panel under the globe's timeline, each whole, in a panel that keeps its height.
+await journey('every quote fits its panel, with its name and logo', desktop, async (page, fail) => {
   await page.goto(url(''));
   await fonts(page);
-  const pager = page.locator('.voice__btn');
-  await pager.nth(2).click();
-  if (!await quoteAt(page, 2)) fail('click did not select the third quote');
-  await pager.first().press('Enter');
-  if (!await quoteAt(page, 0)) fail('keyboard did not return to first quote');
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const quotes = await page.evaluate(() => [...document.querySelectorAll('.voice')].map((voice) => {
+      const panel = voice.closest('.voices').getBoundingClientRect(), button = document.querySelector('[data-quotes-pause] svg').getBoundingClientRect();
+      const words = document.createRange(); words.selectNodeContents(voice.querySelector('blockquote'));
+      const parts = [words, voice.querySelector('b'), voice.querySelector('.inst-logo')].map((part) => part.getBoundingClientRect());
+      return { whole: parts.every((box) => box.left >= panel.left + 16 && box.right <= panel.right - 16 && box.top >= panel.top + 16 && box.bottom <= panel.bottom - 16 && box.width > 20),
+        under: parts[1].top >= parts[0].bottom && parts[2].top >= parts[0].bottom, clear: [...words.getClientRects()].every((line) => line.right < button.left || line.top > button.bottom) };
+    }));
+    if (quotes.length < 2) fail(`${width}px: ${quotes.length} quotes`);
+    if (quotes.some((quote) => !quote.whole || !quote.under)) fail(`${width}px: a quote is cut off, or its name and logo do not stand under it`);
+    if (quotes.some((quote) => !quote.clear)) fail(`${width}px: a quote runs under the round button`);
+    if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) fail(`${width}px: the page is wider than the window`);
+  }
+});
+const said = () => [...document.querySelectorAll('.voice')].flatMap((voice, i) => (getComputedStyle(voice).visibility === 'visible' ? [i] : [])).join();
+await journey('the quotes take turns, hold under the mouse and stop at the button', desktop, async (page, fail) => {
+  await page.clock.install();
+  await page.goto(url(''));
+  await page.locator('[data-quotes]').scrollIntoViewIfNeeded();
+  await page.mouse.move(2, 2);
+  const after = async (ms) => { await page.waitForTimeout(300); await page.clock.runFor(ms); await page.waitForTimeout(500); return page.evaluate(said); };
+  if (await after(100) !== '0') fail('the first quote does not stand first');
+  if (await after(7500) !== '1') fail('no second quote after seven seconds');
+  await page.locator('[data-quotes] .voice').nth(1).hover({ force: true, position: { x: 40, y: 40 } });
+  if (await after(20000) !== '1') fail('they go on under the mouse');
+  await page.locator('[data-quotes-pause]').click();
+  if (await page.locator('[data-quotes-pause]').getAttribute('aria-label') !== 'Play the quotes') fail('the button does not say what it does next');
+  await page.mouse.move(2, 2);
+  if (await after(20000) !== '1') fail('they go on after a press on the button');
+  await page.locator('[data-quotes-pause]').click();
+  if (await after(100) !== '2') fail('a second press does not bring the next one');
+  await page.mouse.move(2, 2);
+  if (await after(14500) !== '0') fail('they do not go on, or do not start again after the last');
 }, { motion: 'no-preference' });
-await journey('phone quotes stay put while the map loads and when tapped rapidly', phone, async (page, fail) => {
+await journey('with reduced motion the quotes stand', desktop, async (page, fail) => {
+  await page.clock.install();
+  await page.goto(url(''));
+  await page.locator('[data-quotes]').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  await page.clock.runFor(20000);
+  await page.waitForTimeout(500);
+  if (await page.evaluate(said) !== '0') fail('they move');
+});
+await journey('phone: the late globe does not displace the quotes', phone, async (page, fail) => {
   let release;
   const gate = new Promise(resolve => { release = resolve; });
-  await page.route('**/globe.bundle.*.js', async route => { await gate; await route.continue(); });
+  await page.route('**/data/globe.*.json', async route => { await gate; await route.continue(); });
   await page.goto(url(''));
   await fonts(page);
-  const panel = page.locator('[data-voice-rotator]');
-  const y = () => panel.evaluate(el => el.getBoundingClientRect().top + scrollY);
+  const y = () => page.locator('.voices').evaluate(el => el.getBoundingClientRect().top + scrollY);
   const before = await y();
   release();
-  await panel.scrollIntoViewIfNeeded();
-  await page.locator('[data-globe-pause]').waitFor({ state: 'visible', timeout: 5000 });
-  if (Math.abs(await y() - before) > 1) fail('the late globe displaced the quote');
-  const buttons = panel.locator('.voice__btn');
-  const box = await buttons.first().boundingBox();
-  if (box.width < 44 || box.height < 44) fail('small quote button');
-  const stage = await panel.locator('.voice__stage').boundingBox();
-  const cdp = await page.context().newCDPSession(page);
-  const touch = (type, fraction) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: fraction ? [{ x: stage.x + stage.width * fraction, y: stage.y + stage.height / 2 }] : []
-  });
-  await touch('touchStart', .9);
-  for (const f of [.8, .65, .5, .35, .2, .1]) await touch('touchMove', f);
-  await page.waitForTimeout(150);
-  await touch('touchEnd');
-  if (!await quoteAt(page, 1)) fail('swiping did not select the second quote');
-  for (const i of [2, 0, 1, 3]) {
-    await buttons.nth(i).tap();
-    const dy = (await buttons.first().boundingBox()).y - box.y;
-    if (Math.abs(dy) > 1) fail(`quote controls moved by ${dy}px after tap ${i}`);
-  }
-  if (!await quoteAt(page, 3)) fail('last tap did not win');
+  await page.locator('#worldwide').scrollIntoViewIfNeeded();
+  if (!await until(page, () => !document.querySelector('[data-globe-pause]').disabled)) fail('the globe does not start');
+  if (Math.abs(await y() - before) > 1) fail('the late globe displaced the quotes');
 }, { motion: 'no-preference' });
-
-await journey('phone figures follow a swipe and stay at rest afterward', phone, async (page, fail) => {
+await journey('the panel of quotes opens them all where they start', phone, async (page, fail) => {
   await page.goto(url(''));
-  const strip = page.locator('[data-made-strip]');
-  await strip.scrollIntoViewIfNeeded();
-  if (await strip.locator('li[aria-hidden]').count()) fail('phone contains a duplicate track');
-  const box = await strip.boundingBox();
+  await page.locator('a[href$="#all-quotes"]').click();
+  if (!await until(page, () => document.querySelector('.qwall__more')?.open)) return fail('the quotes stay folded');
+  const top = await page.evaluate(() => document.querySelector('.qwall blockquote').getBoundingClientRect().top - document.querySelector('.site-header').getBoundingClientRect().bottom);
+  if (top < 0 || top > 200) fail(`the first quote stands ${Math.round(top)} px under the header`);
+});
+// A logo is a stencil (institution-logo.html): neither blank nor a plain block, and named or beside the name.
+async function logos(page, fail) {
+  for (const path of ['', 'about/', 'about/publications/']) {
+    await page.goto(url(path));
+    const found = await page.evaluate(() => Promise.all([...document.querySelectorAll('.inst-logo')].map(async (logo) => {
+      const style = getComputedStyle(logo), file = (style.maskImage || style.webkitMaskImage).match(/url\("?([^")]+)/)?.[1], image = new Image();
+      image.src = file;
+      await image.decode().catch(() => {});
+      const name = `${logo.getAttribute('aria-label') || ''} ${file?.split('/').pop()}`, canvas = Object.assign(document.createElement('canvas'), { width: 200, height: 100 }), ctx = canvas.getContext('2d');
+      if (!image.naturalWidth) return `${name}: no picture`;
+      ctx.drawImage(image, 0, 0, 200, 100);
+      const pixels = ctx.getImageData(0, 0, 200, 100).data, dark = Array.from({ length: 20000 }, (_, i) => pixels[i * 4 + 3]).filter((alpha) => alpha > 128).length / 20000;
+      if (dark < .04 || dark > .7) return `${name}: ${Math.round(100 * dark)} % of it is filled`;
+      return logo.getAttribute('role') === 'img' ? !logo.getAttribute('aria-label') && `${name}: no name` : !logo.ariaHidden && `${name}: neither named nor hidden`;
+    })));
+    if (found.length < 5) fail(`${path || 'home'}: ${found.length} logos`);
+    for (const what of found.filter(Boolean)) fail(`${path || 'home'}: ${what}`);
+  }
+}
+await journey('the logos of institutions are drawn, in one colour', desktop, logos);
+
+// The shelf of journal covers (main/shelf.js): which cover is in the middle, and whether it stands still and faces the reader
+const inTheMiddle = (page) => page.evaluate(() => {
+  const shelf = document.querySelector('.shelf'), items = [...shelf.querySelectorAll('.shelf__item')], at = shelf.scrollLeft / items[0].offsetWidth, i = Math.round(at);
+  const box = items[i].querySelector('.shelf__cover').getBoundingClientRect(), top = document.elementFromPoint(innerWidth / 2, box.top + box.height / 2);
+  return { i, rests: Math.abs(at - i) < .06, faces: Math.abs(box.left + box.width / 2 - innerWidth / 2) < 14 && items[i].contains(top), turned: Number(items[i + 2]?.style.getPropertyValue('--turn')) };
+});
+const rested = async (page) => { let last, now = await page.evaluate(() => document.querySelector('.shelf').scrollLeft); do { last = now; await page.waitForTimeout(350); now = await page.evaluate(() => document.querySelector('.shelf').scrollLeft); } while (now !== last); return inTheMiddle(page); };
+await journey('phone: the covers follow a swipe, and one comes to rest in the middle', phone, async (page, fail) => {
+  await page.goto(url(''));
+  const shelf = page.locator('.shelf');
+  await shelf.scrollIntoViewIfNeeded();
+  const before = await rested(page), box = await shelf.boundingBox();
   const cdp = await page.context().newCDPSession(page);
-  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', {
-    type, touchPoints: x ? [{ x, y: box.y + box.height / 2 }] : []
-  });
+  const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: box.y + box.height / 2 }] : [] });
   await touch('touchStart', 315);
   for (let x = 300; x >= 60; x -= 20) await touch('touchMove', x);
   await page.waitForTimeout(140);
   await touch('touchEnd');
-  if (!await until(page, () => document.querySelector('[data-made-strip]').scrollLeft > 60)) fail('horizontal swipe did not move figures');
-  await page.waitForTimeout(700);
-  const position = await strip.evaluate(el => el.scrollLeft);
-  await page.waitForTimeout(550);
-  if (Math.abs(await strip.evaluate(el => el.scrollLeft) - position) > 1) fail('continued gliding without a gesture');
-  const news = page.locator('.pulse__row');
+  const after = await rested(page);
+  if (after.i <= before.i) fail('a swipe does not move the covers');
+  if (!after.rests || !after.faces) fail(`no cover faces the reader after a swipe (${JSON.stringify(after)})`);
+  const news = page.locator('.pulse');
   if (await news.evaluate(el => el.scrollWidth > el.clientWidth + 1)) fail('news requires a second sideways scroll');
 }, { motion: 'no-preference' });
 
-await journey('home with motion: the gallery strip has a pause button that stops it', desktop, async (page, fail) => {
+// The picture rows and the drawings move only with the reader (main/strip.js, lib/hand.js, globe.js).
+const pull = async (page, x, y, by, { hold = 0 } = {}) => {
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 10; i++) { await page.mouse.move(x + by * i / 10, y); await page.waitForTimeout(12); }
+  if (hold) await page.waitForTimeout(hold);
+  await page.mouse.up();
+};
+// a flick: ten moves 12 ms apart by their own clock, however slowly this machine takes them in
+const flick = async (page, x, y, by) => {
+  const cdp = await page.context().newCDPSession(page), start = Date.now() / 1000;
+  const send = (type, i) => cdp.send('Input.dispatchMouseEvent', { type, x: x + by * Math.min(i, 10) / 10, y, button: 'left', buttons: i > 10 ? 0 : 1, clickCount: 1, timestamp: start + i * .012 });
+  await Promise.all([send('mousePressed', 0), ...Array.from({ length: 10 }, (_, i) => send('mouseMoved', i + 1)), send('mouseReleased', 11)]);
+};
+await journey('the covers turn as the page passes, with the buttons, a click and the mouse, and one always faces the reader', desktop, async (page, fail) => {
+  await page.route('**/data/globe.*.json', () => {});   // the globe above them stays blank: drawn in software it would slow the page
   await page.goto(url(''), { waitUntil: 'load' });
-  const strip = page.locator('[data-made-strip]');
-  await strip.scrollIntoViewIfNeeded();
-  const btn = page.locator('[data-made-strip-pause]');
-  if (!(await until(page, () => { const b = document.querySelector('[data-made-strip-pause]'); return b && !b.hidden && b.checkVisibility(); }))) { fail('no visible pause button by the gallery strip'); return; }
-  await page.mouse.move(0, 0);
-  await page.evaluate(() => document.activeElement?.blur());
-  // drifting is a transform, a reader's own scrolling is scrollLeft: read where the first figure is
-  const at = () => strip.evaluate((el) => el.querySelector('li').getBoundingClientRect().left);
-  const x0 = await at();
-  await page.waitForTimeout(700);
-  if (x0 === await at()) fail('gallery strip never moved before pause');
-  await btn.click();
-  if (await btn.getAttribute('aria-label') !== 'Play the gallery') fail('pause label did not change');
-  await page.waitForTimeout(200);
-  const a = await at();
-  await page.waitForTimeout(900);
-  if (a !== await at()) fail('the gallery strip still glides after pause');
-  await btn.click();
-  await page.mouse.move(0, 0);
-  await btn.evaluate((b) => b.blur());
-  await page.waitForTimeout(700);
-  if (a === await at()) fail('gallery strip did not resume');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  if (!(await until(page, () => document.querySelector('[data-made-strip-pause]').hidden))) { fail('reduced motion leaves pause visible'); return; }
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  if (!(await until(page, () => !document.querySelector('[data-made-strip-pause]').hidden))) fail('Play control does not return');
-  const stopped = await strip.evaluate((el) => el.scrollLeft);
-  await page.waitForTimeout(700);
-  if (stopped !== await strip.evaluate((el) => el.scrollLeft)) fail('preference change restarted glide');
+  const look = async (what, i) => {
+    const seen = await rested(page);
+    if (!seen.rests || !seen.faces || (i !== undefined && seen.i !== i)) fail(`${what}: ${JSON.stringify(seen)}${i === undefined ? '' : `, not ${i}`}`);
+    return seen.i;
+  };
+  await page.locator('.shelf').evaluate((el) => el.scrollIntoView({ block: 'end' }));
+  const low = await look('at the lower edge');
+  await page.locator('.shelf').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const start = await look('in the middle of the window');
+  if (start <= low) fail('no cover goes by as the page passes');
+  if (Math.abs((await inTheMiddle(page)).turned) !== 1) fail('the covers beside it are not turned');
+  const [back, on] = await page.locator('[data-shelf-controls] button').all();
+  for (let i = 0; i < 2; i++) await on.click();
+  await look('two quick presses', start + 2);
+  await back.click();
+  await look('one back', start + 1);
+  const box = await page.locator('.shelf').boundingBox(), y = box.y + 120, here = page.url();
+  await page.mouse.click(box.width - 150, y);
+  const clicked = await look('a click on a cover at the side');
+  if (clicked <= start + 1) fail('a click on a cover at the side does not bring it to the middle');
+  await pull(page, 700, y, 220, { hold: 300 });
+  if (await look('a drag') >= clicked) fail('a drag does not move the covers');
+  await flick(page, 700, y, -200);
+  await look('a flick');
+  if (page.url() !== here) fail('a drag or a click at the side opens a page');
+  await page.evaluate(() => scrollBy({ top: 200, behavior: 'instant' }));
+  const taken = await look('after the reader took hold');
+  await page.evaluate(() => scrollBy({ top: -400, behavior: 'instant' }));
+  await look('the page moves them although the reader took hold', taken);
+  await page.mouse.click(box.width / 2, (await page.locator('.shelf').boundingBox()).y + 120);
+  await page.waitForURL('**/gallery/**').catch(() => fail('the cover in the middle does not lead to the gallery'));
 }, { motion: 'no-preference' });
+await journey('without motion the covers are a plain row', desktop, async (page, fail) => {
+  await page.goto(url(''));
+  const boxes = await page.evaluate(() => [...document.querySelectorAll('.shelf__cover')].map((cover) => cover.getBoundingClientRect()).map(({ left, right, width }) => ({ left, right, width })));
+  if (boxes.some((box, i) => i && box.left < boxes[i - 1].right)) fail('the covers stand over one another');
+});
+const globeSays = (page) => page.evaluate(() => ['total', 'countries', 'now'].map((name) => document.querySelector(`[data-globe-${name}]`).textContent).join(' · '));
+await journey('the globe replays the downloads once, pauses, and answers a finger', phone, async (page, fail) => {
+  await page.goto(url(''), { waitUntil: 'load' });
+  const end = await globeSays(page), canvas = page.locator('[data-globe]'), button = page.locator('[data-globe-pause]');
+  await canvas.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  if (!(await until(page, () => document.querySelector('[data-globe-pause]').getAttribute('aria-label') === 'Pause the globe'))) { fail('it does not play'); return; }
+  if (!(await until(page, () => { const n = Number(document.querySelector('[data-globe-countries]').textContent); return n > 5 && n < 100; }))) fail('no country lights up');
+  await button.tap();
+  await page.waitForTimeout(250);
+  const paused = await globeSays(page);
+  await page.waitForTimeout(500);
+  if (paused === end || paused !== await globeSays(page)) fail(`paused, it goes on: ${paused} → ${await globeSays(page)}`);
+  await page.locator('[data-globe-bar]').scrollIntoViewIfNeeded();
+  const bar = await page.locator('[data-globe-bar]').boundingBox();
+  await page.touchscreen.tap(bar.x + bar.width - 1, bar.y + bar.height / 2);
+  await page.waitForTimeout(200);
+  if ((await globeSays(page)).split(' · ')[1] !== end.split(' · ')[1]) fail(`the end of the bar says ${await globeSays(page)}, the page ${end}`);
+  // a finger turns it without moving the page; an upward swipe is the page's
+  const box = await canvas.boundingBox(), cdp = await page.context().newCDPSession(page), top = await page.evaluate(() => scrollY);
+  const swipe = async (dx, dy) => {
+    const at = (i) => [{ x: box.x + box.width / 2 + dx * i, y: box.y + box.height * .6 + dy * i }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+    for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i) }); await page.waitForTimeout(15); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  const picture = () => canvas.screenshot();
+  const before = await picture();
+  await swipe(-12, 0);
+  await page.waitForTimeout(300);
+  if (await page.evaluate(() => scrollY) !== top) fail('turning the globe scrolls the page');
+  if (before.equals(await picture())) fail('a finger does not turn the globe');
+  await swipe(0, -14);
+  if (!(await until(page, (y) => scrollY > y + 40, top))) fail('the page cannot be scrolled from the globe');
+}, { motion: 'no-preference' });
+await journey('without motion the globe shows its end, and a country can be asked', desktop, async (page, fail) => {
+  await page.goto(url(''), { waitUntil: 'load' });
+  const end = await globeSays(page), canvas = page.locator('[data-globe]');
+  await canvas.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  if (!(await until(page, () => !document.querySelector('[data-globe-pause]').disabled))) { fail('the globe does not start'); return; }
+  await page.waitForTimeout(400);
+  const now = await globeSays(page);
+  if (now.split(' · ').slice(0, 2).join() !== end.split(' · ').slice(0, 2).join()) fail(`it says ${now}, the page ${end}`);
+  if (await page.locator('[data-globe-pause]').getAttribute('aria-label') !== 'Play the globe') fail('it plays');
+  const box = await canvas.boundingBox();
+  let told = '';
+  for (let x = .2; x < .85 && !told; x += .05) {
+    await page.mouse.move(box.x + box.width * x, box.y + box.height * .36);
+    await page.waitForTimeout(40);
+    told = await page.locator('[data-globe-tip]').evaluate((el) => (el.hidden ? '' : el.textContent));
+  }
+  if (!/\S \d[\d,]* requests? by /.test(told)) fail(`no country answers the mouse: “${told}”`);
+});
+await journey('a drawing at the head of a page follows the mouse, runs on after a flick and holds when it is let go at rest', desktop, async (page, fail) => {
+  // the angle it is seen from: the eye's place, which lib/dots.js gives the graphics card with every picture
+  await page.addInitScript(() => {
+    const give = WebGLRenderingContext.prototype.uniform3fv;
+    WebGLRenderingContext.prototype.uniform3fv = function (place, v) {
+      if (this.canvas.closest('.page-head') && Math.hypot(v[0], v[1]) > 300) window.angle = Math.atan2(v[1], v[0]) * 180 / Math.PI;
+      return give.call(this, place, v);
+    };
+  });
+  await page.goto(url('community/'), { waitUntil: 'load' });
+  const angle = () => page.evaluate(() => window.angle), canvas = page.locator('.page-head [data-lines] canvas');
+  if (!(await until(page, () => document.querySelector('.page-head [data-lines].is-drawn') && window.angle))) { fail('it is not drawn'); return; }
+  let rest = null;
+  for (let i = 0; i < 20 && rest !== await angle(); i++) { rest = await angle(); await page.waitForTimeout(900); }
+  const box = await canvas.boundingBox(), x = box.x + box.width * .6, y = box.y + box.height * .5;
+  await pull(page, x, y, -150, { hold: 700 });
+  const held = await angle();
+  if (Math.abs(held - rest) < 15) fail(`the mouse turns it by ${held - rest} degrees`);
+  await page.waitForTimeout(900);
+  if (Math.abs(await angle() - held) > .5) fail(`held still and let go, it runs on by ${await angle() - held} degrees`);
+  const before = await angle();
+  await flick(page, x, y, -150);
+  await page.waitForTimeout(2500);
+  const far = Math.abs(await angle() - before);   // the drag alone turned it by about as much as the one before
+  if (far < Math.abs(held - rest) * 1.2) fail(`let go in motion, it stops dead: ${far} degrees`);
+}, { motion: 'no-preference' });
+
+// What opens in place grows to its height, and a click halfway turns it around (lib/unfold.js).
+const folds = async (page, fail) => {
+  await page.goto(url('about/publications/'), { waitUntil: 'load' });
+  const summary = page.locator('.fold > summary').first(), state = () => page.evaluate(() => { const f = document.querySelector('.fold'); return [f.open, Math.round(f.getBoundingClientRect().height)]; });
+  await summary.scrollIntoViewIfNeeded();
+  const [, shut] = await state();
+  await summary.click();
+  const early = (await state())[1];
+  await page.waitForTimeout(500);
+  const [open, high] = await state();
+  if (!open || high < shut + 40) fail('it does not open');
+  if (early > high - 10) fail(`it jumps open: ${early} of ${high}px at once`);
+  for (let i = 0; i < 3; i++) await summary.click({ force: true });
+  await page.waitForTimeout(500);
+  if (String(await state()) !== String([false, shut])) fail(`three quick clicks end with ${await state()}`);
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  if ((await state())[1] !== high) fail('opened from the keyboard it still grows');
+};
+await journey('a fold opens smoothly, turns around halfway, and opens at once from the keyboard', desktop, folds, { motion: 'no-preference' });
+await journey('a group of the phone menu opens smoothly and closes again', phone, async (page, fail) => {
+  await page.goto(url('about/'), { waitUntil: 'load' });
+  await page.locator('[data-menu-open]').tap();
+  const row = page.locator('.phone-menu .nav-item.has-sub').first(), group = row.locator('.nav-group'), high = () => row.evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  const shut = await high();
+  await group.tap();
+  await page.waitForTimeout(500);
+  const open = await high();
+  if (open < shut + 80 || !(await row.locator('.nav-sub__link').first().isVisible())) fail('its pages do not show');
+  await group.tap();
+  await page.waitForTimeout(500);
+  if (await high() !== shut || await row.locator('.nav-sub__link').first().isVisible()) fail('its pages stay');
+}, { motion: 'no-preference' });
+await journey('the gallery opens a picture without an empty frame', desktop, async (page, fail) => {
+  let release;
+  const gate = new Promise((resolve) => { release = resolve; });
+  await page.goto(url(GALLERY), { waitUntil: 'load' });
+  const picture = page.locator('.g-item__img').nth(1);
+  await page.route(await picture.evaluate((a) => a.href), async (route) => { await gate; await route.fallback(); });
+  await picture.click();
+  await page.waitForTimeout(400);
+  if (!(await page.evaluate(() => { const img = document.querySelector('.g-box__img'); return img.complete && img.naturalWidth > 100; }))) fail('nothing shows until the large picture has arrived');
+  release();
+  if (!(await until(page, () => document.querySelector('.g-box__img').src === document.querySelectorAll('.g-item__img')[1].href))) fail('the large picture never comes');
+});
+// A browser set to larger letters (24 instead of 16px): everything grows with them, and nothing runs out of the window.
+if (filter !== '--manual-only') {
+  const large = await chromium.launch({ args: [...args, '--blink-settings=defaultFontSize=24'], ...(process.env.CHROME_PATH && { executablePath: process.env.CHROME_PATH }) });
+  for (const [name, view] of [['desktop', desktop], ['phone', phone]]) {
+    await journey(`larger letters on a ${name}: the pages grow and stay inside the window`, view, async (page, fail) => {
+      for (const path of ['', 'about/', 'community/', 'news/', DOWNLOAD, 'events/', ATLASES, 'helpsupport/knowledge-base/lead-dbs-methods/', MANUAL, 'manual/installation/']) {
+        await page.goto(url(path), { waitUntil: 'load' });
+        const [size, side] = await page.evaluate(() => [parseFloat(getComputedStyle(document.body).fontSize), document.documentElement.scrollWidth - innerWidth]);
+        if (size < 23) fail(`/${path}: the text stays at ${size}px`);
+        if (side > 1) fail(`/${path}: ${side}px wider than the window`);
+      }
+    }, { engine: large });
+  }
+  await large.close();
+}
 
 for (const [name, view] of [['phone', phone], ['desktop', desktop]]) {
   await manualJourney(`manual with blocked bundle on ${name}: chapters and landing sections still work`, view, async (page, fail) => {
@@ -824,7 +1155,7 @@ await manualJourney('desktop chapter rail and controls keep their positions', de
   const holdBundle = async route => { await held; await route.continue(); };
   const registration = page.locator('.manual-nav__tree summary').filter({ hasText: 'Registration subchapters' });
   const chapter = page.locator('.manual-nav__tree').getByRole('link', { name: 'Surface reconstruction', exact: true });
-  const search = page.locator('.manual-header__search');
+  const search = page.locator('.manual-search');
   const normalisation = MANUAL + 'lead-dbs/step3-volume-registrations/normalization-of-images/';
   const position = async () => (await chapter.boundingBox())?.y;
   const compare = (before, after, message) => {
@@ -954,16 +1285,19 @@ for (const [name, view] of [['rail', desktop], ['drawer', phone]]) {
   });
 }
 
-await manualJourney('manual dark theme paints a matching page canvas and preview banner', desktop, async (page, fail) => {
-  await page.emulateMedia({ colorScheme: 'dark' });
+await journey('the site is dark until a reader turns it light, and the choice holds on the next page', desktop, async (page, fail) => {
+  const ground = () => page.evaluate(() => {
+    const colour = getComputedStyle(document.body).backgroundColor;
+    return [document.documentElement.dataset.theme, colour, document.querySelector('meta[name="theme-color"]').content === colour];
+  });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto(url(''));
+  if (String(await ground()) !== 'dark,rgb(0, 0, 0),true') fail('the home page is not black: ' + await ground());
+  await page.locator('.site-header [data-theme-toggle]').click();
+  if (String(await ground()) !== 'light,rgb(255, 255, 255),true') fail('the button does not turn it light: ' + await ground());
   await page.goto(url(MANUAL));
-  if (!await page.evaluate(() => {
-    const color = (element) => getComputedStyle(element).backgroundColor;
-    const root = document.documentElement;
-    const banner = document.querySelector('.manual-header .preview-banner');
-    return root.dataset.theme === 'dark' && color(root) === color(document.body) &&
-      (!banner || color(banner) === color(document.querySelector('.manual-header__search')));
-  })) fail('the viewport canvas or banner still uses the light preview color');
+  if (String(await ground()) !== 'light,rgb(255, 255, 255),true') fail('the manual forgets the choice: ' + await ground());
+  if (await page.locator('.site-header [data-theme-toggle]').getAttribute('aria-label') !== 'Switch to dark mode') fail('the button does not say what it does');
 });
 
 await manualJourney('manual breadcrumb contains all ancestors of a nested article', desktop, async (page, fail) => {
@@ -978,12 +1312,6 @@ await manualJourney('manual rejected clipboard: explicit failure feedback', phon
   if (!(await until(page, () => /could not|couldn.t|unable|failed/i.test(document.querySelector('[role="status"]')?.textContent || '')))) fail('copy rejection has no feedback');
 });
 
-await journey('home initially reduced: restoring motion exposes a stopped Play control', desktop, async (page, fail) => {
-  await page.goto(url(''), { waitUntil: 'load' });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  if (!(await until(page, () => { const b = document.querySelector('[data-made-strip-pause]'); return b && !b.hidden && b.getAttribute('aria-label') === 'Play the gallery'; }))) fail('initially reduced gallery strip has no stopped Play control');
-});
-
 // An address with a broken fragment must not stop the page's script.
 for (const hash of ['#%', '#%E0%A4%A']) {
   await manualJourney(`manual at ${hash}: no script error, the Chapters button still opens`, phone, async (page, fail) => {
@@ -994,6 +1322,64 @@ for (const hash of ['#%', '#%E0%A4%A']) {
     if (!(await until(page, () => document.getElementById('manual-drawer')?.open))) fail('the Chapters button does not open the chapters');
   });
 }
+
+// The history on About (assets/js/main/history.js): the large year is that of the milestone next to it, which has no small one then.
+const listed = (page) => until(page, () => !document.querySelector('.history__year').offsetHeight && [...document.querySelectorAll('.milestone__year')].every((year) => year.offsetHeight > 10 && getComputedStyle(year).opacity === '1'));
+// where to scroll to so that a milestone stands beside the large year, on a phone under it
+const years = (page) => page.evaluate(() => {
+  const large = document.querySelector('.history__year'), top = parseFloat(getComputedStyle(large).top), high = large.offsetHeight, beside = innerWidth >= 768;
+  return [...document.querySelectorAll('.milestones > li')].map((row) => {
+    const box = (beside ? row : row.querySelector('.milestone__title')).getBoundingClientRect();
+    return Math.round(scrollY + (beside ? box.top + box.height / 2 - top - high / 2 : box.top - top - high));
+  });
+});
+const year = (page, n) => until(page, (n) => {
+  const rows = [...document.querySelectorAll('.milestones > li')], small = rows.map((row) => row.querySelector('.milestone__year'));
+  const title = rows[n].querySelector('.milestone__title').getBoundingClientRect();
+  const places = [...document.querySelectorAll('.history__year > span')], large = places.map((place) => place.lastElementChild.textContent).join('');
+  return large === small[n].textContent.trim() && document.querySelector('.history').dataset.year === large && places.every((place) => place.children.length === 1) && rows[n].contains(document.elementFromPoint(title.left + 3, title.top + title.height / 2)) &&
+    small.every((year, i) => (getComputedStyle(year).opacity === '0') === (i === n || !i));
+}, n);
+async function theHistory(page, fail) {
+  await page.goto(url('about/'));
+  await fonts(page);
+  const stops = await years(page);
+  for (const i of [0, 1, 2, stops.length - 1, 2, 0]) {
+    await go(page, stops[i]);
+    if (!await year(page, i)) return fail(`milestone ${i} does not stand by its year (${await page.locator('.history__year').textContent()})`);
+  }
+  if (await page.locator('.history__year').evaluate((year) => year.offsetHeight < 60 || year.getBoundingClientRect().width < 100)) fail('the year is not large');
+}
+await journey('phone: the year of the history changes with the milestones, forwards and back', phone, theHistory, { motion: 'no-preference' });
+await journey('desktop: the year of the history without motion', desktop, theHistory);
+await journey('the large year belongs to the milestone next to it, wherever the page stands and however the phone is turned', phone, async (page, fail) => {
+  await page.goto(url('about/'));
+  await fonts(page);
+  for (const [width, height] of [[390, 844], [844, 390], [820, 1180], [390, 844]]) {
+    await page.setViewportSize({ width, height });
+    const [from, to] = await page.evaluate(() => { const { top, bottom } = document.querySelector('.history').getBoundingClientRect(); return [top + scrollY - 200, bottom + scrollY - 200]; });
+    for (let y = from; y < to; y += 137) {
+      await go(page, y);
+      const right = await until(page, () => {
+        const rows = [...document.querySelectorAll('.milestones > li')], { top, bottom } = document.querySelector('.history__year').getBoundingClientRect();
+        const n = rows.findIndex((row) => row.querySelector('.milestone__year').textContent.trim() === document.querySelector('.history').dataset.year);
+        const box = (i, part) => (part ? rows[i].querySelector(part) : rows[i]).getBoundingClientRect(), off = (i) => Math.abs((box(i).top + box(i).bottom - top - bottom) / 2);
+        if (innerWidth >= 768) return n >= 0 && rows.every((row, i) => off(n) <= off(i) + 2);
+        return n >= 0 && (!n || box(n, '.milestone__title').top < bottom + 84) && (n === rows.length - 1 || box(n + 1).top > bottom);
+      });
+      if (!right) fail(`${width} x ${height}, ${Math.round(y - from)} px down: "${await page.locator('.history').getAttribute('data-year')}" is not the year of what stands next to it`);
+    }
+  }
+});
+await journey('a failed script leaves the history a list', phone, async (page, fail) => {
+  await page.route('**/js/content*.js', route => route.abort());
+  await page.goto(url('about/'));
+  if (!await listed(page)) fail('the years do not stand in the list');
+});
+await journey('without script: the history is a list', phone, async (page, fail) => {
+  await page.goto(url('about/'), { waitUntil: 'load' });
+  if (!(await page.locator('.milestone__year').first().isVisible())) fail('no year is visible');
+}, { script: false });
 
 // Without script.
 await journey('a failed drawing bundle leaves the story readable', phone, async (page, fail) => {
@@ -1021,13 +1407,23 @@ await journey('without script: the videos are links to their sites', desktop, as
 let wk = null;
 try { wk = await webkit.launch(); } catch (error) { if (process.env.CI || !/Executable doesn't exist/.test(error.message)) throw error; console.log('skip WebKit smoke: executable missing'); }
 if (wk) {
-  await journey('WebKit: phone Methods index, references and figures', phone, phoneMethods, { engine: wk });
+  await journey('WebKit: phone Methods tiles', phone, methodTiles, { engine: wk });
   await journey('WebKit: phone News keeps the current year visible', phone, phoneNews, { engine: wk });
   await journey('WebKit: phone atlas directory', phone, phoneAtlasHub, { engine: wk });
   await journey('WebKit: phone section links clear the fixed header', phone, sectionLinks, { engine: wk });
   await journey('WebKit: phone section spacing and reading order', phone, phoneSpacing, { engine: wk });
-  await journey('WebKit: phone drawing tracks scroll in both directions', phone, phoneMotion, { motion: 'no-preference', engine: wk });
-  await journey('WebKit: phone story scrolls both ways and survives rotation', phone, phoneStory, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: the pictures of the journey come with the scroll, forwards and back', phone, theJourney, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: the drawing rides on the page and is never missing', phone, ridingCanvas, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: every drawing can be seen, dark and light', desktop, visibleDrawings, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: a turned phone keeps the scene of the journey', phone, turnedPhone, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: the year of the history changes with the milestones, forwards and back', phone, theHistory, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: the logos of institutions are drawn, in one colour', phone, logos, { engine: wk });
+  await journey('WebKit: a fold opens smoothly, turns around halfway, and opens at once from the keyboard', desktop, folds, { motion: 'no-preference', engine: wk });
+  await journey('WebKit: the desktop menu opens under the pointer', desktop, async (page, fail) => {
+    await page.goto(url('about/'), { waitUntil: 'load' });
+    await page.locator('.desktop-nav .has-sub .nav-link').first().hover();
+    if (!(await until(page, () => document.querySelector('.desktop-nav .is-open .nav-sub__link')?.checkVisibility()))) fail('it does not open');
+  }, { engine: wk });
   await journey('WebKit: the phone menu opens and Escape closes it', phone, async (page, fail) => {
     await page.goto(url(''), { waitUntil: 'load' });
     await page.locator('[data-menu-open]').click();

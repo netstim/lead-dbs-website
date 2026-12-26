@@ -38,7 +38,7 @@ In two DBS cohorts with known coordinates, conversions using age-matched healthy
 
 ![DBS targets for several diseases mapped on MNI template slices](fig_3.png "DBS targets defined in MNI space, each mapped with a healthy cohort age-matched to the cohort in which its AC/PC coordinate was defined. The atlases available in MNI space help to interpret the anatomy.")
 
-{{% fold title="From the 2017 article “DBS targets in MNI space”" wide="true" %}}
+{{% fold title="From the 2017 article “DBS targets in MNI space”" %}}
 
 ![Cover of NeuroImage showing DBS targets in MNI space on a histological section](622925-2.gif)
 

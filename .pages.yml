@@ -151,6 +151,7 @@ content:
                 description: The time zone of start and end, e.g. Europe/Berlin.
               - {name: also_in, label: Second time zone, type: string, description: "Optional, printed in brackets, e.g. America/New_York."}
               - {name: where, label: Place, type: string, required: true, description: "A city, or Online (Zoom)."}
+              - {name: city, label: City, type: string, description: "Optional, for the list of workshops on the Community page, e.g. Cologne."}
               - {name: online, label: Online meeting, type: boolean, description: On for an online meeting whose link people get by registering.}
               - {name: host, label: Host, type: string}
               - {name: text, label: Description, type: text, required: true, description: One or two sentences.}
@@ -426,16 +427,16 @@ content:
                     - {value: researcher, label: Researcher}
                     - {value: paper, label: Paper}
               - {name: name, label: Name, type: string, required: true, description: "A person, or for a paper e.g. Husch et al."}
-              - {name: role, label: Role, type: string, required: true, description: "A person's position, or for a paper its journal and year."}
-              - {name: affiliation, label: Affiliation, type: string}
+              - {name: role, label: Role, type: string, required: true, description: "A person's position and institution with a comma between them, e.g. Neurologist, Mayo Clinic. For a paper its journal and year."}
               - {name: text, label: Quote, type: text, required: true}
-              - {name: logo, label: Institution logo, type: image, options: {media: logos}}
-              - {name: logoHeight, label: Logo height (px), type: number, description: Only when the usual 34 is too small.}
+              - {name: logo, label: Institution logo, type: image, options: {media: logos}, description: "SVG or PNG. Any colors, it is shown in one."}
+              - {name: seal, label: Logo without a readable name, type: boolean, description: The institution is then written out beside it.}
+              - {name: scale, label: Logo size, type: number, options: {min: 0.5, max: 2}, description: "Only if the logo looks too heavy (e.g. 0.8) or too fine (e.g. 1.2) beside the others."}
               - {name: source, label: Full reference, type: text, description: Papers only.}
               - {name: doi, label: DOI, type: string, description: Papers only.}
               - {name: url, label: Link, type: string, description: Papers without a DOI.}
-              - {name: row, label: Home page row, type: number, options: {min: 1, max: 2}, description: 1 or 2. Leave empty to keep it off the home page.}
-              - {name: wall, label: Place on Publications, type: number, required: true, description: "1 first; 1, 5 and 9 open the three columns."}
+              - {name: home, label: Place on the home page, type: number, options: {min: 1, max: 4}, description: "1 to 4, for short quotes: they are shown one after the other, 1 first. Leave empty to keep it off the home page."}
+              - {name: wall, label: Place on Publications, type: number, required: true, description: 1 first.}
 
   - name: g_release
     label: Releases
@@ -451,8 +452,9 @@ content:
           - {name: notes, label: Announcement, type: string, description: The news post about the release (/its-address/) or a full address.}
           - {name: summary, label: Summary, type: text, required: true, description: One or two sentences for the home page.}
           - {name: matlab, label: Oldest MATLAB release, type: string, required: true}
-          - {name: toolboxes, label: Required MATLAB toolboxes, type: string, required: true}
-          - {name: toolboxes_optional, label: Optional MATLAB toolboxes, type: string}
+          - {name: systems, label: Operating systems, type: string, required: true}
+          - {name: toolboxes, label: Required MATLAB toolboxes, type: string, required: true, description: "Names only, with commas between them."}
+          - {name: toolboxes_optional, label: Optional MATLAB toolboxes, type: string, description: "Names only, with commas between them."}
           - {name: needs, label: Other software needed, type: string}
           - {name: needs_url, label: Where to get it, type: string}
           - {name: memory, label: Recommended memory, type: string}
@@ -500,7 +502,24 @@ content:
         label: Newsletter
         type: file
         path: content/subscribe-to-our-newsletter/index.md
-        fields: *pagefields
+        fields:
+          - {name: title, label: Title, type: string, required: true}
+          - {name: description, label: Description for search engines, type: text, options: {maxlength: 160}}
+          - name: issues
+            label: Issues
+            type: object
+            description: The newest first. The Community page shows the first three.
+            list:
+              collapsible: {collapsed: true, summary: "{name} · {month}"}
+            fields:
+              - {name: name, label: Name, type: string, required: true}
+              - {name: month, label: Month and year, type: string, required: true, description: "For example December 2026."}
+              - {name: url, label: Link, type: string, required: true, description: "The issue's address, or a site path (/lead-dbs-3-2-out-now/)."}
+          - name: body
+            label: Text
+            type: rich-text
+            description: "Leave {{< … >}} lines as they are: they draw the sign-up form and the list of issues."
+            options: {format: markdown, media: media, preserve: [hugo-shortcodes]}
 
       - name: page_workshops
         label: Past workshops

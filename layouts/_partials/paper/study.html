@@ -1,6 +1,6 @@
 {{- /* One study of data/studies.json as a row, like a paper of our own (paper/row.html): its title as the link,
-       under it the first author and the journal. dict "study" and "year" (true: with the year in a column).
+       under it the first author and the journal. dict "study" and "year" (true: with its year at the left).
        The co-authors are searched but not printed (data-words, read by assets/js/atlas-filter.js). */ -}}
 {{- $s := .study -}}
-<li class="paper-row" data-atlas-entry data-words="{{ if not .year }}{{ $s.year }} {{ end }}{{ delimit (after 1 $s.authors) " " }}">{{ if .year }}<span class="paper-row__year">{{ $s.year }}</span>{{ end }}<a class="paper-row__link" href="{{ $s.url }}"><span class="paper-row__title">{{ $s.title }}</span><span class="paper-row__meta">{{ index $s.authors 0 }}{{ if gt (len $s.authors) 1 }} et al.{{ end }}{{ with $s.journal }} · <em>{{ . }}</em>{{ end }}</span></a></li>
+<li data-atlas-entry data-words="{{ if not .year }}{{ $s.year }} {{ end }}{{ delimit (after 1 $s.authors) " " }}"><a class="rows__link" href="{{ $s.url }}">{{ if .year }}<span class="rows__label">{{ $s.year }}</span>{{ end }}<span class="rows__name">{{ $s.title }}</span><span class="rows__text">{{ with $s.authors }}{{ index . 0 }}{{ if gt (len .) 1 }} et al.{{ end }}{{ if $s.journal }} · {{ end }}{{ end }}{{ with $s.journal }}<em>{{ . }}</em>{{ end }}</span></a></li>
 {{- /**/ -}}

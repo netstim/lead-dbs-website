@@ -1,18 +1,16 @@
-{{- /* The footer of every page but the manual's (which has its own one line, manual.html), on the dark ground.
-     Short on purpose: the header carries the site's navigation, so the footer does not repeat it. One row:
+{{- /* The footer of every page. Short on purpose: the header carries the site's navigation, so the footer does not repeat it. One row:
      the logo, then the few links a visitor looks for at the end of a page (Contact, the source code, and
      the updates: News and its RSS feed); under a hairline the legal line: the year and the institute
      (data/links.yaml institute), the research-use statement, the legal pages
      ([menus.footer] in hugo.toml). A site path that names no page stops the build. */ -}}
-{{ $gh := site.Params.github }}
 {{ $links := slice
   (dict "l" "Contact" "u" "/contact")
-  (dict "l" "Source code" "u" $gh)
+  (dict "l" "Source code" "u" site.Params.readme)
   (dict "l" "News" "u" "/news")
   (dict "l" "RSS feed" "u" "rss")
 -}}
 {{ $inst := hugo.Data.links.institute }}
-<footer class="footer ground-inverse" id="site-footer">
+<footer class="footer" id="site-footer">
   <div class="wrap">
     <div class="footer__main">
       <a class="site-logo footer__logo" href="{{ site.Home.RelPermalink }}">{{ partial "logo.html" (dict "h" 32 "lazy" true) }}Lead-DBS</a>
@@ -22,7 +20,7 @@
           {{ if eq $u "rss" }}{{ with site.GetPage "/news" }}{{ with .OutputFormats.Get "rss" }}{{ $href = .RelPermalink }}{{ end }}{{ end }}
           {{ else if strings.HasPrefix $u "http" }}{{ $href = $u }}{{ $ext = true }}
           {{ else if $u }}{{ $pu := urls.Parse $u }}{{ $path := strings.TrimSuffix "/" $pu.Path }}{{ with site.GetPage $path }}{{ $href = printf "%s%s" .RelPermalink (cond (ne $pu.Fragment "") (printf "#%s" $pu.Fragment) "") }}{{ else }}{{ errorf "footer: no page at %q" $u }}{{ end }}{{ end }}
-          {{ with $href }}<li><a href="{{ . }}">{{ $label }}{{ if $ext }}<span class="ext-mark" aria-hidden="true">↗</span><span class="sr-only"> (another site)</span>{{ end }}</a></li>{{ end }}
+          {{ with $href }}<li><a href="{{ . }}">{{ $label }}{{ if $ext }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ end }}</a></li>{{ end }}
           {{ end }}
         </ul>
       </nav>

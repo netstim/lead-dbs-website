@@ -94,11 +94,11 @@ drawn as `h2`).
 - **Short and scannable**: a sentence or two on what the page is for, then `##` headings and lists. Put a
   long list that only some readers need (old fees, early papers) in a fold:
   `{{% fold "What is inside" %}}` … `{{% /fold %}}` (blank lines around the
-  Markdown inside). Every fold is as wide as the text column, and folds that follow each other share one line.
+  Markdown inside). Every fold is a panel as wide as the text column.
 - **Contribute** (`/develop/`) has its own template, `layouts/contribute.html` (front matter `layout: contribute`):
   the ways to contribute and the set-up steps are lists in the page's front matter.
 - **An event's page** is of the type `event` (front matter `layout: event`, `event:` the entry's id in
-  `data/events.yaml`; `hugo new content --kind event`): one line of text, the facts as cells, Register or
+  `data/events.yaml`; `hugo new content --kind event`): one line of text, the facts as rows, Register or
   Get notified with "Add to calendar", and the flyer named in front matter `flyer:` (see [Events](#events)).
   A program, fees and the like go after a line `<!--more-->` and stand below.
 - **What to cite**: the paper's citation box, written with `{{< paper id "full" >}}` on a line of its own, where
@@ -122,8 +122,8 @@ drawn as `h2`).
 - **Claims carry their source**: an accuracy or clinical claim names the study it comes from ("The study
   proposed…", "The paper compares…"), not a universal "outperforms" or "perfectly".
 - **The quotes on Publications**: `{{< quote-wall limit="1" >}}` shows the first quote of `data/quotes.yaml`
-  (by `wall` number) and folds the rest. Every quote is shown whole, on the wall and in the home page's rows
-  (the quotes with a `row`); never cut a phrase out of one.
+  (by `wall` number) and folds the rest. The home page shows those with a place there (`home`, 1 to 4) as cards, so take short
+  ones. Every quote is shown whole; never cut a phrase out of one. Logos go in `assets/images/logos/`, in any colours.
 - **The privacy policy** (`content/privacy-policy/`) describes only what the site's code does (its front matter
   names the files). When a form, analytics or a video host changes, change the policy in the same commit;
   what is still open for the lab is in `docs/launch/privacy-draft.md`.
@@ -134,8 +134,7 @@ drawn as `h2`).
 ## Events
 
 `data/events.yaml` lists developer meetings and workshops; the file's head explains every field. The next
-event shows in four places: as the fifth fact in the home page's hero, in the home page's "Workshop and
-developer meeting" block (every upcoming event), the home page's chip, and `/events/`
+event shows in three places: on the home page under "News and events", at the top of Community, and on `/events/`
 (menu: Community › Events), which lists upcoming events soonest first and past ones latest first. An event that is
 over moves to "Past events" by itself; entries can stay in the file.
 
@@ -153,6 +152,7 @@ it under `links`, and other pages link the page rather than a news post about th
     timezone: "Europe/Berlin"
     also_in: "America/New_York"    # optional second zone, printed in brackets
     where: "Online (Zoom)"
+    # city: "Cologne"             # optional, for the map of workshops on /community/ (data/places.yaml)
     online: true
     text: "One or two sentences."
     register_url: "/events/developer-meeting/"
@@ -287,21 +287,14 @@ Text on the left …
 - **Studies by others that used Lead-DBS** are not written by hand: `{{% studies %}}` prints the whole list,
   `{{% studies limit="5" %}}` the newest, `{{% studies "count" %}}` their number.
 - The download page has its own template, `layouts/download.html` (front matter `layout: download`): what Lead-DBS
-  needs and how to install it come from `data/release.yaml` and `data/install.yaml`, the servers and the standalone
-  builds from the page's front matter.
-- On Methods, wrap each section in `{{% chapter n="1" %}}` and `{{% /chapter %}}`. Put a Markdown
-  `##` heading inside with a stable anchor such as `{#single-patients}`. Even chapters place the
-  figure on the left on desktop. The chapter number controls the layout and stays out of the text.
-- Inside `capabilities`, add a `capability` for each method. Give it a stable `id`, a title, an
-  explanation and a picture with alt text. Link to the relevant manual chapter and papers.
-  The shortcode lists the parameters. Use `fit="contain"` for a paper figure that must stay
-  uncropped. Gallery credits come from `data/gallery.yaml`.
-- Selecting a method opens its description and links. Selecting it again closes the description.
-  A direct link such as `#stimulation` opens that method. Desktop shows a large figure alongside
-  the list. Tablets show the image inline and phones let readers swipe through the figures.
-  Without JavaScript, the descriptions, links and images remain visible.
-- `tools` reads the page’s front matter. Give each tool a stable ID and link to its manual,
-  source code, article or papers as applicable. Keep explanations in the corresponding methods.
+  needs comes from `data/release.yaml`, the releases from `data/releases.yaml`, the servers, the standalone builds and what
+  is said about the next version from the page's front matter.
+- On Methods, start each section with a Markdown `##` heading and a stable
+  anchor such as `{#single-patients}`, and put `{{< method-scenes key="patients" >}}` under it. The methods are in the
+  page's front matter under that key: `id` (the anchor), `name`, `url` (its manual chapter or page), `img`, `shape`
+  (`wide`, `wide flip` with the picture on the left, or `half` for two beside each other), if needed a `crop`, and one
+  sentence of `text`. Keep the sentence to two lines on a phone. A figure from the gallery is credited by itself.
+  The smaller tools are rows of `link-rows key="tools"`; a row may have an `id` too.
 - `copybox` holds a text to copy as a whole (the methods paragraph on `/about/citing_leaddbs/`; a paper to cite uses its citation box instead); the button
   copies it as plain text and is hidden where the browser cannot copy. All copy buttons use
   `assets/js/clipboard.js`: `data-copy` names an element ID; `data-copy-text` holds a literal command.
@@ -310,8 +303,6 @@ Text on the left …
 - `video-grid` and `video-card` lay videos out as a grid of cards (Walkthrough videos): the video, a small tag, a
   heading and a sentence; `lead="true"` makes a card span the grid.
 - `clip` is a short silent animation (see [Pictures in pages](editing.md#pictures-in-pages)).
-- Place `{{< jumps >}}` below the introduction on Methods. Hugo builds the chapter links from the
-  page’s `##` headings. Edit the headings to rename links and retain their IDs for old bookmarks.
 - `button` labels may be long: they wrap on a phone.
 - A retired address is kept as `aliases:` in the front matter of the page that replaces it; Hugo writes a
   redirect page there (`layouts/alias.html`, marked `noindex`). When the content now lives in one section of

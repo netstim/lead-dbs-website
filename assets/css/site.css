@@ -23,17 +23,22 @@
 @font-face { font-family: "Inter Display Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold");
   size-adjust: 95.2%; ascent-override: 101.76%; descent-override: 25.36%; line-gap-override: 0%; }
 
-/* ---------------------------------------------------------------- palette (light theme; dark below) */
+/* ---------------------------------------------------------------- palette
+   One look for every page: the black of the renders, white words, panels a step lighter; blue for what can be
+   pressed and coral as the one signal, the two colours of the drawings (assets/js/main/line-drawing.js). The
+   light theme is the reader's choice from the header's button (html[data-theme="light"], set before the first
+   paint by the script in head.html), and what a printer gets. Both palettes are printed from the template
+   strings below (this file is run as a Hugo template, head.html); change colours here only. */
 :root {
+  color-scheme: dark;
+  --render: #000;           /* the black of the BrainDeer renders */
+  --on-render: #fff;        /* text and marks on that black */
+  --p-bg: #000; --p-surface: #15181a; --p-ink: #f7f9fa; --p-muted: #a3abaf;
+  --p-accent: #ec7a70; --p-accent-ink: #161819; --p-action: #8fb8ff; --p-action-ink: #10202e;
+  --p-accent-text: var(--p-accent);
+  --p-dots: #6d9aff;        /* a chart drawn in dots (About), near the blue of the drawings */
   /* the manual's code highlighting (assets/css/manual.css) */
-  --docs-code-keyword: #a02362; --docs-code-string: #18704b; --docs-code-number: #185ec4;
-  --p-bg: #ffffff; --p-surface: #f5f6f7; --p-ink: #2f3437; --p-muted: #62696e;
-  --p-accent: #e0645a; --p-accent-ink: #ffffff; --p-action: #2b5c8a; --p-action-ink: #ffffff;
-  /* the coral as small text: darkened on the light ground to 4.5:1 or more (WCAG 1.4.3) */
-  --p-accent-text: color-mix(in oklab, var(--p-accent) 80%, var(--render));
-  --p-tint-1: #c6cdf7; --p-tint-2: #f4c6cf; --p-tint-ink: #2f3437;
-  --p-inv-bg: #000; --p-inv-surface: #171b1d; --p-inv-ink: #f7f9fa; --p-inv-muted: #a3abaf;
-  --p-inv-accent: #f7f9fa; --p-inv-accent-ink: #1f3038; --p-inv-action: #f7f9fa; --p-inv-action-ink: #1f3038;
+  --docs-code-keyword: #f08ab4; --docs-code-string: #8bcca4; --docs-code-number: #8fbaff;
   --font-display: "Inter", "Inter Display Fallback", system-ui, sans-serif;
   --font-text: "Inter", "Inter Fallback", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -44,10 +49,7 @@
   --title-weight: 500;
   --display-tracking: -0.025em;
   --display-tracking-xl: -0.032em;
-  --render: #000;           /* the black of the BrainDeer renders */
-  --on-render: #fff;        /* text and marks on that black */
   --measure: 39em;          /* documentation line length: about 72 characters of Inter at 18px (62ch of Inter, in em so the fallback font keeps it) */
-  --rhythm: clamp(48px, 4.4vw + 8px, 88px);   /* the space above and below a home section: 71px at 1440 */
   /* the labels: the short words that name a value or a group ("Release", "Input", "Manual", a table's
      head, a chapter's number): small, medium weight and muted, in sentence case */
   --font-label: var(--font-text);
@@ -55,41 +57,28 @@
   --label-tracking: 0;
   --label-case: none;
 }
-/* the dark theme: html[data-theme="dark"], set before the first paint by the script in head.html (the
-   reader's choice from the header's toggle, else the system's setting). The same family on a near-black
-   warm grey: the ink and the blue lightened, the coral a touch brighter; the black of the renders stays.
-   Pictures keep their own colours, so a white screenshot or figure is toned down a little and framed, and
-   the logos (dark marks on white) are drawn light.
-   Without script <html> has no data-theme, and the same rules apply when the system asks for dark (the
-   @media rule below). Both are printed from this one template string (this file is run as a Hugo template,
-   head.html): %[1]s is the selector of the palette, %[2]s the one in front of the picture rules. Edit the
-   dark colours here. */
-{{- $dark := `%[1]s {
-  color-scheme: dark;
-  --docs-code-keyword: #f08ab4; --docs-code-string: #8bcca4; --docs-code-number: #8fbaff;
-  --p-bg: #161819; --p-surface: #212426; --p-ink: #e6e8e9; --p-muted: #9ca2a6;
-  --p-accent: #ec7a70; --p-accent-ink: #161819; --p-action: #8fb5e3; --p-action-ink: #10202e;
-  --p-accent-text: var(--p-accent);
-  --p-tint-1: #8e97d6; --p-tint-2: #d897a4; --p-tint-ink: #161819;
-  --p-inv-surface: #1b1e20;
-}
-%[2]s :is(.prose img, .ev-head__flyer img) { filter: brightness(.86); }
-%[2]s :is(.funders img, .qcard__logo) { filter: grayscale(1) invert(1) brightness(1.4); mix-blend-mode: normal; opacity: .7; }
-%[2]s .atlas__thumb img { filter: brightness(.78); }` }}
-{{ printf $dark `:root[data-theme="dark"]` `[data-theme="dark"]` }}
-/* :where() keeps the picture rules as specific as with script ([data-theme="dark"]: one attribute) */
-@media (prefers-color-scheme: dark) {
-{{ printf $dark `:root:not([data-theme])` `:where(:root):not([data-theme])` }}
+{{- $light := `
+  color-scheme: light;
+  --p-bg: #ffffff; --p-surface: #f5f6f7; --p-ink: #2f3437; --p-muted: #62696e;
+  --p-accent: #e0645a; --p-accent-ink: #ffffff; --p-action: #2b5c8a; --p-action-ink: #ffffff; --p-dots: #4a78c8;
+  /* the coral as small text: darkened on the light ground to 4.5:1 or more (WCAG 1.4.3) */
+  --p-accent-text: color-mix(in oklab, var(--p-accent) 80%, var(--render));
+  --docs-code-keyword: #a02362; --docs-code-string: #18704b; --docs-code-number: #185ec4;
+` }}
+:root[data-theme="light"] { {{ $light }} }
+@media print { :root { {{ $light }} } }
+/* on black, pictures made for a white page are toned down a little */
+@media not print {
+  :root:not([data-theme="light"]) :is(.prose img, .ev-head__flyer img) { filter: brightness(.9); }
 }
 /* browsers without color-mix() (Safari before 16.2): the hairlines would vanish */
 @supports not (color: color-mix(in oklab, red 50%, blue)) {
-  :root { --line: rgb(47 52 55 / .12); --line-strong: rgb(47 52 55 / .24); }
-  .ground-inverse { --line: rgb(247 249 250 / .16); --line-strong: rgb(247 249 250 / .3); }
+  :root { --line: rgb(128 128 128 / .3); --line-strong: rgb(128 128 128 / .5); --underline: underline 1px rgb(128 128 128 / .7); }
 }
 .nowrap { white-space: nowrap; }
 /* one style for every label of the site; the colour stays that of its place (muted on most grounds) */
 :is(.label, .home-hero__facts dt, .spec-rows dt, .next-band__label,
-    .sidebar p.t-label, .prose th, .prose .capability__refs dt) {
+    .sidebar p.t-label, .prose th) {
   font-family: var(--font-label); font-size: var(--t-label); font-weight: var(--label-weight); font-style: normal;
   line-height: 1.4; letter-spacing: var(--label-tracking); text-transform: var(--label-case); font-synthesis: none; }
 /* a date, a time or a version that stands alone as a value: every date and time of the site is a
@@ -105,18 +94,15 @@
    so it does not become an item of its own with a gap on either side ("Lead-DBS .org") */
 :is(.btn, .link) .nowrap { display: contents; }
 html { overflow-x: clip; }
-/* the elastic overscroll of a page with a black head shows black, not a white strip under the header */
-html:has(> body.top-dark) { background: var(--render); }
 body { overflow-x: clip; }
 /* iOS Safari paints the strip behind its toolbar in the body's colour, which a dialog's backdrop doesn't reach */
 html:has(:is(.g-box, .v-box):modal) body { background: var(--render); }
 
 /* ---------------------------------------------------------------- preview banner (params.preview) */
-:root { --preview-bg: #fff4d6; }
 .preview-banner { height: 32px; display: flex; align-items: center; justify-content: center; padding: 0 var(--s-4);
-  background: var(--preview-bg); color: #4d3d0c; border-bottom: 1px solid #e8d49a; font-size: var(--t-label); line-height: 1.3; text-align: center; overflow: hidden; }
+  background: var(--surface); color: var(--ink); font-size: var(--t-label); line-height: 1.3; text-align: center; overflow: hidden; }
 .preview-banner a { color: inherit; text-decoration: underline; font-weight: 500; }
 html.is-preview { --nav: 104px; }
-@media (max-width: 639px) { html.is-preview { --nav: 88px; } .preview-banner { font-size: var(--t-xs); } .preview-banner span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
+@media (max-width: 39.9375em) { html.is-preview { --nav: 88px; } .preview-banner { font-size: var(--t-xs); } .preview-banner span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; } }
 html.is-preview .nav { display: flex; flex-direction: column; }
 html.is-preview .nav__bar { flex: 1; height: auto; min-height: 0; width: min(100% - 2 * var(--gut), var(--container)); }

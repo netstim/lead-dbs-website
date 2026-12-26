@@ -1,238 +1,86 @@
-/* Home sections own their outer space. Inner rows and cards only space their contents. */
-.home > .section { padding: var(--rhythm) 0; }
-/* alternating ground and soft surface bands part the home sections without horizontal rules (as on NetStim) */
-.home > .home-sec--tinted { background: var(--surface); }
-.home h2, .home-h2 { font-size: var(--t-h2); line-height: 1.1; letter-spacing: var(--display-tracking); max-width: 22ch; }
-.home .section-head { display: grid; gap: var(--s-4); max-width: 760px; margin-bottom: var(--head-gap); }
-.home .section-head p { max-width: 60ch; font-size: var(--t-lead); line-height: 1.55; }
-.home .section-head h2 + p { margin-top: var(--s-4); }
-/* a section head with its "all …" link at the right end of the row */
-.section-head--row { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-7); }
-.home .section-head--row { display: flex; max-width: none; }
-.section-head__more { flex: none; }
-.home h3 { font: var(--title-weight) var(--t-card)/1.3 var(--font-display); letter-spacing: -0.01em; }
-.home-split { align-items: start; row-gap: var(--s-7); }
-.split__text > * + * { margin-top: var(--s-5); }
-.split__text h2 { margin-bottom: 0; }
-@media (max-width: 639px) {
-  /* -------------------------------------------------------------- shared on the page
-     every section's heading at one size and weight; the space above it is the section's padding; no rules
-     between the sections (the black bands and the space part them) */
-  .home :is(.home-sec, .render-band) :is(#localize-h, #features-h, #atlases-h, #voices-h, #research-h, #worldwide-h, #events-h) {
-    max-width: none; margin: 0; font: 500 var(--t-h2)/1.125 var(--font-display); letter-spacing: var(--display-tracking-xl); text-wrap: balance; }
-  .home .section-head p, .home .closing__text, .home .worldwide .t-lead {
-    margin: var(--s-3) 0 0; max-width: none; color: var(--muted); font: 400 var(--t-doc)/1.53 var(--font-text); text-wrap: pretty; }
-  /* a text link: the words in 15px medium, a small arrow in the muted colour, a 44px target, no line */
-  .home :is(.home-more, #features .section-head__more .link, .next-band .link, .pulse__links a) {
-    display: inline-flex; align-items: center; gap: calc(var(--s-1) * 1.5); min-height: 44px; margin: 0; padding: 0;
-    background: none; color: var(--ink); font: 500 var(--t-note)/1.5 var(--font-text); text-decoration: none; }
-  .home :is(.home-more, #features .section-head__more .link, .next-band .link, .pulse__links a) .m-arrow {
-    width: 14px; height: 14px; margin: 0; color: var(--muted); }
-}
-/* ---------------------------------------------------------------- home: the hero
-   The page is white and quiet; the hero is what the site is about: one large rounded black panel under
-   the light header, filled by the render clip, the black of every render box further down. The words
-   stand in it over the clip's black left half, in white, the title in the text weight; the actions are
-   pills (white, then glass, then the manual as a plain word). The facts line and the pause button lie
-   along the panel's lower edge. Nothing is added to the picture: no glow, grain or gradient.
-   The clip is a 16:10 canvas with its subject right of centre (x 41-99 %, centre 70 % / 44 %). From 1024
-   it is anchored to the panel's right edge and sized by the panel's height, so the nuclei keep their
-   place whatever the window's shape, and its grey slice fades out around them. Below 1024 the clip is a
-   box at the panel's top, cut to its subject, and the words follow under it on the same black. */
-main > .home-hero { background: var(--bg); }
-/* at the very top of the home page the header has no line under it */
-html body.kind-home .nav:not(.is-scrolled, .is-open) { border-bottom-color: transparent; }
-.home-hero__wrap { padding-top: calc(var(--nav) + var(--s-2)); }
-.home-hero__panel { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--r-lg); background: var(--render); color: var(--on-render);
-  --ink: #fff; --muted: rgb(255 255 255 / .7); --line: rgb(255 255 255 / .18); --line-strong: rgb(255 255 255 / .4); }
-.home-hero__media { overflow: hidden; }
-.home-hero__media > video { position: absolute; max-width: none; aspect-ratio: 16 / 10; object-fit: cover; }
-.home-hero h1 { font-size: var(--t-h1); font-weight: 400; line-height: 1.04; letter-spacing: -0.04em; }
-.home-hero .hero__lead { margin-top: var(--s-5); max-width: 40ch; font-size: var(--t-lead); line-height: 1.5; letter-spacing: -0.008em; color: rgb(255 255 255 / .72); }
-/* the actions */
-.home-hero .btn-row { margin-top: var(--s-6); }
-.home-hero .btn { border-radius: var(--r-pill); font-weight: 500; }
-.home-hero .btn--primary { padding-inline: 22px 18px; background: var(--on-render); color: #111315; }
-@media (hover: hover) and (pointer: fine) { .home-hero .btn--primary:hover { background: rgb(255 255 255 / .86); } }
-/* the second action is the site's plain underlined link, in white on the black */
-.home-hero .btn--secondary { color: var(--on-render); }
-/* the facts: short parts on one line, each kept whole and parted by a dot. Every part starts with its
-   dot, the list starts one dot to the left and clips that strip, so a line never starts with a dot. */
-.hero__proof { --dot: 1.3em; list-style: none; margin: 0 0 0 calc(-1 * var(--dot)); padding: 0; display: flex; flex-wrap: wrap; gap: 0;
-  clip-path: inset(-6px -6px -6px calc(var(--dot) - 4px)); font-size: var(--t-label); line-height: 1.6; color: rgb(255 255 255 / .6); }
-.hero__proof li { white-space: nowrap; }
-.hero__proof li::before { content: "·"; display: inline-block; width: var(--dot); text-align: center; color: rgb(255 255 255 / .35); }
-.hero__proof a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgb(255 255 255 / 0);
-  transition: color var(--t-out) var(--ease), text-decoration-color var(--t-out) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .hero__proof a:hover { color: var(--on-render); text-decoration-color: rgb(255 255 255 / .5); } }
-.hero__proof em { font-style: italic; }
-.hero__pause { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgb(255 255 255 / .2); background: rgb(255 255 255 / .08); color: rgb(255 255 255 / .85); }
-@media (hover: hover) and (pointer: fine) { .hero__pause:hover { border-color: rgb(255 255 255 / .4); background: rgb(255 255 255 / .16); color: var(--on-render); } }
-.hero__pause svg { width: 14px; height: 14px; }
-/* 1024 and up: the panel fills the first screen under the header, the words on its left */
-@media (min-width: 1024px) {
-  .home-hero__panel { --pad: clamp(40px, 4.4vw, 72px); display: flex; flex-direction: column; justify-content: center;
-    min-height: clamp(540px, 100svh - var(--nav) - var(--s-2) - var(--s-5), 860px); padding: var(--s-8) var(--pad) calc(var(--s-8) + var(--s-5)); }
-  .home-hero__media { position: absolute; inset: 0; z-index: -1; }
-  .home-hero__media > video { inset: auto -3% 0 auto; width: auto; height: min(106%, 58vw);
-    -webkit-mask-image: radial-gradient(62% 78% at 70% 46%, var(--render) 52%, rgb(0 0 0 / 0) 100%); mask-image: radial-gradient(62% 78% at 70% 46%, var(--render) 52%, rgb(0 0 0 / 0) 100%); }
-  .home-hero__text { max-width: 580px; }
-  .home-hero__foot { position: absolute; inset: auto var(--pad) var(--s-5); display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 40px; }
-  .hero__pause { margin-left: auto; }
-}
-/* below 1024: the clip is a box at the panel's top, the words under it */
-@media (max-width: 1023px) {
-  .home-hero__panel { border-radius: var(--r-lg); }
-  .home-hero__media { position: relative; aspect-ratio: 16 / 10; }
-  .home-hero__media > video { left: 50%; top: 50%; width: 150%; height: auto; translate: -70% -45%; }
-  .home-hero__media::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; pointer-events: none; background: linear-gradient(rgb(0 0 0 / 0), var(--render)); }
-  .home-hero__text { position: relative; margin-top: calc(-1 * var(--s-6)); padding: 0 var(--s-5); }
-  .home-hero__foot { padding: var(--s-5) var(--s-5) var(--s-5); }
-  .hero__pause { position: absolute; top: var(--s-3); right: var(--s-3); width: 44px; height: 44px; background: rgb(0 0 0 / .45); }
-}
-/* a phone: the clip has its own square encode, cropped around the render (canvas x 520-1520 of 1600),
-   so the render fills the box; the poster (the whole 16:10 canvas) is framed the same way */
-@media (max-width: 639px) {
-  .home-hero__panel { border-radius: var(--r-md); }
-  .home-hero__media { aspect-ratio: 1; }
-  .home-hero__media > video { inset: 0; width: 100%; height: 100%; translate: none; object-position: 86.7% 0; }
-  .home-hero__text { padding-inline: var(--s-4); }
-  .home-hero__foot { padding: var(--s-4); }
-}
-/* the entrance (assets/js/main/home.js): until the script starts it, the title is hidden and the clip sits a
-   little larger (the lead and the buttons stand from the first paint); if the script is late
-   (html.hero-late), the title fades in here. .is-still: no entrance. */
-@media (prefers-reduced-motion: no-preference) {
-  html.hero-wait:not(.hero-late) .home-hero:not(.is-entering, .is-entered) h1 { opacity: 0; }
-  html.hero-wait:not(.hero-late) .home-hero:not(.is-entering, .is-entered) .hero__bg { scale: 1.05; }
-  html.hero-late .home-hero:not(.is-entering, .is-entered) h1 { transition: opacity 300ms var(--ease); }
-  html.hero-wait .home-hero:not(.is-still) .hero__bg { transition: scale 700ms var(--ease-out); }
-}
-.hero__word { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
-.hero__word > span { display: inline-block; }
-@media (max-width: 639px) {
-  /* -------------------------------------------------------------- 1. hero
-     one black band from the window's top (the header turns black over it: .home-hero__ground), the words
-     centred: the release chip, the title, the lead, two stacked pills; under them the render, its electrode
-     and nucleus in the middle of a 380px box, fading into the black at its foot (no light is added).
-     The facts line is not shown; the play button sits at the render's lower right. */
-  .home > .home-hero { position: relative; background: var(--render); }
-  .home-hero__ground { position: absolute; inset: 0; pointer-events: none; }
-  html:not(.nav-ready) body.kind-home:has(.home-hero) .nav:not(.is-open) { background-color: var(--render); color: var(--on-render);
-    --ink: var(--on-render); --surface: color-mix(in srgb, var(--on-render) 12%, transparent); }
-  .home-hero__wrap { width: 100%; padding-top: var(--nav); }
-  .home-hero__panel { display: flex; flex-direction: column; border-radius: 0; }
-  .home-hero__text { order: -1; margin: 0; padding: calc(var(--s-6) + var(--s-2)) var(--gut) 0; text-align: center; }
-  .home-hero h1 { font: 600 var(--t-h1)/1 var(--font-display); letter-spacing: var(--display-tracking-xl); text-wrap: balance; }
-  .home-hero .hero__lead { max-width: 300px; margin: var(--s-5) auto 0; font: 400 var(--t-doc)/1.53 var(--font-text); letter-spacing: 0; text-wrap: balance; }
-  .home-hero .btn-row { margin-top: var(--s-6); gap: var(--s-3) var(--s-4); justify-content: center; }
-  .home-hero .btn-row > .btn--primary { padding-inline: var(--s-5); }
+/* The home page alone (layouts/home.html). Its sections start and end like those of every other page (.sec, .sec__head,
+   panels, tiles, rows: components.css); here is the scroll story and what stands in the sections. */
+.home { padding-bottom: var(--band); }
+.home [id] { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
+.sec__links { display: flex; gap: var(--s-5); }
+.forum-note { position: relative; z-index: 5; margin: calc(var(--nav) + var(--s-4)) auto 0; width: min(100% - 2 * var(--gut), var(--container)); }
+/* a round button that stops or steps something that moves */
+.round-button { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); cursor: pointer; }
+.round-button svg { width: 14px; height: 14px; }
+.round-button:disabled { color: var(--muted); opacity: .5; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .round-button:hover { background: var(--line-strong); } }
+@media (pointer: coarse) { .round-button { width: 44px; height: 44px; } }
 
-  /* the release: a 32px chip (a 44px target), a coral dot, the version, "Release notes" muted, a round arrow */
-  .home-chip { margin: 0 0 var(--s-5); }
-  .home-hero .home-chip a { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); height: 32px;
-    padding: 0 calc(var(--s-1) * 1.5) 0 var(--s-3); border: 0; border-radius: var(--r-pill);
-    background: color-mix(in srgb, var(--on-render) 4%, transparent); color: var(--on-render); font: 500 var(--t-label)/1 var(--font-text); text-decoration: none; }
-  .home-hero .home-chip a::before { content: ""; position: absolute; inset: -7px 0; }
-  .home-chip__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--p-accent); }
-  .home-chip__more { color: var(--muted); font-weight: 400; }
-  .home-chip__go { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: color-mix(in srgb, var(--on-render) 10%, transparent); }
-  .home-chip__go .m-arrow { width: 14px; height: 14px; margin: 0; }
-
-  .home-hero__media { position: relative; height: 380px; aspect-ratio: auto; margin-top: var(--s-2); overflow: hidden; }
-  /* the poster (16:10) and the phone clip (square) framed alike: a square box, the poster's part from
-     canvas x 520 to 1520 (object-position), its electrode and nucleus moved into the box's middle */
-  .home-hero__media > video { inset: 0 auto auto 50%; width: 140%; height: auto; aspect-ratio: 1; translate: -64% 0;
-    object-position: 86.7% 0; mix-blend-mode: screen; }
-  .home-hero__media::after { height: var(--s-9); }
-  .home-hero__foot { position: absolute; inset: auto var(--gut) var(--s-5) auto; padding: 0; }
-  .hero__proof { display: none; }
-  .hero__pause { position: static; width: 44px; height: 44px; border-color: color-mix(in srgb, var(--on-render) 15%, transparent);
-    background: color-mix(in srgb, var(--render) 40%, transparent); }
+/* ---------------------------------------------------------------- the journey
+   (layouts/_partials/home-story.html, assets/js/story.js) The opening and the four things Lead-DBS does. Without the drawing:
+   each step its words beside its picture. */
+.story { position: relative; }
+.story__stage, .story__end { display: none; }
+.story h1 { font-size: var(--t-display); line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); }
+.story__text > * + * { margin-top: var(--s-4); }
+.story__text > .btn-row { margin-top: var(--s-6); }
+.story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
+.story__lead strong { font-weight: 400; color: var(--ink); }
+.story__step { display: grid; gap: var(--s-6); align-items: center; padding-block: calc(var(--sec) * .3); }
+.story__step--first { padding-top: calc(var(--nav) + var(--s-6)); }
+.story__still { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--render); aspect-ratio: 16 / 10; }
+.story__still img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 64em) { .story__step { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); } }
+@media (max-width: 39.9375em) {
+  .story h1 { font-size: var(--t-story); }
+  .story h2 { font-size: var(--t-h3); }
+  .story__lead { max-width: none; font-size: var(--t-doc); }
+  .story__text > * + * { margin-top: var(--s-3); }
+  .story__text > .btn-row { margin-top: var(--s-5); gap: var(--s-3) var(--s-4); }
 }
-/* what goes in and what comes out (the localization on the home page): two steps side by side, an arrow
-   between them, each a small muted label over its words; on a phone one under the other */
-@media (max-width: 1023px) { .home-split > * { grid-column: 1 / -1; } }
-/* a small laptop: the words get six columns, so the heading and the rows keep their lines */
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .home-split > .split__text { grid-column: 1 / span 6; }
-  .home-split > .insertion { grid-column: 7 / span 6; }
+@media (max-width: 22.4375em) { .story h1 { font-size: var(--t-h2); } }
+/* With it, on a phone and an upright tablet: every picture has its place in the page above its caption, and scrolls with it. The
+   canvas lies behind the words and rides along (lib/journey-tall.js). */
+.story-live .story { --picture: min(100vw, 56svh); }
+.story-live .story__stage { display: block; position: absolute; inset: 0; overflow: clip; }
+.story__stage canvas { position: absolute; top: 0; left: 0; width: 100%; height: 150vh; height: 150lvh; }
+.story__veil { display: none; }
+.story__small { position: absolute; height: 100svh; visibility: hidden; }
+.story__label { position: absolute; top: 0; left: 0; color: var(--muted); font-size: var(--t-label); font-weight: 500; opacity: 0; }
+.story-live .story__step { position: relative; display: block; padding-block: var(--picture) var(--s-7); }
+.story-live .story__step:last-of-type { padding-bottom: 0; }
+.story-live .story__step--first { min-height: calc(100svh + var(--s-6)); padding-block: calc(var(--nav) + var(--s-7)) calc(.8 * var(--picture)); }
+.story-live .story__still { display: none; }
+@media (min-width: 40em) { .story-live .story__text { max-width: 34rem; } }
+/* In a wide window: the drawing fills the window and stays; the captions pass over it left of the scene, at the page's own pace,
+   one every --gap. The camera moves as much for every pixel of the scroll (lib/journey-wide.js). */
+@media (min-width: 64em), (min-width: 35em) and (orientation: landscape) {
+  .story-live .story { --gap: clamp(18rem, 52svh, 42rem); margin-bottom: -12svh; }   /* the last picture ends above the window's lower edge */
+  .story-live .story + script + .sec { position: relative; }   /* its title over the end of the drawing, not under it */
+  .story-live .story__stage { position: sticky; inset: 0 auto auto; height: 100vh; height: 100lvh; }
+  .story__stage canvas { height: 100%; }
+  /* the page's ground behind the words, as wide as their column, then fading into the scene */
+  .story__veil { --words: calc(max(var(--gut), (100vw - var(--container)) / 2) + min(.46 * min(100vw - 2 * var(--gut), var(--container)), 27rem)); --fade: min(15vw, 15rem);
+    display: block; position: absolute; inset: 0 auto 0 0; width: calc(var(--words) + var(--fade)); background: linear-gradient(90deg, var(--bg) calc(100% - 1.15 * var(--fade)), transparent); }
+  .story-live .story__step { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: var(--gap); padding-block: 0; }
+  .story-live .story__step--first { justify-content: flex-start; margin-top: -100vh; margin-top: -100lvh; min-height: 100svh; padding-top: max(calc(var(--nav) + var(--s-3)), calc(50svh - 200px)); }
+  .story-live .story__text { width: min(46%, 27rem); opacity: var(--seen, 1); }   /* --seen: lib/journey-wide.js */
+  .story-live .story__step--first .story__text { width: min(46%, 29rem); }   /* room to spare, so the title breaks alike before Inter has loaded */
+  .story-live .story__end { display: block; height: calc(105svh - .5 * var(--gap)); }   /* after the last caption the camera draws back: the drawing leaves when the brain is whole */
+}
+/* a phone on its side */
+@media (min-width: 35em) and (max-height: 32.4375em) {
+  .story h1, .story h2 { font-size: var(--t-h3); }
+  .story__lead { font-size: var(--t-body); }
+  .story__text > * + *, .story__text > .btn-row { margin-top: var(--s-3); }
+}
+@media print {
+  .story-live .story { margin-bottom: 0; }
+  .story-live :is(.story__stage, .story__end) { display: none; }
+  .story-live .story__step { min-height: 0; margin-top: 0; padding-block: var(--s-5); }
+  .story-live .story__step--first { padding-top: calc(var(--nav) + var(--s-6)); }
+  .story-live .story__step .story__text { position: static; opacity: 1; }
 }
 
-/* the electrode insertion (assets/js/insertion.js): the still is the page's picture until the frames
-   are in, and stays it under reduced motion and without script; the canvas lies exactly over it */
-.insertion { margin: 0; }
-.insertion__stage { position: relative; overflow: hidden; border-radius: var(--r-lg); background: var(--render); }
-.insertion__still, .insertion__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.insertion__still { object-fit: cover; }
-.insertion__canvas { opacity: 0; }
-.insertion.is-live .insertion__canvas { opacity: 1; }
-.insertion.is-live.is-rest .insertion__canvas { opacity: 0; }
-@media (min-width: 1024px) {
-  .home-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(48px, 5vw, 80px); }
-  .home-split > .split__text { grid-column: 1; }
-  .home-split > .insertion { grid-column: 2; }
-}
-.split__text > .t-lead { margin-top: var(--s-5); }
-/* the localization diagram (layouts/home.html): Pele's SVG, themed with its custom properties; the
-   Lead-DBS step in the periwinkle tint */
-.flow-diagram { margin: var(--s-6) 0; --pele-font: var(--font-text); --pele-fg: var(--ink); --pele-muted: var(--muted); --pele-line: color-mix(in oklab, var(--ink) 40%, var(--bg));
-  --pele-surface: var(--bg); --pele-bg: var(--bg); --pele-border: var(--line-strong); --pele-radius: 10px; --pele-accent: var(--action); }
-.flow-diagram svg { display: block; width: min(100%, 528px); height: auto; } /* (Pele sets max-width inline, so the size goes by width) */
-.flow-diagram__tb { display: none; }
-@media (max-width: 479px) { .flow-diagram__lr { display: none; } .flow-diagram__tb { display: block; } .flow-diagram__tb svg { width: 176px; } }
-#localize .home-split { align-items: center; }
-@media (max-width: 639px) {
-  /* -------------------------------------------------------------- 2. localization
-     the heading, the picture (5:4), the text as a statement (its first words in ink), the steps as a plain
-     list, the link; the diagram is not shown */
-  #localize .home-split { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  #localize .split__text { display: contents; }
-  #localize .split__text h2 { order: 1; }
-  #localize .home-split > figure { order: 2; aspect-ratio: 5 / 4; margin-top: var(--s-6); border-radius: var(--r-lg); overflow: hidden; background: var(--render); }
-  #localize .insertion__stage { width: 100%; height: 100%; border-radius: 0; }
-  #localize .insertion__still, #localize .insertion__canvas { object-fit: cover; }
-  #localize .t-lead { display: none; }
-  .localize__statement { order: 3; margin: var(--s-6) 0 0; color: var(--muted); font: 500 1.5em/1.334 var(--font-display); letter-spacing: var(--display-tracking-xl); text-wrap: pretty; }
-  .split__first { color: var(--ink); }
-  #localize .flow-diagram, .localize__btn { display: none; }
-  .localize__steps { order: 4; margin-top: var(--s-6); }
-  .localize__steps p { margin: 0; color: var(--muted); font-size: var(--t-small); }
-  .localize__steps ol { list-style: none; margin: calc(var(--s-1) * 1.5) 0 0; padding: 0; font: 500 var(--t-small)/1.858 var(--font-text); }
-  .localize__steps li { margin: 0; }
-  .localize__more { order: 5; margin: var(--s-3) 0 0; }
-}
-/* three things it does: media cards (a picture, the words under it) */
-.home .features__h { max-width: none; }
-.feature-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); }
-.feature { display: grid; gap: var(--s-4); align-content: start; position: relative; }
-.feature__text p { margin-top: var(--s-2); max-width: 38ch; }
-.feature__link { color: var(--ink); transition: color var(--t-out) var(--ease); }
-.feature__link::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-md); }
-@media (hover: hover) and (pointer: fine) { .feature:hover .feature__link { color: var(--action); transition-duration: var(--t-in); } }
-@media (max-width: 1023px) { .feature-row { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); } .feature { grid-template-columns: minmax(120px, 34%) minmax(0, 1fr); align-items: center; gap: var(--s-5); } }
-@media (max-width: 639px) { .feature { grid-template-columns: 112px minmax(0, 1fr); gap: var(--s-4); } .feature__text p { font-size: var(--t-note); line-height: 1.5; } }
-@media (max-width: 639px) {
-  #features .wrap { display: flex; flex-direction: column; }
-  #features .section-head { display: contents; }
-  #features .section-head__more { order: 4; margin: var(--s-3) 0 0; }
-  .feature-row { order: 2; margin-top: var(--s-6); gap: var(--s-3); }
-  .feature { position: relative; isolation: isolate; display: flex; align-items: flex-end; height: 232px; padding: var(--s-4) var(--s-5);
-    border-radius: var(--r-lg); overflow: hidden; background: var(--render); }
-  .feature__text { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-1) var(--s-4); width: 100%; }
-  .home .feature h3 { margin: 0; font: 600 var(--t-card)/1.264 var(--font-display); letter-spacing: var(--display-tracking); }
-  @media (hover: hover) and (pointer: fine) { .feature .feature__link, .feature:hover .feature__link { color: var(--on-render); } }
-  .feature__link::after { border-radius: var(--r-lg); }
-  .feature__text p { grid-column: 1; margin: 0; max-width: none; color: color-mix(in srgb, var(--on-render) 70%, transparent); font: 400 var(--t-small)/1.43 var(--font-text); }
-  .feature__go { grid-column: 2; grid-row: 1 / span 2; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-    background: color-mix(in srgb, var(--on-render) 12%, transparent); color: var(--on-render); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  .feature__go .m-arrow { width: 14px; height: 14px; margin: 0; }
-}
-/* ---------- home: Lead-DBS around the world ----------
-   The localization section mirrored: a wireframe globe left, drawn in the page's own ink straight on
-   the page ground (assets/js/globe.js), the stats and quotes right.
-   Reserve the square before the lazy map arrives. Without script, only the text is needed. */
+/* ---------------------------------------------------------------- around the world
+   A wireframe globe in the page's own ink (assets/js/globe.js), beside it the download figures and their
+   timeline. The square is reserved before the map arrives; without script only the text is there. */
+.worldwide__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6); align-items: center; }
 .worldwide__fig { margin: 0; display: none; }
 html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .worldwide__stage { position: relative; aspect-ratio: 1; max-width: 600px; margin-inline: auto; }
@@ -240,409 +88,110 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .worldwide__stage canvas:active { cursor: grabbing; }
 .worldwide__tip { position: absolute; left: 0; top: 0; margin: 0; padding: 4px 10px; border-radius: var(--r-pill); font-size: var(--t-label); line-height: 1.4; white-space: nowrap; pointer-events: none; background: var(--p-ink); color: var(--p-bg); font-variant-numeric: tabular-nums; }
 .worldwide__tip span { opacity: .7; }
-.worldwide__pause { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .worldwide__pause:hover { background: var(--surface); } }
-.worldwide__pause svg { width: 12px; height: 12px; }
-.worldwide .split__text h2, #localize .split__text h2 { font-weight: 400; letter-spacing: -0.04em; }
-@media (min-width: 1024px) {
-  .worldwide .home-split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; }
-  html.js .worldwide:not(.is-unavailable) .home-split > .worldwide__fig { grid-column: 1; grid-row: 1; }
-  html.js .worldwide:not(.is-unavailable) .home-split > .worldwide__text { grid-column: 2; grid-row: 1; }
-  :is(html:not(.js) .worldwide, .worldwide.is-unavailable) .home-split > .worldwide__text { grid-column: 1 / -1; }
-}
-@media (max-width: 639px) {
-  /* -------------------------------------------------------------- 5. the globe
-     centred: the stats, timeline, globe at 310px, and quote card */
-  .worldwide .home-split { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; }
-  .worldwide__text h2 { margin-inline: auto; }
-  .home .worldwide .t-lead { max-width: 300px; margin-inline: auto; margin-top: var(--s-4); }
-  .worldwide__fig { width: min(310px, 100%); margin-top: var(--s-6); }
-  .worldwide__pause { width: 32px; height: 32px; border-color: var(--line); }
-}
-/* News and events use full pictures on wide screens and a dated list on phones. */
-.pulse__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-3) var(--s-6); margin-bottom: var(--s-6); }
-.home .pulse__h { margin: 0; font-size: var(--t-h3); }
-.pulse__links { display: flex; gap: var(--s-5); margin: 0; font-size: var(--t-small); font-weight: 500; }
-.pulse__links a { display: inline-flex; align-items: center; color: var(--ink); text-decoration: none; background-image: none; }
-.pulse__links a::after { content: none; }
-@media (hover: hover) and (pointer: fine) { .pulse__links a:hover { color: var(--action); } }
-.pulse__links .m-arrow { width: 14px; height: 14px; margin-left: 4px; }
-.pulse__row { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-6) var(--s-4); margin: 0; padding: 0; }
-@media (min-width: 1024px) { .pulse__row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.pulse-card { margin: 0; }
-.pulse-card[hidden] { display: none; }
-.pulse-card__link { display: grid; gap: var(--s-1); color: var(--ink); text-decoration: none; }
-.pulse-card__media { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: var(--s-3); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); }
-.pulse-card__media > img { display: block; width: 100%; height: 100%; object-fit: cover; }
-/* an event's flyer, whole, on the palette's blush; a release's number on its periwinkle */
-.pulse-card__media--poster { background: var(--surface); }
-.pulse-card__media--poster > img { position: absolute; inset: 0; margin: auto; width: auto; height: auto; max-width: calc(100% - 2 * var(--s-5)); max-height: calc(100% - 2 * var(--s-4));
-  object-fit: contain; border-radius: var(--r-xs); box-shadow: var(--shadow-2); }
-.pulse-card__media--tile { display: grid; place-items: center; background: var(--surface); }
-.pulse-card__version { font: 400 var(--t-h1)/1 var(--font-display); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: proportional-nums; }
-/* the event's day, a small calendar leaf at the tile's corner: the month in the signal coral over the day */
-.pulse-card__day { position: absolute; z-index: 1; top: var(--s-3); left: var(--s-3); display: grid; justify-items: center; gap: 3px; min-width: 46px; padding: 7px 8px 8px;
-  border-radius: var(--r-md); background: var(--p-bg); color: var(--ink); font: 600 var(--t-card)/1 var(--font-text); letter-spacing: -.02em; font-variant-numeric: tabular-nums;
-  box-shadow: var(--shadow-1); }
-.pulse-card__day > span { font-size: var(--t-xs); letter-spacing: 0; color: var(--p-accent-text); }
-.pulse-card__meta { font-size: var(--t-label); color: var(--muted); font-variant-numeric: tabular-nums; }
-.pulse-card__kind { color: var(--ink); font-weight: 500; }
-.pulse-card__title { font-size: var(--t-card); font-weight: 500; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; }
-@media (hover: hover) and (pointer: fine) { .pulse-card__link:hover .pulse-card__title { color: var(--action); } }
-.prose .pulse__row { max-width: none; }
-.prose .pulse-card { max-width: none; }
-.prose .pulse-card__link { text-decoration: none; color: var(--ink); }
-.prose ol.pulse__row { list-style: none; padding: 0; }
-.prose ol.pulse__row > li::marker { content: none; }
-.prose .pulse__row > li, .prose .pulse__row > li + li { margin: 0; }
-@media (max-width: 639px) {
-  .pulse .wrap { display: flex; flex-direction: column; }
-  .pulse__head { display: contents; }
-  .pulse__links { order: 3; gap: var(--s-5); margin-top: var(--s-2); }
-  .pulse__row { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .pulse-card { border-bottom: 1px solid var(--line); }
-  .pulse-card__link { padding-block: var(--s-4); }
-  .pulse-card__media, .pulse-card__meta .ev-countdown { display: none; }
-  .pulse-card__meta { font: 400 var(--t-label)/1.5 var(--font-text); }
-  .pulse-card__title { font: 500 var(--t-lead)/1.35 var(--font-text); letter-spacing: var(--display-tracking); }
-}
-/* Funders use the same page gutters as the closing links. */
-.funders { list-style: none; margin: 0; padding: 0; display: grid; align-items: center; gap: var(--s-4) var(--gutter); }
-.funders li, .funders a { display: flex; align-items: center; justify-content: center; min-height: 44px; }
-.funders img { display: block; width: auto; max-width: 190px; object-fit: contain; filter: grayscale(1) brightness(.6) contrast(6); opacity: .55; mix-blend-mode: multiply;
-  transition: opacity var(--t-out) var(--ease), filter var(--t-out) var(--ease); }
-@media (hover: hover) and (pointer: fine) { .funders li:hover img { filter: none; opacity: 1; } }
-@media (max-width: 639px) {
-  .funders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .funders > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .funders a { max-width: 100%; }
-  .funders img { max-width: 100%; max-height: 36px; }
-  .funders li:nth-child(2) img { max-height: 24px; }
-  .funders li:nth-child(3) img { max-height: 28px; }
-  .funders li:nth-child(4) img { max-height: 24px; }
-}
-/* ---------------------------------------------------------------- home: a tablet (640 to 1023)
-   Not a stretched phone: where the content allows, two or three columns. From 768 the three capability
-   cards stand side by side, the 4.0 statements in three columns and the citation beside "who develops";
-   from 640 the news beside the events. The published figures scroll sideways at a readable height, as
-   on a phone; the funders' five logos in one row. */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .funders { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .funders img { max-width: 100%; }
-  .home-split > .insertion { max-width: 720px; }
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  .feature-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6) var(--gutter); }
-  .feature { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s-4); }
-}
-.forum-note { position: relative; z-index: 5; margin: calc(var(--nav) + var(--s-4)) auto 0; width: min(100% - 2 * var(--gut), var(--container)); }
-/* Anchor targets remain below the fixed header. */
-.home > section[id] { scroll-margin-top: var(--nav); }
-#cite { scroll-margin-top: calc(var(--nav) + var(--s-5)); }
-
-/* A short landscape screen needs the purpose beside the render, before the first scroll. */
-@media (min-width: 640px) and (max-width: 1023px) and (max-height: 500px) {
-  .home-hero__panel { display: grid; grid-template-columns: 1fr 1fr; align-items: center; }
-  .home-hero__text { grid-column: 1; grid-row: 1; margin: 0; padding: var(--s-5); }
-  .home-hero h1 { font-size: var(--t-h2); }
-  .home-hero .hero__lead { margin-top: var(--s-3); font-size: var(--t-body); }
-  .home-hero .btn-row { margin-top: var(--s-4); }
-  .home-hero__media { grid-column: 2; grid-row: 1; height: 100%; min-height: 20rem; aspect-ratio: auto; }
-  .home-hero__media > video { width: auto; height: 100%; translate: -65% -50%; }
-  .home-hero__foot { grid-column: 1 / -1; padding: 0 var(--s-5) var(--s-4); }
-}
-
-/* ---------------------------------------------------------------- home: the scroll story
-   (layouts/_partials/home-story.html, assets/js/story.js) The opening and the four things Lead-DBS does as
-   five steps with a shared drawing on wide screens and inline drawings on phones. */
-.story { position: relative; background: var(--bg); }
-.story__stage, .story__sketch { display: none; }
-.story h1 { font-size: var(--t-h1); font-weight: 500; line-height: var(--lh-h1); letter-spacing: var(--display-tracking-xl); text-wrap: balance; }
-.story h2 { max-width: 16ch; font-weight: 500; text-wrap: balance; }
-.story__text > * + * { margin-top: var(--s-5); }
-.story__text > .btn-row { margin-top: var(--s-6); }
-.story__lead { max-width: 34ch; color: var(--muted); font-size: var(--t-lead); line-height: var(--lh-lead); }
-.story__note { position: absolute; right: var(--gut); bottom: var(--s-7); max-width: 46ch; margin: 0; color: var(--muted); font-size: var(--t-xs); line-height: 1.45; text-align: right; }
-.story__wrap { display: grid; gap: var(--s-6); align-items: center; padding-block: calc(var(--rhythm) * .6); }
-.story__step--first .story__wrap { padding-top: calc(var(--nav) + var(--s-6)); }
-.story__still { margin: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--render); aspect-ratio: 16 / 10; }
-.story__still img { width: 100%; height: 100%; object-fit: cover; }
-@media (min-width: 560px) and (max-height: 519px) {
-  .story__wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); padding-block: var(--s-5); }
-  .story h1, .story h2 { font-size: var(--t-h3); }
-  .story__lead { font-size: var(--t-body); }
-  .story__text > * + *, .story__text > .btn-row { margin-top: var(--s-3); }
-}
-@media (min-width: 1024px) { .story__wrap { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); } }
-:is(html.story-live .story, .story.is-live) .story__still { display: none; }
-@media (min-width: 760px) {
-  :is(html.story-live .story, .story.is-live) .story__stage { display: block; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-  .story__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .story__render { position: absolute; top: 50%; right: var(--gut); width: min(54vw, 46rem); transform: translateY(-46%); opacity: 0; pointer-events: none; }
-  :is(html.story-live .story, .story.is-live) .story__steps { position: relative; margin-top: -100vh; margin-top: -100svh; padding-bottom: 18vh; pointer-events: none; }
-  :is(html.story-live .story, .story.is-live) .story__step { min-height: 56vh; min-height: 56svh; display: flex; align-items: center; }
-  :is(html.story-live .story, .story.is-live) .story__step--first { min-height: 92vh; min-height: 92svh; }
-  :is(html.story-live .story, .story.is-live) .story__step { opacity: 0; transition: opacity 260ms var(--ease-out); }
-  :is(html.story-live .story, .story.is-live) .story__step.is-current { opacity: 1; }
-  :is(html.story-live .story, .story.is-live) .story__wrap { display: block; padding-block: var(--nav) 0; }
-  :is(html.story-live .story, .story.is-live) .story__text { width: min(100%, 27rem); pointer-events: auto; }
-  .story__stage canvas { mask-image: linear-gradient(to right, transparent 22%, #000 46%); }
-}
-@media (max-width: 759px) {
-  /* The opening flows straight into the localization drawing, all in normal page flow. */
-  .story__step { scroll-margin-top: var(--nav); }
-  :is(html.story-live .story, .story.is-live) .story__wrap {
-    grid-template-columns: minmax(0, 1fr); gap: var(--s-5); padding-block: var(--s-5) var(--s-7);
-  }
-  :is(html.story-live .story, .story.is-live) .story__step--first .story__wrap {
-    padding-block: calc(var(--nav) + var(--s-7)) var(--s-3);
-  }
-  :is(html.story-live .story, .story.is-live) .story__sketch {
-    display: block; width: calc(100% + 2 * var(--gut)); max-width: none; margin-inline: calc(-1 * var(--gut));
-    height: clamp(300px, min(105vw, 52svh), 480px);
-    mask-image: linear-gradient(transparent, currentColor 8% 92%, transparent);
-  }
-  .story__text > .btn-row { margin-top: var(--s-5); gap: var(--s-3) var(--s-4); }
-  .story__text > * + * { margin-top: var(--s-4); }
-  .story h1 { font-size: var(--t-story); }
-  .story h2 { font-size: var(--t-h3); }
-  .story__lead { max-width: none; font-size: var(--t-doc); }
-}
-@media (max-width: 359px) {
-  .story h1 { font-size: var(--t-h2); }
-  .story__text .btn { font-size: var(--t-small); }
-  .story__text .btn .m-arrow { display: none; }
-}
-@media (prefers-reduced-motion: reduce) { :is(html.story-live .story, .story.is-live) .story__step { transition: none; } }
-
-/* Each catalogue uses the same preview as its destination on the atlas hub. */
-.atlases-band { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-5); }
-.home .atlases-band__h { margin: 0; font-size: var(--t-h3); max-width: none; }
-.atlases-band__more { grid-area: 1 / 2; justify-self: start; }
-.atlases-cards { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
-.atlases-card__link { display: grid; align-content: start; height: 100%; gap: var(--s-1); }
-.atlases-card__link img {
-  width: 100%; aspect-ratio: 16 / 9; object-fit: contain; margin-bottom: var(--s-3);
-  background: var(--render); border-radius: var(--r-md);
-}
-.atlases-card__title { font: 500 var(--t-card)/1.3 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
-.atlases-card__text { color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); text-wrap: balance; }
-@media (hover: hover) and (pointer: fine) { .atlases-card__link:hover { color: var(--action); } }
-@media (max-width: 639px) {
-  .atlases-band { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-  .atlases-cards { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .atlases-card + .atlases-card { border-top: 1px solid var(--line); margin-top: var(--s-4); padding-top: var(--s-4); }
-  .atlases-card__link { grid-template-columns: min(26%, 92px) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--s-4); }
-  .atlases-card__link img { grid-row: 1 / 3; align-self: center; aspect-ratio: 5 / 4; margin: 0; }
-  .atlases-card__title { align-self: end; font-size: var(--t-lead); }
-  .atlases-band__more { grid-area: auto; min-height: 44px; }
-}
-@media (max-width: 359px) {
-  .atlases-card__link { grid-template-columns: var(--s-8) minmax(0, 1fr); column-gap: var(--s-3); }
-  .atlases-card__title { font-size: var(--t-doc); }
-}
-
-/* ---------------------------------------------------------------- home: curated middle
-   4. Globe, download stats and researcher quotes
-   5. Made with Lead-DBS: large full-width interactive gallery showcase
-   6. What's happening: Lead-DBS 4.0 panel beside the next event and latest release */
-.worldwide__stats { display: flex; flex-wrap: nowrap; align-items: baseline; gap: var(--s-6); margin: 0; }
+.worldwide__stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4) var(--s-6); margin: 0; }
+@media (min-width: 75em) { .worldwide__stats { column-gap: var(--s-7); } }
 .worldwide__stat { display: flex; flex-direction: column-reverse; gap: var(--s-2); }
 .worldwide__stat--total dd { min-width: 5.2ch; }
 .worldwide__stat--countries dd { min-width: 3ch; }
-.worldwide__stat + .worldwide__stat { padding-left: var(--s-6); border-left: 1px solid var(--line); }
-.worldwide__stat dd { margin: 0; font: 500 var(--t-h1)/0.98 var(--font-display); letter-spacing: var(--display-tracking-xl); color: var(--ink); font-variant-numeric: tabular-nums; }
+.worldwide__stat dd { margin: 0; font: 500 var(--t-h1)/0.98 var(--font-display); letter-spacing: var(--display-tracking-xl); font-variant-numeric: tabular-nums; }
 .worldwide__stat dt { margin: 0; font-size: var(--t-small); line-height: 1.4; color: var(--muted); }
-
-/* the timeline doubles as the quiet rule between the rolling stats and the quotes */
-.worldwide__timeline { margin-top: var(--s-6); }
+.worldwide__timeline { margin-top: var(--s-5); }
 .worldwide__time-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); margin-bottom: var(--s-2); }
 .worldwide__since { font-size: var(--t-small); color: var(--muted); }
 .worldwide__time-end { min-height: 44px; display: inline-flex; align-items: center; gap: var(--s-3); }
-.worldwide__now { font-size: var(--t-body); font-weight: 500; color: var(--ink); }
-.worldwide__timeline .worldwide__pause { width: 44px; height: 44px; }
-.worldwide__timeline .worldwide__pause svg { width: 14px; height: 14px; }
+.worldwide.is-unavailable .worldwide__time-end button { display: none; }
+.worldwide__now { font-size: var(--t-body); font-weight: 500; }
 .worldwide__bar { position: relative; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: pan-y; }
 .worldwide__bar::after { content: ""; position: absolute; inset: calc(-1 * var(--s-2)) 0 calc(-1 * var(--s-5)); }   /* a 44px target */
-.worldwide__bar::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--line); }
+.worldwide__bar::before { content: ""; position: absolute; inset: 50% 0 auto; height: 1px; background: var(--line-strong); }
 .worldwide__fill { position: relative; display: block; width: 100%; height: 2px; background: var(--ink); transform-origin: left; transform: scaleX(1); }
+@media (min-width: 64em) {
+  html.js .worldwide:not(.is-unavailable) .worldwide__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: var(--s-8); }
+}
+/* What researchers say, under the timeline: one quote at a time in a panel that leads to all of them, all in the same place, so
+   that it is as high as the longest. The one before is gone when the next one comes (assets/js/main/quotes.js). */
+.voices { position: relative; display: grid; margin-top: var(--s-6); padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); transition: background-color var(--t-out) var(--ease); }
+.voice { grid-area: 1 / 1; container-type: inline-size; display: grid; min-width: 0; grid-template-rows: 1fr auto; gap: var(--s-4); margin: 0; visibility: hidden; opacity: 0; transition: opacity var(--dur) var(--ease), visibility 0s var(--dur); }
+.voice.is-said { visibility: visible; opacity: 1; transition: opacity calc(2 * var(--dur)) var(--ease) var(--dur), visibility 0s var(--dur); }
+.voice blockquote { margin: 0; padding-right: var(--s-6); font-size: var(--t-card); line-height: var(--lh-lead); text-wrap: pretty; }
+.voice figcaption { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-4); color: var(--muted); font-size: var(--t-label); line-height: var(--lh-lead); }
+.voice b { display: block; color: var(--ink); font-weight: 500; }
+@container (max-width: 20rem) { .voice figcaption { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }   /* the logo under the name */
+.voices__all { position: absolute; inset: 0; border-radius: inherit; }
+/* on the first line, its bars above the logo's right edge */
+.voices .round-button { position: absolute; top: calc(var(--s-5) + .5 * var(--lh-lead) * var(--t-card)); right: var(--s-2); translate: 0 -50%; background: none; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .voices:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } .voices .round-button:hover { color: var(--ink); } }
 
-.voice {
-  min-width: 0; margin: var(--s-6) 0 0; padding: var(--s-5) var(--s-5) var(--s-3);
-  border-radius: var(--r-lg); background: var(--surface);
-}
-/* Native paging keeps the tallest quote in the layout throughout a swipe. */
-.voice__stage {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: var(--s-5);
-  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
-}
-.voice__stage::-webkit-scrollbar { display: none; }
-.voice__slide {
-  scroll-snap-align: start; display: grid; grid-template-rows: 1fr auto; align-items: center;
-  min-width: 0; gap: var(--s-4); margin: 0;
-}
-.voice__quote { margin: 0; font: 400 var(--t-lead)/1.42 var(--font-display); letter-spacing: var(--display-tracking); text-wrap: balance; }
-.voice__meta { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
-.voice__logo { order: 1; flex: none; width: 26%; height: 26px; object-fit: contain; object-position: right; }
-.voice__who { display: grid; min-width: 0; overflow-wrap: anywhere; font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
-.voice__who b { font-size: var(--t-note); font-weight: 500; color: var(--ink); }
-.voice__footer { margin-top: var(--s-4); padding-top: var(--s-2); border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
-.voice__all { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--t-small); font-weight: 500;
-  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .25em; }
-.voice__nav { display: flex; max-width: 100%; flex-wrap: wrap; }
-.voice__btn {
-  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
-  border: 0; color: var(--line-strong); background: transparent; cursor: pointer;
-}
-.voice__btn::before { content: ""; width: calc(100% - var(--s-2)); height: 3px; border-radius: var(--r-pill); background: currentColor; }
-.voice__btn[aria-current] { color: var(--ink); }
-@media (hover: hover) and (pointer: fine) {
-  .voice__btn:not([aria-current]):hover { color: var(--muted); }
-  .voice__all:hover { color: var(--action); }
-}
-@media (min-width: 1024px) {
-  .worldwide .home-split { column-gap: var(--s-8); row-gap: 0; }
-  html.js .worldwide:not(.is-unavailable) .home-split > .worldwide__fig { grid-row: 1 / span 2; align-self: center; }
-  html.js .worldwide:not(.is-unavailable) .home-split > .worldwide__text { align-self: end; }
-  html.js .worldwide:not(.is-unavailable) .home-split > .voice { grid-column: 2; grid-row: 2; align-self: start; }
-  :is(html:not(.js) .worldwide, .worldwide.is-unavailable) .home-split > .voice { grid-column: 1 / -1; }
-}
-@media (max-width: 1023px) {
-  .worldwide .home-split > .worldwide__fig { order: 1; }
-  .worldwide .home-split > .voice { order: 2; }
-}
-@media (max-width: 639px) {
-  .worldwide__stats { justify-content: center; gap: var(--s-5); }
-  .worldwide__stat { align-items: center; }
-  .worldwide__stat + .worldwide__stat { padding-left: var(--s-5); }
-  .worldwide .home-split > .voice { width: 100%; margin-top: var(--s-5); text-align: left; padding: var(--gut) var(--gut) var(--s-3); }
-  .voice__quote { max-width: none; font-size: var(--t-lead); }
-}
-@media (max-width: 359px) {
-  .worldwide .home-split > .voice { padding-inline: var(--s-4); }
-}
-
-/* 5. Made with Lead-DBS: full-bleed horizontal gallery ribbon (uncropped, natural aspect ratios) */
-.made-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-5); }
+/* ---------------------------------------------------------------- made with Lead-DBS: the journal covers on a shelf the width of
+   the window (assets/js/main/shelf.js). They stand in slots narrower than they are; where a slot is in the row's width turns its cover:
+   the one in the middle faces the reader, the others stand turned beside it. Only the scroll of the row moves them, so it follows
+   a finger as closely as any scrolling. Without script, or for readers who want no motion, it is a plain row. */
+.made-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
 .made-controls { display: inline-flex; align-items: center; gap: var(--s-2); }
-.made-step {
-  display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0;
-  border: 1px solid var(--line-strong); border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
-}
-.made-step svg { width: 14px; height: 14px; }
-@media (hover: hover) and (pointer: fine) { .made-step:hover { background: var(--bg); } }
-
-.made-strip {
-  --strip-h: 340px;
-  --edge: max(var(--gut), calc((100vw - var(--container)) / 2));
-  width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
-  padding: 2px var(--edge) 0; cursor: grab; user-select: none; -webkit-user-select: none;
-}
-.made-strip::-webkit-scrollbar { display: none; }
-.made-strip.is-dragging { cursor: grabbing; }
-.made-strip.is-dragging a { cursor: grabbing; }
-.made-strip:focus-visible { outline-offset: -2px; }
-.made-strip__track { list-style: none; display: flex; align-items: flex-start; gap: var(--s-5); width: max-content; margin: 0; padding: 0; }
-.made-card { flex: none; width: calc(var(--strip-h) * var(--ar)); }
-.made-card__link { display: grid; gap: var(--s-3); color: var(--muted); text-decoration: none; }
-.made-card__frame {
-  display: block; height: var(--strip-h); border-radius: var(--r-md); overflow: hidden;
-  background: var(--bg); box-shadow: 0 0 0 1px var(--line);
-}
-.made-card__frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shelf { --high: clamp(300px, 24vw, 440px); --wide: calc(.76 * var(--high)); --slot: calc(var(--wide) + var(--s-5)); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x mandatory; user-select: none; -webkit-user-select: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.shelf:focus-visible { outline-offset: -2px; }
+.shelf__track { list-style: none; display: flex; width: max-content; margin: 0; padding: 2px calc(50vw - .5 * var(--slot)) 0; }
+.shelf__item { flex: none; position: relative; width: var(--slot); height: calc(var(--high) + var(--s-8)); scroll-snap-align: center; }
+.shelf__cover { position: absolute; left: calc(50% - .5 * var(--wide)); width: var(--wide); height: var(--high); overflow: hidden; border-radius: var(--r-xs); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.shelf__cover:active { opacity: 1; }   /* the ones behind it don't show through; it gives way instead, until it is dragged */
+.shelf:not(.is-dragged) .shelf__cover:active { scale: .98; }
+.shelf__cover img { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.02; }   /* the edges of a scan stay out */
+.shelf__cap { position: absolute; bottom: 0; left: 50%; width: 20rem; margin-left: -10rem; color: var(--muted); font-size: var(--t-small); line-height: var(--lh-lead); text-align: center; pointer-events: none; }
+.shelf__cap b { display: block; color: var(--ink); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) {
-  .made-card__link:hover b { color: var(--action); }
+  .shelf { cursor: grab; }
+  .shelf.is-dragged, .shelf.is-dragged a { cursor: grabbing; }
 }
-.made-card__cap { font-size: var(--t-label); line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.made-card__cap b { display: block; font-weight: 500; font-size: var(--t-small); color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1023px) {
-  .made-strip { --strip-h: 270px; }
-  .made-strip__track { gap: var(--s-4); }
+.shelf:is(.is-dragged, .is-led) { scroll-snap-type: none; }
+/* --turn: -1 (right of the middle) to 1 (left of it), --away: how far from it, 0 to 1 (shelf.js) */
+.shelf.is-live { --slot: calc(.3 * var(--high)); }
+.shelf.is-live .shelf__cover { box-shadow: 0 0 0 1px var(--line), var(--shadow-3);
+  transform: perspective(1200px) translate3d(calc(-.42 * var(--turn) * var(--high)), 0, calc(-160px * max(var(--turn), -1 * var(--turn)))) rotateY(calc(58deg * var(--turn))); }
+.shelf.is-live .shelf__cover::after { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: calc(.3 * var(--away)); }
+.shelf.is-live .shelf__cap { opacity: calc(1 - 2.4 * max(var(--turn), -1 * var(--turn))); }
+@media (max-width: 39.9375em) { .made-controls { display: none; } }
+
+/* ---------------------------------------------------------------- news and events: three panels, each one link: the flyer or a
+   version in large figures, when, and what */
+.pulse { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin: 0; padding: 0; }
+.pulse-card[hidden] { display: none; }
+.pulse-card { overflow: hidden; transition: background-color var(--t-out) var(--ease); }
+.pulse-card__link { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 2px var(--s-4); align-content: start; height: 100%; padding: var(--s-4); }
+.pulse-card__media { grid-row: 1 / span 2; display: grid; grid-template-rows: 100%; place-items: center; height: 96px; }
+.pulse-card__media img { width: auto; height: 100%; border-radius: var(--r-xs); }
+.pulse-card__big { font: 500 var(--t-h3)/1 var(--font-display); letter-spacing: var(--display-tracking-xl); white-space: nowrap; }
+.pulse-card__meta { align-self: end; font-size: var(--t-small); line-height: 1.45; color: var(--muted); }
+.pulse-card__title { min-width: 0; font-size: var(--t-card); line-height: 1.3; text-wrap: pretty; overflow-wrap: anywhere; }
+@media (hover: hover) and (pointer: fine) { .pulse-card:hover { background: color-mix(in oklab, var(--surface) 92%, var(--ink)); } }
+@media (max-width: 47.9375em) {   /* "in 2 months" has a line of its own beside the small picture */
+  .pulse-card .ev-countdown:not([hidden]) { display: block; }
+  .pulse-card .ev-countdown::before { content: none; }
 }
-@media (max-width: 639px) {
-  .made-strip { --strip-h: 220px; }
-  .home .made-sec .section-head { display: block; margin-bottom: var(--s-4); }
-  .made-head__actions { margin-top: var(--s-2); justify-content: space-between; }
-  .made-controls { display: none; }
+@media (min-width: 48em) {
+  .pulse { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pulse-card__link { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: var(--s-1); padding: var(--s-5); }
+  .pulse-card__media { grid-row: auto; height: clamp(190px, 21vw, 300px); margin-bottom: var(--s-4); }
+  .pulse-card__media img { border-radius: var(--r-sm); }
+  .pulse-card__big { font-size: var(--t-h1); }
 }
-@media (max-width: 639px), (pointer: coarse), (hover: none) {
-  .made-strip { scroll-snap-type: x proximity; scroll-padding-inline: var(--edge); cursor: auto; }
-  .made-card { max-width: min(84vw, calc(100vw - 2 * var(--edge))); scroll-snap-align: start; }
-  .made-card__frame img { object-fit: contain; background: var(--on-render); }
+.home .event-empty { margin-top: var(--s-4); color: var(--muted); }
+.home .event-empty a { color: var(--ink); text-decoration: var(--underline); }
+
+/* ---------------------------------------------------------------- support, citation, funders */
+.closing { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sec) var(--gutter); }
+@media (min-width: 64em) { .closing { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--s-7); } }
+.closing .cite-snip__box { border-radius: var(--r-lg); }
+.closing .cite-snip__bar { padding: var(--s-3) var(--s-4); }
+.closing .cite-snip__text { padding: var(--s-4) var(--s-5) var(--s-5); }
+.funders h2 { margin-bottom: var(--s-5); font: 500 var(--t-small)/1.4 var(--font-text); letter-spacing: 0; color: var(--muted); }
+.funders ul { list-style: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-5) var(--s-6); margin: 0; padding: 0; }
+.funders :is(li, a) { display: flex; align-items: center; min-width: 0; min-height: 44px; }
+.funders .inst-logo { color: var(--muted); transition: color var(--t-out) var(--ease); }
+@media (hover: hover) and (pointer: fine) { .funders a:hover .inst-logo { color: var(--ink); } }
+@media (max-width: 39.9375em) {
+  .funders ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  .funders .inst-logo { max-height: 40px; }
 }
 
-/* 6. What's happening: Lead-DBS 4.0 panel beside the event and release cards */
-.pulse__body { display: grid; gap: var(--s-6) var(--s-4); }
-.pulse-next { display: flex; flex-direction: column; align-items: flex-start; min-height: 260px; padding: clamp(24px, 2.8vw, 40px); border-radius: var(--r-lg);
-  background: color-mix(in oklab, var(--p-tint-1) 34%, var(--p-bg)); }
-.pulse-next__label { margin: 0; padding: 7px 12px; border-radius: var(--r-pill); background: var(--p-bg); color: var(--ink); line-height: 1; }
-.home .pulse-next__title { margin: auto 0 0; padding-top: var(--s-7); font: 400 var(--t-h2)/1 var(--font-display); letter-spacing: var(--display-tracking-xl); }
-.pulse-next__text { margin: var(--s-4) 0 0; max-width: 38ch; font-size: var(--t-body); color: color-mix(in oklab, var(--ink) 72%, transparent); }
-.pulse-next .link { margin-top: var(--s-4); }
-@media (min-width: 1024px) {
-  .pulse__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .pulse__body .pulse__row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 639px) {
-  .pulse__body { order: 2; gap: var(--s-2); margin-top: var(--s-5); }
-  .pulse-next { min-height: 0; padding: var(--gut); border-radius: var(--r-md);
-    background: color-mix(in oklab, var(--p-tint-1) 18%, var(--p-bg)); }
-  .pulse-next__label { padding: 0; background: none; color: var(--muted); line-height: var(--lh-lead); }
-  .home .pulse-next__title { margin: var(--s-1) 0 0; padding: 0; font-size: var(--t-h3); font-weight: 500; line-height: var(--lh-statement); }
-  .pulse-next__text { margin-top: var(--s-2); max-width: none; line-height: var(--lh-lead); text-wrap: balance; }
-  .pulse-next .link { margin-top: var(--s-3); }
-  .pulse-next .pulse-next__duplicate { display: none; }
-}
 
-/* Support and citation share one surface on phones. */
-.closing__cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-.closing__card { display: flex; flex-direction: column; align-items: flex-start; }
-.home .closing__h { margin: 0; font-size: var(--t-h3); line-height: 1.15; max-width: none; }
-.closing__text { max-width: 44ch; font-size: var(--t-lead); line-height: 1.55; text-wrap: balance; }
-.closing__card > .closing__text, .closing__card > .cite-snip { margin-top: var(--s-5); }
-
-@media (min-width: 768px) { .closing__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .closing__cols { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
-.closing__card {
-  padding: clamp(24px, 2.8vw, 36px); border-radius: var(--r-lg); background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.closing__card .cite-snip { width: 100%; background: var(--bg); }
-.home-sec--tinted .closing__card { background: var(--bg); }
-.home-sec--tinted .closing__card .cite-snip { background: var(--surface); }
-.closing__card > .closing__actions { margin-top: auto; padding-top: var(--s-6); }
-.closing__shortcuts {
-  list-style: none; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5);
-  margin: var(--s-5) 0 0; padding: var(--s-4) 0 0; border-top: 1px solid var(--line); width: 100%;
-}
-.closing__shortcuts a {
-  display: inline-flex; align-items: center; gap: var(--s-1); min-height: 36px;
-  font-size: var(--t-small); font-weight: 500; color: var(--ink); text-decoration: none;
-}
-.closing__shortcuts .m-arrow { width: 14px; height: 14px; color: var(--muted); transition: color var(--t-out) var(--ease); }
-@media (hover: hover) and (pointer: fine) {
-  .closing__shortcuts a:hover { color: var(--action); }
-  .closing__shortcuts a:hover .m-arrow { color: var(--action); }
-}
-@media (min-width: 640px) {
-  .closing__shortcuts.phone-only { display: none; }
-}
-@media (max-width: 639px) {
-  .home .closing .closing__card { display: block; padding: 0; box-shadow: none; border-radius: 0; background: none; }
-  .closing__h > span, .closing__text, .closing__actions, .closing__shortcuts .m-arrow, .closing .cite-snip { display: none; }
-  .closing__h .phone-only { display: flex; align-items: center; justify-content: space-between; min-height: 44px; color: inherit; }
-  .closing__h .m-arrow { width: 14px; height: 14px; color: var(--muted); }
-  .closing__shortcuts { gap: 0 var(--s-5); margin: var(--s-1) 0 0; padding: 0; border: 0; }
-  .closing__shortcuts a { min-height: 44px; font-size: var(--t-note); font-weight: 400; color: var(--muted); }
-  .home .closing .closing__card + .closing__card { border-top: 1px solid var(--line); padding-top: var(--s-5); }
-}
-@media (max-width: 359px) { .closing__shortcuts { column-gap: var(--s-4); } }
-.home .funders__h { margin: 0 0 var(--s-5); max-width: none; font: 500 var(--t-lead)/1.35 var(--font-display); letter-spacing: var(--display-tracking); color: var(--muted); text-align: center; }
-@media (min-width: 640px) {
-  .funders { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s-6) clamp(36px, 5vw, 80px); }
-  .funders li { justify-content: center; min-height: 60px; }
-}
-[data-theme="dark"] .funders li img { mix-blend-mode: screen; }
-@media (prefers-color-scheme: dark) {
-  :where(:root):not([data-theme]) .funders li img { mix-blend-mode: screen; }
-}

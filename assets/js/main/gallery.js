@@ -2,6 +2,8 @@
 // picture opens the lightbox with the picture larger and its words (its .g-item__info), arrows and the
 // arrow keys step through the pictures shown; #fig-… or #covers in the address opens or filters at once.
 import { closeOnBackdrop } from '../lib/backdrop.js';
+import { enlarge } from '../lib/enlarge.js';
+import { pace } from '../lib/pace.js';
 
 (() => {
   const walls = document.querySelectorAll('[data-gallery]');
@@ -26,7 +28,8 @@ import { closeOnBackdrop } from '../lib/backdrop.js';
     // the big picture takes the thumbnail's shape at once, so the box doesn't grow when it arrives
     const w = thumb.naturalWidth || thumb.width, h = thumb.naturalHeight || thumb.height;
     if (w && h) img.style.setProperty('--ratio', w / h); else img.style.removeProperty('--ratio');
-    img.src = a.href; img.alt = thumb.alt;
+    enlarge(img, thumb, a.href);
+    img.classList.toggle('is-light', a.classList.contains('g-item__img--light'));   // a figure drawn on white
     info.innerHTML = it.querySelector('.g-item__info').innerHTML;
     const shown = visible();
     cur = shown.indexOf(it);
@@ -55,23 +58,23 @@ import { closeOnBackdrop } from '../lib/backdrop.js';
     if (Math.abs(x) > img.offsetWidth * 0.9) x = 0;
     img.getAnimations().forEach((a) => a.cancel());
     place(x);
-    drag = { id: e.pointerId, x: e.clientX - x, y: e.clientY, on: x !== 0, path: [[e.timeStamp, e.clientX]] };
+    drag = { id: e.pointerId, x: e.clientX - x, y: e.clientY, on: x !== 0, pace: pace() };
+    drag.pace.move(e);
   });
   stage.addEventListener('pointermove', (e) => {
     if (e.pointerId !== drag?.id) return;
+    drag.pace.move(e);
     const dx = e.clientX - drag.x;
     if (!drag.on) {
       if (Math.abs(dx) < 8) return;
       drag.on = true; drag.x += 8 * Math.sign(dx);   // the threshold isn't made up in a jump
       stage.setPointerCapture(e.pointerId);
     }
-    drag.path = [...drag.path.filter(([t]) => e.timeStamp - t < 80), [e.timeStamp, e.clientX]];
     place(e.clientX - drag.x);
   });
   const release = async (e) => {
     if (e.pointerId !== drag?.id) return;
-    const [t0, x0] = drag.path[0], [t1, x1] = drag.path.at(-1);
-    const dx = drag.on ? e.clientX - drag.x : 0, v = e.timeStamp - t1 < 60 ? (x1 - x0) / Math.max(1, t1 - t0) : 0;
+    const dx = drag.on ? e.clientX - drag.x : 0, [v] = drag.pace.end(e);
     const width = img.offsetWidth + 24, side = Math.sign(dx);
     const go = e.type === 'pointerup' && dx && (Math.abs(dx) > width / 3 || v * side > 0.11);
     drag = null;

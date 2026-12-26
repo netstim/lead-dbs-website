@@ -19,8 +19,9 @@
 {{ $tocItems := partial "manual-page-items.html" (dict "page" $p "home" $home "groupPage" $isGroupPage "children" $children) }}
 {{ $showOutline := ge (len $tocItems) 2 }}
 {{ $editURL := printf "https://github.com/netstim/lead-dbs-website/edit/main/content/%s" .File.Path }}
-<main id="top" class="manual{{ if $home }} manual--home{{ end }}">
+<main id="top" class="wrap manual{{ if $home }} manual--home{{ end }}">
   <aside class="manual-nav" aria-label="Manual chapters">
+    <div class="manual-nav__top"><a class="manual-search" href="{{ (site.GetPage "/search").RelPermalink }}?scope=manual" data-search-open aria-keyshortcuts="/ Meta+k Control+k" aria-haspopup="dialog" aria-controls="site-search">{{ partial "manual-icon.html" "search" }}<span>Search the manual</span><kbd aria-hidden="true">/</kbd></a></div>
     <div class="manual-mobile-bar">
       <button type="button" class="manual-menu" aria-haspopup="dialog" aria-controls="manual-drawer" aria-expanded="false">{{ partial "manual-icon.html" "menu" }}<span>Chapters</span></button>
       {{ if $showOutline }}<button type="button" class="manual-sections" aria-haspopup="dialog" aria-controls="manual-contents" aria-expanded="false">On this page {{ partial "manual-icon.html" "chevron" }}</button>{{ end }}
@@ -77,14 +78,11 @@
       {{ if gt $index 0 }}{{ with site.GetPage (index $order (sub $index 1)) }}<a class="manual-pagination__prev" href="{{ .RelPermalink }}"><span>{{ partial "manual-icon.html" "chevron" }}Previous</span><strong>{{ .LinkTitle }}</strong></a>{{ end }}{{ end }}
       {{ if lt (add $index 1) (len $order) }}{{ with site.GetPage (index $order (add $index 1)) }}<a class="manual-pagination__next" href="{{ .RelPermalink }}"><span>Next{{ partial "manual-icon.html" "chevron" }}</span><strong>{{ .LinkTitle }}</strong></a>{{ end }}{{ end }}
     </nav>{{ end }}
-    <footer class="manual-footer">
-      <div><a href="{{ site.Home.RelPermalink }}">Lead-DBS</a><span>For research use only, not for clinical use</span></div>
-      <div>
-        <a href="{{ "helpsupport/ask/" | relURL }}">Ask a question</a>
-        <a href="https://github.com/netstim/leaddbs/issues">Report an issue</a>
-        <a href="{{ $editURL }}">Suggest an edit</a>
-      </div>
-    </footer>
+    <p class="manual-actions">
+      <a href="{{ "helpsupport/ask/" | relURL }}">Ask a question</a>
+      <a href="{{ site.Params.github }}/issues">Report an issue</a>
+      <a href="{{ $editURL }}">Suggest an edit</a>
+    </p>
   </div>
   {{ if $showOutline }}
   <aside class="manual-outline" aria-label="Page contents">

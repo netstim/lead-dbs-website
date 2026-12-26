@@ -51,22 +51,14 @@
 <meta name="twitter:image" content="{{ .img.Permalink }}">
 <meta name="twitter:image:alt" content="{{ .alt }}">
 {{- end }}
-{{- /* the browser's chrome takes the page's ground: by the system's setting without script; the script
-       below and assets/js/main/theme.js set both to the theme in use, so a reader's choice wins */}}
-{{ $darkTop := or (and .IsHome (not .Params.story)) (eq .Layout "download") (eq .Section "gallery") }}
-<meta name="theme-color" content="{{ if $darkTop }}#000000{{ else }}#ffffff{{ end }}" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="{{ if $darkTop }}#000000{{ else }}#161819{{ end }}" media="(prefers-color-scheme: dark)">
+{{- /* the browser's own bars take the page's black; the script below and assets/js/main/theme.js change them for a
+       reader who chose the light theme */}}
+<meta name="theme-color" content="#000000">
 <link rel="icon" href="{{ "images/favicon-32x32.png" | relURL }}" sizes="32x32">
 <link rel="icon" href="{{ "images/favicon-192x192.png" | relURL }}" sizes="192x192">
 <link rel="apple-touch-icon" href="{{ "images/favicon-180x180.png" | relURL }}">
 <link rel="manifest" href="{{ "site.webmanifest" | relURL }}">
 <link rel="preload" href="{{ "fonts/inter-latin-var.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-{{- /* the home page's first asset: the scroll story's data when story is on, else the hero's poster */}}
-{{- if and .IsHome .Params.story }}{{ with resources.Get "data/story.json" | minify | fingerprint }}
-<link rel="preload" href="{{ .RelPermalink }}" as="fetch" crossorigin="anonymous" fetchpriority="high">
-{{- end }}{{ else if .IsHome }}{{ with .Params.hero }}{{ with resources.Get (printf "images/renders/%s" .poster) }}{{ $pd := .Resize "1600x webp q78" }}
-<link rel="preload" href="{{ $pd.RelPermalink }}" as="image" type="image/webp" fetchpriority="high">
-{{- end }}{{ end }}{{ end }}
 {{- /* The style sheets (docs/design.md), each minified, fingerprinted and render-blocking: the shell on every
      page (assets/css/base.css, site.css, header.css, page.css, components.css, search.css, footer.css, in
      that order, one file), then the sheets of the page's family (partial page-family.html). */}}
@@ -81,10 +73,9 @@
 {{- range $sheets }}{{ with . | minify | fingerprint }}
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{- end }}{{ end }}
-{{- /* "js": script runs, so the phone menu is a button (without it, a link that opens the menu as a target,
-     assets/css/header.css). The home hero's entrance waits for assets/js/main/home.js; after 700ms the style
-     sheet shows the hero without it. "script-lost": a script did not arrive, so what needs it (.needs-js, base.css) and
-     the folded panels of Methods go back to how they are without script. */}}
-<script>try{var t=localStorage.getItem('theme')}catch(e){}t=t==='dark'||t==='light'?t:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.content={{ if $darkTop }}'#000000'{{ else }}t==='dark'?'#161819':'#ffffff'{{ end }});document.documentElement.classList.add('js','hero-wait');{{ if and .IsHome .Params.story }}if(innerHeight>=520&&'IntersectionObserver'in window)document.documentElement.classList.add('story-live');addEventListener('error',e=>{if(e.target.id==='story-script')document.documentElement.classList.remove('story-live')},true);{{ end }}addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')document.documentElement.classList.add('script-lost')},true);setTimeout(()=>document.documentElement.classList.add('hero-late'),700)</script>
-{{- /* without script a <video> shows its own controls: the hero clip is a still picture then */}}
-<noscript><style>.hero__bg{pointer-events:none}.hero__bg::-webkit-media-controls{display:none!important}</style></noscript>
+{{- /* The reader's theme, before the first paint (main/theme.js). "js": script runs. "script-lost": a script did not arrive, so
+     what needs it (.needs-js, base.css) goes back to how it is without script. It stands after the style sheets on purpose:
+     before them, the browser would load pictures and scripts beside them, and the first paint comes a quarter of a second
+     later on a slow connection. On the home page also what its journey is drawn from (assets/js/story.js): asked for here,
+     before the script arrives (Safari would load a preloaded file twice); on About, that its history has a large year (main/history.js). */}}
+<script>(d=>{let t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'?t:'dark';if(t==='light')document.querySelector('meta[name=theme-color]').content='#ffffff';d.classList.add('js');addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')d.classList.add('script-lost')},true);{{ if .IsHome }}if('WebGLRenderingContext'in window){d.classList.add('story-live');window.journeyData=fetch('{{ (resources.Get "data/story.bin" | fingerprint).RelPermalink }}')}addEventListener('error',e=>{if(e.target.id==='story-script')d.classList.remove('story-live')},true){{ end }}{{ if .Params.history }}d.classList.add('history-live');addEventListener('error',e=>{if(e.target.tagName==='SCRIPT')d.classList.remove('history-live')},true){{ end }}})(document.documentElement)</script>

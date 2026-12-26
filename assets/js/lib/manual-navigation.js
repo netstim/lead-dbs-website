@@ -1,7 +1,7 @@
 const navigationKey = 'lead-manual-navigation';
 const branchSelector = '.manual-nav__subchapters';
 
-export const desktopRailQuery = '(width >= 1024px)';
+export const desktopRailQuery = '(width >= 64em)';
 
 export function reveal(box, item) {
   if (!item?.getClientRects().length) return;

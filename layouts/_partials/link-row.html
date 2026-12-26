@@ -1,7 +1,11 @@
-{{- /* One row of a list of links, the site's one row style: the title, an optional short line, the arrow (↗ and a
-       note for screen readers when it leads to another site). Put it in a <ul> of the same kind.
-       Argument: dict "href", "title" (plain text; Lead-DBS will not break), and optionally "text", "ext" (true
-       for another site), "rel", "kind": "index" (default; hub, Community and link-rows lists, with the line)
-       or "next" ("Related" and the pages to start from on 404 and search, the title only). */ -}}
-{{- $b := cond (eq .kind "next") "next-step" "resource-index" -}}
-<li><a class="{{ if eq .kind "next" }}next-step{{ else }}link resource-index__link{{ end }}" href="{{ .href }}"{{ with .rel }} rel="{{ . }}"{{ end }}><span class="{{ $b }}__title">{{ partial "nobreak-html.html" (.title | htmlEscape) }}{{ if .ext }}<span class="sr-only"> (another site)</span>{{ end }}</span>{{ with .text }}<span class="{{ $b }}__text">{{ . }}</span>{{ end }}{{ if .ext }}<span class="ext-mark {{ $b }}__arrow" aria-hidden="true">↗</span>{{ else }}<svg class="m-arrow {{ $b }}__arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</a></li>
+{{- /* One row of a list of links, the site's one row style (.rows, components.css): the name, an optional short line, the
+       arrow (↗ and a note for screen readers when it leads to another site). Put it in a <ul class="rows">
+       (rows--stacked: the short line under the name).
+       Argument: dict "href", "title" (plain text; Lead-DBS will not break), and optionally "label" (a small word before the
+       name; with "time" it is a date, time its ISO form), "text" (a short line after it), "ext" (true for another site),
+       "rel", "id" (an anchor), "preview" (the picture that follows the pointer on News). */ -}}
+<li{{ with .id }} id="{{ . }}"{{ end }}{{ with .preview }} data-preview="{{ . }}"{{ end }}><a class="rows__link" href="{{ .href }}"{{ with .rel }} rel="{{ . }}"{{ end }}>
+{{- with .label }}{{ with $.time }}<time class="rows__label" datetime="{{ . }}">{{ $.label }}</time>{{ else }}<span class="rows__label">{{ . }}</span>{{ end }}{{ end -}}
+<span class="rows__name">{{ partial "nobreak-html.html" (.title | htmlEscape) }}{{ if .ext }}<span class="sr-only"> (another site)</span>{{ end }}</span>
+{{- with .text }}<span class="rows__text">{{ partial "nobreak-html.html" (. | htmlEscape) }}</span>{{ end -}}
+{{ if .ext }}{{ partial "ext-mark.html" . }}{{ else }}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>{{ end }}</a></li>

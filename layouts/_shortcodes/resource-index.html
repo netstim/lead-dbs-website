@@ -1,22 +1,12 @@
-{{- /* Compact hub navigation: the pages of a group of the main menu, as rows, or with style="cards" as a grid
-       of cards (link-card.html). Use the menu's short card copy (params.card), not page descriptions. */ -}}
+{{- /* The pages of a group of the main menu, as rows in a panel (partial link-row.html), each with the menu's short line
+       (params.card), not the page's description: {{< resource-index menu="about" >}} */ -}}
 {{- $want := .Get "menu" -}}
 {{- if not $want }}{{ errorf "%s: resource-index needs menu=\"…\", the identifier of a group in hugo.toml [menus.main]" .Page.File.Path }}{{ end -}}
 {{- $group := false -}}
 {{- range site.Menus.main }}{{ if eq .Identifier $want }}{{ $group = . }}{{ end }}{{ end -}}
-{{- if not $group }}{{ errorf "resource-index: unknown menu %q" $want }}{{ end -}}
-{{- $items := slice }}
-{{- range $group.Children }}{{ if and (not .HasChildren) (ne .Page $.Page) (not (hasPrefix .URL (printf "%s#" $.Page.RelPermalink))) }}{{ $items = $items | append . }}{{ end }}{{ end -}}
-{{- if eq (.Get "style") "cards" }}
-<ul class="link-cards link-cards--{{ partial "link-cards-cols.html" (len $items) }}" aria-label="{{ $group.Name }}">
-  {{- range $items }}
-  {{ partial "link-card.html" (dict "href" .URL "title" (.Params.indexTitle | default .Name) "text" .Params.card "ext" (hasPrefix .URL "http")) }}
-  {{- end }}
+{{- if not $group }}{{ errorf "resource-index: unknown menu %q" $want }}{{ end }}
+<ul class="rows" aria-label="{{ $group.Name }}">
+  {{- range $group.Children }}{{ if and (not .HasChildren) (ne .Page $.Page) (not (hasPrefix .URL (printf "%s#" $.Page.RelPermalink))) }}
+  {{ partial "link-row.html" (dict "href" .URL "title" .Name "text" .Params.card "ext" (hasPrefix .URL "http")) }}
+  {{- end }}{{ end }}
 </ul>
-{{- else }}
-<ul class="resource-index" aria-label="{{ $group.Name }}">
-  {{- range $items }}
-  {{ partial "link-row.html" (dict "href" .URL "title" (.Params.indexTitle | default .Name) "text" .Params.card "ext" (hasPrefix .URL "http")) }}
-  {{- end }}
-</ul>
-{{- end }}

@@ -19,7 +19,7 @@ Hard rules (no exceptions without `/* design-exempt: <reason> */` on a line of t
   (variable-font ranges in @font-face are fine);
 - type, radius and spacing tokens (--t-*, --r-*, --s-*) are defined in base.css only, and there in a :root
   rule only, so no component can set its own size under a token's name;
-- `.btn` is styled in base.css only (one button for the whole site), except the inverted hero pill;
+- `.btn` is styled in base.css only (one button for the whole site);
 - at most EXEMPT_MAX lines carry `design-exempt:`.
 
 Budgets: the build fails above them AND below them, so a budget is lowered in the same change that removes
@@ -38,7 +38,7 @@ import pathlib
 import re
 import sys
 
-BUDGET = {"colour": 101, "important": 11, "spacing": 90, "line-height": 96, "letter-spacing": 25}
+BUDGET = {"colour": 42, "important": 8, "spacing": 52, "line-height": 65, "letter-spacing": 10}
 EXEMPT_MAX = 6
 # hard-rule violations the stylesheets already had when this script began to read whole declarations (the
 # line-by-line reading missed them): "file: selector property". Each is allowed until it is fixed, and then
@@ -242,7 +242,7 @@ for path in CSS:
                     rule(d, f"font size {size!r} in a font shorthand is not a type token")
                 if weight and not FW_OK.match(weight):
                     rule(d, f"font weight {weight!r} in a font shorthand: use 400, 500 or 600")
-            if path.name != "base.css" and BTN.search(re.sub(r":not\([^)]*\)", "", sel)) and "home-hero" not in sel \
+            if path.name != "base.css" and BTN.search(re.sub(r":not\([^)]*\)", "", sel)) \
                     and re.match(r"(background|border-radius|height|padding)", prop):
                 rule(d, f"buttons are styled in base.css only ({sel})")
         if TOKEN.match(prop) and (path.name != "base.css" or not sel.startswith(":root")):
@@ -280,13 +280,18 @@ for path in manual_sources:
 
 # Shared action component contract.
 base = pathlib.Path("assets/css/base.css").read_text()
-if "--btn-h: 48px" not in base or "--arrow: url(" not in base:
+# Safari 26 draws nothing of a fixed box below its edge when the box has overflow-x: clip (or hidden): the desktop menu hangs
+# there. The browser checks cannot see it: Playwright's WebKit does not do this.
+header = pathlib.Path("assets/css/header.css").read_text()
+if any(re.search(r"\boverflow(-x|-y)?\s*:", re.sub(r"/\*.*?\*/", "", rule, flags=re.S)) for rule in re.findall(r"\.site-header\s*\{([^}]*)\}", header)):
+    errors.append("header.css: no overflow on .site-header: Safari 26 then cuts off the menu under it (use contain: layout)")
+if "--btn-h: 3rem" not in base or "--arrow: url(" not in base:
     errors.append("base.css: keep the shared 48px primary and full internal arrow")
 
 for path in CSS:
     source = pathlib.Path(path).read_text()
     for selector, declarations in re.findall(r"([^{}]+)\{([^{}]*)\}", source):
-        if any(mark in selector for mark in (".m-arrow", ".news-row__arrow")) and re.search(r"(?:width|height):\s*(?!14px)[0-9.]+(?:px|rem)", declarations):
+        if any(mark in selector for mark in (".m-arrow",)) and re.search(r"(?:width|height):\s*(?!14px)[0-9.]+(?:px|rem)", declarations):
             errors.append(f"{path}: action arrows must use the shared 14px size")
     if re.search(r"\.m-arrow__stem\s*\{[^}]*display:\s*none", source):
         errors.append(f"{path}: navigation arrows must retain their stem on phones")

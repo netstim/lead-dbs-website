@@ -18,6 +18,7 @@
 #                 gives "15:00 CET (09:00 EST)"; summer and winter time are handled by the site.
 #   tz_label      optional, rarely needed: text that replaces the printed zone
 #   where         place, or "Online (Zoom)"
+#   city          optional: the city alone, for the map of workshops on /community/ (data/places.yaml)
 #   online        true for an online meeting whose link people receive by registering (true or
 #                 false, without quotes)
 #   host          optional: who hosts it
@@ -52,6 +53,7 @@ events:
     end: "2027-02-12"
     timezone: "Europe/Berlin"
     where: "University Hospital Cologne"
+    city: "Cologne"
     host: "Institute for Network Stimulation and Uniklinik Köln"
     text: "Two days of hands-on training, from raw images to group analyses. 30 places."
     register_url: "https://docs.google.com/forms/d/e/1FAIpQLScu2eshFnYze7e3ignMl8sfxEyUjZ-A2ZOejShqG-ICGBOMzg/viewform"

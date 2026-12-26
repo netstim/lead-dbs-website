@@ -1,0 +1,44 @@
+{{- /* The workshops on a dotted map (Community), a city once, however often it was host, and a line from each workshop to the next.
+       Argument: a list of dict "city", "date" (what stands under the name), "url", "next" (true for the one to come), the first
+       workshop first. The cities' places: data/places.yaml; the land: data/land.json (tools/globe.py). The map shows as much of
+       the world as they need. */ -}}
+{{- $places := hugo.Data.places }}{{ $land := hugo.Data.land -}}
+{{- $cities := slice }}{{ $stops := slice }}{{ $lost := slice }}{{ $xs := slice }}{{ $ys := slice -}}
+{{- range . -}}
+  {{- with index $places .city -}}
+    {{- $y := mul -57.29578 (math.Log (math.Tan (mul (add 45 (div (float .lat) 2)) 0.01745329))) -}}
+    {{- $xs = $xs | append (float .lon) }}{{ $ys = $ys | append $y }}{{ $stops = $stops | append (dict "x" (float .lon) "y" $y) -}}
+  {{- else }}{{ $lost = $lost | append . }}{{ warnf "data/places.yaml: no place for the workshop in %s, so it is listed under the map" .city }}{{ end -}}
+  {{- if not (in $cities .city) }}{{ $cities = $cities | append .city }}{{ end -}}
+{{- end -}}
+{{- $all := . -}}
+{{- if $xs -}}
+{{- $west := sub (math.Min $xs) 39 }}{{ $wide := sub (add (math.Max $xs) 14) $west -}}
+{{- $north := sub (math.Min $ys) 34 }}{{ $high := sub (add (math.Max $ys) 23) $north -}}
+<div class="ws-map" style="--wide: {{ $wide }}; --high: {{ $high }}">
+  {{- /* the land goes on for 32 degrees above the map, under the panel's title, and fades out on every side */}}
+  <svg class="ws-map__land" viewBox="{{ $west }} {{ sub $north 32 }} {{ $wide }} {{ add $high 32 }}" aria-hidden="true"><path stroke-dasharray="0 {{ $land.step }}" d="{{ $land.path }}"/></svg>
+  <svg viewBox="{{ $west }} {{ $north }} {{ $wide }} {{ $high }}" aria-hidden="true">
+    {{- range $i, $b := after 1 $stops }}{{ $a := index $stops $i }}
+    {{- /* the line rises steeply to the north and leaves the names beside it free; a far one rises
+           higher, and there and back are not the same line */}}
+    {{- $far := math.Sqrt (add (math.Pow (sub $b.x $a.x) 2) (math.Pow (sub $b.y $a.y) 2)) }}
+    {{- $rise := math.Min (mul $far (add (div $far 420) (mul 0.05 (mod $i 2)) 0.1)) (add 32 (math.Sqrt (add 1024 (mul 32 (math.Abs (sub $b.y $a.y)))))) }}{{/* at most to the map's upper edge */}}
+    {{- $d := printf "M%.2f %.2fQ%.2f %.2f %.2f %.2f" $a.x $a.y (div (add $a.x $b.x) 2) (sub (math.Min $a.y $b.y) $rise) $b.x $b.y }}
+    <mask id="ws-way-{{ $i }}" maskUnits="userSpaceOnUse" x="{{ $west }}" y="{{ $north }}" width="{{ $wide }}" height="{{ $high }}"><path class="ws-map__way" style="--i: {{ $i }}" pathLength="1" d="{{ $d }}"/></mask>
+    <path class="ws-map__line{{ if (index $all (add $i 1)).next }} is-next{{ end }}" mask="url(#ws-way-{{ $i }})" d="{{ $d }}"/>
+    {{- end }}
+  </svg>
+  <ol>
+    {{- range $city := $cities }}{{ with index $places $city }}{{ $here := where $all "city" $city }}{{ $next := where $here "next" true }}
+    {{- $y := mul -57.29578 (math.Log (math.Tan (mul (add 45 (div (float .lat) 2)) 0.01745329))) }}
+    <li class="ws-map__city is-{{ .label | default "right" }}{{ if $next }} is-next{{ end }}" style="left: {{ mul 100 (div (sub (float .lon) $west) $wide) | lang.FormatNumber 2 }}%; top: {{ mul 100 (div (sub $y $north) $high) | lang.FormatNumber 2 }}%">
+      <span class="ws-map__label"><b>{{ $city }}</b> {{ range $here }}<a href="{{ .url }}">{{ .date }}</a> {{ end }}</span>
+    </li>
+    {{- end }}{{ end }}
+  </ol>
+</div>
+{{- end }}
+{{- with $lost }}
+<p class="ws-map__more">{{ range $i, $w := . }}{{ if $i }}, {{ end }}<a href="{{ $w.url }}">{{ $w.city }} {{ $w.date }}</a>{{ end }}</p>
+{{- end -}}
