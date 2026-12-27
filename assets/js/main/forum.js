@@ -15,6 +15,9 @@ const began = Date.now(), left = () => { try { return Number(localStorage.getIte
 const anew = () => { if (left() > began) { store.clear(); location.replace(location.pathname + location.search); } };
 if (done && ['out', 'forgotten'].includes(done.done)) { store.clear(); try { localStorage.setItem('forum:out', began); } catch { /* private window */ } }
 addEventListener('storage', (e) => { if (e.key === 'forum:out') anew(); });
+// Safari doesn't always tell the other tabs: they look for themselves when somebody comes back to them
+addEventListener('focus', anew);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) anew(); });
 addEventListener('pageshow', (e) => { if (e.persisted) anew(); });
 if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true; }, 8000);
 
