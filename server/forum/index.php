@@ -31,7 +31,7 @@ function show(string $title, string $html, int $status = 200, string $about = ''
 {
     global $root, $e, $config, $me;
     $shell = (string) @file_get_contents($root . BASE . '/forum-shell/index.html');
-    // only our own markup holds href="/…: what people write is escaped, and its links start with http
+    // our own links, and those that people write to a page of this site (Text::line); their quotes are escaped
     if (BASE !== '') $html = preg_replace('~ (href|action)="/(?!/)~', ' $1="' . BASE . '/', $html);
     $hole = '<div data-forum></div>';
     if (substr_count($shell, $hole) !== 1) {

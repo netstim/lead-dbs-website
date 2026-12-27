@@ -63,6 +63,18 @@ Remove spaces and special characters from folder and file names. Data from Lead-
 
 In native space, Lead-DBS warps the atlas to the patient's brain. A poor normalization therefore also shifts the atlas. [Check the normalization](/manual/lead-dbs/step3-volume-registrations/checking-the-coregistration/#checking-normalization) first.
 
+### Can I work in the patient's own space instead of MNI space?
+
+Yes. Choose native space under **Visualization**. Lead-DBS then warps the atlas to the patient, so you still need a good normalization. See [Visualization](/manual/lead-dbs/step7-visualization/#context).
+
+### Can I localize leads without a scan from before surgery?
+
+Only with a postoperative MRI. Choose **Three-step affine normalization (Schönecker 2009)**, the only method that works without a preoperative image. See [Normalization protocols](/manual/lead-dbs/step3-volume-registrations/normalization-of-images/#built-in-normalization-protocols).
+
+### Why does the normalization stop or freeze the computer?
+
+ANTs often runs out of memory; 32 GB or more are recommended. On a smaller computer, choose **SPM Segment**. See [Normalizing the images](/manual/lead-dbs/step3-volume-registrations/normalization-of-images/).
+
 ## Electrodes
 
 ### What if the automatic reconstruction misses the lead? {#the-automatic-reconstruction-misses-the-lead}
@@ -80,6 +92,18 @@ In the [reconstruction file](/manual/lead-dbs/step5-optional-reconstruction-of-e
 ### How do I set the orientation of a directional lead?
 
 See [Orientation of directional leads](/manual/lead-dbs/step5-optional-reconstruction-of-electrode-trajectories/determining-the-orientation-of-directional-leads/).
+
+### Can a patient have more than two leads?
+
+Yes. Adjust the number of electrodes when you [load the patient](/manual/lead-dbs/step1-load-patient-folder/).
+
+### Which coordinates should I use to compare patients?
+
+The MNI coordinates, `reco.mni.coords_mm`. The `native` and `scrf` coordinates belong to one patient's own scans. See [Querying electrode placement](/manual/appendix/useful-command-line-tools/#querying-electrode-placement).
+
+### How far is a contact from a nucleus?
+
+The distance from every contact to every atlas structure is in the [statistics file](/manual/lead-dbs/reconstruction-statistics/#contact-distances). For a group, use **Generate Target Report** in [Lead Group](/manual/lead-group/calculate-vta-and-stats/#calculate-distance-between-vta-and-an-anatomical-atlas-structure).
 
 ## Stimulation
 
@@ -128,6 +152,14 @@ Yes, with Lead Connectome. See [diffusion MRI](/manual/connectomics/connectomic-
 ### How do I add my own atlas?
 
 See [Installing additional atlases](/manual/appendix/acquiring-and-setting-atlases/#installing-additional-atlases). For the atlases that come with Lead-DBS, see [Subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases-2/).
+
+### Are the nuclei in the 3D view my patient's own?
+
+No, they come from the atlas you choose. In MNI space the atlas is the same for every patient; in native space it is warped to the patient's brain. See [Visualization](/manual/lead-dbs/step7-visualization/#context).
+
+### Why does a new atlas take so long to open?
+
+The first time, Lead-DBS builds an index file and a gray matter mask for it. After that it opens quickly. See [Installing additional atlases](/manual/appendix/acquiring-and-setting-atlases/#installing-additional-atlases).
 
 ### Why does an atlas stop loading with an index error? {#an-atlas-stops-loading-with-an-index-error}
 

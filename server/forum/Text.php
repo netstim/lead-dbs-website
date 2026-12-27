@@ -60,8 +60,8 @@ final class Text
         $out = '';
         foreach (preg_split('/`([^`\n]+)`/', $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $part) {
             if ($i % 2) { $out .= '<code>' . self::e($part) . '</code>'; continue; }
-            // links next: [words](address) and bare addresses
-            foreach (preg_split('~(\[[^\]\n]+\]\(https?://[^\s()<>"]+\)|https?://[^\s<>"]+[^\s<>".,;:!?)\]\'])~', $part, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $bit) {
+            // links next: [words](address), also to a page of this site (/manual/…), and bare addresses
+            foreach (preg_split('~(\[[^\]\n]+\]\((?:https?://|/(?![/\\\\]))[^\s()<>"]*\)|https?://[^\s<>"]+[^\s<>".,;:!?)\]\'])~', $part, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $bit) {
                 if ($k % 2) {
                     preg_match('~^\[([^\]]+)\]\((.+)\)$~', $bit, $m);
                     $to = $m[2] ?? $bit;
