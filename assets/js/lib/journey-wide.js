@@ -3,7 +3,7 @@
 // the camera moves as much for every pixel of the scroll, without a stop and without a rush. The drawing follows the scroll
 // closely (follow.js), only the steps of a wheel are smoothed.
 import { through, clamp } from './space.js';
-import { LENS, wayAt, timeAt } from './journey.js';
+import { LENS, measureLabels, setLabel, wayAt, timeAt } from './journey.js';
 import { follow } from './follow.js';
 
 const ramp = (x, a, b) => clamp((x - a) / (b - a)), soft = (x, a, b) => { const t = ramp(x, a, b); return t * t * (3 - 2 * t); };
@@ -28,6 +28,7 @@ export function wide({ root, stage, canvas, steps, labels, nav }) {
     measure(scene, topOf) {
       canvas.style.transform = '';
       if (!scene.resize()) return false;
+      measureLabels(labels);
       root.style.setProperty('--tall', `${steps.at(-1).text.offsetHeight}px`);
       places = steps.map(({ step, text }, i) => {   // from the step, as the last caption may be waiting
         const first = topOf(step.getBoundingClientRect()), before = i === steps.length - 1 ? parseFloat(getComputedStyle(step).paddingTop) : (step.offsetHeight - text.offsetHeight) / 2;
@@ -53,11 +54,7 @@ export function wide({ root, stage, canvas, steps, labels, nav }) {
         ends: [1e5, -.5 * canvas.clientHeight, 1] });   // it fades towards its lower edge, which comes into view at the end
       captions(y);
       const named = soft(shown, .8, 1) * (1 - soft(shown, 1.5, 1.7));
-      labels.forEach((label) => {
-        const [x, top] = spots[label.dataset.label];
-        label.style.opacity = named && x > 12 && x < canvas.clientWidth - 40 && top > bar + 8 ? named.toFixed(3) : 0;
-        if (named) label.style.transform = `translate(${x.toFixed(1)}px, ${top.toFixed(1)}px) translate(-50%, -50%)`;
-      });
+      labels.forEach((label) => setLabel(label, spots[label.dataset.label], named, { right: canvas.clientWidth, top: bar + 8 }));
       return { at: shown, stood, busy: !clockwork.rests(target, 5e-4) };
     },
   };

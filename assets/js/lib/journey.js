@@ -63,6 +63,17 @@ export const wayAt = (time) => { const i = Math.min(WAY.length - 2, Math.floor(t
 export const timeAt = (way) => { const i = Math.min(WAY.length - 2, Math.max(0, WAY.findLastIndex((w) => w <= way))); return (i + clamp((way - WAY[i]) / (WAY[i + 1] - WAY[i]))) * EACH; };
 const LABELS = { GPe: [-22.5, -5, 3], RN: [-5, -19, -10] };   // the STN's stands beside it, under the line of the electrode
 
+// The labels stand over the canvas. One that would reach past an edge moves in as far as it has to; one whose place is out of the picture is gone.
+const halves = new WeakMap();
+export const measureLabels = (labels) => labels.forEach((label) => halves.set(label, label.offsetWidth / 2));
+export function setLabel(label, [x, y], strength, { left = 0, right, top = -1e5 }) {
+  const half = halves.get(label) || 0, seen = strength > 0 && x > left - 16 && x < right + 16 && y > top;
+  label.style.visibility = seen ? 'visible' : 'hidden';
+  if (!seen) return;
+  label.style.opacity = strength.toFixed(3);
+  label.style.transform = `translate(${clamp(x, left + half + 8, right - half - 8).toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%)`;
+}
+
 // builds the scene on a canvas; it takes a rest between its groups, so a page that is still loading stays quick
 export async function journey(canvas, buffer) {
   const pen = drafter(canvas), { meshes, fibres, scores, leads: all } = read(buffer), forms = {};

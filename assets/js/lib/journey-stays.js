@@ -3,7 +3,7 @@
 // sticky, home.css), no script carries it, so it stands still beside the words even where scripts only get 30 pictures a second.
 // While a caption is read its scene nearly rests; between two captions the camera goes to the next one.
 import { through, clamp } from './space.js';
-import { LENS } from './journey.js';
+import { LENS, measureLabels, setLabel } from './journey.js';
 import { follow } from './follow.js';
 
 const ramp = (x, a, b) => clamp((x - a) / (b - a)), soft = (x, a, b) => { const t = ramp(x, a, b); return t * t * (3 - 2 * t); };
@@ -37,6 +37,7 @@ export function stays({ root, canvas, inner, steps, labels, nav }) {
       const high = Math.min(width, HIGH * inner.offsetHeight);
       box = { high, middle: bar + high / 2, foot: bar + high };
       if (!scene.resize()) return false;
+      measureLabels(labels);
       tall = canvas.clientHeight;
       gone = steps.map(({ text }) => topOf(text.getBoundingClientRect()) - box.foot - 16);
       reads = gone.map((at, i) => (i ? at : 0));
@@ -60,11 +61,7 @@ export function stays({ root, canvas, inner, steps, labels, nav }) {
         text.style.pointerEvents = see < .3 ? 'none' : '';
       });
       const named = soft(shown, .85, 1) * (1 - soft(shown, 1.3, 1.5));
-      labels.forEach((label) => {
-        const [x, top] = spots[label.dataset.label];
-        label.style.opacity = x > 12 && x < width - 24 ? named.toFixed(3) : 0;
-        if (named) label.style.transform = `translate(${x.toFixed(1)}px, ${top.toFixed(1)}px) translate(-50%, -50%)`;
-      });
+      labels.forEach((label) => setLabel(label, spots[label.dataset.label], named, { right: width }));
       return { at: shown, stood, busy: !clockwork.rests(target, 5e-4) };
     },
   };
