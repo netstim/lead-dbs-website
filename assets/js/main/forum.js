@@ -40,7 +40,7 @@ for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
   // a folder of a person's computer often carries the patient's name or number
   const body = form.querySelector('#body'), note = document.createElement('p');
   note.className = 'forum-wrong'; note.setAttribute('role', 'status'); note.hidden = true;
-  note.textContent = 'This text holds a file path. Check it for patient names, numbers and dates.';
+  note.textContent = 'There is a file path in this text. Check it for patient names, numbers and dates.';
   body.after(note);
   const check = () => { note.hidden = !/(?:[A-Z]:\\|\/(?:Users|home|Volumes|mnt|media|data)\/)\S/.test(body.value); };
   body.addEventListener('input', debounce(check, 400));

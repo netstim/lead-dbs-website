@@ -20,8 +20,8 @@ final class Forum
 {
     public const TITLE = 140, BODY = 20000, NAME = 60, INSTITUTION = 120;
     /** what somebody can choose in their account; everything is optional but a name */
-    public const TITLES = ['Dr.', 'PD Dr.', 'Prof.', 'Prof. Dr.'], DEGREES = ['BSc', 'MSc', 'MD', 'PhD', 'MD, PhD'],
-        POSITIONS = ['Student', 'PhD student', 'Postdoc', 'Research scientist', 'Group leader', 'Professor', 'Resident physician', 'Neurologist', 'Neurosurgeon', 'Psychiatrist', 'Neuroradiologist', 'Neuropsychologist', 'Medical physicist', 'Engineer', 'Nurse'],
+    public const TITLES = ['Dr.', 'PD Dr.', 'Prof.', 'Prof. Dr.'], DEGREES = ['BSc', 'MSc', 'MD', 'MBBS', 'DO', 'PhD', 'MD, PhD', 'MBBS, PhD'],
+        POSITIONS = ['Student', 'PhD student', 'Postdoc', 'Research scientist', 'Group leader', 'Assistant professor', 'Associate professor', 'Professor', 'Resident physician', 'Clinical fellow', 'Neurologist', 'Neurosurgeon', 'Psychiatrist', 'Neuroradiologist', 'Neuropsychologist', 'Medical physicist', 'Engineer', 'Nurse'],
         SHOWN = ['full', 'title', 'initial', 'first', 'own'], PROFILE = ['first' => '', 'last' => '', 'shown' => 'full', 'title' => '', 'degree' => '', 'position' => '', 'institution' => ''];
     private const DESIGN = 8, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
     private PDO $db;
@@ -242,10 +242,10 @@ final class Forum
         $this->run('DELETE FROM codes WHERE id = ?', [hash('sha256', $id)]);
     }
 
-    /** whether there is still something to confirm with a code */
-    public function pending(string $id): bool
+    /** the address whose code this browser still has to enter, or nothing */
+    public function pending(string $id): string
     {
-        return preg_match('/^[0-9a-f]{48}$/', $id) && $this->value('SELECT 1 FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)]);
+        return preg_match('/^[0-9a-f]{48}$/', $id) ? (string) ($this->value('SELECT email FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)]) ?: '') : '';
     }
 
     /**
