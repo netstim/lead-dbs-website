@@ -1,6 +1,6 @@
 {{- /* Atlases on Atlases and data, in the frame of Methods (content.css): a cell each, its picture (front matter hub, a render of the same set as
        those of Methods; without one the share picture, toned down), its name, the menu's short line and, for a catalogue, its count of entries.
-       On a phone the catalogues are rows with a small picture, all in sight, as one comes there to pick.
+       On a phone the catalogues are rows of one height, all in sight: the whole picture, the name, the count.
        Argument: dict "which" ("catalogs" or "featured") "labelledby" (the id of the heading). */ -}}
 {{- $pages := partial "atlas/pages.html" .which -}}
 <div class="method method--{{ if gt (len $pages) 2 }}three{{ else }}pictures{{ end }}"><div class="method__frame"><ul class="scenes" aria-labelledby="{{ .labelledby }}">
@@ -10,7 +10,7 @@
   {{- $small := $image.Fit "840x840 webp q84" }}{{ $large := $image.Fit "1600x1200 webp q84" }}
 <li class="scene"><a href="{{ .page.RelPermalink }}">
 <span class="scene__picture{{ if not $own }} scene__picture--whole{{ end }}"><img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $large.RelPermalink }} {{ $large.Width }}w" sizes="(min-width: 900px) {{ if gt (len $pages) 2 }}448px, 40vw{{ else }}672px, 100vw{{ end }}" width="{{ $small.Width }}" height="{{ $small.Height }}" alt="" loading="lazy" decoding="async"></span>
-<span class="scene__words"><span><span class="scene__title">{{ .name }}.</span> {{ .card }}.{{ with .count }} <span class="tile__count">{{ . }} entries.</span>{{ end }}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+<span class="scene__words"><span><span class="scene__title">{{ .name }}<i>.</i></span> <span class="scene__card">{{ .card }}.</span>{{ with .count }} <span class="tile__count">{{ . }} entries<i>.</i></span>{{ end }}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
 </a></li>
 {{- end }}
 </ul></div></div>

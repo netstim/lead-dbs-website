@@ -459,7 +459,7 @@
 .scene > a::after { content: none !important; }
 .scene > a:focus-visible { outline-offset: -3px; }
 .scene__words { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); padding: var(--s-5); font-size: var(--t-body); line-height: var(--lh-lead); text-wrap: pretty; }
-.scene__title { color: var(--ink); font-weight: 500; }
+.scene__title { color: var(--ink); font-weight: 500; } .scene__words i { font-style: normal; }
 .scene__words > :is(.m-arrow, .ext-mark) { translate: 0 .35em; color: var(--muted); transition: color var(--t-out) var(--ease); }
 .method__stage { position: relative; aspect-ratio: 1; background: var(--render); }
 .scene__picture { display: block; aspect-ratio: 8 / 5; background: var(--render); }
@@ -486,7 +486,13 @@
 }
 @media (min-width: 80em) { .method__frame { margin-inline: calc(-1 * var(--s-6)); } .method--pictures .scene__words { font-size: var(--t-doc); } }
 
-@media (max-width: 39.9375em) { .method--three .scene > a { grid-template-columns: 38% minmax(0, 1fr); align-items: center; } .method--three .scene__picture { aspect-ratio: 1; } .method--three .scene__words { padding: var(--s-4); } .method--objects .scene__words { display: block; padding: 0 var(--s-4) var(--s-5); font-size: var(--t-small); } .method--objects :is(.m-arrow, .ext-mark) { display: none; } }
+@media (max-width: 39.9375em) { .method--three .scene > a { grid-template-columns: 31% minmax(0, 1fr); align-items: center; }
+  .prose .method--three .scene__picture img { object-fit: contain; scale: 1.24; -webkit-mask: radial-gradient(closest-side, var(--render) 72%, transparent); mask: radial-gradient(closest-side, var(--render) 72%, transparent); }
+  .method--three .scene__picture { aspect-ratio: 1; margin-left: var(--s-2); background: none; }
+  .method--three .scene__words { align-items: center; gap: var(--s-2); padding: var(--s-4) var(--s-4) var(--s-4) var(--s-3); }
+  .method--three .scene__words > :is(.m-arrow, .ext-mark) { translate: none; }
+  .method--three :is(.scene__title, .tile__count) { display: block; } .method--three :is(.scene__card, .scene__words i) { display: none; }
+  .method--objects .scene__words { display: block; padding: 0 var(--s-4) var(--s-5); font-size: var(--t-small); } .method--objects :is(.m-arrow, .ext-mark) { display: none; } }
 
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)
    {{% video-grid %}} of {{% video-card %}}: the video on top, a small tag, the title, a sentence; the first
