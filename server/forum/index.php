@@ -35,8 +35,9 @@ function show(string $title, string $html, int $status = 200, string $about = ''
 {
     global $root, $e, $config, $me;
     $shell = (string) @file_get_contents($root . BASE . '/forum-shell/index.html');
-    // every form says for whom it was made (the request, below): somebody else may sign in in another tab
-    $html = preg_replace('~<form [^>]*method="post"[^>]*>~', '$0<input type="hidden" name="who" value="' . ($me['id'] ?? '') . '">', $html);
+    // every form says for whom it was made (the request, below): somebody else may sign in in another tab. autocomplete="off": "Back" must
+    // not put old words into a form that was made anew, for somebody else or from a newer text; forum.js brings them back where they fit
+    $html = preg_replace('~<form ([^>]*method="post"[^>]*)>~', '<form autocomplete="off" $1><input type="hidden" name="who" value="' . ($me['id'] ?? '') . '">', $html);
     // our own links, and those that people write to a page of this site (Text::line); their quotes are escaped
     if (BASE !== '') $html = preg_replace('~ (href|(?:form)?action)="/(?!/)~', ' $1="' . BASE . '/', $html);
     $hole = '<div data-forum></div>';
@@ -133,7 +134,13 @@ function ask_code(string $email, string $name, ?array $draft): never
     may_send();
     $forum->limit('code', 'e' . $email, 5, 3600);
     ['id' => $id, 'code' => $code] = $forum->code($email, $name, $draft, carried());
-    send_code($email, $code);
+    try {
+        send_code($email, $code);
+    } catch (Problem $wrong) {
+        $forum->drop($id);   // the code before, and the text it keeps, stay
+        throw $wrong;
+    }
+    $forum->drop(carried());
     cookie(CODE, $id, 1);
     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''));
 }
@@ -142,6 +149,13 @@ function ask_code(string $email, string $name, ?array $draft): never
 function carried(): string
 {
     return is_string($_COOKIE[CODE] ?? null) ? $_COOKIE[CODE] : '';
+}
+
+function forget_draft(): void
+{
+    global $forum;
+    $forum->drop(carried());
+    cookie(CODE, '', 0);
 }
 
 function may_send(): void
@@ -157,11 +171,11 @@ function send_code(string $email, string $code): void
 }
 
 /** what somebody wrote goes out, or waits for the team */
-function publish(array $me, array $draft): never
+function publish(array $me, array $draft, bool $kept = false): never
 {
     global $forum;
     $post = isset($draft['topic']) ? $forum->answer($me, (int) $draft['topic'], (string) $draft['body']) : $forum->ask($me, (string) $draft['title'], (string) $draft['body']);
-    cookie(CODE, '', 0);   // a kept text (page_draft) is sent
+    if ($kept) forget_draft();   // page_draft
     if (!isset($post['again'])) tell($post);
     go(at($post['topic'], $post['title']) . ($post['question'] ? '' : '#p' . $post['id']), (isset($draft['topic']) ? 'answered' : 'asked') . ($post['state'] === 'held' ? '-held' : '') . '.' . $post['topic']);
 }
@@ -182,15 +196,21 @@ function head(string $title, string $more = '', bool $back = true): string
         . '<h1>' . Text::e($title) . '</h1>' . $more . '</div></header>';
 }
 
-function field(string $name, string $label, string $value, ?Problem $wrong, string $extra = '', string $hint = '', string $type = 'text'): string
+function field(string $name, string $label, string $value, ?Problem $wrong, string $extra = '', string $hint = '', string $type = 'text', bool $wide = true, bool $must = true): string
 {
     global $e;
     $bad = $wrong && $wrong->field === $name;
     $about = trim(($hint ? "$name-hint " : '') . ($bad ? "$name-wrong" : ''));
-    $with = "id=\"$name\" name=\"$name\" " . ($name === 'about' ? '' : 'required ') . $extra . ($about ? " aria-describedby=\"$about\"" : '') . ($bad ? ' aria-invalid="true" autofocus' : '');
-    return '<div class="field field--full"><label for="' . $name . '">' . $label . '</label>'
+    $with = "id=\"$name\" name=\"$name\" " . ($must ? 'required ' : '') . $extra . ($about ? " aria-describedby=\"$about\"" : '') . ($bad ? ' aria-invalid="true" autofocus' : '');
+    return '<div class="field' . ($wide ? ' field--full' : '') . '"><label for="' . $name . '">' . $label . '</label>'
         . ($type === 'textarea' ? "<textarea $with rows=\"9\">" . $e($value) . '</textarea>' : "<input type=\"$type\" $with value=\"" . $e($value) . '">')
         . ($hint ? "<p class=\"forum-hint\" id=\"$name-hint\">$hint</p>" : '') . ($bad ? "<p class=\"forum-wrong\" id=\"$name-wrong\">" . $e($wrong->getMessage()) . '</p>' : '') . '</div>';
+}
+
+/** the text of this form is the one this browser keeps (page_draft): it goes when the form is sent */
+function kept(array $said): string
+{
+    return isset($said['kept']) ? '<input type="hidden" name="kept" value="1">' : '';
 }
 
 /** somebody signed in sends something: a new account gets its name first */
@@ -198,8 +218,16 @@ function named(array $me, array $said): array
 {
     global $forum;
     if ($me['name'] !== 'New member') return $me;
-    $forum->change($me, $said['name'] ?? '', (bool) $me['mail'], $me['about']);
+    $forum->call($me['id'], $said['name'] ?? '');
     return ['name' => Forum::name($said['name'] ?? '')] + $me;
+}
+
+/** one of several, or none: a list the browser opens */
+function choice(string $name, string $label, array $options, string $value): string
+{
+    $out = '';
+    foreach ($options as $key => $o) $out .= '<option value="' . Text::e((string) $key) . '"' . ((string) $key === $value ? ' selected' : '') . '>' . Text::e($o) . '</option>';
+    return "<div class=\"field\"><label for=\"$name\">$label</label><select id=\"$name\" name=\"$name\">$out</select></div>";
 }
 
 /** what is wrong with a form as a whole */
@@ -282,7 +310,7 @@ function page_ask(array $said = [], ?Problem $wrong = null): never
 {
     global $me;
     $said += ['title' => is_string($_GET['title'] ?? null) ? mb_substr(mb_scrub($_GET['title']), 0, Forum::TITLE) : ''];
-    show('Ask a question', head('Ask a question') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/ask/" data-draft="ask">'
+    show('Ask a question', head('Ask a question') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/ask/" data-draft="ask">' . kept($said)
         . field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '" autocomplete="off" placeholder="Why is the VTA not calculated after coregistration?" data-similar="' . BASE . '/forum/similar"')
         . '<div class="forum-similar" data-similar-list hidden aria-live="polite"></div>'
         . field('body', 'What happened?', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', 'The step you were on, the full error message as text, your Lead-DBS version, MATLAB version and operating system. ' . MARKS, 'textarea')
@@ -299,7 +327,7 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
     $first = $t['posts'][0];
     $post = static function (array $p) use ($t, $first, $forum, $me, $e): string {
         $question = $p['id'] === $first['id'];
-        $full = $p + ['question' => $question, 'asker' => $t['person'], 'answer' => $t['answer'], 'about' => $first['state'], 'last' => $t['last']];
+        $full = ['question' => $question, 'asker' => $t['person'], 'answer' => $t['answer'], 'about' => $first['state'], 'last' => $t['last']] + $p;
         $solved = $t['answer'] === $p['id'];
         $acts = '';
         if ($forum->may('approve', $full, $me)) $acts .= button('approve', $full, 'Publish');
@@ -310,7 +338,7 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
         if ($forum->may('delete', $full, $me)) $acts .= button('delete', $full, 'Delete');
         if ($forum->may('block', $full, $me)) $acts .= button('block', $full, 'Block author');
         return '<article class="forum-post' . ($solved ? ' is-answer' : '') . ($p['state'] !== 'live' ? ' is-out' : '') . '" id="p' . $p['id'] . '">'
-            . '<p class="forum-post__who"><b>' . $e($p['name'] ?? ($t['old'] ? ($question ? 'Question' : ($p['team'] ? 'Answer' : 'Reply')) : 'Former member')) . '</b>' . (($p['about'] ?? '') !== '' ? '<span>' . $e($p['about']) . '</span>' : '') . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '') . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . '</a>' . ($p['edited'] ? '<span>edited</span>' : '') . ($solved ? '<span class="forum-solved">' . TICK . 'Solution</span>' : '') . '</p>'
+            . '<p class="forum-post__who"><b>' . $e($p['name'] ?? ($t['old'] ? ($question ? 'Question' : ($p['team'] ? 'Answer' : 'Reply')) : 'Former member')) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '') . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . '</a>' . ($p['edited'] ? '<span>edited</span>' : '') . ($solved ? '<span class="forum-solved">' . TICK . 'Solution</span>' : '') . (($about = implode(', ', array_filter([$p['profile']['degree'], $p['profile']['position'], $p['profile']['institution']]))) !== '' ? '<span class="forum-post__about">' . $e($about) . '</span>' : '') . '</p>'
             . ($p['state'] === 'held' ? '<p class="forum-state">' . ($me['team'] ? 'Waits for you: the first post of a new member.' : 'Only you and the team can see this until the team approves it, as with every first post.') . '</p>' : '') . ($p['state'] === 'hidden' ? '<p class="forum-state">Hidden from everyone but the team.</p>' : '')
             . '<div class="prose">' . Text::html($p['body']) . '</div>' . ($acts ? "<div class=\"forum-acts\">$acts</div>" : '') . '</article>';
     };
@@ -323,11 +351,13 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
     if ($t['old']) $html .= '<p class="forum-none">From the old forum, ' . gmdate('Y', $t['created']) . '. Menus and versions may have changed. <a href="/forum/ask/">Ask a new question</a> if this doesn’t help.</p>';
     elseif ($first['state'] !== 'live') $html .= ($me['team'] ?? false) ? '<p class="forum-none">Nobody can answer until the question is published.</p>' : '';
     elseif ($t['closed']) $html .= '<p class="forum-none">This question is closed.</p>';
-    else $html .= '<form class="form forum-reply" id="answer" method="post" action="/forum/' . $id . '/answer/" data-draft="answer-' . $id . '">' . alert($wrong)
+    else $html .= '<form class="form forum-reply" id="answer" method="post" action="/forum/' . $id . '/answer/" data-draft="answer-' . $id . '">' . kept($said) . alert($wrong)
         . field('body', $n ? 'Your answer' : 'Your answer, or more about the question', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', MARKS . ' No patient data.', 'textarea')
         . who($said, $wrong) . '<div class="btn-row"><button class="btn btn--primary">' . ($me ? 'Answer' : 'Continue') . '</button></div></form>';
-    if ($me && !$t['closed'] && !$me['mail']) $html .= '<p class="forum-hint">You get no emails from the forum. <a href="/forum/account/">Turn them on</a> to hear about new answers.</p>';
-    elseif ($me && !$t['closed']) $html .= '<form class="forum-follow" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '">' . (isset($said['kept']) ? '<input type="hidden" name="kept" value="1">' : '') . '<button class="forum-act">' . ($t['follows'] ? 'No emails about this question' : 'Email me about new answers') . '</button></form>';
+    // beside a text that is not sent yet there is no other button that leaves the page; who answers follows anyway
+    if (isset($said['body'])) null;
+    elseif ($me && !$t['closed'] && !$me['mail']) $html .= '<p class="forum-hint">You get no emails from the forum. <a href="/forum/account/">Turn them on</a> to hear about new answers.</p>';
+    elseif ($me && !$t['closed']) $html .= '<form class="forum-follow" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '"><button class="forum-act">' . ($t['follows'] ? 'No emails about this question' : 'Email me about new answers') . '</button></form>';
     show($t['title'], $html . '</div>', $wrong?->status ?? 200, Text::plain($first['body']), $first['state'] === 'live' ? $right : null);
 }
 
@@ -351,13 +381,24 @@ function page_account(array $said = [], ?Problem $wrong = null): never
 {
     global $me, $e;
     if (!$me) go('/forum/sign-in/');
-    $said += ['name' => $me['name'], 'about' => $me['about'], 'mail' => $me['mail']];
+    $now = Forum::stored($me);
     // what stood here before: only what somebody changes is changed (another tab may have saved something else)
-    $was = '<input type="hidden" name="was_name" value="' . $e($me['name']) . '"><input type="hidden" name="was_about" value="' . $e($me['about']) . '"><input type="hidden" name="was_mail" value="' . $me['mail'] . '">';
-    show('Your account', head('Your account', '<p class="page-lead">' . $e($me['email']) . '</p>') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/account/">' . $was
-        . field('name', 'Name <span class="field__opt">everyone sees it</span>', $said['name'], $wrong, 'autocomplete="name" maxlength="60"')
-        . field('about', 'Position and institution <span class="field__opt">optional, everyone sees it</span>', $said['about'], $wrong, 'autocomplete="off" maxlength="' . Forum::ABOUT . '" placeholder="Postdoc, Charité Berlin"')
-        . '<div class="field field--check field--full"><input type="checkbox" id="mail" name="mail" value="1"' . ($said['mail'] ? ' checked' : '') . '><label for="mail">Email me when somebody answers a question I follow</label></div>'
+    $was = implode('', array_map(static fn($k) => "<input type=\"hidden\" name=\"was_$k\" value=\"" . $e($now[$k]) . '">', array_keys($now)));
+    $said = array_intersect_key($said, $now) + $now;
+    // the ways to show the name, as they come out; a script keeps them up to date while somebody types
+    $ways = ['full' => Forum::shown('full', $said) ?: 'First and last name'];
+    if ($said['title'] !== '') $ways['title'] = Forum::shown('title', $said);
+    $ways += ['initial' => Forum::shown('initial', $said) ?: 'First name and initial', 'first' => $said['first'] ?: 'First name only', 'own' => 'Another name'];
+    $some = static fn(array $all): array => ['' => ''] + array_combine($all, $all);
+    $opt = ' <span class="field__opt">optional</span>';
+    show('Your account', head('Your account', '<p class="page-lead">' . $e($me['email']) . '</p>') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form forum-account" method="post" action="/forum/account/">' . $was
+        . field('first', 'First name', $said['first'], $wrong, 'autocomplete="given-name" maxlength="60"', wide: false) . field('last', 'Last name' . $opt, $said['last'], $wrong, 'autocomplete="family-name" maxlength="60"', wide: false, must: false)
+        . choice('title', 'Title' . $opt, $some(Forum::TITLES), $said['title']) . choice('degree', 'Degree' . $opt, $some(Forum::DEGREES), $said['degree'])
+        . choice('position', 'Position' . $opt, $some(Forum::POSITIONS), $said['position'])
+        . field('institution', 'Institution' . $opt, $said['institution'], $wrong, 'autocomplete="organization" maxlength="' . Forum::INSTITUTION . '" data-institutions="' . BASE . '/forum-shell/institutions.json"', wide: false, must: false)
+        . choice('shown', 'Name on your posts', $ways, isset($ways[$said['shown']]) ? $said['shown'] : 'full') . '<div class="forum-own">' . field('own', 'Another name', $said['own'], $wrong, 'autocomplete="nickname" maxlength="60"', wide: false, must: false) . '</div>'
+        . '<p class="forum-hint">Everyone sees this name, your degree, position and institution on your posts. Nobody sees the rest.</p>'
+        . '<div class="field field--check field--full"><input type="checkbox" id="mail" name="mail" value="1"' . ($said['mail'] === '1' ? ' checked' : '') . '><label for="mail">Email me when somebody answers a question I follow</label></div>'
         . '<div class="btn-row"><button class="btn btn--primary">Save</button></div></form><form class="forum-out" method="post" action="/forum/sign-out/"><button class="btn btn--secondary">Sign out</button></form>'
         . '<details class="fold"><summary>Delete the account</summary><form class="form" method="post" action="/forum/forget/"><div class="field field--check field--full"><input type="checkbox" id="posts" name="posts" value="1"><label for="posts">Delete what I wrote as well. Otherwise it stays, without my name.</label></div><div class="btn-row"><button class="btn btn--secondary">Delete my account</button></div></form></details></div>', $wrong?->status ?? 200);
 }
@@ -367,6 +408,11 @@ function page_kept(Problem $wrong, array $said, string $back = '/forum/'): never
 {
     $words = trim(($said['title'] ?? '') . "\n\n" . ($said['body'] ?? ''));
     show('Not saved', head('This was not saved', '<p class="page-lead">' . Text::e($wrong->getMessage()) . '</p>') . '<div class="wrap forum forum--form"><div class="form"><div class="field field--full"><label for="kept">Your text, to copy</label><textarea id="kept" rows="9" readonly>' . Text::e($words) . '</textarea></div><div class="btn-row"><a class="btn btn--primary" href="' . $back . '">Back</a></div></div></div>', $wrong->status);
+}
+
+function profile_words(array $said): array
+{
+    return ['body' => implode("\n", array_filter(array_intersect_key($said, ['own' => ''] + Forum::PROFILE, array_flip(['title', 'first', 'last', 'own', 'degree', 'position', 'institution']))))];
 }
 
 /** what this browser wrote before somebody signed in: never sent by itself, because they may be somebody else */
@@ -399,7 +445,7 @@ function page_edit(int $id, array $said = [], ?Problem $wrong = null): never
     $said += $post;
     // somebody changed it in the meantime: their text stands below, and saving again is a decision
     $theirs = $wrong?->status === 409 ? '<h2 class="forum-count">The text now</h2><div class="prose">' . ($post['question'] ? '<p><strong>' . Text::e($post['title']) . '</strong></p>' : '') . Text::html($post['body']) . '</div>' : '';
-    show('Edit', head('Edit') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/edit/?post=' . $id . '"><input type="hidden" name="seen" value="' . $post['rev'] . '">' . ($post['question'] ? field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '"') : '')
+    show('Edit', head('Edit') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/edit/?post=' . $id . '" data-draft="edit-' . $id . '"><input type="hidden" name="seen" value="' . $post['rev'] . '">' . ($post['question'] ? field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '"') : '')
         . field('body', 'Text', $said['body'], $wrong, 'maxlength="' . Forum::BODY . '"', MARKS, 'textarea') . PATIENT . '<div class="btn-row"><button class="btn btn--primary">Save</button><a class="btn btn--secondary" href="' . at($post['topic'], $post['title']) . '">Cancel</a></div></form>' . $theirs . '</div>', $wrong?->status ?? 200);
 }
 
@@ -437,11 +483,11 @@ try {
             switch (true) {
                 case $route === 'ask':
                     $draft = ['title' => Forum::title($said['title'] ?? ''), 'body' => Forum::body($said['body'] ?? '')];
-                    if ($me) publish(named($me, $said), $draft);
+                    if ($me) publish(named($me, $said), $draft, isset($said['kept']));
                     ask_code(Forum::email($said['email'] ?? ''), Forum::name($said['name'] ?? ''), $draft);
                 case ctype_digit($route) && ($parts[1] ?? '') === 'answer':
                     $draft = ['topic' => $forum->topic((int) $route, $me)['id'], 'body' => Forum::body($said['body'] ?? '')];
-                    if ($me) publish(named($me, $said), $draft);
+                    if ($me) publish(named($me, $said), $draft, isset($said['kept']));
                     ask_code(Forum::email($said['email'] ?? ''), Forum::name($said['name'] ?? ''), $draft);
                 case $route === 'quiet':
                     if (!$forum->quiet((int) ($said['p'] ?? 0), (int) ($said['q'] ?? 0), $said['k'] ?? '')) throw new Problem('This link doesn’t work. Sign in to choose which emails you get.', 404);
@@ -477,6 +523,7 @@ try {
             }
             // the session has ended, or they signed out in another tab
             if (!$me && $route === 'edit') page_kept(new Problem('You are no longer signed in. Copy your text, sign in and edit again.', 403), $said, '/forum/sign-in/');
+            if (!$me && $route === 'account') page_kept(new Problem('You are no longer signed in. Copy this, sign in and enter it again.', 403), profile_words($said), '/forum/sign-in/');
             if (!$me) go('/forum/sign-in/');
             switch (true) {
                 case $route === 'do':
@@ -500,15 +547,13 @@ try {
                     $id = (int) ($_GET['post'] ?? 0);
                     $forum->act('edit', $id, $me, $said['seen'] ?? '', $said);
                     $post = $forum->post($id);
-                    go(at($post['topic'], $post['title']) . "#p$id", 'saved');
+                    go(at($post['topic'], $post['title']) . "#p$id", "saved.$id");
                 case ctype_digit($route) && ($parts[1] ?? '') === 'follow':
                     $forum->follow($me, (int) $route, ($said['on'] ?? '') === '1');
                     // a kept answer stands in the form beside this button: back to it
-                    go(isset($said['kept']) ? '/forum/draft/' : at((int) $route, $forum->topic((int) $route, $me)['title']), ($said['on'] ?? '') === '1' ? 'follow' : 'unfollow');
+                    go(at((int) $route, $forum->topic((int) $route, $me)['title']), ($said['on'] ?? '') === '1' ? 'follow' : 'unfollow');
                 case $route === 'account':
-                    foreach (['name', 'about'] as $k) if (($said[$k] ?? '') === ($said["was_$k"] ?? null)) $said[$k] = $me[$k];
-                    if (($said['mail'] ?? '0') === ($said['was_mail'] ?? null)) $said['mail'] = (string) $me['mail'];
-                    $forum->change($me, $said['name'] ?? '', ($said['mail'] ?? '') === '1', $said['about'] ?? '');
+                    $forum->change($me, $said);
                     go('/forum/', 'saved');
                 case $route === 'unblock':
                     if (!$me['team']) throw new Problem('You can’t do that here.', 403);
@@ -517,6 +562,7 @@ try {
                 case $route === 'sign-out':
                     $forum->leave((string) $_COOKIE[SESSION]);
                     cookie(SESSION, '', 0);
+                    forget_draft();   // whoever comes next must not find it
                     go('/forum/', 'out');
                 case $route === 'forget':
                     $all = ($said['posts'] ?? '') === '1';
@@ -524,6 +570,7 @@ try {
                     if (($said['sure'] ?? '') !== (string) $me['id']) page_sure('Delete your account?', $me['email'] . '. ' . ($all ? 'What you wrote is deleted as well.' : 'What you wrote stays, without your name.'), '<form method="post" action="/forum/forget/"><input type="hidden" name="sure" value="' . $me['id'] . '"><input type="hidden" name="posts" value="' . (int) $all . '"><button class="btn btn--primary">Delete my account</button></form>', '/forum/account/');
                     $forum->forget($me, ($said['posts'] ?? '') === '1');
                     cookie(SESSION, '', 0);
+                    forget_draft();
                     go('/forum/', 'forgotten');
             }
             throw new Problem('There is no such page.', 404);
@@ -532,7 +579,8 @@ try {
             if ($route === 'ask') page_ask($said, $wrong);
             if ($route === 'sign-in') page_sign_in($said, $wrong);
             if ($route === 'code') page_code($wrong);
-            if ($route === 'account' && $me) page_account($other ? [] : ['name' => $said['name'] ?? '', 'about' => $said['about'] ?? '', 'mail' => ($said['mail'] ?? '') === '1'], $wrong);
+            if ($route === 'account' && $other) page_kept($wrong, profile_words($said), '/forum/account/');
+            if ($route === 'account' && $me) page_account(Forum::merged($said, $me), $wrong);
             if ($route === 'edit' && $me && in_array($wrong->status, [400, 409, 503], true)) try {
                 page_edit((int) ($_GET['post'] ?? 0), $said, $wrong);
             } catch (Problem) {

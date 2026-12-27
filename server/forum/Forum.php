@@ -18,7 +18,11 @@ final class Problem extends RuntimeException
 /** The forum's memory: a SQLite file outside the web root. It knows people, codes, sessions, questions and answers, not HTML. */
 final class Forum
 {
-    public const TITLE = 140, BODY = 20000, NAME = 60, ABOUT = 100;
+    public const TITLE = 140, BODY = 20000, NAME = 60, INSTITUTION = 120;
+    /** what somebody can choose in their account; everything is optional but a name */
+    public const TITLES = ['Dr.', 'PD Dr.', 'Prof.', 'Prof. Dr.'], DEGREES = ['BSc', 'MSc', 'MD', 'PhD', 'MD, PhD'],
+        POSITIONS = ['Student', 'PhD student', 'Postdoc', 'Research scientist', 'Group leader', 'Professor', 'Resident physician', 'Neurologist', 'Neurosurgeon', 'Psychiatrist', 'Neuroradiologist', 'Neuropsychologist', 'Medical physicist', 'Engineer', 'Nurse'],
+        SHOWN = ['full', 'title', 'initial', 'first', 'own'], PROFILE = ['first' => '', 'last' => '', 'shown' => 'full', 'title' => '', 'degree' => '', 'position' => '', 'institution' => ''];
     private const DESIGN = 7, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
     private PDO $db;
 
@@ -35,7 +39,7 @@ final class Forum
             // a change of the tables needs its own step here
             elseif (in_array($made, [5, 6], true)) $this->together(function () {
                 if ((int) $this->value('PRAGMA user_version') === self::DESIGN) return;   // somebody else was faster
-                $this->db->exec('DROP TABLE IF EXISTS drafts; ALTER TABLE people ADD COLUMN about TEXT NOT NULL DEFAULT \'\'; PRAGMA user_version=' . self::DESIGN);
+                $this->db->exec('DROP TABLE IF EXISTS drafts; ALTER TABLE people ADD COLUMN profile TEXT NOT NULL DEFAULT \'{}\'; PRAGMA user_version=' . self::DESIGN);
             });
             elseif ($made !== self::DESIGN) throw new RuntimeException('the database is of another version');
         } finally {
@@ -69,7 +73,7 @@ final class Forum
     private function build(): void
     {
         $this->db->exec('PRAGMA journal_mode=WAL; BEGIN IMMEDIATE;
-            CREATE TABLE IF NOT EXISTS people (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, name TEXT NOT NULL, created INTEGER NOT NULL, blocked INTEGER NOT NULL DEFAULT 0, mail INTEGER NOT NULL DEFAULT 1, about TEXT NOT NULL DEFAULT \'\');
+            CREATE TABLE IF NOT EXISTS people (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, name TEXT NOT NULL, created INTEGER NOT NULL, blocked INTEGER NOT NULL DEFAULT 0, mail INTEGER NOT NULL DEFAULT 1, profile TEXT NOT NULL DEFAULT \'{}\');
             CREATE TABLE IF NOT EXISTS codes (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, draft TEXT);
             CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, seen INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE);
@@ -140,22 +144,40 @@ final class Forum
         return $text;
     }
 
-    public static function name(string $text): string
+    public static function name(string $text, string $field = 'name'): string
     {
-        $name = self::one($text, self::NAME, 'name', 'Enter the name to show beside your posts.');
-        if (str_contains($name, '@') || str_contains($name, '://')) throw new Problem('Enter a name, not an address: everyone can see it.', field: 'name');
+        $name = self::one($text, self::NAME, $field, 'Enter the name to show beside your posts.');
+        if (str_contains($name, '@') || str_contains($name, '://')) throw new Problem('Enter a name, not an address: everyone can see it.', field: $field);
         // the badge says who is in the team; a name must not
-        if (preg_match('/lead[\s_-]*dbs|\b(?:admin|moderator|administrator)\b/i', $name)) throw new Problem('Enter your own name.', field: 'name');
+        if (preg_match('/lead[\s_-]*dbs|\b(?:admin|moderator|administrator)\b/i', $name)) throw new Problem('Enter your own name.', field: $field);
         return $name;
     }
 
-    /** position and institution, if somebody wants to give them */
-    public static function about(string $text): string
+    private static function profile(?string $kept): array
     {
-        if (trim($text) === '') return '';
-        $about = self::one($text, self::ABOUT, 'about', '');
-        if (preg_match('~@|://|www\.|lead[\s_-]*dbs[\s_-]*team~i', $about)) throw new Problem('Enter your position and institution only.', field: 'about');
-        return $about;
+        return array_intersect_key((json_decode($kept ?? '', true) ?: []) + self::PROFILE, self::PROFILE);
+    }
+
+    /** the name as somebody wants it shown: Anna Schmidt, Dr. Anna Schmidt, Anna S., Anna; "own" is not made from the others */
+    public static function shown(string $how, array $p): string
+    {
+        return trim(match ($how) {
+            'title' => "{$p['title']} {$p['first']} {$p['last']}",
+            'initial' => $p['first'] . ($p['last'] === '' ? '' : ' ' . mb_strtoupper(mb_substr($p['last'], 0, 1)) . '.'),
+            'first' => $p['first'],
+            default => "{$p['first']} {$p['last']}",
+        });
+    }
+
+    /** @return array{0: string, 1: array} the name everyone sees, and the profile, from what somebody typed in their account */
+    public static function account(array $said): array
+    {
+        $p = array_map('trim', array_intersect_key($said, self::PROFILE)) + self::PROFILE;
+        foreach (['first' => self::NAME, 'last' => self::NAME, 'institution' => self::INSTITUTION] as $k => $most) if ($p[$k] !== '') $p[$k] = self::one($p[$k], $most, $k, 'Enter this again, please.');
+        foreach (['title' => self::TITLES, 'degree' => self::DEGREES, 'position' => self::POSITIONS] as $k => $all) if (!in_array($p[$k], $all, true)) $p[$k] = '';
+        if (!in_array($p['shown'], self::SHOWN, true)) $p['shown'] = 'full';
+        if (preg_match('~@|://|www\.|lead[\s_-]*dbs[\s_-]*team~i', $p['institution'])) throw new Problem('Enter the name of your institution only.', field: 'institution');
+        return [$p['shown'] === 'own' ? self::name($said['own'] ?? '', 'own') : self::name(self::shown($p['shown'], $p), 'first'), $p];
     }
 
     public static function title(string $text): string
@@ -192,8 +214,7 @@ final class Forum
      */
     public function code(string $email, string $name, ?array $draft, string $before = ''): array
     {
-        $draft ??= $this->draft($before);
-        $this->run('DELETE FROM codes WHERE id = ?', [hash('sha256', $before)]);
+        $draft = $draft ? $draft + ['at' => time()] : $this->draft($before);
         $id = bin2hex(random_bytes(24));
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $this->run('INSERT INTO codes (id, email, name, code, created, draft) VALUES (?, ?, ?, ?, ?, ?)',
@@ -215,6 +236,11 @@ final class Forum
         return ['email' => $row['email'], 'code' => $code];
     }
 
+    public function drop(string $id): void
+    {
+        $this->run('DELETE FROM codes WHERE id = ?', [hash('sha256', $id)]);
+    }
+
     /** whether there is still something to confirm with a code */
     public function pending(string $id): bool
     {
@@ -222,13 +248,14 @@ final class Forum
     }
 
     /**
-     * What this browser wrote before signing in, for a day. It belongs to the browser, not to the address: anybody can type an address.
+     * What this browser wrote before signing in, for a day (from "at", however many codes were sent since). It belongs to the browser, not to the address: anybody can type an address.
      * @return ?array{kept: bool, name: string, title?: string, topic?: int, body: string}
      */
     public function draft(string $id): ?array
     {
-        $row = preg_match('/^[0-9a-f]{48}$/', $id) ? $this->run('SELECT name, draft FROM codes WHERE id = ? AND draft IS NOT NULL AND created > ?', [hash('sha256', $id), time() - 86400])->fetch() : null;
-        return $row ? ['kept' => true] + json_decode($row['draft'], true) + ['name' => $row['name']] : null;
+        $row = preg_match('/^[0-9a-f]{48}$/', $id) ? $this->run('SELECT name, draft FROM codes WHERE id = ? AND draft IS NOT NULL', [hash('sha256', $id)])->fetch() : null;
+        $draft = $row ? ['kept' => true] + json_decode($row['draft'], true) + ['name' => $row['name'], 'at' => 0] : null;
+        return $draft && $draft['at'] > time() - 86400 ? $draft : null;
     }
 
     /** @return array{person: array, session: string, draft: ?array} */
@@ -247,12 +274,12 @@ final class Forum
             if (!$this->run(($draft['kept'] ?? false) ? 'UPDATE codes SET code = \'\' WHERE id = ? AND code <> \'\'' : 'DELETE FROM codes WHERE id = ?', [$row['id']])->rowCount()) throw new Problem('This code has been used.', 410);
             $person = $this->run('SELECT * FROM people WHERE email = ?', [$row['email']])->fetch();
             if (!$person) {
-                $this->run('INSERT INTO people (email, name, created) VALUES (?, ?, ?)', [$row['email'], $row['name'] !== '' ? $row['name'] : 'New member', time()]);
+                $this->run('INSERT INTO people (email, name, created) VALUES (?, \'New member\', ?)', [$row['email'], time()]);
                 $person = $this->run('SELECT * FROM people WHERE email = ?', [$row['email']])->fetch();
             }
             if ($person['name'] === 'New member' && $row['name'] !== '') {
-                $this->run('UPDATE people SET name = ? WHERE id = ?', [$row['name'], $person['id']]);
-                $person['name'] = $row['name'];
+                $this->call($person['id'], $row['name']);
+                $person = $this->run('SELECT * FROM people WHERE id = ?', [$person['id']])->fetch();
             }
             if ($person['blocked']) throw new Problem('This account can’t post here. Write to us if you think this is a mistake.', 403);
             $session = bin2hex(random_bytes(32));
@@ -263,6 +290,7 @@ final class Forum
 
     private function known(array $person): array
     {
+        $person['profile'] = self::profile($person['profile']);
         $person['team'] = in_array($person['email'], $this->config['team'], true);
         return $person;
     }
@@ -286,11 +314,38 @@ final class Forum
         $this->run('DELETE FROM sessions WHERE id = ?', [hash('sha256', $session)]);
     }
 
-    public function change(array $me, string $name, bool $mail, string $about): void
+    /** gives a new account its name, as typed in one field: the last word is the last name, until they say otherwise */
+    public function call(int $person, string $name): void
     {
-        [$name, $about] = [self::name($name), self::about($about)];
-        $this->together(function () use ($me, $name, $mail, $about) {
-            $this->run('UPDATE people SET name = ?, mail = ?, about = ? WHERE id = ?', [$name, (int) $mail, $about, $me['id']]);
+        $name = self::name($name);
+        $at = mb_strrpos($name, ' ');
+        $parts = $at === false ? ['first' => $name] : ['first' => mb_substr($name, 0, $at), 'last' => mb_substr($name, $at + 1)];
+        $this->run('UPDATE people SET name = ?, profile = ? WHERE id = ?', [$name, json_encode($parts + self::PROFILE, JSON_UNESCAPED_UNICODE), $person]);
+    }
+
+    /** what stands in the fields of the account's page: those of PROFILE, "own" (another name) and "mail" */
+    public static function stored(array $me): array
+    {
+        return ['own' => $me['profile']['shown'] === 'own' ? $me['name'] : '', 'mail' => (string) $me['mail']] + $me['profile'];
+    }
+
+    /** only what somebody changed on the page (was_…) counts: another tab may have saved the rest since */
+    public static function merged(array $said, array $me): array
+    {
+        $said['mail'] ??= '0';
+        foreach (self::stored($me) as $k => $now) if (($said[$k] ?? '') === ($said["was_$k"] ?? null)) $said[$k] = $now;
+        return $said;
+    }
+
+    public function change(array $me, array $said): void
+    {
+        $this->together(function () use ($me, $said) {
+            $me = $this->known($this->run('SELECT * FROM people WHERE id = ?', [$me['id']])->fetch() ?: throw new Problem('This account is gone.', 404));
+            $said = self::merged($said, $me);
+            [[$name, $profile], $mail] = [self::account($said), $said['mail'] === '1'];
+            // a copy that is put back has the name from before: it must not show it (restore)
+            if ($me['name'] !== 'New member' && [$name, $profile] !== [$me['name'], $me['profile']]) $this->gone('profile', $me['id']);
+            $this->run('UPDATE people SET name = ?, mail = ?, profile = ? WHERE id = ?', [$name, (int) $mail, json_encode($profile, JSON_UNESCAPED_UNICODE), $me['id']]);
             if ((bool) $me['mail'] !== $mail) $this->gone($mail ? 'unmute' : 'mute', $me['id']);
         });
     }
@@ -381,13 +436,14 @@ final class Forum
     public function topic(int $id, ?array $me): array
     {
         $t = $this->run('SELECT * FROM topics WHERE id = ?', [$id])->fetch();
-        $posts = $t ? $this->run('SELECT q.*, p.name, p.about, p.email, p.blocked FROM posts q LEFT JOIN people p ON p.id = q.person WHERE q.topic = ? ORDER BY q.id', [$id])->fetchAll() : [];
+        $posts = $t ? $this->run('SELECT q.*, p.name, p.profile, p.email, p.blocked FROM posts q LEFT JOIN people p ON p.id = q.person WHERE q.topic = ? ORDER BY q.id', [$id])->fetchAll() : [];
         $may = static fn(array $p): bool => $p['state'] === 'live' || ($me && ($me['team'] || ($p['state'] === 'held' && $p['person'] === $me['id'])));
         if (!$posts || !$may($posts[0])) throw new Problem('There is no such question. It may have been removed.', 404);
         $t['posts'] = array_map(function (array $p): array {
             // a post of the old forum has no account; what stands there is whether the team wrote it
             $p['team'] = $p['email'] === null ? (bool) $p['team'] : in_array($p['email'], $this->config['team'], true);
             unset($p['email']);
+            $p['profile'] = self::profile($p['profile']);
             return $p;
         }, array_values(array_filter($posts, $may)));
         $t['last'] = end($posts)['id'] . '.' . array_sum(array_column($posts, 'rev'));
@@ -637,6 +693,13 @@ final class Forum
         });
     }
 
+    /** keeps the highest number given so far beside the database: should that be lost, a copy goes on above it (restore) */
+    private function given(): void
+    {
+        $last = max((int) $this->value('SELECT MAX(seq) FROM sqlite_sequence'), (int) @file_get_contents($this->beside('ids')));
+        if (@file_put_contents($this->beside('ids'), (string) $last, LOCK_EX) === false) throw new RuntimeException('the folder cannot be written');
+    }
+
     /** @return array{0: int, 1: array<string>} from when on the log is complete, and its lines */
     private static function noted(string $log): array
     {
@@ -656,15 +719,16 @@ final class Forum
         $before = umask(0077);
         touch($mark);   // at once, so that not every visitor of this moment sets it off
         try {
-            $this->run('DELETE FROM codes WHERE created < ?', [time() - 86400]);
+            $this->run('DELETE FROM codes WHERE created < :day OR json_extract(draft, \'$.at\') < :day', [':day' => time() - 86400]);
             $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
             $this->run('DELETE FROM sessions WHERE seen < ?', [time() - 86400 * self::SESSION_DAYS]);
             foreach ([...glob($this->beside('backup-*')) ?: [], ...glob($this->beside('replaced-*')) ?: [], ...glob($this->beside('new-*')) ?: []] as $old) if (is_file($old) && filemtime($old) < time() - 6.5 * 86400) unlink($old);
             $this->log(static function (string $log): bool {
                 [[$start, $lines], $cut] = [self::noted($log), time() - 8 * 86400];
-                $text = max($cut, min($start, time())) . " start 0 0\n" . implode('', array_filter($lines, static fn($l) => (int) $l > $cut));
+                $text = max($cut, min($start, time() - 1)) . " start 0 0\n" . implode('', array_filter($lines, static fn($l) => (int) $l > $cut));
                 return @file_put_contents("$log.new", $text) === strlen($text) && @rename("$log.new", $log);
             });
+            $this->given();
             if ($this->config['backups']) {
                 $copy = $this->beside('backup-' . gmdate('Y-m-d') . '.sqlite');
                 $new = "$copy." . bin2hex(random_bytes(4));
@@ -684,7 +748,7 @@ final class Forum
 
     /**
      * Puts a copy back (care.php). It is made ready beside the database, which it replaces only at the end: everybody signs in again, and what
-     * was deleted, hidden or blocked since the copy was made is so again. What was edited since is hidden, because the copy holds the words from
+     * was deleted, hidden or blocked since the copy was made is so again. Who changed their name or profile since is asked for it again. What was edited since is hidden, because the copy holds the words from
      * before. Numbers go on far above all that were ever given, so that no old page fits.
      * @param bool $anyway also when gone.log does not reach back to the copy
      * @return int how many edited posts are hidden, for the team to read and publish
@@ -700,7 +764,7 @@ final class Forum
         $seqs = 'SELECT MAX(seq) FROM sqlite_sequence';
         $last = [(int) $old->query($seqs)->fetchColumn(), (int) @file_get_contents("$here/ids")];
         $old = null;
-        if (!$anyway && self::noted("$here/gone.log")[0] > $taken) throw new RuntimeException('gone.log does not reach back to this copy, so what was deleted since may come back; add "anyway" to do it all the same');
+        if (!$anyway && self::noted("$here/gone.log")[0] >= $taken) throw new RuntimeException('gone.log does not reach back to this copy, so what was deleted since may come back; add "anyway" to do it all the same');
         $before = umask(0077);
         $new = "$here/new-" . bin2hex(random_bytes(4)) . '.sqlite';
         touch("$here/closed");
@@ -711,15 +775,15 @@ final class Forum
             try {
                 if (is_file($config['database'])) $last[] = (int) (new PDO('sqlite:' . $config['database'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]))->query($seqs)->fetchColumn();
             } catch (\PDOException) {
-                // damaged: "ids" holds what the last restore began with
+                // damaged: "ids" holds what had been given at the last care, import or restore
             }
             [$last, $edits] = [max($last) + 1000, []];
-            if (file_put_contents("$here/ids", (string) $last) === false) throw new RuntimeException('the folder cannot be written');
             foreach (self::noted("$here/gone.log")[1] as $line) {
                 [$time, $kind, $id, $posts] = [...explode(' ', trim($line)), '', '', ''];
                 if ((int) $time < $taken) continue;
                 if ($kind === 'edit') $edits[(int) $id] = true;
                 if ($kind === 'person' && $p = $forum->run('SELECT * FROM people WHERE id = ?', [(int) $id])->fetch()) $forum->forget($p, $posts === '1');
+                if ($kind === 'profile') $forum->run('UPDATE people SET name = \'New member\', profile = \'{}\' WHERE id = ?', [(int) $id]);
                 if ($kind === 'topic') $forum->run('DELETE FROM topics WHERE id = ?', [(int) $id]);
                 if ($kind === 'post') $forum->run('DELETE FROM posts WHERE id = ?', [(int) $id]);
                 if (in_array($kind, ['hide', 'edit'], true)) $forum->run('UPDATE posts SET state = \'hidden\' WHERE id = ?', [(int) $id]);
@@ -734,6 +798,7 @@ final class Forum
             $forum->run('UPDATE posts SET rev = rev + ?', [$last]);
             $forum->run('DELETE FROM sqlite_sequence');   // a table has no row there before its first one
             foreach (['people', 'topics', 'posts'] as $table) $forum->run('INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)', [$table, $last]);
+            $forum->given();
             $forum->run('DELETE FROM sessions');
             $forum->run('DELETE FROM codes');
             $forum->run('PRAGMA wal_checkpoint(TRUNCATE)')->fetchAll();
@@ -757,7 +822,7 @@ final class Forum
      */
     public function import(array $topics): int
     {
-        return $this->together(function () use ($topics) {
+        $new = $this->together(function () use ($topics) {
             $new = 0;
             foreach ($topics as $topic) {
                 [$title, $posts] = [self::title($topic['title']), $topic['posts']];
@@ -772,5 +837,7 @@ final class Forum
             }
             return $new;
         });
+        $this->given();
+        return $new;
     }
 }

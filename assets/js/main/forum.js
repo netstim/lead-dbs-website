@@ -9,16 +9,24 @@ const store = {
 const done = document.querySelector('[data-done]')?.dataset;
 if (done?.done.startsWith('asked')) store.set('forum:ask');
 if (done?.done.startsWith('answered')) store.set(`forum:answer-${done.of}`);
+if (done?.done === 'saved' && done.of) store.set(`forum:edit-${done.of}`);
 if (done && ['out', 'forgotten'].includes(done.done)) store.clear();
 if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true; }, 8000);
 
 for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
   if (form.dataset.draft) {
     const key = `forum:${form.dataset.draft}`, who = form.elements.who?.value ?? '', fields = [...form.querySelectorAll('#title, #body')], kept = store.get(key);
+    // an edit comes back only by "Back" or a reload, and with the version it was made from: a newer one then shows, as it does without
+    const seen = form.elements.seen, back = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
+    const keep = () => store.set(key, { who, seen: seen?.value, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
     // all of it or nothing, and only for who wrote it: another account may have signed in, or nobody, in another tab
     if (kept?.who && kept.who !== who) store.set(key);
-    else if (kept && fields.every((f) => !f.value)) for (const f of fields) f.value = kept[f.name] ?? '';
-    form.addEventListener('input', debounce(() => store.set(key, { who, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) }), 300));
+    else if (kept && (seen ? back && !form.previousElementSibling : fields.every((f) => !f.value))) {
+      for (const f of fields) f.value = kept[f.name] ?? '';
+      if (seen) seen.value = kept.seen;
+      keep();   // from now on it belongs to who is signed in
+    }
+    form.addEventListener('input', debounce(keep, 300));
   }
   // a folder of a person's computer often carries the patient's name or number
   const body = form.querySelector('#body'), note = document.createElement('p');
@@ -36,14 +44,17 @@ for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
 const title = document.querySelector('[data-similar]'), list = document.querySelector('[data-similar-list]');
 if (title && list) {
   let last = '';
+  // the suggestions stand above the field somebody has gone on to: they stay as they are, or it would move while they write
+  const above = () => { const now = document.activeElement; return !list.hidden && title.form.contains(now) && now !== title && Boolean(list.compareDocumentPosition(now) & Node.DOCUMENT_POSITION_FOLLOWING); };
   const look = debounce(async () => {
     const words = title.value.trim();
-    if (words === last) return;
+    if (words === last || above()) return;
     last = words;
     if (words.length < 8) { list.hidden = true; return; }
     try {
       const answer = await fetch(title.dataset.similar, { method: 'POST', body: new URLSearchParams({ q: words }) }), found = answer.ok ? await answer.json() : [];
       if (words !== last) return;
+      if (above()) { last = ''; return; }
       if (!found.length) { list.hidden = true; return; }
       // below the field somebody has gone on to, so that it doesn't move while they write
       const now = document.activeElement?.closest('.field, .btn-row');
@@ -57,8 +68,56 @@ if (title && list) {
         row.append(link);
         return row;
       }));
-    } catch { list.hidden = true; }
+    } catch { if (!above()) list.hidden = true; }
   }, 350);
   title.addEventListener('input', look);
   if (title.value) look();
+}
+
+// the account: the ways to show the name, as somebody types it, and the institutions of the studies as suggestions
+const account = document.querySelector('.forum-account');
+if (account) {
+  const { first, last, title: rank, shown } = account.elements;
+  const names = () => {
+    const [f, l, t] = [first, last, rank].map((x) => x.value.trim()), full = `${f} ${l}`.trim();
+    const ways = { full: full || 'First and last name', ...(t && { title: `${t} ${full}`.trim() }), initial: f && l ? `${f} ${[...l][0].toUpperCase()}.` : f || 'First name and initial', first: f || 'First name only', own: 'Another name' };
+    const now = ways[shown.value] ? shown.value : 'full';
+    shown.replaceChildren(...Object.entries(ways).map(([value, label]) => new Option(label, value, false, value === now)));
+  };
+  for (const x of [first, last, rank]) x.addEventListener('input', names);
+
+  const field = account.elements.institution, box = document.createElement('ul'), plain = (s) => ` ${s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()}`;
+  let all, at = -1;
+  box.id = 'institutions'; box.className = 'forum-pick'; box.hidden = true; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', 'Institutions');
+  field.after(box);
+  for (const [k, v] of Object.entries({ role: 'combobox', 'aria-autocomplete': 'list', 'aria-controls': box.id, 'aria-expanded': 'false', autocomplete: 'off' })) field.setAttribute(k, v);
+  const mark = (n) => { at = n; [...box.children].forEach((o, i) => o.setAttribute('aria-selected', i === n)); if (n < 0) field.removeAttribute('aria-activedescendant'); else { field.setAttribute('aria-activedescendant', box.children[n].id); box.children[n].scrollIntoView({ block: 'nearest' }); } };
+  const open = (on) => {
+    // on a phone the keyboard takes the lower half: the field goes up, so that the list has room
+    if (on && box.hidden) { box.hidden = false; if (box.getBoundingClientRect().bottom > (visualViewport?.height ?? innerHeight)) field.closest('.field').scrollIntoView({ block: 'start' }); }
+    box.hidden = !on; field.setAttribute('aria-expanded', on); if (!on) mark(-1);
+  };
+  const take = (o) => { field.value = o.textContent; open(false); };
+  const suggest = async () => {
+    try { all ??= (await (await fetch(field.dataset.institutions)).json()).map((name) => [name, plain(name)]); } catch { return; }   // the field takes any text
+    // every word somewhere; first the names where words begin so, then the ones with more studies
+    const words = plain(field.value).split(' ').filter(Boolean), found = all.filter(([, p]) => words.every((w) => p.includes(w)));
+    const begin = (p) => words.filter((w) => p.includes(` ${w}`)).length;
+    found.sort(([, a], [, b]) => begin(b) - begin(a));
+    box.replaceChildren(...found.slice(0, 40).map(([name], i) => { const o = document.createElement('li'); o.id = `institution-${i}`; o.setAttribute('role', 'option'); o.textContent = name; return o; }));
+    open(document.activeElement === field && found.length > 0 && found[0][0] !== field.value);
+    if (!box.hidden) { mark(-1); box.scrollTop = 0; }
+  };
+  field.addEventListener('focus', suggest);
+  field.addEventListener('input', suggest);
+  field.addEventListener('blur', () => open(false));
+  box.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); });   // the field keeps the focus
+  box.addEventListener('mousedown', (e) => e.preventDefault());
+  box.addEventListener('click', (e) => { const o = e.target.closest('li'); if (o) take(o); });
+  field.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') open(false);
+    else if (box.hidden) { if (e.key === 'ArrowDown') suggest(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); const n = box.children.length; mark((at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + n) % n); }
+    else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); take(box.children[at]); }
+  });
 }

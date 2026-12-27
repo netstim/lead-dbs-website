@@ -9,6 +9,8 @@
 {{- end }}{{ end -}}
 {{- if lt (len $all) 10 }}{{ errorf "layouts/forum.html: only %d common questions found" (len $all) }}{{ end -}}
 {{- (resources.FromString "forum-shell/questions.json" (jsonify $all)).Publish -}}
+{{- /* what the account's field "Institution" suggests (tools/institutions.py) */ -}}
+{{- (resources.FromString "forum-shell/institutions.json" (jsonify hugo.Data.institutions)).Publish -}}
 {{- /* The frame of the forum (content/forum-shell/): the site's header, footer and styles around one empty element, which
        server/forum/index.php replaces by a page of the forum. Its text must stay exactly as it is. */ -}}
 <main id="top" class="page page--forum">
