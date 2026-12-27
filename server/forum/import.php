@@ -10,5 +10,5 @@ require_once __DIR__ . '/Forum.php';
 mb_internal_encoding('UTF-8');
 $forum = new LeadForum\Forum(LeadForum\Forum::config(getenv('LEAD_FORUM_CONFIG') ?: null, ''));
 $topics = json_decode((string) file_get_contents($argv[1] ?? ''), true, 16, JSON_THROW_ON_ERROR);
-foreach ($topics as $topic) $forum->import($topic);
+$forum->import($topics);
 echo count($topics), " questions\n";

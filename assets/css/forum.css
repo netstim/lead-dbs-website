@@ -60,3 +60,7 @@
 .field input.forum-code { max-width: 9em; font-size: var(--t-sub); }
 .forum-out { margin-block: 0 var(--s-6); }
 .forum--form .fold { max-width: var(--measure); }
+.forum-again { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-4); margin-top: var(--s-4); }
+/* what was just done, for a few seconds */
+.forum-note { position: fixed; z-index: 30; bottom: var(--s-5); left: 50%; width: max-content; max-width: calc(100vw - 2 * var(--gut)); margin: 0; padding: var(--s-3) var(--s-5); translate: -50%; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-size: var(--t-small); font-weight: 500; box-shadow: var(--shadow-3); animation: forum-note 6s var(--ease) both; }
+@keyframes forum-note { 0% { opacity: 0; } 4%, 94% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }

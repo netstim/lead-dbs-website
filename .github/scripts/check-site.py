@@ -158,8 +158,11 @@ def internal_path(url, page_url):
         if live_path.startswith(("/release/", "/docs/")) or (live_path == "/" and u.query):
             return None
         return u._replace(scheme="", netloc="", path=path)
-    full = urllib.parse.urljoin(page_url, url)
-    return urllib.parse.urlparse(full)
+    full = urllib.parse.urlparse(urllib.parse.urljoin(page_url, url))
+    # the site's own forum: PHP answers these two (server/forum/); a build without it has no links there
+    if full.path in (BASE_PATH + "forum/", BASE_PATH + "forum/ask/") and to_file(BASE_PATH + "forum-shell/"):
+        return None
+    return full
 
 
 for need in ("index.html", "404.html", "sitemap.xml"):

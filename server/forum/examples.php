@@ -18,12 +18,12 @@ $person = static function (string $email, string $name) use ($forum): array {
 };
 $team = $person('team@example.org', 'Example team member');
 $asker = $person('asker@example.org', 'Example user');
-$publish = static fn(array $post) => $post['state'] === 'live' ? $post : $forum->act('approve', $post['id'], $team);
+$publish = static fn(array $post) => $post['state'] === 'live' ? $post : $forum->act('approve', $post['id'], $team, $post['rev']);
 
 $one = $forum->ask($asker, 'Why is the VTA not calculated after I press the button?', "I localized the electrodes and opened the stimulation window, but no VTA appears. MATLAB prints an error:\n\n```\nError using horzcat\nDimensions of arrays being concatenated are not consistent.\n```\n\nLead-DBS 3.2, MATLAB R2024b, macOS 15.");
 $publish($one);
 $answer = $forum->answer($team, $one['topic'], "Two things to check first:\n\n1. The path of the patient folder holds **no spaces or special characters**.\n2. The model is installed: open *Install* and look for SimBio/FieldTrip.\n\nThe [common questions](https://www.lead-dbs.org/manual/common-questions/) describe both.");
-$forum->act('solve', $answer['id'], $asker);
+$forum->act('solve', $answer['id'], $asker, $answer['rev']);
 $two = $forum->ask($asker, 'My DICOM images do not show up after the import', "I dropped the folder into the import window. The list stays empty and there is no error. Do the files need the ending `.dcm`?");
 $forum->answer($team, $two['topic'], "They don't. Is the folder still a ZIP file, or on a network drive? Copy it to your computer, unpack it and try again.");
 $forum->ask($asker, 'Which atlas should I use to show the subthalamic nucleus?', "I would like to show electrodes in the STN for a group of patients in MNI space. Which atlas do people use for figures?");
