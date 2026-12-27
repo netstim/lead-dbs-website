@@ -77,7 +77,7 @@
       {{ if lt (add $index 1) (len $order) }}{{ with site.GetPage (index $order (add $index 1)) }}<a class="manual-pagination__next" href="{{ .RelPermalink }}"><span>Next{{ partial "manual-icon.html" "chevron" }}</span><strong>{{ .LinkTitle }}</strong></a>{{ end }}{{ end }}
     </nav>{{ end }}
     <p class="manual-actions">
-      <a href="{{ partial "ask-url.html" . }}">Ask a question</a>
+      {{ with partial "ask-url.html" . }}<a href="{{ .url }}">{{ .label }}</a>{{ end }}
       <a href="{{ site.Params.github }}/issues">Report a bug</a>
       <a href="{{ $editURL }}">Suggest an edit</a>
     </p>

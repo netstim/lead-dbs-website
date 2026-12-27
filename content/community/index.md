@@ -14,10 +14,7 @@ drawing:
 photo: {page: "/helpsupport/workshops", file: "foto_postcard-1030x728.png", alt: "Participants of the 2nd International Lead-DBS Workshop in front of the venue in Shanghai, 2018", caption: "Shanghai 2018"}
 # the sections: a page, its name and the words of the link to it
 ask:
-  page: "/helpsupport/ask"
   title: "Help"
-  button: "Ask a question"   # the opening's button
-  link: "Ask a question"
   # questions answered in the manual, each with its topic
   links:
     - {topic: "Installation", name: "Why does Lead-DBS not start?", url: "/manual/common-questions/#lead-dbs-does-not-start"}

@@ -1,3 +1,4 @@
-{{- /* Where "Ask a question" leads: into the site's own forum once it is on (params.forum "own"), else to /helpsupport/ask/. */ -}}
-{{- $s := partial "support.html" . }}{{ $url := $s.page.RelPermalink }}{{ with $s.forum }}{{ if .own }}{{ $url = .ask }}{{ end }}{{ end -}}
-{{- return $url -}}
+{{- /* Where questions go: dict "url" "label". The site's own forum once it is on (params.forum "own"): its list, with the common questions
+       and "Ask a question" at the top, not the empty form. Else "Ask a question", /helpsupport/ask/. */ -}}
+{{- $s := partial "support.html" . }}{{ $to := dict "url" $s.page.RelPermalink "label" "Ask a question" }}{{ with $s.forum }}{{ if .own }}{{ $to = dict "url" .browse "label" "Forum" }}{{ end }}{{ end -}}
+{{- return $to -}}

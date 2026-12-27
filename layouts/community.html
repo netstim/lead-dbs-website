@@ -7,7 +7,8 @@
 {{ $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
 {{ $next := false }}{{ range where (partial "events/list.html" .) "over" false }}{{ if not $next }}{{ $next = . }}{{ end }}{{ end }}
 {{ $shops := site.GetPage "/helpsupport/workshops" }}
-{{ $go := printf `<p class="page-actions"><a class="btn btn--primary" href="%s">%s%s</a><a class="btn btn--secondary" href="%s">All events</a></p>` (partial "ask-url.html" .) $p.ask.button $arrow (site.GetPage "/events").RelPermalink | safeHTML }}
+{{ $ask := partial "ask-url.html" . }}
+{{ $go := printf `<p class="page-actions"><a class="btn btn--primary" href="%s">%s%s</a><a class="btn btn--secondary" href="%s">All events</a></p>` $ask.url $ask.label $arrow (site.GetPage "/events").RelPermalink | safeHTML }}
 <main id="top" class="page page--main cm">
   {{ partial "page-head.html" (dict "page" . "more" $go) }}
 
@@ -33,7 +34,7 @@
 
   <section class="wrap sec" aria-labelledby="ask">
     {{ with $p.ask }}
-    <div class="sec__head"><h2 id="ask">{{ .title }}</h2><a class="link" href="{{ (site.GetPage .page).RelPermalink }}">{{ .link }}{{ $arrow }}</a></div>
+    <div class="sec__head"><h2 id="ask">{{ .title }}</h2><a class="link" href="{{ $ask.url }}">{{ $ask.label }}{{ $arrow }}</a></div>
     <ul class="rows">{{ range .links }}
       {{ partial "link-row.html" (dict "href" (partial "resolve-url.html" (dict "url" .url "page" $page)) "label" .topic "title" .name) }}{{ end }}
     </ul>
