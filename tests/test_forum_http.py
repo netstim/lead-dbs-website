@@ -1,0 +1,219 @@
+"""The site's own forum (server/forum/) on a loopback PHP server, as a visitor and as the team use it. Mail goes into a temporary
+folder, never to a real address."""
+import html
+import http.cookiejar
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import socket
+import sqlite3
+import subprocess
+import tempfile
+import time
+import unittest
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from prerequisites import needs
+
+ROOT = Path(__file__).resolve().parents[1]
+SHELL = ('<!doctype html><html><head><title>Forum</title><meta name=robots content="noindex"><meta property="og:title" content="x">'
+         '<script>var a = 1</script></head><body><main><div data-forum></div></main></body></html>')
+
+
+class Visitor:
+    def __init__(self, site, origin=None):
+        self.site, self.origin = site, origin or site
+        self.jar = http.cookiejar.CookieJar()
+        self.open = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar)).open
+
+    def __call__(self, path, **form):
+        """(status, address, page, headers)"""
+        data = urllib.parse.urlencode(form).encode() if form else None
+        request = urllib.request.Request(self.site + path, data, {'Origin': self.origin} if form else {})
+        try:
+            r = self.open(request, timeout=20)
+        except urllib.error.HTTPError as error:
+            r = error
+        return r.status, r.url.replace(self.site, ''), r.read().decode(), r.headers
+
+
+@needs(shutil.which('php'), 'PHP CLI')
+class ForumTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix='lead-forum-')).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp)
+        web = self.tmp / 'web'
+        (web / 'forum-shell').mkdir(parents=True)
+        (web / 'forum-shell/index.html').write_text(SHELL)
+        shutil.copytree(ROOT / 'server/forum', web / 'forum')
+        (self.tmp / 'outbox').mkdir()
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            port = s.getsockname()[1]
+        self.site = f'http://127.0.0.1:{port}'
+        self.db = self.tmp / 'forum.sqlite'
+        config = self.tmp / 'config.json'
+        config.write_text(json.dumps({'database': str(self.db), 'key': 'k' * 40, 'site': self.site, 'from': 'forum@example.org', 'team': ['Team@example.org'],
+                                      'delivery': 'outbox', 'outbox': str(self.tmp / 'outbox')}))
+        (self.tmp / 'router.php').write_text("<?php require $_SERVER['DOCUMENT_ROOT'] . '/forum/index.php';")
+        log = (self.tmp / 'php.log').open('w')
+        server = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', '-t', str(web), str(self.tmp / 'router.php')], stdout=log, stderr=log,
+                                  env=dict(os.environ, LEAD_FORUM_CONFIG=str(config)))
+        self.addCleanup(log.close)
+        self.addCleanup(server.wait)
+        self.addCleanup(server.terminate)
+        for _ in range(100):
+            try:
+                socket.create_connection(('127.0.0.1', port), 1).close()
+                break
+            except OSError:
+                time.sleep(.05)
+
+    def mails(self, to=None):
+        out = [p.read_text() for p in sorted((self.tmp / 'outbox').iterdir())]
+        return [m for m in out if to is None or m.startswith(f'To: {to}\n')]
+
+    def code(self, to):
+        return re.search(r'Your code: (\d{6})', self.mails(to)[-1])[1]
+
+    def signed_in(self, email, name):
+        v = Visitor(self.site)
+        v('/forum/sign-in/', email=email)
+        self.assertEqual(v('/forum/code/', code=self.code(email))[0], 200)
+        v('/forum/account/', name=name, mail='1')
+        return v
+
+    def asked(self, email='anna@example.org', title='Why does the import stay empty?', body='No error at all.'):
+        v = Visitor(self.site)
+        status, at, page, _ = v('/forum/ask/', title=title, body=body, name='Anna', email=email)
+        self.assertEqual((status, at), (200, '/forum/code/'), page)
+        status, at, page, _ = v('/forum/code/', code=self.code(email))
+        self.assertEqual(status, 200)
+        return v, at.split('#')[0], page
+
+    def post_id(self, page, n=-1):
+        return re.findall(r'id="p(\d+)"', page)[n]
+
+    def test_from_a_question_to_its_solution(self):
+        anna, at, page = self.asked()
+        self.assertRegex(at, r'^/forum/1/why-does-the-import-stay-empty/$')
+        self.assertIn('Only you can see this', page)
+        guest, team = Visitor(self.site), self.signed_in('team@example.org', 'Team')
+        self.assertEqual(guest(at)[0], 404, 'the first post of a new member is public at once')
+        self.assertNotIn('import stay empty', guest('/forum/')[2])
+        self.assertIn('Waiting for you: Why does', self.mails('team@example.org')[0])
+        self.assertIn('Publish', team(at)[2])
+        team('/forum/do/', what='approve', post=self.post_id(page))
+        status, _, page, headers = guest(at)
+        self.assertEqual(status, 200)
+        self.assertIn('<title>Why does the import stay empty? – Lead-DBS</title>', page)
+        self.assertIn(f'<link rel="canonical" href="{self.site}{at}">', page)
+        self.assertNotIn('noindex', page)
+        self.assertNotIn('og:title', page)
+        self.assertNotIn('anna@example.org', page)
+        self.assertIn("script-src 'self' 'sha256-", headers['Content-Security-Policy'])
+        page = team('/forum/1/answer/', body='Unpack the ZIP file first.')[2]
+        mail = self.mails('anna@example.org')[-1]
+        self.assertIn('Subject: New answer: Why does', mail)
+        self.assertIn('Unpack the ZIP', mail)
+        answer = self.post_id(page)
+        self.assertEqual(guest('/forum/do/', what='solve', post=answer)[1], '/forum/sign-in/')
+        self.assertIn('Solution', anna('/forum/do/', what='solve', post=answer)[2])
+        self.assertIn('Solved', guest('/forum/')[2])
+        self.assertNotIn('import stay empty', guest('/forum/?show=open')[2])
+        # her next question needs nobody's approval
+        anna('/forum/ask/', title='How do I export the coordinates?', body='As a table.')
+        self.assertIn('How do I export', guest('/forum/')[2])
+        found = json.loads(guest('/forum/similar?q=' + urllib.parse.quote('import folder stays empty'))[2])
+        self.assertEqual([t['url'] for t in found], [at])
+        self.assertIn(at, guest('/forum/sitemap.xml')[2])
+        # the link in the email ends the emails, by a button
+        link = html.unescape(re.search(r'(/forum/quiet/\S+)', mail)[1])
+        self.assertIn('Stop these emails', guest(link)[2])
+        before = len(self.mails('anna@example.org'))
+        team('/forum/1/answer/', body='Still there?')
+        self.assertEqual(len(self.mails('anna@example.org')), before + 1)
+        guest('/forum/quiet/', **dict(urllib.parse.parse_qsl(link.split('?')[1])))
+        team('/forum/1/answer/', body='Closing this.')
+        self.assertEqual(len(self.mails('anna@example.org')), before + 1)
+
+    def test_what_people_write_stays_text(self):
+        body = '<script>alert(1)</script> [x](javascript:alert(1)) [y](https://a.org/"onclick=alert(1)) `<b>`\n\n```\n<img src=x>\n```'
+        _, _, page = self.asked(title='<img src=x onerror=alert(1)> in a title', body=body)
+        main = page.split('<main>')[1]
+        for bad in ('<script', '<img', '<b>x', 'href="javascript', '"onclick'):
+            self.assertNotIn(bad, main)
+        self.assertIn('&lt;script&gt;', main)
+
+    def test_nobody_acts_for_somebody_else(self):
+        anna, at, page = self.asked()
+        post = self.post_id(page)
+        ben = self.asked('ben@example.org', 'Which MATLAB version do I need?')[0]
+        for what in ('edit', 'delete', 'hide', 'approve', 'block'):
+            self.assertEqual(ben('/forum/do/', what=what, post=post)[0], 403, what)
+        self.assertEqual(anna('/forum/do/', what='approve', post=post)[0], 403)
+        self.assertEqual(ben(f'/forum/edit/?post={post}', title='Something else entirely', body='x')[0], 403)
+        # a form on another site, with her cookies
+        anna.origin = 'https://evil.example'
+        self.assertEqual(anna('/forum/do/', what='delete', post=post)[0], 403)
+        anna.origin = self.site
+        self.assertIn('No error at all', anna(at)[2])
+
+    def test_codes(self):
+        v = Visitor(self.site)
+        v('/forum/sign-in/', email='anna@example.org')
+        right = self.code('anna@example.org')
+        wrong = '000000' if right != '000000' else '111111'
+        self.assertEqual(Visitor(self.site)('/forum/code/', code=right)[0], 410, 'the code works in another browser')
+        for _ in range(6):
+            self.assertEqual(v('/forum/code/', code=wrong)[0], 400)
+        self.assertEqual(v('/forum/code/', code=right)[0], 410, 'the code can be guessed on')
+        self.assertNotIn(right.encode(), self.db.read_bytes())
+        for _ in range(4):
+            v('/forum/sign-in/', email='anna@example.org')
+        self.assertEqual(v('/forum/sign-in/', email='anna@example.org')[0], 429)
+
+    def test_bots_and_mistakes(self):
+        v = Visitor(self.site)
+        self.assertEqual(v('/forum/ask/', title='Buy these cheap pills now', body='x', name='B', email='b@example.org', website='x')[1], '/forum/')
+        self.assertEqual(self.mails(), [])
+        for form, field in (({'title': 'short'}, 'title'), ({'email': 'nobody'}, 'email'), ({'name': 'a@b.org'}, 'name'), ({'body': ' '}, 'body')):
+            status, _, page, _ = v('/forum/ask/', **{'title': 'Why is it not calculated?', 'body': 'Kept words', 'name': 'B', 'email': 'b@example.org', **form})
+            self.assertEqual(status, 400)
+            self.assertIn(f'id="{field}-wrong"', page)
+        self.assertIn('Why is it not calculated?', page, 'what was typed is lost')
+        for path in ('/forum/99/', '/forum/nothing/', '/forum/1x/'):
+            self.assertEqual(v(path)[0], 404)
+
+    def test_the_team_blocks_and_a_member_leaves(self):
+        ben, at, page = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        team('/forum/do/', what='approve', post=self.post_id(page))
+        team('/forum/1/answer/', body='An answer that stays.')
+        self.assertEqual(ben('/forum/forget/', posts='1')[1], '/forum/')
+        page = Visitor(self.site)(at)
+        self.assertEqual(page[0], 200)
+        self.assertNotIn('No error at all', page[2])
+        self.assertIn('An answer that stays', page[2])
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM people WHERE email = 'ben@example.org'").fetchone()[0], 0)
+        spam, at, page = self.asked('spam@example.org', 'Look at this wonderful offer')
+        team('/forum/do/', what='block', post=self.post_id(page))
+        self.assertEqual(spam(at)[0], 404)
+        spam('/forum/sign-in/', email='spam@example.org')
+        self.assertEqual(spam('/forum/code/', code=self.code('spam@example.org'))[0], 403)
+
+    def test_without_a_right_configuration_it_stays_closed(self):
+        config = self.tmp / 'config.json'
+        good = json.loads(config.read_text())
+        for change in ({'key': 'short'}, {'database': str(self.tmp / 'web/forum.sqlite')}, {'demo': True, 'site': 'https://www.lead-dbs.org'}):
+            config.write_text(json.dumps({**good, **change}))
+            self.assertEqual(Visitor(self.site)('/forum/')[0], 503, change)
+
+
+if __name__ == '__main__':
+    unittest.main()

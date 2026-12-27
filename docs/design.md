@@ -118,6 +118,7 @@ minified, fingerprinted and deferred:
 - `main.js`: `input.js` (keyboard or pointer), `header.js` (the menu sheet, the panels), `theme.js` (dark and light),
   `page.js` (the table of contents, links into folds, paper rows, citation tabs, the old forum's addresses),
   `search.js` and `clipboard.js` (copy buttons and page-link copying);
+- `forum.js`: `main/forum.js` (the forum's pages, with `forum.css`; the pages come from `server/forum/index.php`)
 - `numbers.js`: `main/numbers.js` (the pictures of `/about/numbers/`, with `numbers.css`)
 - `home.js`: `globe.js` (it fetches its data once its section is near)
   and `events.js`; the journey has a script of its own (`story.js` with `lib/journey.js`, `lib/journey-wide.js`, `lib/journey-stays.js`, `lib/anatomy.js` and `lib/draft.js`);

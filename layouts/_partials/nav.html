@@ -33,9 +33,10 @@
           <div class="nav-panel{{ if $wide }} nav-panel--wide{{ end }}" id="{{ $sub }}"{{ if and $phone (not $current) }} hidden{{ end }}>
             <ul class="nav-sub{{ if $wide }} nav-sub--cols{{ end }}">
               {{- range $children }}
+                {{- $entry := partial "menu-entry.html" . }}
                 <li>
-                  <a class="nav-sub__link" href="{{ .URL }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
-                    <span class="nav-sub__title">{{ partial "menu-label.html" . }}</span>
+                  <a class="nav-sub__link" href="{{ $entry.url }}"{{ if eq $here .URL }} aria-current="page"{{ end }}>
+                    <span class="nav-sub__title">{{ $entry.label }}</span>
                   </a>
                 </li>
               {{- end }}

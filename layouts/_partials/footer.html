@@ -25,7 +25,7 @@
           <div>
             <a class="footer__group" href="{{ .URL }}">{{ .Params.short | default .Name }}</a>
             <ul>
-              {{ range .Children }}{{ if not .Params.panelOnly }}<li><a href="{{ .URL }}">{{ partial "menu-label.html" . }}</a></li>{{ end }}
+              {{ range .Children }}{{ if not .Params.panelOnly }}{{ $entry := partial "menu-entry.html" . }}<li><a href="{{ $entry.url }}">{{ $entry.label }}</a></li>{{ end }}
               {{ end }}
             </ul>
           </div>

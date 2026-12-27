@@ -52,7 +52,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # top-level names of the web root that belong to someone else
-PROTECTED = {"release", "docs", "forms", "index.php", "cgi-bin"}
+PROTECTED = {"release", "docs", "forms", "forum", "index.php", "cgi-bin"}
 PROTECTED_PREFIXES = ("wp-", ".well-known")
 STATE_FILE = "deployed.json"
 LOCK_FILE = "deploy.lock"

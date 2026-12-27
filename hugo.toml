@@ -46,7 +46,7 @@ enableGitInfo = true
   # data/newsletter.yaml. Before turning it on: docs/community.md.
   newsletter = ""
   # Where questions are asked. Everything on the site links to one page, /helpsupport/ask/, and that page
-  # shows what is on here. forum: "" is none, or a name from data/forums.yaml ("discourse", "github").
+  # shows what is on here. forum: "" is none, or a name from data/forums.yaml ("own": the site's own, server/forum/; "discourse"; "github").
   # slack = false retires the Slack everywhere at once. At least one of the two must be on.
   forum = ""
   slack = true

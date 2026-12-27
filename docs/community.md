@@ -5,7 +5,7 @@ event buttons and "updates" links.
 
 ```toml
 newsletter = ""     # "wordpress" turns the sign-up form on
-forum = ""          # "discourse" (our own forum) or "github"
+forum = ""          # "own" (pages of this site), "discourse" or "github"
 slack = true        # false retires the Slack
 ```
 
@@ -45,7 +45,14 @@ running until unsubscribe links in old emails no longer matter.
 
 ## Forum
 
-The choice is our own forum, hosted by Discourse. On the [free plan](https://www.discourse.org/pricing)
+**The site's own forum** (`forum = "own"`, since 27 December 2026): pages of this site under `/forum/`, in its design, with a code by email
+instead of a password. Built and tested, not on the server yet; what it does and how it goes online is in
+[server/forum/README.md](../server/forum/README.md). To see it: `tools/forum_preview.sh`.
+
+The two other ways stay prepared. A forum hosted by Discourse (`forum = "discourse"`) needs no care of ours, but its free plan has neither a
+design nor an address of our own:
+
+On the [free plan](https://www.discourse.org/pricing)
 (as of December 2026) it has two staff seats and unlimited members, and there is no server to look after.
 
 1. **Get the address.** `leaddbs.discourse.group` is registered, but answers with a password prompt (401). That is a

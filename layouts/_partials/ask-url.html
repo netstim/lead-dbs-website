@@ -1,0 +1,3 @@
+{{- /* Where "Ask a question" leads: into the site's own forum once it is on (params.forum "own"), else to /helpsupport/ask/. */ -}}
+{{- $s := partial "support.html" . }}{{ $url := $s.page.RelPermalink }}{{ with $s.forum }}{{ if .own }}{{ $url = .ask }}{{ end }}{{ end -}}
+{{- return $url -}}

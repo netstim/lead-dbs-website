@@ -1,0 +1,11 @@
+# Everything under /forum/ is answered by index.php; no other file here can be fetched.
+Options -Indexes
+<FilesMatch "^(?!index\.php$).*">
+  Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /forum/
+  RewriteRule ^index\.php$ - [L]
+  RewriteRule ^ index.php [L]
+</IfModule>

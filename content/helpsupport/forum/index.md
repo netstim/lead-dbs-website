@@ -700,7 +700,6 @@ aliases:
   - "/forums/topic-tag/visualization/"
   - "/forums/topic-tag/vta/"
   - "/forums/topic-tag/write-out-2d/"
-  - "/forum/"
   - "/forums/"
   - "/forums/forum/lead-dbs-support-forum/"
   - "/helpsupport/forum/login/"

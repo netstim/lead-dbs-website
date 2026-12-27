@@ -13,6 +13,13 @@ discourse:
   ask: "https://leaddbs.discourse.group/new-topic"
   browse: "https://leaddbs.discourse.group/latest"
   template: body
+# The site's own forum (server/forum/, docs/community.md): pages of this site, answered by PHP. own: true makes the menu say "Forum".
+own:
+  own: true
+  name: the forum
+  about: "Everyone can read the forum. To post, you confirm your email address with a code; there is no password."
+  ask: "/forum/ask/"
+  browse: "/forum/"
 github:
   name: GitHub Discussions
   about: "The forum is on [GitHub Discussions](https://github.com/netstim/leaddbs/discussions), beside the Lead-DBS source code. You need a free GitHub account to post."

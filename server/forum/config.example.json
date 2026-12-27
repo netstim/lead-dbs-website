@@ -1,0 +1,11 @@
+{
+  "database": "/private/lead-forum/forum.sqlite",
+  "key": "replace with a long random string generated on the server",
+  "site": "https://www.lead-dbs.org",
+  "origins": ["https://www.lead-dbs.org"],
+  "from": "forum@lead-dbs.org",
+  "envelope_sender": true,
+  "team": ["the.address@of.a.team.member"],
+  "approve_first": true,
+  "delivery": "mail"
+}

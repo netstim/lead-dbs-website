@@ -57,7 +57,7 @@ jobs:
         working-directory: server/analytics
         run: composer install --no-dev --no-plugins --no-scripts --prefer-dist --no-interaction
       - name: PHP syntax
-        run: for f in server/forms/*.php server/analytics/*.php tests/php/*.php; do php -l "$f"; done
+        run: for f in server/forms/*.php server/forum/*.php server/analytics/*.php tests/php/*.php; do php -l "$f"; done
       - name: Collector assertions (tests/php/collector.php)
         run: php tests/php/collector.php
       - name: Every Python test, none skipped

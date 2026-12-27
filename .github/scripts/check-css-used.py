@@ -86,6 +86,12 @@ for f in (root / "layouts").rglob("*.html"):
         prefixes.update(re.findall(r"([A-Za-z][\w-]*-)\{\{", c))
 for f in (root / "assets/js").rglob("*.js"):
     used.update(script_classes(f.read_text(errors="ignore")))
+# the forum's pages are written by PHP: a class attribute there may be put together from several strings
+for f in (root / "server/forum").glob("*.php"):
+    t = f.read_text(errors="ignore")
+    for c in re.findall(r'class=\\?"([^>]*?)\\?"', t):
+        used.update(re.findall(r"[A-Za-z][\w-]*", c))
+    used.update(re.findall(r"\$class = '([\w-]+)'", t))
 
 
 def live(cls):

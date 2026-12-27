@@ -1,0 +1,5 @@
+{{- /* An entry of the menu as the header and the footer write it: dict "url" "label". The entry "Ask a question" becomes "Forum" and
+       leads into the site's own forum once params.forum in hugo.toml is "own" (data/forums.yaml). Argument: the menu entry. */ -}}
+{{- $out := dict "url" .URL "label" (partial "menu-label.html" .) -}}
+{{- if .Page }}{{ if eq .Page.Path "/helpsupport/ask" }}{{ with (partial "support.html" .Page).forum }}{{ if .own }}{{ $out = dict "url" .browse "label" (`<span class="menu-label">Forum</span>` | safeHTML) }}{{ end }}{{ end }}{{ end }}{{ end -}}
+{{- return $out -}}

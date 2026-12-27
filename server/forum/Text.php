@@ -1,0 +1,76 @@
+<?php
+declare(strict_types=1);
+namespace LeadForum;
+
+/** What people write, as HTML: escaped first, then a small part of Markdown. No pictures, no HTML of their own. */
+final class Text
+{
+    public static function e(string $s): string
+    {
+        return htmlspecialchars($s, ENT_QUOTES | ENT_HTML5 | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    public static function html(string $text): string
+    {
+        $out = '';
+        $parts = preg_split('/^```[^\n]*\n(.*?)^```[ \t]*$/ms', self::lines($text) . "\n", -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($parts as $i => $part) {
+            $out .= $i % 2 ? '<pre><code>' . self::e(rtrim($part, "\n")) . '</code></pre>' : self::blocks($part);
+        }
+        return $out;
+    }
+
+    /** the first words without marks, for lists, emails and search engines */
+    public static function plain(string $text, int $length = 160): string
+    {
+        $text = preg_replace(['/^```[^\n]*$/m', '/\[([^\]\n]+)\]\([^)\s]+\)/', '/[*`>#]+/', '/\s+/'], [' ', '$1', '', ' '], self::lines($text));
+        $text = trim($text);
+        if (mb_strlen($text) <= $length) return $text;
+        return rtrim(preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, $length)), ' .,;:') . '…';
+    }
+
+    public static function lines(string $text): string
+    {
+        return str_replace(["\r\n", "\r"], "\n", $text);
+    }
+
+    private static function blocks(string $text): string
+    {
+        $out = '';
+        foreach (preg_split('/\n{2,}/', trim($text, "\n")) as $block) {
+            if (trim($block) === '') continue;
+            $lines = explode("\n", $block);
+            $all = static fn(string $re): bool => !array_filter($lines, static fn(string $l): bool => !preg_match($re, $l));
+            if ($all('/^\s*[-*] \S/')) {
+                $out .= '<ul>' . implode('', array_map(static fn($l) => '<li>' . self::line(preg_replace('/^\s*[-*] /', '', $l)) . '</li>', $lines)) . '</ul>';
+            } elseif ($all('/^\s*\d{1,3}[.)] \S/')) {
+                $out .= '<ol>' . implode('', array_map(static fn($l) => '<li>' . self::line(preg_replace('/^\s*\d+[.)] /', '', $l)) . '</li>', $lines)) . '</ol>';
+            } elseif ($all('/^>/')) {
+                $out .= '<blockquote><p>' . implode('<br>', array_map(static fn($l) => self::line(preg_replace('/^> ?/', '', $l)), $lines)) . '</p></blockquote>';
+            } else {
+                $out .= '<p>' . implode('<br>', array_map(self::line(...), $lines)) . '</p>';
+            }
+        }
+        return $out;
+    }
+
+    private static function line(string $line): string
+    {
+        // code first, and nothing inside it is read any further
+        $out = '';
+        foreach (preg_split('/`([^`\n]+)`/', $line, -1, PREG_SPLIT_DELIM_CAPTURE) as $i => $part) {
+            if ($i % 2) { $out .= '<code>' . self::e($part) . '</code>'; continue; }
+            // links next: [words](address) and bare addresses
+            foreach (preg_split('~(\[[^\]\n]+\]\(https?://[^\s()<>"]+\)|https?://[^\s<>"]+[^\s<>".,;:!?)\]\'])~', $part, -1, PREG_SPLIT_DELIM_CAPTURE) as $k => $bit) {
+                if ($k % 2) {
+                    preg_match('~^\[([^\]]+)\]\((.+)\)$~', $bit, $m);
+                    $to = $m[2] ?? $bit;
+                    $out .= '<a href="' . self::e($to) . '" rel="nofollow ugc noopener">' . self::e($m[1] ?? $bit) . '</a>';
+                } else {
+                    $out .= preg_replace(['/\*\*(\S(?:.*?\S)?)\*\*/', '/(?<![\w*])\*(\S(?:.*?\S)?)\*(?![\w*])/'], ['<strong>$1</strong>', '<em>$1</em>'], self::e($bit));
+                }
+            }
+        }
+        return $out;
+    }
+}

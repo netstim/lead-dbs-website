@@ -7,7 +7,7 @@
 {{ $arrow := `<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>` | safeHTML }}
 {{ $next := false }}{{ range where (partial "events/list.html" .) "over" false }}{{ if not $next }}{{ $next = . }}{{ end }}{{ end }}
 {{ $shops := site.GetPage "/helpsupport/workshops" }}
-{{ $go := printf `<p class="page-actions"><a class="btn btn--primary" href="%s">%s%s</a><a class="btn btn--secondary" href="%s">All events</a></p>` (site.GetPage $p.ask.page).RelPermalink $p.ask.button $arrow (site.GetPage "/events").RelPermalink | safeHTML }}
+{{ $go := printf `<p class="page-actions"><a class="btn btn--primary" href="%s">%s%s</a><a class="btn btn--secondary" href="%s">All events</a></p>` (partial "ask-url.html" .) $p.ask.button $arrow (site.GetPage "/events").RelPermalink | safeHTML }}
 <main id="top" class="page page--main cm">
   {{ partial "page-head.html" (dict "page" . "more" $go) }}
 
