@@ -1,0 +1,29 @@
+{{- /* The spread of Lead-DBS (/about/numbers/): all download requests per month as a line, under it a row per country in the order of
+       their first download, a mark for each month, brighter with more downloads (1, 2, 4, 10, 30). Drawn when the site is built;
+       assets/js/main/numbers.js answers the mouse. The line leaves out the last month while it is not over. */ -}}
+{{- $d := hugo.Data.downloads }}{{ $n := len $d.months }}{{ $first := newScratch }}{{ $sums := slice }}{{ $years := newScratch -}}
+{{- range $i, $m := $d.months }}{{ $sum := 0 }}{{ range $id, $v := index $m 1 }}{{ $sum = add $sum $v }}{{ if not ($first.Get (print "c" $id)) }}{{ $first.Set (print "c" $id) (add $i 1) }}{{ end }}{{ end -}}
+  {{- $sums = $sums | append $sum }}{{ $years.Add (substr (index $m 0) 0 4) $sum }}{{ end -}}
+{{- $order := slice }}{{ range $k, $c := $d.countries }}{{ $order = $order | append (dict "id" (index $c 0) "name" (index $c 1) "from" (sub ($first.Get (print "c" (index $c 0))) 1) "key" (printf "%04d%04d" ($first.Get (print "c" (index $c 0))) $k)) }}{{ end }}{{ $order = sort $order "key" -}}
+{{- $last := $n }}{{ if ne (time.AsTime $d.to).Month ((time.AsTime $d.to).AddDate 0 0 1).Month }}{{ else }}{{ $last = sub $n 1 }}{{ end -}}
+{{- $most := float (math.Max $sums) }}{{ $line := slice }}{{ range $i, $v := first $last $sums }}{{ $line = $line | append (printf "%.1f %.2f" (add $i .5) (sub 100 (mul 100 (div $v $most)))) }}{{ end }}{{ $line = delimit $line "L" -}}
+{{- $levels := newScratch }}{{ range slice 1 2 3 4 5 }}{{ $levels.Set (print .) "" }}{{ end -}}
+{{- range $r, $c := $order }}{{ range $i, $m := $d.months }}{{ with index (index $m 1) $c.id -}}
+  {{- $l := cond (ge . 30) 5 (cond (ge . 10) 4 (cond (ge . 4) 3 (cond (ge . 2) 2 1))) }}{{ $levels.Add (print $l) (printf "M%d %.1fh1" $i (add $r .5)) }}{{ end }}{{ end }}{{ end -}}
+<figure class="spread" style="--count: {{ len $order }}" data-spread data-figures="{{ (partialCached "figures-file.html" 0).RelPermalink }}" data-order="{{ range $i, $c := $order }}{{ if $i }} {{ end }}{{ $c.id }}{{ end }}">
+  <div class="spread__plot" data-plot="line"><svg class="spread__line" viewBox="0 0 {{ $n }} 100" preserveAspectRatio="none" role="img" aria-label="Download requests per month, {{ substr $d.from 0 4 }} to {{ substr $d.to 0 4 }}">
+    <defs><linearGradient id="spread-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+    <path d="M.5 100L{{ $line }}L{{ sub $last .5 }} 100Z" fill="url(#spread-light)"/><path d="M{{ $line }}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </svg></div>
+  <div class="spread__plot" data-plot="rows">
+    <svg class="spread__rows" viewBox="0 0 {{ $n }} {{ len $order }}" preserveAspectRatio="none" aria-hidden="true">{{ range slice 1 2 3 4 5 }}<path d="{{ $levels.Get (print .) }}"/>{{ end }}</svg>
+    {{- $was := -99 }}{{ range $r, $c := $order }}{{ if and (gt $c.from (div (float $n) 9)) (ge (sub $r $was) 7) }}{{ $was = $r }}
+    <span class="spread__name" style="--x: {{ mul 100 (div (float $c.from) $n) | lang.FormatNumber 2 }}; --y: {{ mul 100 (div (add $r .5) (len $order)) | lang.FormatNumber 2 }}" aria-hidden="true">{{ $c.name }}</span>{{ end }}{{ end }}
+    <figcaption class="spread__words"><b>{{ len $order }} countries</b> in the order of their first download, one mark a month</figcaption>
+  </div>
+  <ol class="spread__years">
+    {{- range $i, $m := $d.months }}{{ if strings.HasSuffix (index $m 0) "-01" }}{{ $y := substr (index $m 0) 0 4 }}
+    <li class="num" style="--x: {{ mul 100 (div (float $i) $n) | lang.FormatNumber 2 }}">{{ $y }}<span>{{ lang.FormatNumber 0 ($years.Get $y) }}</span></li>
+    {{- end }}{{ end }}
+  </ol>
+</figure>

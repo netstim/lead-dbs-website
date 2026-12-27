@@ -1,11 +1,11 @@
 {{- /* The figures of /about/numbers/, counted when the site is built. Call it with the name of a part:
          {{< numbers "facts" >}}       four figures: downloads, countries, studies, studies from more than one country
-         {{< numbers "years" >}}       the download requests per year as columns
+         {{< numbers "spread" >}}      every country's downloads month by month (_partials/numbers-spread.html)
          {{< numbers "countries" >}}   downloads and studies per country, the first twelve, the others folded
-         {{< numbers "pairs" >}}       the countries that published together most
+         {{< numbers "ring" >}}        the countries that published together (_partials/numbers-ring.html)
          {{< numbers "counting" >}}    what is counted, and until when
        Sources: data/downloads.json (tools/downloads.py), data/studies.json (tools/bibliography.py), data/study-countries.json
-       (tools/study_countries.py). The style: .numbers in content.css. */ -}}
+       (tools/study_countries.py). The style: numbers.css. */ -}}
 {{- $d := hugo.Data.downloads }}{{ $studies := hugo.Data.studies }}{{ $of := index hugo.Data "study-countries" -}}
 {{- $names := dict }}{{ range $d.all_requests.countries }}{{ $names = merge $names (dict (index . 0) (index . 1)) }}{{ end -}}
 {{- $by := newScratch }}{{ $known := 0 }}{{ $joint := 0 -}}
@@ -13,7 +13,7 @@
   {{- $c := sort . }}{{ range $i, $a := $c }}{{ $by.Add (printf "one-%s" $a) 1 }}{{ range after (add $i 1) $c }}{{ $by.Add (printf "two-%s-%s" $a .) 1 }}{{ end }}{{ end }}{{ end }}{{ end -}}
 {{- $ones := dict }}{{ $pairs := slice -}}
 {{- range $k, $n := $by.Values }}{{ $p := split $k "-" }}{{ if eq (index $p 0) "one" }}{{ $ones = merge $ones (dict (index $p 1) $n) }}{{ else -}}
-  {{- $pairs = $pairs | append (dict "n" $n "a" (index $names (index $p 1)) "b" (index $names (index $p 2)) "key" (printf "%05d %s" (sub 99999 $n) $k)) }}{{ end }}{{ end -}}
+  {{- $pairs = $pairs | append (dict "n" $n "a" (index $names (index $p 1)) "b" (index $names (index $p 2)) "from" (index $p 1) "to" (index $p 2) "key" (printf "%05d %s" (sub 99999 $n) $k)) }}{{ end }}{{ end -}}
 {{- $part := .Get 0 -}}
 {{- if eq $part "facts" -}}
 <ul class="numbers">
@@ -22,14 +22,8 @@
   <li><b class="num">{{ len $studies }}</b> <a href="{{ (site.GetPage "/about/studies").RelPermalink }}">published studies</a></li>
   <li><b class="num">{{ $joint }}</b> of them from more than one country</li>
 </ul>
-{{- else if eq $part "years" -}}
-{{- $years := newScratch }}{{ range $d.months }}{{ $n := 0 }}{{ range index . 1 }}{{ $n = add $n . }}{{ end }}{{ $years.Add (substr (index . 0) 0 4) $n }}{{ end }}{{ $most := 0 }}{{ range $years.Values }}{{ $most = math.Max $most . }}{{ end -}}
-<ol class="numbers-years">
-  {{- range $y, $n := $years.Values }}
-  <li><span class="num{{ if or (eq (float $n) $most) (eq $y (substr $d.to 0 4)) }} is-said{{ end }}">{{ lang.FormatNumber 0 $n }}</span><i style="--of: {{ div (float $n) $most | lang.FormatNumber 3 }}"></i><span class="num">{{ $y }}</span></li>
-  {{- end }}
-</ol>
-<p class="numbers-note">2015 begins in {{ dateFormat "January" $d.from }}, {{ substr $d.to 0 4 }} ends on {{ dateFormat "2 January" $d.to }}.</p>
+{{- else if eq $part "spread" -}}
+{{ partial "numbers-spread.html" . }}
 {{- else if eq $part "countries" -}}
 {{- $most := index (index $d.countries 0) 2 -}}
 {{- $rows := slice }}{{ $seen := slice }}{{ range $d.countries }}{{ $seen = $seen | append (index . 0) }}{{ $rows = $rows | append (dict "name" (index . 1) "of" (div (float (index . 2)) $most) "downloads" (index . 2) "studies" (index $ones (index . 0) | default 0)) }}{{ end -}}
@@ -38,13 +32,8 @@
 <details class="fold"><summary>The other {{ sub (len $rows) 12 }} countries</summary>
 {{ partial "numbers-table.html" (after 12 $rows) }}
 </details>
-{{- else if eq $part "pairs" -}}
-<ol class="numbers-pairs">
-  {{- $top := first 10 (sort $pairs "key") }}{{ $most := (index $top 0).n }}{{ range $top }}
-  <li style="--of: {{ div (float .n) $most | lang.FormatNumber 3 }}"><span>{{ .a }} – {{ .b }}</span><span class="num">{{ .n }}</span></li>
-  {{- end }}
-</ol>
-<p class="numbers-note">Studies by authors from both countries. {{ len $pairs }} pairs of countries have published at least one.</p>
+{{- else if eq $part "ring" -}}
+{{ partial "numbers-ring.html" (dict "studies" $ones "pairs" $pairs "names" $names) }}
 {{- else if eq $part "counting" -}}
 <p>A download request is one network address asking for one version of Lead-DBS on one day. Requests from hosting providers and from addresses that ask unusually often are left out. It is not a number of people or installations: a hospital can share one address, and one person can have several.</p>
 <p>The studies are those the lab has collected in a public <a href="https://www.zotero.org/groups/5193749/lead-dbs-publications/library">Zotero library</a>. Their countries come from the authors’ addresses in <a href="https://openalex.org/">OpenAlex</a>, which lists them for {{ $known }} of the {{ len $studies }}.</p>

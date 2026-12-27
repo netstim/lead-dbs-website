@@ -281,7 +281,7 @@ def main():
         def lookup(ip):
             code=(reader.get(ip) or {}).get('country',{}).get('iso_code')
             c=pycountry.countries.get(alpha_2=code) if code else None
-            return (c.numeric,getattr(c,'common_name',None) or c.name) if c else None
+            return (c.numeric,{'643':'Russia','275':'Palestine'}.get(c.numeric) or getattr(c,'common_name',None) or c.name) if c else None   # as people say it
         def lines():
             for source in sources:
                 with source.open(encoding='utf-8',errors='replace') as f:yield from f

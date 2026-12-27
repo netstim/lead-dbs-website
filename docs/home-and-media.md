@@ -213,8 +213,10 @@ minimum threshold. Keep its `countries`, `months`, `total`, `from` and `to` fiel
 compatible with `assets/js/globe.js`. The animation represents monthly country
 aggregates, not individual people or precise locations.
 
-The button beside the globe leads to `/about/numbers/` (`content/about/numbers/index.md`, `layouts/_shortcodes/numbers.html`): downloads by
-year and country, studies by country and the countries that published together most, all counted when the site is built. The old `/usage/`
+The button beside the globe leads to `/about/numbers/` (`content/about/numbers/index.md`, `layouts/_shortcodes/numbers.html`): every
+country's downloads month by month as a raster under the line of all of them (`numbers-spread.html`), the countries that published together as a
+ring (`numbers-ring.html`), a table; all drawn and counted when the site is built, `main/numbers.js` only answers the mouse. A first version with
+plain columns and lists was sent back ("could look a little cooler"). The old `/usage/`
 leads there. `data/usage.json` still holds schema-2 **access request aggregates**, counting each address once per recorded clock hour; the
 site does not show them (the old page is in git history). These metrics are separate. Access data never contains individual event
 timestamps or a replay.

@@ -1087,6 +1087,26 @@ await journey('without motion the globe shows its end, and a country can be aske
   }
   if (!/\S \d[\d,]* requests? by /.test(told)) fail(`no country answers the mouse: “${told}”`);
 });
+await journey('the numbers answer: a month of a country, and whom a country published with', desktop, async (page, fail) => {
+  await page.goto(url('about/numbers/'), { waitUntil: 'load' });
+  const rows = page.locator('[data-plot="rows"] svg'), tip = page.locator('.numbers-tip'), china = page.locator('.ring__country[aria-label^="China"]'), title = page.locator('[data-ring-title]');
+  await rows.scrollIntoViewIfNeeded();
+  const box = await rows.boundingBox();
+  if (!(await until(page, () => { const plot = document.querySelector('[data-plot="rows"] svg'), at = plot.getBoundingClientRect(); plot.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: at.left + at.width / 2, clientY: at.top + 2 })); return document.querySelector('.numbers-tip')?.hidden === false; }))) fail(`no month answers (${Math.round(box.width)}px wide)`);
+  else if (!/^\S.* \d[\d,]* requests? in \w+ 20\d\d$/.test(await tip.textContent())) fail(`it says “${await tip.textContent()}”`);
+  const before = await title.textContent();
+  await china.locator('.ring__touch').click();
+  if (!/^China\d+ studies$/.test(await title.textContent())) fail(`the ring says “${await title.textContent()}”`);
+  const lit = await page.locator('.ring__line.is-on').count(), named = await page.locator('[data-ring-list] li').count();
+  if (!lit || named !== Math.min(10, lit)) fail(`${lit} lines are lit, ${named} countries are named`);
+  await page.mouse.move(2, 2);
+  await china.locator('.ring__touch').click();
+  await page.mouse.move(2, 2);
+  if (await title.textContent() !== before) fail('a second click does not let go');
+  await page.locator('.ring__country').first().focus();
+  await page.keyboard.press('ArrowRight');
+  if (await page.locator('.ring__country').nth(1).evaluate((el) => el !== document.activeElement)) fail('the arrow keys do not go round the ring');
+});
 await journey('a drawing at the head of a page follows the mouse, runs on after a flick and holds when it is let go at rest', desktop, async (page, fail) => {
   // the angle it is seen from, out of the turn of the camera that lib/draft.js gives the graphics card with every picture
   await page.addInitScript(() => {

@@ -1,0 +1,85 @@
+/* Lead-DBS in numbers (/about/numbers/, layouts/_shortcodes/numbers.html), loaded on it alone: four figures, the spread over the
+   countries, the ring of the studies, a table. */
+.prose .numbers { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 40vw), 1fr)); gap: var(--s-6) var(--s-5); max-width: none; margin: var(--s-6) 0 0; padding: 0; color: var(--muted); }
+.prose .numbers > li { max-width: none; margin: 0; }
+.numbers b { display: block; margin-bottom: var(--s-2); color: var(--ink); font: 500 var(--t-h2)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+
+/* ---------------------------------------------------------------- the spread: all downloads as a line, under it a row per country and a
+   mark per month, both over the same years */
+.prose > .spread { --rows: 4.4px; position: relative; max-width: none; margin: var(--s-5) 0 0; color: var(--p-dots); touch-action: pan-y; }
+.spread svg { display: block; width: 100%; overflow: visible; }
+.spread__line { height: 150px; }
+.spread__line path { vector-effect: non-scaling-stroke; }
+.spread__rows { height: calc(var(--count) * var(--rows)); margin-top: var(--s-3); }
+.spread__rows path { fill: none; stroke: currentColor; stroke-width: .62; stroke-dasharray: .8 .2; }
+.spread__rows path:nth-child(1) { opacity: .34; }
+.spread__rows path:nth-child(2) { opacity: .52; }
+.spread__rows path:nth-child(3) { opacity: .76; }
+.spread__rows path:nth-child(5) { stroke: color-mix(in oklab, var(--p-dots) 45%, var(--ink)); }
+.spread__plot { position: relative; }
+.spread__name { position: absolute; right: calc(100% - var(--x) * 1%); top: calc(var(--y) * 1%); translate: calc(-1 * var(--s-2)) -4px; color: var(--muted); font-size: var(--t-xs); line-height: var(--lh-statement); white-space: nowrap; }
+.prose .spread__words { position: absolute; left: 0; bottom: var(--s-3); max-width: 15em; margin: 0; color: var(--muted); font-size: var(--t-small); text-wrap: balance; }
+.spread__words b { display: block; color: var(--ink); font-weight: 400; }
+.prose .spread__years { list-style: none; position: relative; height: 3.4em; max-width: none; margin: var(--s-3) 0 0; padding: 0; color: var(--ink); font-size: var(--t-label); line-height: var(--lh-lead); }
+.prose .spread__years > li { position: absolute; left: calc(var(--x) * 1%); max-width: none; margin: 0; }
+.spread__years span { display: block; color: var(--muted); }
+/* the month and the country under the mouse */
+.spread__cross { position: absolute; inset: 0 auto 0 calc(var(--x) * 1%); width: 1px; background: var(--line-strong); pointer-events: none; }
+.numbers-tip { position: absolute; z-index: 1; left: 0; top: 0; padding: var(--s-1) var(--s-3); border-radius: var(--r-pill); font-size: var(--t-label); line-height: var(--lh-statement); white-space: nowrap; pointer-events: none; background: var(--p-ink); color: var(--p-bg); font-variant-numeric: tabular-nums; }
+.numbers-tip span { opacity: .7; }
+
+/* ---------------------------------------------------------------- the ring: a piece of its rim per country, as long as it has studies
+   (their square root), and a line for two that published together */
+.prose > .ring { display: grid; gap: var(--s-5); max-width: none; margin: var(--s-5) 0 0; }
+.ring svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ring__line { fill: none; stroke: url(#ring-light); stroke-width: 1; opacity: .3; transition: opacity var(--t-out) var(--ease); }
+.ring__line.is-3 { stroke-width: 1.3; opacity: .55; }
+.ring__line.is-10 { stroke-width: 2.4; opacity: .95; }
+.ring__rim { fill: none; stroke: var(--p-accent); stroke-width: 5; transition: opacity var(--t-out) var(--ease); }
+.ring__country { cursor: pointer; outline: none; }
+.ring__country text { fill: var(--muted); font-size: .85em; dominant-baseline: central; transition: opacity var(--t-out) var(--ease); }
+.ring__touch { fill: none; stroke: transparent; stroke-width: 70; }
+.ring__country.is-on text, .ring__country:focus-visible text { fill: var(--ink); }
+.ring__country:focus-visible .ring__rim { stroke: var(--ink); }
+.is-asked .ring__line { opacity: .05; }
+.is-asked .ring__line.is-on { opacity: 1; }
+.is-asked .ring__country:not(.is-on, .is-with) { opacity: .3; }
+.prose .ring__title { display: flex; justify-content: space-between; gap: var(--s-4); max-width: none; margin: 0; padding-bottom: var(--s-3); color: var(--muted); border-bottom: 1px solid var(--line); }
+.ring__title b { color: var(--ink); font-weight: 400; }
+.prose .ring__list { list-style: none; max-width: none; margin: 0; padding: 0; }
+.prose .ring__list > li { display: flex; justify-content: space-between; gap: var(--s-4); max-width: none; margin: 0; padding: var(--s-3) 0; background: linear-gradient(var(--p-accent), var(--p-accent)) 0 100% / calc(var(--of) * 100%) 2px no-repeat, linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat; }
+@media (min-width: 64em) {
+  .prose > .ring { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); align-items: center; column-gap: var(--s-8); }
+  .ring__side { min-height: 31rem; }
+}
+@media (max-width: 39.9375em) {
+  .prose > .spread { --rows: 3px; }
+  .spread__line { height: 110px; }
+  .spread__name, .spread__years span { display: none; }
+  .prose .spread__years { height: 1.6em; font-size: var(--t-xs); }
+  .spread__years > li:nth-child(even) { visibility: hidden; }
+  .ring svg { width: calc(100% + 2 * var(--gut)); max-width: none; margin-inline: calc(-1 * var(--gut)); }
+  .ring__country text { font-size: 1.55em; }
+  .ring__country:not(.is-large, .is-on) text { display: none; }
+  .ring__rim { stroke-width: 9; }
+  .ring__line { stroke-width: 1.8; }
+  .ring__line.is-10 { stroke-width: 4; }
+}
+
+/* ---------------------------------------------------------------- the table; the line under a row is as long as its downloads */
+.prose .numbers-table { display: table; width: 100%; max-width: none; margin: var(--s-5) 0 0; border-collapse: collapse; font-size: var(--t-body); }
+.prose .numbers-table :is(th, td) { padding: var(--s-3) 0; border: 0; background: none; color: var(--ink); font-size: inherit; font-weight: 400; text-align: left; }
+.prose .numbers-table :is(th, td):not(:first-child) { width: 7em; text-align: right; }
+.prose .numbers-table td:last-child, .prose .numbers-table thead th { color: var(--muted); }
+.prose .numbers-table tr { border-bottom: 1px solid var(--line); }
+.prose .numbers-table + .fold { margin-top: var(--s-5); }
+.numbers-table tbody tr { background: linear-gradient(var(--p-dots), var(--p-dots)) 0 100% / calc(var(--of) * 100%) 2px no-repeat; }
+@media (max-width: 39.9375em) { .prose .numbers-table :is(th, td):not(:first-child) { width: 5.5em; } }
+
+/* both pictures come in once: the years from the left, the lines out of the rim */
+@media (prefers-reduced-motion: no-preference) {
+  .is-waiting .spread__plot svg { clip-path: inset(-4px 100% -4px 0); }
+  .spread__plot svg { clip-path: inset(-4px 0 -4px 0); transition: clip-path 1.6s var(--ease-out); }
+  .is-waiting .ring__line { stroke-dashoffset: 1; opacity: 0; }
+  .ring__line { stroke-dasharray: 1; stroke-dashoffset: 0; transition: opacity var(--t-out) var(--ease), stroke-dashoffset 1.4s var(--ease-out); }
+}

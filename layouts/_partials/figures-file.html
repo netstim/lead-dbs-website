@@ -1,0 +1,8 @@
+{{- /* The file that the globe (assets/js/globe.js) and /about/numbers/ (assets/js/main/numbers.js) read: downloads per country and
+       month (data/downloads.json), the number of studies per year (data/studies.json) and, for each study from more than one
+       country, its year and countries (data/study-countries.json). Returns the published resource. */ -}}
+{{- $d := hugo.Data.downloads }}{{ $of := index hugo.Data "study-countries" }}{{ $studies := dict }}{{ $joint := slice -}}
+{{- range hugo.Data.studies }}{{ $y := string .year }}{{ $studies = merge $studies (dict $y (add 1 (index $studies $y | default 0))) -}}
+  {{- $c := index $of (lower (strings.TrimPrefix "https://doi.org/" .url)) | default slice }}{{ if gt (len $c) 1 }}{{ $joint = $joint | append (dict "year" .year "countries" $c) }}{{ end }}{{ end -}}
+{{- $file := dict "countries" $d.countries "months" $d.months "studies" $studies "joint" $joint | jsonify | resources.FromString "data/downloads.json" | fingerprint -}}
+{{- return $file -}}

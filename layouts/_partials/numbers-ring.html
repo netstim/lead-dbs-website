@@ -1,0 +1,39 @@
+{{- /* The countries that published a study together (/about/numbers/), as a ring from west to east, turned so that the long names do not lie level: a piece of the rim per country, as
+       long as the square root of its studies, and a line per pair, stronger from three and from ten studies on. Beside it the
+       pairs with the most; a country that is asked (assets/js/main/numbers.js) shows its own.
+       Argument: dict "studies" (country: number) "pairs" (list of dict "from" "to" "a" "b" "n" "key") "names" (country: name). */ -}}
+{{- $map := (resources.Get "data/globe.json").Content | transform.Unmarshal }}{{ $place := dict }}{{ range $i, $id := $map.ids }}{{ $place = merge $place (dict (string $id) (index $map.pins (mul 2 $i))) }}{{ end -}}
+{{- $row := slice }}{{ $sum := 0.0 }}{{ range $id, $n := .studies }}{{ $w := add 1 (math.Sqrt $n) }}{{ $sum = add $sum $w }}{{ $row = $row | append (dict "id" $id "n" $n "wide" $w "key" (printf "%09.3f" (add 200 (index $place $id)))) }}{{ end }}{{ $row = sort $row "key" -}}
+{{- $names := .names }}{{ $count := len $row }}{{ $R := 300.0 }}{{ $gap := .012 }}{{ $round := sub (mul 2 math.Pi) (mul $count $gap) -}}
+{{- $by := newScratch }}{{ range .pairs }}{{ $by.Set (print .from "-" .to) .n }}{{ $by.Set (print .to "-" .from) .n }}{{ end -}}
+{{- /* where each country begins, and where on its piece each of its lines starts: the partners in the ring's order, so that lines of one country do not cross */ -}}
+{{- $at := mul -.37 math.Pi }}{{ $spot := newScratch }}{{ $pieces := slice -}}
+{{- range $i, $c := $row }}{{ $wide := mul $round (div $c.wide $sum) }}{{ $with := slice -}}
+  {{- range $k := seq 1 (sub $count 1) }}{{ $o := index $row (mod (add $i (sub $count $k)) $count) }}{{ if $by.Get (print $c.id "-" $o.id) }}{{ $with = $with | append $o.id }}{{ end }}{{ end -}}
+  {{- range $k, $o := $with }}{{ $spot.Set (print $c.id "-" $o) (add $at (mul $wide (div (add $k .5) (len $with)))) }}{{ end -}}
+  {{- $pieces = $pieces | append (dict "id" $c.id "n" $c.n "from" $at "to" (add $at $wide) "mid" (add $at (div $wide 2))) }}{{ $at = add $at (add $wide $gap) }}{{ end -}}
+{{- $top := first 10 (sort .pairs "key") -}}
+<figure class="ring" data-ring>
+  <svg viewBox="-440 -420 880 850" role="group" aria-label="Countries that published a study together">
+    <defs><radialGradient id="ring-light" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="{{ $R }}"><stop offset="0" stop-color="var(--p-dots)"/><stop offset=".55" stop-color="color-mix(in oklab, var(--p-dots), var(--p-accent))"/><stop offset="1" stop-color="var(--p-accent)"/></radialGradient></defs>
+    {{- range sort .pairs "n" }}{{ $a := $spot.Get (print .from "-" .to) }}{{ $b := $spot.Get (print .to "-" .from) }}
+    {{- $far := math.Abs (sub $a $b) }}{{ if gt $far math.Pi }}{{ $far = sub (mul 2 math.Pi) $far }}{{ end }}{{ $f := mul (sub $R 6) (sub .82 (mul .72 (math.Pow (div $far math.Pi) .6))) }}{{ $r := sub $R 6 }}
+    <path class="ring__line{{ if ge .n 10 }} is-10{{ else if ge .n 3 }} is-3{{ end }}" pathLength="1" data-a="{{ .from }}" data-b="{{ .to }}" data-n="{{ .n }}" d="M{{ printf "%.1f %.1f" (mul $r (math.Cos $a)) (mul $r (math.Sin $a)) }}C{{ printf "%.1f %.1f %.1f %.1f %.1f %.1f" (mul $f (math.Cos $a)) (mul $f (math.Sin $a)) (mul $f (math.Cos $b)) (mul $f (math.Sin $b)) (mul $r (math.Cos $b)) (mul $r (math.Sin $b)) }}"/>
+    {{- end }}
+    {{- range $i, $c := $pieces }}{{ $deg := div (mul 180 .mid) math.Pi }}{{ $left := lt (math.Cos .mid) 0 }}{{ $big := gt (sub .to .from) math.Pi }}
+    {{- $arc := printf "M%.1f %.1fA%.0f %.0f 0 0 1 %.1f %.1f" (mul $R (math.Cos .from)) (mul $R (math.Sin .from)) $R $R (mul $R (math.Cos .to)) (mul $R (math.Sin .to)) }}
+    <g class="ring__country{{ if ge .n 20 }} is-large{{ end }}" role="button" tabindex="{{ cond (eq $i 0) 0 -1 }}" aria-pressed="false" data-id="{{ .id }}" data-n="{{ .n }}" aria-label="{{ index $names .id }}: {{ .n }} {{ cond (eq .n 1) "study" "studies" }}">
+      <path class="ring__rim" d="{{ $arc }}"/><path class="ring__touch" transform="scale(1.12)" d="{{ $arc }}"/>
+      <text transform="rotate({{ printf "%.2f" $deg }}) translate({{ add $R 16 }}){{ if $left }} rotate(180){{ end }}"{{ if $left }} text-anchor="end"{{ end }}>{{ index $names .id }}</text>
+    </g>
+    {{- end }}
+  </svg>
+  <div class="ring__side">
+    <p class="ring__title" aria-live="polite" data-ring-title><b>Most studies together</b><span class="needs-js">Choose a country</span></p>
+    <ol class="ring__list" data-ring-list>
+      {{- $most := (index $top 0).n }}{{ range $top }}
+      <li style="--of: {{ div (float .n) $most | lang.FormatNumber 3 }}" data-a="{{ .from }}" data-b="{{ .to }}"><span>{{ .a }} – {{ .b }}</span><span class="num">{{ .n }}</span></li>
+      {{- end }}
+    </ol>
+  </div>
+</figure>

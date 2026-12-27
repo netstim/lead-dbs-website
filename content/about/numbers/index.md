@@ -15,17 +15,17 @@ aliases: ["/usage/"]
 
 {{< numbers "facts" >}}
 
-## Downloads by year {#downloads}
+## Downloads {#downloads}
 
-{{< numbers "years" >}}
+{{< numbers "spread" >}}
+
+## Published together {#together}
+
+{{< numbers "ring" >}}
 
 ## Countries {#countries}
 
 {{< numbers "countries" >}}
-
-## Published together {#together}
-
-{{< numbers "pairs" >}}
 
 ## How this is counted {#counting}
 

@@ -377,31 +377,6 @@
   @keyframes dots-rise { from { clip-path: inset(100% 0 0); } to { clip-path: inset(calc(-1 * var(--pitch)) 0 0); } }
   @keyframes count-rise { from { translate: 0 calc((var(--high) + 1) * var(--pitch)); } }
 }
-/* Lead-DBS in numbers ({{< numbers >}}): four figures, a column of light per year, the countries and the pairs that publish together as
-   rows whose line is as long as their figure */
-.prose .numbers { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 40vw), 1fr)); gap: var(--s-6) var(--s-5); max-width: none; margin: var(--s-6) 0 0; padding: 0; color: var(--muted); }
-.prose .numbers > li { max-width: none; margin: 0; }
-.numbers b { display: block; margin-bottom: var(--s-2); color: var(--ink); font: 500 var(--t-h2)/1 var(--font-display); letter-spacing: var(--display-tracking); }
-.prose .numbers-years { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); align-items: end; gap: var(--s-1); max-width: none; margin: var(--s-6) 0 0; padding: 0; color: var(--muted); font-size: var(--t-label); }
-.prose .numbers-years > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-2); justify-items: center; max-width: none; margin: 0; }
-.numbers-years i { width: 100%; height: calc(var(--of) * 220px); border-top: 1px solid var(--p-dots); background: linear-gradient(color-mix(in oklab, var(--p-dots) 42%, transparent), transparent); }
-.numbers-years li > :first-child { color: var(--ink); }
-.prose .numbers-note { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); }
-.prose .numbers-table { display: table; width: 100%; max-width: none; margin: var(--s-5) 0 0; border-collapse: collapse; font-size: var(--t-body); }
-.prose .numbers-table :is(th, td) { padding: var(--s-3) 0; border: 0; background: none; color: var(--ink); font-size: inherit; font-weight: 400; text-align: left; }
-.prose .numbers-table :is(th, td):not(:first-child) { width: 7em; text-align: right; }
-.prose .numbers-table td:last-child, .prose .numbers-table thead th { color: var(--muted); }
-.prose .numbers-table tr { border-bottom: 1px solid var(--line); }
-.prose .numbers-table + .fold { margin-top: var(--s-5); }
-.numbers-table tbody tr, .numbers-pairs li { background: linear-gradient(var(--p-dots), var(--p-dots)) 0 100% / calc(var(--of) * 100%) 1px no-repeat; }
-.prose .numbers-pairs { list-style: none; max-width: none; margin: var(--s-5) 0 0; padding: 0; }
-.prose .numbers-pairs > li { display: flex; justify-content: space-between; gap: var(--s-4); max-width: none; margin: 0; padding: var(--s-3) 0; box-shadow: inset 0 -1px var(--line); }
-@media (max-width: 39.9375em) {
-  .prose .numbers-years { font-size: var(--t-xs); }
-  /* the most and the last figure, and every third year */
-  .numbers-years li > :first-child:not(.is-said), .numbers-years li:not(:nth-last-child(3n + 1)) > :last-child { visibility: hidden; }
-  .prose .numbers-table :is(th, td):not(:first-child) { width: 5.5em; }
-}
 /* the project's history (About, {{< milestones >}}): a headline per year and at most one line, beside it in a wide window */
 .prose .milestone { display: grid; gap: 0 var(--gutter); }
 .prose .milestone > p { margin: 0; max-width: none; line-height: var(--lh-lead); }
