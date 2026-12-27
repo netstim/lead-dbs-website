@@ -105,11 +105,11 @@ GDPR). You can withdraw it at any time with the link in every newsletter. Reques
 ### Forum  *(only once the forum is switched on)*
 
 Our forum (`/forum/`) is part of this site and runs on the same server. You can read it without an account; reading sets no cookie.
-If you ask or answer, we store the name you choose, your email address, what you write and which questions you follow. Your name and what you
+If you ask or answer, we store the name you choose, your email address, your position and institution if you give them, what you write and which questions you follow. Your name, position, institution and what you
 write are public; your email address is not. We send you a code by email to confirm the address, and emails about answers, which you can stop at any time.
 Signing in sets one cookie that is needed for it (180 days; the one for the code goes after a day). Against misuse we keep a scrambled form of your IP
 address for a day at most. In your account you can change your name and delete the account, and choose whether what you wrote goes as well.
-Please never post patient data. Legal basis: Art. 6(1)(b) GDPR, for the protection against misuse (f) [the data-protection officer confirms]. What you wrote but did not send we keep for a week at most. We keep daily copies of the forum for a week, so what is deleted is gone from them after that.
+Please never post patient data. Legal basis: Art. 6(1)(b) GDPR, for the protection against misuse (f) [the data-protection officer confirms]. What you wrote but did not confirm with a code we delete within two days. We keep daily copies of the forum for a week, so what is deleted is gone from them after that.
 
 *(If the forum is hosted by Discourse instead:)* Our user forum runs at [leaddbs.discourse.group], a separate site hosted for us by Civilized Discourse
 Construction Kit, Inc. (Discourse), [USA; server location and transfer basis: confirm]. You can read it without

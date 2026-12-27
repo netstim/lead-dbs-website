@@ -20,11 +20,11 @@ final class Text
         return $out;
     }
 
-    /** the first words without marks, for lists, emails and search engines */
+    /** the first words as the page shows them, without marks, for lists, emails and search engines: 2*3 > 4 stays what it is */
     public static function plain(string $text, int $length = 160): string
     {
-        $text = preg_replace(['/^```[^\n]*$/m', '/\[([^\]\n]+)\]\([^)\s]+\)/', '/[*`>#]+/', '/\s+/'], [' ', '$1', '', ' '], self::lines($text));
-        $text = trim($text);
+        $words = strip_tags(preg_replace('~</?(?:p|pre|ul|ol|li|blockquote|br)\b[^>]*>~', ' ', self::html($text)));
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode($words, ENT_QUOTES | ENT_HTML5, 'UTF-8')));
         if (mb_strlen($text) <= $length) return $text;
         return rtrim(preg_replace('/\s+\S*$/u', '', mb_substr($text, 0, $length)), ' .,;:') . '…';
     }

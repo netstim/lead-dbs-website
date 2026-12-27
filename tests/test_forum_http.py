@@ -1,5 +1,6 @@
 """The site's own forum (server/forum/) on a loopback PHP server, as a visitor and as the team use it. Mail goes into a temporary
 folder, never to a real address."""
+import concurrent.futures
 import contextlib
 import html
 import http.cookiejar
@@ -33,6 +34,9 @@ class Visitor:
 
     def __call__(self, path, **form):
         """(status, address, page, headers)"""
+        if form and 'who' not in form:   # as a page opened just before has it
+            page = self.open(self.site + path.split('/forum/')[0] + '/forum/account/', timeout=20).read().decode()
+            form['who'] = re.search(r'name="who" value="(\d*)"', page)[1]
         data = urllib.parse.urlencode(form).encode() if form else None
         request = urllib.request.Request(self.site + path, data, {'Origin': self.origin} if form else {})
         try:
@@ -102,10 +106,10 @@ class ForumTests(unittest.TestCase):
     def post_id(self, page, n=-1):
         return re.findall(r'id="p(\d+)"', page)[n]
 
-    def do(self, who, what, at, n=-1, **more):
+    def do(self, visitor, what, at, n=-1, **more):
         """presses a button of the post, with what stands in the form"""
-        post = self.post_id(who(at)[2], n)
-        return who('/forum/do/', what=what, post=post, seen=self.seen(who, at, post), **more)
+        post = self.post_id(visitor(at)[2], n)
+        return visitor('/forum/do/', what=what, post=post, seen=self.seen(visitor, at, post), **more)
 
     def leave(self, who):
         sure = re.search(r'name="sure" value="(\d+)"', who('/forum/forget/', posts='1')[2])[1]
@@ -141,7 +145,7 @@ class ForumTests(unittest.TestCase):
         self.assertIn('Unpack the ZIP', mail)
         answer = self.post_id(page)
         self.assertEqual(guest('/forum/do/', what='solve', post=answer)[1], '/forum/sign-in/')
-        self.assertIn('Solution', anna('/forum/do/', what='solve', post=answer)[2])
+        self.assertIn('Solution', self.do(anna, 'solve', at)[2])
         self.assertIn('Solved', guest('/forum/')[2])
         self.assertNotIn('import stay empty', guest('/forum/?show=open')[2])
         # her next question needs nobody's approval
@@ -351,7 +355,7 @@ class ForumTests(unittest.TestCase):
         subprocess.run(['php', ROOT / 'server/forum/import.php', file], check=True, capture_output=True, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
 
     def care(self, *more):
-        subprocess.run(['php', ROOT / 'server/forum/care.php', *map(str, more)], check=True, capture_output=True, cwd=self.tmp, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
+        return subprocess.run(['php', ROOT / 'server/forum/care.php', *map(str, more)], check=True, capture_output=True, cwd=self.tmp, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json'))).stdout
 
     def test_a_copy_that_is_put_back(self):
         ben, at, page = self.asked('ben@example.org')
@@ -420,63 +424,157 @@ class ForumTests(unittest.TestCase):
 
     def test_words_that_were_never_confirmed(self):
         v = Visitor(self.site)
-        v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Anna', email='anna@example.org')
-        v = Visitor(self.site)   # the page was closed; days later she signs in
+        # a mistake in the address: the member it belongs to gets a code, and none of the words
+        v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Anna', email='ben@example.org')
+        ben = self.signed_in('ben@example.org', 'Ben')
+        for path in ('/forum/', '/forum/account/', '/forum/draft/'):
+            self.assertNotIn('An hour of typing', ben(path)[2])
+        # the browser that wrote them has them still, for whoever signs in there, and sends nothing by itself
         v('/forum/sign-in/', email='anna@example.org')
-        _, at, page, _ = v('/forum/code/', code=self.code('anna@example.org'))
-        self.assertEqual(at, '/forum/draft/1/')
-        self.assertIn('An hour of typing.</textarea>', page)
-        self.assertIn('has not been sent yet', page)
-        self.assertIn('value="Anna"', page, 'a new account sends without a name')
+        status, at, page, _ = v('/forum/code/', code=self.code('anna@example.org'))
+        self.assertEqual((status, at), (200, '/forum/draft/'))
+        for words in ('An hour of typing.</textarea>', 'has not been sent yet', 'Why does the import stay empty?', 'value="Anna"'):
+            self.assertIn(words, page)
         self.assertEqual(self.mails('team@example.org'), [], 'it went out by itself')
-        self.assertIn('Not sent yet', v('/forum/')[2])
-        self.assertIn('An hour of typing.', v(at)[2], 'it can be looked at only once')
-        self.assertEqual(Visitor(self.site)(at)[0], 404)
-        v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Dott.ssa Bianchi', draft='1')
-        page = v('/forum/')[2]
-        self.assertNotIn('Not sent yet', page)
-        self.assertIn('Dott.ssa Bianchi', page)
-        # two at once, and an answer
+        self.assertIn('An hour of typing.', v('/forum/draft/')[2], 'it can be looked at only once')
+        self.assertEqual(v('/forum/code/')[0], 410, 'the code is used up')
+        page = v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Anna')[2]
+        self.assertIn('<b>Anna</b>', page)
+        self.assertEqual(v('/forum/draft/')[0], 404)
+        # an answer, for a question that goes; and the button beside it
         self.do(self.signed_in('team@example.org', 'Team'), 'approve', '/forum/1/')
         v = Visitor(self.site)
-        v('/forum/ask/', title='Which MATLAB version do I need?', body='First.', name='Ben', email='ben@example.org')
-        v('/forum/1/answer/', body='Second.', name='Ben', email='ben@example.org')
-        v = Visitor(self.site)
-        v('/forum/sign-in/', email='ben@example.org')
-        self.assertIn('Second.</textarea>', v('/forum/code/', code=self.code('ben@example.org'))[2])
-        self.assertIn('First.', v('/forum/')[2])
-        v('/forum/draft/2/', draft='2')
-        self.assertNotIn('First.', v('/forum/')[2])
-        self.assertIn('Second.</textarea>', v('/forum/1/follow/', on='1', draft='3')[2])
-        v('/forum/1/answer/', body='Second.', name='Ben', draft='3')
-        page = v('/forum/')[2]
-        self.assertIn('An answer waits for the team', page)
-        self.assertNotIn('No answer yet', page)
-        self.assertNotIn('An answer waits', Visitor(self.site)('/forum/')[2])
-        page = Visitor(self.site)('/forum/code/')
-        self.assertEqual(page[0], 410)
-        self.assertNotIn('Send a new code', page[2])
+        v('/forum/1/answer/', body='Second.', name='Cleo', email='cleo@example.org')
+        v('/forum/sign-in/', email='cleo@example.org')
+        self.assertIn('Second.</textarea>', v('/forum/code/', code=self.code('cleo@example.org'))[2])
+        self.assertIn('Second.</textarea>', v('/forum/1/follow/', on='1', kept='1')[2])
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            db.execute('UPDATE codes SET created = created - 86401')
+            db.commit()
+        self.assertEqual(v('/forum/draft/')[0], 404, 'it is kept for longer than a day')
 
-    def test_a_name_that_comes_later_and_a_draft_that_is_gone(self):
-        anna = Visitor(self.site)
-        anna('/forum/sign-in/', email='anna@example.org')
-        anna('/forum/code/', code=self.code('anna@example.org'))
-        v = Visitor(self.site)
-        v('/forum/ask/', title='A text that is discarded', body='x', name='Anna B.', email='anna@example.org')
-        anna('/forum/sign-out/', x='1')
-        anna('/forum/sign-in/', email='anna@example.org')
-        anna('/forum/code/', code=self.code('anna@example.org'))
+    def test_nothing_goes_out_under_another_account(self):
+        old = {}
+        for email, name in (('anna@example.org', 'Anna'), ('team@example.org', 'Team')):
+            page = self.signed_in(email, name)
+            old[name] = re.search(r'name="who" value="(\d+)"', page('/forum/account/')[2])[1]
+        v = page   # the team's browser, with pages from when Anna, or nobody, was signed in there
+        for who in (old['Anna'], ''):
+            status, _, page, _ = v('/forum/ask/', title='Why does the import stay empty?', body='Words by Anna.', who=who)
+            self.assertEqual(status, 409)
+            self.assertIn('You are signed in as Team now', page)
+            self.assertIn('Words by Anna.</textarea>', page)
+            self.assertIn(f'name="who" value="{old["Team"]}"', page, 'it cannot be sent again')
+        self.assertEqual(v('/forum/account/', name='Anna', was_name='Anna', was_mail='1', mail='1', who=old['Anna'])[0], 409)
+        self.assertIn('value="Team"', v('/forum/account/')[2])
+        _, at, _ = self.asked('ben@example.org')
+        self.do(v, 'approve', at)
+        status, _, page, _ = v('/forum/1/answer/', body='An answer by Anna.', who=old['Anna'])
+        self.assertEqual(status, 409)
+        self.assertIn('An answer by Anna.</textarea>', page)
+        self.assertEqual(self.do(v, 'hide', at, who=old['Anna'])[0], 409)
+        self.assertEqual(Visitor(self.site)(at)[0], 200)
+        ben = self.signed_in('ben@example.org', 'Ben')
+        status, _, page, _ = ben('/forum/edit/?post=1', body='Changed by the team.', title='x', seen='1', who=old['Team'])
+        self.assertIn('Changed by the team.</textarea>', page)
+
+    def test_sent_twice_is_one_post(self):
+        ben, at, _ = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        self.do(team, 'approve', at)
+        who = re.search(r'name="who" value="(\d+)"', team(at)[2])[1]
+        before = len(self.mails('ben@example.org'))
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            pages = list(pool.map(lambda _: team('/forum/1/answer/', body='The same answer.', who=who), range(3)))
+        self.assertEqual([p[0] for p in pages], [200] * 3)
+        self.assertEqual(team(at)[2].count('The same answer.'), 1)
+        self.assertEqual(len(self.mails('ben@example.org')), before + 1)
+        for _ in range(2):
+            ben('/forum/ask/', title='How do I export the coordinates?', body='As a table.')
+        self.assertEqual(ben('/forum/')[2].count('How do I export the coordinates?'), 1)
+
+    def test_a_solution_is_what_the_asker_read(self):
+        ben, at, _ = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        self.do(team, 'approve', at)
+        answer = self.post_id(team('/forum/1/answer/', body='Delete the folder.')[2])
+        seen = self.seen(ben, at, answer)
+        team(f'/forum/edit/?post={answer}', body='Retracted.', seen='1')
+        page = ben('/forum/do/', what='solve', post=answer, seen=seen)[2]
+        self.assertIn('changed in the meantime', page)
+        self.assertIn('Retracted.', page)
+        self.assertNotIn('Solution', page)
+        self.assertIn('Solution', self.do(ben, 'solve', at)[2])
+
+    def test_excerpts_keep_formulas(self):
+        ben, at, _ = self.asked('ben@example.org', body='The *volume* `a*b` is Δ = 2*3*4 > 20 & #1.\n\n```\nx = a * b > c;\n```\n[here](https://a.org)')
+        self.do(self.signed_in('team@example.org', 'Team'), 'approve', at)
+        text = 'The volume a*b is Δ = 2*3*4 > 20 & #1. x = a * b > c; here'
+        self.assertIn(text, self.mails('team@example.org')[0])
+        self.assertIn(html.escape(text), Visitor(self.site)('/forum/')[2])
+
+    def test_an_account(self):
+        ben = self.signed_in('ben@example.org', 'Ben')
+        ben('/forum/account/', name='Ben', about='Postdoc, Charité Berlin', was_name='Ben', was_about='', was_mail='1')
+        # a page from before that: only what is changed there is changed
+        ben('/forum/account/', name='Ben B.', about='', was_name='Ben', was_about='', mail='1', was_mail='1')
+        page = ben('/forum/account/')[2]
+        self.assertIn('value="Ben B."', page)
+        self.assertIn('value="Postdoc, Charité Berlin"', page)
+        self.assertNotIn(' checked', page, 'the emails are on again')
+        self.assertIn('about-wrong', ben('/forum/account/', name='Ben B.', about='see www.example.org')[2])
+        page = ben('/forum/ask/', title='Why does the import stay empty?', body='x')[2]
+        self.assertIn('<b>Ben B.</b><span>Postdoc, Charité Berlin</span>', page)
+
+    def test_what_cannot_be_noted_is_not_deleted(self):
+        _, at, _ = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        self.do(team, 'approve', at)
+        self.care()
+        log = self.tmp / 'gone.log'
+        log.chmod(0o400)
+        self.assertEqual(self.do(team, 'delete', at, sure='1')[0], 503)
+        self.assertEqual(Visitor(self.site)(at)[0], 200, 'it is gone, and would come back with a copy')
+        log.chmod(0o600)
+        self.assertEqual(self.do(team, 'delete', at, sure='1')[0], 200)
+        copy, = self.tmp.glob('backup-*.sqlite')
+        log.unlink()
+        self.do(team, 'delete', self.asked('cleo@example.org', 'Another question altogether')[1], sure='1')
+        with contextlib.closing(sqlite3.connect(copy)) as db:
+            db.execute('UPDATE copy SET taken = taken - 5')
+            db.commit()
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.care('restore', copy)
+        self.assertIn(b'does not reach back', error.exception.stderr)
+        self.care('restore', copy, 'anyway')
+
+    def test_a_copy_does_not_bring_back_words_that_were_taken_out(self):
+        _, at, page = self.asked('ben@example.org', body='The scan of Erika Mustermann.')
+        team, post = self.signed_in('team@example.org', 'Team'), self.post_id(page)
+        self.do(team, 'approve', at)
         self.care()
         copy, = self.tmp.glob('backup-*.sqlite')
-        time.sleep(1.1)
-        self.assertIn('Not sent yet', anna('/forum/')[2])
-        anna('/forum/draft/1/', x='1')
-        self.care('restore', copy)
-        v = Visitor(self.site)
-        v('/forum/ask/', title='Why does the import stay empty?', body='No error.', name='Anna B.', email='anna@example.org')
-        page = v('/forum/code/', code=self.code('anna@example.org'))[2]
-        self.assertIn('<b>Anna B.</b>', page)
-        self.assertNotIn('discarded', v('/forum/')[2], 'a discarded text came back')
+        team(f'/forum/edit/?post={post}', title='Why does the import stay empty?', body='The scan of a patient.', seen='1')
+        last = 0
+        for n in range(2):   # the same copy twice, and new posts after each
+            self.assertIn(b'1 edited', self.care('restore', copy))
+            self.assertEqual(Visitor(self.site)(at)[0], 404)
+            _, new, page = self.asked(f'new{n}@example.org', 'The first one after that')
+            self.assertGreater(int(self.post_id(page)), last, 'a number is given twice')
+            last = int(self.post_id(page))
+        self.assertIn('Erika', self.signed_in('team@example.org', 'Team')(at)[2])
+
+    def test_a_copy_that_fails(self):
+        Visitor(self.site)('/forum/')
+        copy, = self.tmp.glob('backup-*.sqlite')
+        copy.unlink()
+        copy.mkdir()
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.care()
+        self.assertLess((self.tmp / 'cared').stat().st_mtime, time.time() - 3600, 'nobody tries again today')
+        copy.rmdir()
+        self.care()
+        self.assertTrue(copy.is_file())
 
     def test_rejected_words_come_back(self):
         ben, at, page = self.asked('ben@example.org')
@@ -523,7 +621,7 @@ class ForumTests(unittest.TestCase):
     def test_a_database_of_the_version_before(self):
         Visitor(self.site)('/forum/')
         with contextlib.closing(sqlite3.connect(self.db)) as db:
-            db.executescript('DROP TABLE drafts; PRAGMA user_version=5;')
+            db.executescript('CREATE TABLE drafts (id INTEGER); ALTER TABLE people DROP COLUMN about; PRAGMA user_version=6;')
         self.assertEqual(self.asked()[0]('/forum/')[0], 200)
         with contextlib.closing(sqlite3.connect(self.db)) as db:
             db.executescript('PRAGMA user_version=4;')

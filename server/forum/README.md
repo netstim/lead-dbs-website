@@ -13,7 +13,8 @@ free plan allows neither an address nor a design of our own. Try it on your comp
   [common questions](../../content/manual/common-questions/_index.md) come first, there and in the forum's search; the site's build writes them
   to `/forum-shell/questions.json` (`layouts/forum.html`).
 - Questions of the old forum can be brought in (`import.php`): without names, closed, marked with their year.
-- Nobody publishes, overwrites or deletes a text they have not seen: every form carries what it was made from.
+- Nobody publishes, overwrites, deletes or marks as the solution a text they have not seen, and nothing goes out under another account than
+  the one the form was made for: every form carries what and for whom it was made. A form that is sent twice makes one post.
 - The team finds hidden questions under "Hidden", and there too the people it blocked.
 - Once a day (`care.php`) a copy of the database is put beside it, kept for a week, and old codes, drafts and sessions go.
 - The asker or the team marks the solution, which then stands first. An email tells all who follow a question about an answer; each has a link
@@ -21,7 +22,7 @@ free plan allows neither an address nor a design of our own. Try it on your comp
 - **The first post of a new member waits for the team**; from then on their posts are public at once. The team gets an email, publishes,
   edits, hides, deletes and blocks on the page. Who is in the team is `team` in the configuration: they sign in like everybody.
 - Text only, with a little Markdown: no pictures and no files, because these carry patient data most often. The form warns about file paths.
-- Members change their name, stop all emails, and delete their account, with or without what they wrote.
+- Members change their name, add their position and institution, stop all emails, and delete their account, with or without what they wrote.
 - Bots: a hidden field, limits per address and person (10 posts and 5 codes an hour), the first post.
 
 `index.php` answers every address, `Forum.php` holds data and rules, `Text.php` turns what people write into HTML. The frame comes from the
@@ -30,7 +31,7 @@ Tests: `tests/test_forum_http.py`.
 
 ## What is stored
 
-One SQLite file outside the web root: name, email address, posts, which questions somebody follows; codes and sessions only as hashes. For
+One SQLite file outside the web root: name, email address, position and institution if given, posts, which questions somebody follows; codes and sessions only as hashes. For
 the limits a keyed hash of the network address and the day, for a day. The log names errors, never what somebody wrote.
 
 ## Where it runs
@@ -48,8 +49,11 @@ leaves that file alone.
 3. In the home directory, not in the web root: `lead-forum/` (`chmod 700`) with `config.json` (`chmod 600`) after `config.example.json`. The key:
    `php -r 'echo bin2hex(random_bytes(32));'`. Name it in `forum/where.php`: `<?php return '/…/lead-forum/config.json';`
 4. A daily cron job: `17 3 * * * php $HOME/public_html/sites/leaddbs/forum/care.php`. Without it the first visitor of a day sets it off.
+   If it fails, it ends with an error and tries again an hour later.
    After a mistake: `php …/forum/care.php restore $HOME/lead-forum/backup-2027-01-31.sqlite`. The forum closes for some seconds, everybody signs in again,
-   and what was deleted, hidden or blocked since that copy is so again.
+   and what was deleted, hidden or blocked since that copy is so again. What was edited since is hidden, because the copy holds the words from
+   before (perhaps a patient's name that somebody took out): read it under "Hidden" and publish it. `gone.log` beside the database knows all
+   this, as numbers; without it the restore stops, unless you add `anyway`.
 5. The privacy policy names the forum (docs/launch/privacy-draft.md).
 6. `forum = "own"` in `hugo.toml`, deploy. The menu then says "Forum", and every "Ask a question" leads there.
 
