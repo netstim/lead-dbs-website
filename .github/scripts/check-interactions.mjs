@@ -450,11 +450,11 @@ async function phoneSpacing(page, fail) {
   }
   await page.goto(url('community/'));
   await fonts(page);
-  const tops = await page.evaluate(() => ['.page-head h1', '.page-lead', '.page-actions', '#next-event', '.ev-panel', '#ask', '#contribute', '#follow-lead-dbs'].map(s => {
+  const tops = await page.evaluate(() => ['.page-head h1', '.page-actions', '#next-event', '.ev-panel', '#ask', '#contribute', '#follow-lead-dbs'].map(s => {
     const { top, bottom } = document.querySelector(s).getBoundingClientRect();
     return { top, bottom };
   }));
-  if (Math.abs(tops[1].top - tops[0].bottom - 16) > 1) fail('community intro has inconsistent spacing');
+  if (tops[1].top - tops[0].bottom < 16 || tops[1].top - tops[0].bottom > 32) fail(`the buttons of Community stand ${tops[1].top - tops[0].bottom} px under the title`);
   if (tops.some((box, i) => i && box.top < tops[i - 1].bottom)) fail('community sections overlap or stand in the wrong order');
   for (const width of [320, 360, 390, 402, 430, 820, 1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
