@@ -204,8 +204,8 @@ async function phoneAtlasHub(page, fail) {
   await page.goto(url('helpsupport/knowledge-base/atlasesresources/'));
   await fonts(page);
   await page.evaluate(() => document.getElementById('catalogs').scrollIntoView({ behavior: 'instant' }));
-  await until(page, () => [...document.querySelectorAll('#catalogs + .tiles img')].every(img => img.complete));
-  const cards = page.locator('#catalogs + .tiles a');
+  await until(page, () => [...document.querySelectorAll('#catalogs + .method img')].every(img => img.complete));
+  const cards = page.locator('#catalogs + .method a');
   if (await cards.count() !== 3 || !await cards.evaluateAll(links => links.every(a =>
     a.getBoundingClientRect().bottom <= innerHeight && a.querySelector('img')?.naturalWidth &&
     parseInt(a.querySelector('.tile__count')?.textContent) > 0

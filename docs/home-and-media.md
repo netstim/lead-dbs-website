@@ -54,7 +54,7 @@ Atlases and data have none: their pictures stand right under the title.
 
 DISTAL and FOCUS each show the whole atlas on black, on their page and on their card under Atlases and data. FOCUS's picture is the team's. DISTAL's
 was rendered in December 2026 (Blender Cycles) from the files of *DISTAL (Ewert 2017)*: every structure of the left hemisphere but the cortex, striatum,
-claustrum, amygdala, optic tract, capsules, laminae and other white matter, with lightly smoothed surfaces. Coral is the STN in its three zones; the other colors only tell neighbors apart.
+claustrum, amygdala, optic tract, capsules, laminae and other white matter, with lightly smoothed surfaces. Every nucleus is glass; coral is the STN in its three zones.
 A picture on black gets `whole: true` and no fade.
 
 ### The history on About
@@ -111,13 +111,17 @@ with the fibers of a seed, nuclei with an electrode, sites along the electrodes 
 midcommissural point to the target, the field at 120, 200 and 400 V/m, an electrode. A new picture on that page has to come from the
 same scene; one from another source, or in other colours, breaks the set. Dependencies names the data (`#drawings`).
 
-## The three pictures of Atlases and data
+## The pictures of the atlases
 
-`catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, `assets/images/renders/`) are one set, drawn in December 2026 in dots of
-light, like the journey above them and the globe below: the DBS targets of DISTAL Nano (Ewert 2017; coral: the STN), the template's left cortex in sagittal slices
-(coral: the precentral gyrus of the Desikan-Killiany annotation in Lead-DBS) and streamlines of the DBS Tractography Atlas (Middlebrooks 2020; coral: the motor fibers of the STN). They are the `share` pictures of the three catalogues, which
-the home page and Atlases and data show; on a phone the home page has them in one row to swipe (stacked they filled two windows). Before, solid
-bodies (like clay) and drawings in contour lines stood there; neither belonged to the dots around them.
+**On Atlases and data** (`atlas/frame.html`, the frame of Methods) stand renders of the same set as those of Methods, `atlas-<name>.jpg` (1600 × 1100 px, front matter `hub` of each
+page): the deep nuclei of MNI PD25 (Xiao 2017) as glass over the 7 T scan, the template's left cortex in the regions of the DKT annotation of Lead-DBS, a little apart (coral: the
+precentral gyrus), 5,000 streamlines of the MGH-USC HCP 32 connectome (Horn 2017; coral: those that pass within 5 mm of an STN) and DISTAL (Ewert 2017), every nucleus of glass, the STN coral.
+DISTAL's own page has the same picture, square (`distal-atlas.webp`). FOCUS keeps the figure of its paper, there toned down by CSS; a glass one needs the atlas files. The solid, coloured render of DISTAL that stood
+here before looked "meaty".
+
+**On the home page** the catalogues are drawings in dots, like the journey above them and the globe below: `catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, the `share`
+pictures of the three pages): the DBS targets of DISTAL Nano (coral: the STN), the left cortex in sagittal slices (coral: the precentral gyrus) and streamlines of the DBS Tractography Atlas (Middlebrooks 2020; coral:
+the motor fibers of the STN); on a phone one row to swipe.
 
 ## Who uses it, and the last words
 

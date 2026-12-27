@@ -1,0 +1,12 @@
+{{- /* The atlas pages of the main menu, in its order. Argument: "catalogs" (the three catalogues) or "featured" (the atlases made for Lead-DBS).
+       Returns a slice of dict "page" "name" "card" (the menu's short line, without its full stop) "count" (entries of a catalogue, atlas/data.html). */ -}}
+{{- $which := . }}{{ $out := slice }}{{ $menu := false -}}
+{{- range site.Menus.main }}{{ if eq .Identifier "data" }}{{ $menu = . }}{{ end }}{{ end -}}
+{{- if not $menu }}{{ errorf "atlas/pages: no data menu" }}{{ end -}}
+{{- range $menu.Children }}
+  {{- $n := len ((partial "atlas/data.html" .Page).atlases | default slice) -}}
+  {{- if eq $which (cond (gt $n 0) "catalogs" (cond (ne (.Params.divider | default "") "Background") "featured" "")) -}}
+    {{- $out = $out | append (dict "page" .Page "name" .Name "card" (strings.TrimSuffix "." .Params.card) "count" $n) -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

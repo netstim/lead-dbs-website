@@ -14,7 +14,7 @@ other:
   - {name: "IXI dataset", text: "Age-matched reference for AC/PC to MNI conversion", url: "/helpsupport/knowledge-base/lead-dbs-methods/acpc-to-mni-conversion-2/#ixi"}
   - {name: "Add your atlas or dataset", url: "/develop/#add-your-atlas-or-dataset"}
 layout: "hub"
-# the line under the title, its first words in the ink. No drawing beside it: the three catalogs are drawings themselves and start right under it
+# the line under the title, its first words in the ink. No drawing beside it: the three catalogs have pictures and start right under it
 lead: "**Brain atlases and connectomes in MNI space.**"
 ---
 {{< atlas-hub >}}

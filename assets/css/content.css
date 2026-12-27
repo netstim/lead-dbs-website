@@ -468,6 +468,10 @@
 .prose .method__stage img.is-ahead { opacity: 0; }
 .method--objects ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .method--objects .scene__picture { aspect-ratio: 3 / 2; }
+.method--three .scene__picture { aspect-ratio: 16 / 11; }
+.prose .method__frame .scene__picture--whole img { object-fit: contain; filter: saturate(.3); }   /* a picture from elsewhere, toned down to the set */
+.prose h2 + .method { margin-top: 0; }
+.prose h2.sr-only + .method { margin-top: var(--s-5); }
 .scene__title, .scene__words { transition: color var(--t-in) var(--ease); }
 .method--steps[data-step] .scene:not(.is-on) .scene__title { color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .scene > a:hover :is(.m-arrow, .ext-mark) { color: var(--ink); } }
@@ -476,12 +480,13 @@
   .prose .method__stage img { object-position: 50% 50%; }
   .method--steps ul.scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .method--pictures ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .method--three ul.scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .method--objects ul.scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .scene__words { padding: var(--s-5) var(--s-6) var(--s-6); }
 }
 @media (min-width: 80em) { .method__frame { margin-inline: calc(-1 * var(--s-6)); } .method--pictures .scene__words { font-size: var(--t-doc); } }
 
-@media (max-width: 39.9375em) { .method--objects .scene__words { display: block; padding: 0 var(--s-4) var(--s-5); font-size: var(--t-small); } .method--objects :is(.m-arrow, .ext-mark) { display: none; } }
+@media (max-width: 39.9375em) { .method--three .scene > a { grid-template-columns: 38% minmax(0, 1fr); align-items: center; } .method--three .scene__picture { aspect-ratio: 1; } .method--three .scene__words { padding: var(--s-4); } .method--objects .scene__words { display: block; padding: 0 var(--s-4) var(--s-5); font-size: var(--t-small); } .method--objects :is(.m-arrow, .ext-mark) { display: none; } }
 
 /* ---------------------------------------------------------------- Walkthrough videos (a showcase page, full width)
    {{% video-grid %}} of {{% video-card %}}: the video on top, a small tag, the title, a sentence; the first

@@ -43,7 +43,7 @@ menu order, with the entry's `params.card` line from `hugo.toml`. The header's b
 when present. Self-explanatory entries (the About pages and Walkthrough videos) have no
 `params.card`: hubs and bands show the name alone. `params.bandLine = false` (Contact, Events,
 Newsletter, Made with Lead-DBS) hides the line in the band only; the hub keeps it. Atlases and About are of the type
-`hub` (full width, no sidebar) and place the list with a shortcode: Atlases with `atlas-hub` (picture tiles with counts), About with `resource-index` (rows); Community has its own
+`hub` (full width, no sidebar) and place the list with a shortcode: Atlases with `atlas-hub` (pictures in a frame, with counts), About with `resource-index` (rows); Community has its own
 template (`layouts/community.html`). A page's `description` is the text search engines show; keep it to 155
 characters. A menu entry with `params.divider` gets a line above it in the
 header's panel; when the value is a text, that text is the caption over the entries from there on ("In

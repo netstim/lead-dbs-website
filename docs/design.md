@@ -35,7 +35,7 @@ uses them; it does not bring its own.
   Grok in December 2026.
 - **Lists of links are rows** in one panel (`.rows`, `layouts/_partials/link-row.html`): an optional small label, the name, an
   optional short line, an arrow. News, publications, the manual's chapters, "Related" and Community all use them.
-- **Pictures that lead somewhere are tiles** (`.tiles`, `layouts/_partials/atlas/tiles.html`): the picture, its name, one line.
+- **Pictures that lead somewhere** stand in the frame of Methods (`method-scenes`, `layouts/_partials/atlas/frame.html`), on the home page as tiles (`.tiles`): the picture, its name, one line.
 - **What opens in place** (folds, atlas entries) is a line in a panel with a plus at its right end.
 - **A page shows what most readers came for and folds the rest.** Download is the button and three steps; the requirements, the other
   servers, what runs without MATLAB and the releases open on demand, and a link to one of them opens it (`main/page.js`).

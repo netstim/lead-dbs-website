@@ -1,24 +1,14 @@
-{{- /* The atlases and data of the main menu as large pictures: "which" is catalogs (the three catalogues, each with its
-       count of entries from atlas/data.html) or featured (the atlases made for Lead-DBS, two wide pictures). Each has its
-       page's share picture and one sentence: its name, then the menu's short line (params.card). On Atlases and data and the home page.
-       Argument: dict "which" "labelledby" (the id of the heading) "count" (false: without the counts, where the heading says them, and on a phone in one row to swipe; with them a phone shows
-       the catalogues as rows with a small picture, all in sight, as one comes there to pick). */ -}}
-{{- $which := .which -}}
-{{- $count := ne .count false }}{{ $menu := false -}}
-{{- range site.Menus.main }}{{ if eq .Identifier "data" }}{{ $menu = . }}{{ end }}{{ end -}}
-{{- if not $menu }}{{ errorf "atlas/tiles: no data menu" }}{{ end }}
-<ul class="tiles{{ if eq $which "featured" }} tiles--two{{ else if $count }} tiles--rows{{ else }} tiles--swipe{{ end }}" aria-labelledby="{{ .labelledby }}">
-{{- range $menu.Children }}
-  {{- $pg := .Page }}{{ $n := len ((partial "atlas/data.html" $pg).atlases | default slice) -}}
-  {{- $kind := cond (gt $n 0) "catalogs" (cond (ne (.Params.divider | default "") "Background") "featured" "") -}}
-  {{- if eq $kind $which -}}
-  {{- $image := or ($pg.Resources.GetMatch ($pg.Params.share | default "__none__")) (resources.Get ($pg.Params.share | default "__none__")) -}}
-  {{- if not $image }}{{ errorf "atlas/tiles: no preview image for %s" $pg.File.Path }}{{ end -}}
-  {{- $t := $image.Fit (printf "%s webp q84" (cond (eq $which "featured") "1280x1000" "840x630")) }}
-  <li class="tile"><a class="tile__link" href="{{ $pg.RelPermalink }}">
+{{- /* The three catalogues of the main menu's Atlases as pictures in dots on the home page, on a phone in one row to swipe: each its page's share
+       picture and one sentence, its name, then the menu's short line (params.card). Their counts stand in the heading there.
+       Argument: dict "labelledby" (the id of the heading). Atlases and data shows them in a frame (atlas/frame.html). */ -}}
+<ul class="tiles tiles--swipe" aria-labelledby="{{ .labelledby }}">
+{{- range (partial "atlas/pages.html" "catalogs") }}
+  {{- $image := or (.page.Resources.GetMatch (.page.Params.share | default "__none__")) (resources.Get (.page.Params.share | default "__none__")) -}}
+  {{- if not $image }}{{ errorf "atlas/tiles: no preview image for %s" .page.File.Path }}{{ end -}}
+  {{- $t := $image.Fit "840x630 webp q84" }}
+  <li class="tile"><a class="tile__link" href="{{ .page.RelPermalink }}">
     <span class="tile__media"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="" loading="lazy" decoding="async"></span>
-    <span class="tile__words"><span><b class="tile__title">{{ .Name }}.</b> {{ strings.TrimSuffix "." .Params.card }}.{{ if and $n $count }} <span class="tile__count">{{ $n }} {{ cond (eq $n 1) "entry" "entries" }}.</span>{{ end }}</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
+    <span class="tile__words"><span><b class="tile__title">{{ .name }}.</b> {{ .card }}.</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></span>
   </a></li>
-  {{- end -}}
 {{- end }}
 </ul>

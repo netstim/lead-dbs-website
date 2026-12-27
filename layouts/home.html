@@ -15,7 +15,7 @@
   {{ $hub := site.GetPage "/helpsupport/knowledge-base/atlasesresources" }}
   <section class="wrap sec" aria-labelledby="atlases-h">
     <div class="sec__head"><h2 id="atlases-h">{{ $hub.Title }}. <span class="sec__second">{{ range $n, $part := slice (slice "atlases-2" "atlases") (slice "cortical-atlas-parcellations-mni-space" "parcellations") (slice "normative-connectomes" "connectomes") }}{{ if $n }}{{ cond (eq $n 2) " and " ", " }}{{ end }}{{ len (partial "atlas/data.html" (site.GetPage (printf "/helpsupport/knowledge-base/atlasesresources/%s" (index $part 0)))).atlases }} {{ index $part 1 }}{{ end }}.</span></h2><a class="link" href="{{ $hub.RelPermalink }}">Browse all resources{{ $arrow }}</a></div>
-    {{ partial "atlas/tiles.html" (dict "which" "catalogs" "labelledby" "atlases-h" "count" false) }}
+    {{ partial "atlas/tiles.html" (dict "labelledby" "atlases-h") }}
   </section>
 
   {{/* 2. Who relies on it: the globe (assets/js/globe.js), beside it the published studies (data/studies.json, a link to

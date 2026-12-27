@@ -8,6 +8,8 @@ weight: 4
 # the picture shown when the page is shared (head.html), on the Atlases page and beside the text: every structure of the left hemisphere but the
 # cortex, the striatum and the white matter, rendered from the atlas files (docs/home-and-media.md, "The atlas pictures")
 share: "distal-atlas.webp"
+# its picture on Atlases and data (layouts/_partials/atlas/frame.html)
+hub: "images/renders/atlas-distal.jpg"
 keywords: ["DISTAL", "atlas", "subcortex", "STN", "GPi", "thalamus", "VIM", "download DISTAL"]
 layout: "showcase"
 # As on the FOCUS page: what it is, where it is published, how it comes with Lead-DBS. How it was made is told in the news post.
