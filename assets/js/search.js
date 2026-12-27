@@ -22,13 +22,13 @@ import { closeOnBackdrop } from './lib/backdrop.js';
   const fold = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[‐-‑]/g, '-');
   const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const rank = (rows, q) => {
-    const words = terms(q);
+  // every word must occur somewhere on the page; with some, one is enough, and a page with more of them comes first
+  const rank = (rows, words, some = false) => {
     if (!words.length) return [];
     const phrase = words.join(' ');
     const out = [];
     for (const r of rows) {
-      let score = 0;
+      let score = 0, there = 0;
       for (const w of words) {
         let s = 0;
         const wordStart = (t) => t.startsWith(w) || t.includes(' ' + w) || t.includes('-' + w);
@@ -37,15 +37,26 @@ import { closeOnBackdrop } from './lib/backdrop.js';
         if (r.lh.includes(w)) s += 6;
         if (r.ld.includes(w)) s += 4;
         if (r.lx.includes(w)) s += 1 + Math.min(3, r.lx.split(w).length - 2);
-        if (!s) { score = 0; break; } // every word must occur somewhere
+        if (s) there++; else if (!some) { score = 0; break; }
         score += s;
       }
       if (!score) continue;
+      if (some) score += 100 * there;
       if (words.length > 1 && r.lt.includes(phrase)) score += 20; // the words together, as typed
       if (r.s.startsWith('News')) score = score * 0.85 - 1; // a post after a page that says the same
       out.push([score, r]);
     }
     return out.sort((a, b) => b[0] - a[0]).map(([, r]) => r);
+  };
+  // "failed" and "fails" both find "fail", "normalized" finds "normalization": tried when the words as typed find nothing
+  const stem = (w) => w.replace(/(?:ations?|ing|ed|es|s|e)$/, (end, at) => (at < 4 ? end : ''));
+  const find = (rows, q) => {
+    const words = terms(q), stems = words.map(stem);
+    for (const [w, some] of [[words, false], [stems, false], [stems, true]]) {
+      const all = rank(rows, w, some);
+      if (all.length) return { all, words: w, some };
+    }
+    return { all: [], words, some: false };
   };
   const terms = (q) => fold(q).split(/[\s,;]+/).filter((w) => w.length > 1 || /\d/.test(w));
   // the text, escaped, with the searched words marked (<mark>); the words are found case- and
@@ -101,13 +112,13 @@ import { closeOnBackdrop } from './lib/backdrop.js';
       let rows;
       try { rows = await load(); } catch { if (request === generation) { list.replaceChildren(); status.textContent = 'Search is unavailable. Try again or browse the manual.'; fallback.hidden = false; } return; }
       if (request !== generation || input.value.trim() !== q) return;
-      const all = rank(scope === 'manual' ? rows.filter((row) => row.u.startsWith(MANUAL)) : rows, q);
+      const { all, words, some } = find(scope === 'manual' ? rows.filter((row) => row.u.startsWith(MANUAL)) : rows, q);
       const hits = all.slice(0, SHOWN);
       status.textContent = !all.length ? 'No results. Try a shorter search.'
+        : some ? 'No page has all these words. These have some:'
         : all.length > SHOWN ? `The best ${SHOWN} of ${all.length} results` : `${all.length} result${all.length === 1 ? '' : 's'}`;
       clearTimeout(found);
       if (!all.length) found = setTimeout(() => { if (input.value.trim() === q) document.dispatchEvent(new CustomEvent('search:none', { detail: q })); }, 1500);   // main/measure.js
-      const words = terms(q);
       list.innerHTML = hits.map((r) => {
         const section = r.s ? `<span class="search__section">${esc(r.s)}</span>` : '';
         return `<li><a class="search__hit" href="${esc(r.u)}"><span class="search__title">${mark(r.t, words)}</span>${section}<span class="search__snippet">${snippet(r, words)}</span></a></li>`;

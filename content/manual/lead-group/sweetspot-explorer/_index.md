@@ -11,7 +11,7 @@ manual_lead: Explore spatial associations between stimulation and clinical outco
 ## How sweetspot mapping works {#content}
 
 - Sweetspot Explorer allows users to identify local clusters that are associated with the clinical outcome following DBS, for example % UPDRS-III improvement following STN-DBS for Parkinson's disease.
-- It has been developed to map anatomical hot- and cold-spots within DBS targeted regions.
+- It maps where stimulation goes with better outcomes (sweet spots) and with worse ones (sour spots).
 - The Sweetspot Explorer explains the outcome based on the stimulation location, which can be determined in several ways: as coordinates of active electrodes, weighted by the distance from the active electrode via a Gaussian function, as a binary VTA (thresholded here at 200V/m), or weighted by the strength of the electric field (thresholded here at 100V/m).
 
 ## Set up a sweetspot analysis {#how-to}
@@ -24,7 +24,7 @@ In [Lead Group](/manual/lead-group/group-analyses-with-lead-dbs/), select **Calc
 
 {{< manual-toolbar-icon src="manual/669b83e23e35c892.png" width="52" alt="Add sweetspot analysis toolbar button" >}}
 
-A new window with the Sweetspot Explorer user interface pops up, offering a selection of methods for further analysis. This window can be divided into 3 subparts: **Interactive Model Setup**, **Visualization &amp; Thresholds**, and **Crossvalidation &amp; Prediction** (Image 1).
+The Sweetspot Explorer opens. Its window has three parts: **Interactive Model Setup**, **Visualization &amp; Thresholds**, and **Crossvalidation &amp; Prediction** (Image 1).
 
 ### Model setup {#2-model-setup}
 
@@ -128,7 +128,7 @@ For yes/no outcomes. Among the VTAs that cover a voxel, it compares the share of
 
 ### Crossvalidation and prediction {#4-crossvalidation--prediction}
 
-![Image 4. Network Mapping Explorer Crossvalidation & Prediction window.](manual/7ee0820a343e27ce.png "Image 4. Network Mapping Explorer Crossvalidation & Prediction window.")
+![Image 4. Sweetspot Explorer Crossvalidation & Prediction window.](manual/7ee0820a343e27ce.png "Image 4. Sweetspot Explorer Crossvalidation & Prediction window.")
 
 - The final step across frameworks is **Crossvalidation &amp; Prediction** (Image 1, red arrow 3). Use this step to assess model validity within cohorts and generalization across cohorts. Current validation strategies include permutation (Leave-Nothing-Out) approaches, as well as Leave-One-Patient-Out, Leave-One-Cohort-Out, and k-fold (randomized) cross-validations (Image 4, arrow 1). You can also generate predictions for individual patients, predefined subcohorts, cohorts and sets (Image 4, arrow 2).
 - The drop-down window allows users to select a strategy, based on which predictions will be made. The current selection uses the mean of scores, the sum of scores, the peak of scores, and the peak of 5% of scores (Image 4, arrow 3).

@@ -13,7 +13,7 @@
   {{- if and (ne .Params.search false) (not .Params.private) .Title (ne .Params.build.list "never") (ne .Layout "redirect") -}}
     {{- $isLegal := in $legal .RelPermalink -}}
     {{- /* a heading and the text after it are kept apart, so a snippet does not read "Motivation The following …" */ -}}
-    {{- $text := .Content | replaceRE `<a class="heading-anchor"[^>]*>.*?</a>` "" | replaceRE `<div class="manual-code__head">.*?</div>` "" | replaceRE `</h[1-6]>` ": " | replaceRE `<span class="sr-only img-zoom__hint">[^<]*</span>` "" | plainify | htmlUnescape -}}
+    {{- $text := .Content | replaceRE `<a class="heading-anchor"[^>]*>.*?</a>` "" | replaceRE `(?s)<div class="manual-code__head">.*?</div>` "" | replaceRE `</h[1-6]>` ": " | replaceRE `<span class="sr-only img-zoom__hint">[^<]*</span>` "" | plainify | htmlUnescape -}}
     {{- $text = $text | replaceRE `(\S)#(\s|$)` "$1$2" | replaceRE `\s+` " " | strings.TrimSpace -}}
     {{- $heads := slice -}}
     {{- range .Fragments.HeadingsMap }}{{ $heads = $heads | append .Title }}{{ end -}}

@@ -10,6 +10,10 @@ source_url: https://netstim.gitbook.io/leaddbs/lead-dbs/step3-volume-registratio
 manual_lead: >-
   Inspect image alignment and normalization before proceeding with
   reconstruction.
+keywords:
+  - failed normalization
+  - bad coregistration
+  - poor fit
 ---
 
 ## Checking coregistration

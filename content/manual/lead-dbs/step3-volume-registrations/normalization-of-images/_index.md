@@ -60,11 +60,11 @@ If applicable, Lead-DBS also gives you the option to normalize fiber tracking im
 
 ![UI settings for normalization.](manual/4b209ce79a2f37d7.png "UI settings for normalization.")
 
-1. This step follows after coregistration. Select your patient and make sure **Normalize Volumes** and **Check Results** are selected (arrows 1 and 2).
-2. If normalization has been run before, select **Retouch/overwrite approved results** (arrow 4) to get a new instance of coregistration results.
+1. This step follows after coregistration. Select your patient (arrow 1) and make sure **Normalize Volumes** (arrow 2) and **Check Results** are selected.
+2. If normalization has been run before, select **Retouch/overwrite approved results** (arrow 4) to replace the earlier normalization.
 3. By selecting **Settings** (arrow 5), you can select from the normalization protocols implemented in Lead-DBS. More details are in [Built-in normalization protocols](#built-in-normalization-protocols). Usually, the default settings work well.
 4. Select **Run**. Normalization is computationally the most intense step and can take more than an hour, depending on the method chosen and your computer. Once it is done, you must assess the quality of the results. For more information on that, consult [Checking the coregistration and normalization](/manual/lead-dbs/step3-volume-registrations/checking-the-coregistration/).
-5. The atlas fit and results of the normalization can be manually edited. For a thorough tutorial, follow the [WarpDrive instructions](https://github.com/netstim/SlicerNetstim/tree/master/WarpDrive).
+5. To correct the atlas fit by hand, select **Warp Drive** (arrow 3). For a thorough tutorial, follow the [WarpDrive instructions](https://github.com/netstim/SlicerNetstim/tree/master/WarpDrive).
 
 ### Output
 

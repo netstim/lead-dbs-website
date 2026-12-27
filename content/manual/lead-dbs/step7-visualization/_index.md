@@ -16,11 +16,11 @@ keywords:
 
 ## Visualization options {#context}
 
-In the final step of the electrode reconstruction process, Lead-DBS offers a wide variety of options for electrode visualization.
+After the reconstruction you can view the electrodes, in 2D slices or in 3D.
 
-Lead-DBS allows you to choose the space in which you want to visualize the electrodes: the standard MNI space and the native space of the patient. If the latter is selected, the selected MNI atlas will be warped to the native patient space using an inversion of the transformation matrix that was generated during the process of normalization and which warped our patient image to the MNI space.
+You choose the space: the standard MNI space or the patient's native space. If the latter is selected, the selected MNI atlas will be warped to the native patient space using an inversion of the transformation matrix that was generated during the process of normalization and which warped our patient image to the MNI space.
 
-We can also visualize the atlas to define how and which target regions should be displayed. Here, Lead-DBS offers an impressive collection of subcortical atlases.
+We can also visualize the atlas to define how and which target regions should be displayed. Lead-DBS comes with many [subcortical atlases](/helpsupport/knowledge-base/atlasesresources/atlases/).
 
 One atlas has been specifically created for Lead-DBS called the “Distal atlas.” This atlas precisely matched the MNI template, which other atlases usually do not. Moreover, it also offers you a parcellated STN and GPi (parcellated into sensorimotor and other functional areas through fiber tracking).
 
@@ -47,7 +47,7 @@ Lead-DBS also offers to visualize the volume of tissue activated (VTA) by the el
 
 ![Image3. Lead-DBS 3D Viewer with Atlas Control and Slice Control panels on the right.](manual/12323faea420c613.png)
 
-1. If you check **Render 3D** in the Lead-DBS main window and select **Run** (Image 1), the Lead-DBS 3D viewer pops up and renders the reconstructed electrodes and the atlas components in the main window.
+1. If you check **Render 3D** in the Lead-DBS main window and select **Run**, the Lead-DBS 3D viewer pops up and renders the reconstructed electrodes and the atlas components in the main window.
 2. This figure can be rotated in 3D using the built-in MATLAB 3D rotation tool and atlas components can be hidden (and shown back again) by pressing the corresponding colored checkboxes in the secondary toolbar of the viewer (press the Alt key to hide/show all atlases of the set – this only works if no other tool, such as the MATLAB 3D rotation tool is selected).
 3. In the 3D viewer, there are various icons in the tool strip. You can set:
 

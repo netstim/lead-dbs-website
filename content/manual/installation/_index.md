@@ -30,8 +30,9 @@ Curve Fitting Toolbox and Parallel Computing Toolbox.
 
 1. [Download Lead-DBS](/download/).
 2. **Extract the archive** into your MATLAB toolbox folder. For example, it can be in your home folder under `Documents/MATLAB/toolbox`. Avoid extracting Lead-DBS into the MATLAB installation folder or any other folder that requires `sudo` or administrator permission. Also avoid an installation path that contains spaces.
-3. **Add SPM12** to your MATLAB search path: right-click the SPM12 folder and choose **Add to Path** &gt; **Selected Folders** (not **Selected Folders and Subfolders**).
-4. **Add Lead-DBS** to your MATLAB search path: right-click the Lead-DBS folder and choose **Add to Path** &gt; **Selected Folders and Subfolders**.
+3. **Download SPM12** from the [SPM website](https://www.fil.ion.ucl.ac.uk/spm/software/spm12/) and extract it next to Lead-DBS, for example into `Documents/MATLAB/toolbox/spm12`.
+4. **Add SPM12** to your MATLAB search path: right-click the SPM12 folder and choose **Add to Path** &gt; **Selected Folders** (not **Selected Folders and Subfolders**).
+5. **Add Lead-DBS** to your MATLAB search path: right-click the Lead-DBS folder and choose **Add to Path** &gt; **Selected Folders and Subfolders**.
 
 Open the MATLAB Command Window and start Lead-DBS:
 
@@ -61,7 +62,7 @@ OSS-DBS v2 is an electric field and pathway activation modeling platform used by
 {{% manual-note "warning" %}}
 The automatic conda-based installation may fail in the following cases:
 
-- Windows: `git` is not installed (see prerequisites above)
+- Windows: [Git](https://git-scm.com/downloads) is not installed
 - All platforms: a conflicting Anaconda installation is present on the system
 - All platforms: firewall policies block the download
 {{% /manual-note %}}
@@ -150,7 +151,7 @@ If the nonlinear flip transform does not install from the **Install** menu, [dow
 
 ## Disclaimer
 
-We try to maintain compatibility to Linux, macOS and Windows, but given our small team, not all functions are well tested on all OSs ([fork us on GitHub and join our team to improve that](https://www.github.com/netstim/leaddbs)).
+Lead-DBS runs on Linux, macOS and Windows, but not every function is tested equally well on each. You can [help on GitHub](https://github.com/netstim/leaddbs).
 
 ## Useful tools
 

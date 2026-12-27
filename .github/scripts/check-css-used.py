@@ -92,6 +92,8 @@ for f in (root / "server/forum").glob("*.php"):
     for c in re.findall(r'class=\\?"([^>]*?)\\?"', t):
         used.update(re.findall(r"[A-Za-z][\w-]*", c))
     used.update(re.findall(r"\$class = '([\w-]+)'", t))
+    for c in re.findall(r"'(forum-[\w-]+(?: [\w-]+)+)'", t):     # several names handed to a function
+        used.update(c.split())
 
 
 def live(cls):
