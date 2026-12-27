@@ -19,7 +19,7 @@ AddDefaultCharset utf-8
 # /.well-known/ (certificates, security.txt); Composer and npm metadata; config, environment and backup copies;
 # logs; the folders that hold dependencies, logs and backups; and PHP in WordPress's uploads. An <If> section is
 # applied after every other section, so a sub-folder's own .htaccess can't grant these again.
-<If "%{REQUEST_URI} =~ m#/\.(?!well-known/)# || %{REQUEST_URI} =~ m#/(vendor|node_modules|logs?|backups?)/#i || %{REQUEST_URI} =~ m#/(composer\.(json|lock)|auth\.json|package(-lock)?\.json|wp-config\.php.+|error_log|php_errorlog)$#i || %{REQUEST_URI} =~ m#(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|sql|sql\.gz|sqlite3?|db|log|ini|conf|cfg|inc|ya?ml)|~)$#i || %{REQUEST_URI} =~ m#^/(wp-content/uploads|storage)/.*\.(php\d?|phtml|phar)$#i">
+<If "%{REQUEST_URI} =~ m#/\.(?!well-known/)# || %{REQUEST_URI} =~ m#/(vendor|node_modules|logs?|backups?)/#i || %{REQUEST_URI} =~ m#/(composer\.(json|lock)|auth\.json|package(-lock)?\.json|wp-config\.php.+|error_log|php_errorlog)$#i || %{REQUEST_URI} =~ m#(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|sql|sql\.gz|sqlite3?|db|log|ini|conf|cfg|inc|ya?ml)|~)$#i || %{REQUEST_URI} =~ m#^/wp-content/(updraft|cache)(/|$)#i || %{REQUEST_URI} =~ m#^/(wp-content/uploads|storage)/.*\.(php\d?|phtml|phar)$#i">
   Require all denied
 </If>
 
@@ -89,6 +89,16 @@ AddDefaultCharset utf-8
   RewriteRule ^$ index.php [L]
   RewriteRule ^(wp-admin|wp-includes)(/|$) - [L]
   RewriteRule ^(wp-login|wp-cron|wp-comments-post|index)\.php$ - [L]
+  # The security plugin has renamed the login page and the admin area, and sends anyone who opens the usual addresses to
+  # the home page. This file is public, so it doesn't say the new names: two empty files on the server do,
+  # wp-content/.login-NAME and wp-content/.admin-NAME (docs/launch.md, "The login address"). Nobody can open those.
+  RewriteCond %{DOCUMENT_ROOT}/wp-content/.login-$1 -f
+  RewriteRule ^([A-Za-z0-9_-]+)/?$ wp-login.php [L]
+  RewriteCond %{DOCUMENT_ROOT}/wp-content/.admin-$1 -f
+  RewriteRule ^([A-Za-z0-9_-]+)/(.*)$ wp-admin/$2 [L]
+  RewriteRule ^lostpass$ wp-login.php?action=lostpassword [L,QSA]
+  # The same plugin's name for wp-includes. Plugins and themes are under /core/, whose own .htaccess on the server says which is which.
+  RewriteRule ^lib/(.+)$ wp-includes/$1 [L]
   RewriteRule ^wp-json(/.*)?$ index.php [L]
   # The newsletter in full. A security plugin on this WordPress serves wp-admin/admin-ajax.php as /ajax.php,
   # and the sign-up form and the links in sent newsletters use that address. What a link did is then said on

@@ -43,7 +43,16 @@ HTTPD = shutil.which('httpd') or shutil.which('apache2') or next(
 MODULES = next((p for p in ('/usr/libexec/apache2', '/usr/lib/apache2/modules', '/usr/lib64/httpd/modules',
                             '/opt/homebrew/lib/httpd/modules') if Path(p, 'mod_rewrite.so').exists()), None)
 
-WP_HTACCESS = """# BEGIN WordPress
+# the security plugin's block comes first, as on the live site (the names are made up)
+WP_HTACCESS = """<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^([_0-9a-zA-Z-]+/)?ajax.php$ /wp-admin/admin-ajax.php [QSA,NC,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?back-room/(.*) /wp-admin/$2 [QSA,NC,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?side-door$ /wp-login.php [QSA,NC,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?core/modules/0a1b2c/(.*) /wp-content/plugins/newsletter/$2 [QSA,NC,L]
+RewriteRule ^([_0-9a-zA-Z-]+/)?core/(.*) /wp-content/$2 [QSA,NC,L]
+</IfModule>
+# BEGIN WordPress
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteBase /
@@ -75,6 +84,7 @@ PRIVATE = {
     'docs/talks/.DS_Store': 'SECRET finder file',
     'wp-content/uploads/2020/01/shell.php': 'SECRET uploaded php',
     'backups/site.zip': 'SECRET backup',
+    'wp-content/updraft/backup_2026-11-22-db.gz': 'SECRET WordPress backup',
 }
 
 # the web root as it is before the switch: WordPress and the folders that are not WordPress's
@@ -87,6 +97,9 @@ WEBROOT = {
     'wp-admin/index.php': 'WORDPRESS admin',
     'wp-admin/admin-ajax.php': 'WORDPRESS admin-ajax',
     'wp-includes/version.php': 'WORDPRESS includes',
+    'wp-includes/js/jquery/jquery.min.js': 'WORDPRESS jquery',
+    'wp-admin/admin.php': 'WORDPRESS admin page',
+    'wp-content/plugins/newsletter/style.css': 'WORDPRESS newsletter style',
     'wp-content/uploads/2015/11/Ilinskyetal15last.pdf': 'UPLOAD pdf',
     'wp-content/plugins/newsletter/plugin.php': 'WORDPRESS newsletter plugin',
     'release/.htaccess': RELEASE_HTACCESS,
@@ -702,7 +715,7 @@ class PackageTests(unittest.TestCase):
 
 @needs(HTTPD and MODULES and HUGO and shutil.which('openssl') and Path(MODULES, 'mod_ssl.so').exists(), 'Apache (httpd or apache2 with mod_rewrite) and hugo')
 class ApacheTests(unittest.TestCase):
-    """the deployed web root on a local Apache with AllowOverride All, as on STRATO. The server's own MIME list
+    """the deployed web root on a local Apache with AllowOverride All, as on the host. The server's own MIME list
     is empty: the .htaccess has to name every type the site serves."""
 
     @classmethod
@@ -710,6 +723,7 @@ class ApacheTests(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix='lead-apache-'))
         cls.web, cls.state, cls.site = cls.tmp / 'web', cls.tmp / 'state', cls.tmp / 'package' / 'site'
         make_webroot(cls.web)
+        subprocess.run(['bash', ROOT / 'tools/keep_wordpress_login.sh', cls.web], check=True, capture_output=True)   # step 2 of the switch
         make_site(cls.site)
         cls.before = tree(cls.web)
         run('deploy', cls.site, cls.web, '--state', cls.state)
@@ -806,6 +820,20 @@ DirectoryIndex index.html index.php
                 self.assertEqual((status, body), (200, 'WORDPRESS index.php'))
         self.assertEqual(self.get('/wp-admin/')[2], 'WORDPRESS admin')
         self.assertEqual(self.get('/wp-login.php')[2], 'WORDPRESS login')
+
+    def test_the_renamed_wordpress_login_and_its_files_work(self):
+        """the names are in two empty files on the server, not in the public rules"""
+        for path, body in (('/side-door', 'WORDPRESS login'), ('/side-door/', 'WORDPRESS login'), ('/side-door?redirect_to=x', 'WORDPRESS login'),
+                           ('/lostpass', 'WORDPRESS login'), ('/back-room/', 'WORDPRESS admin'), ('/back-room/admin.php?page=x', 'WORDPRESS admin page'),
+                           ('/lib/js/jquery/jquery.min.js', 'WORDPRESS jquery'), ('/core/modules/0a1b2c/style.css', 'WORDPRESS newsletter style')):
+            with self.subTest(path=path):
+                self.assertEqual(self.get(path)[::2], (200, body))
+        for path in ('/wp-content/.login-side-door', '/core/.login-side-door', '/core/uploads/2020/01/shell.php', '/core/updraft/backup_2026-11-22-db.gz'):
+            self.assertEqual(self.get(path)[0], 403, path)
+        again = subprocess.run(['bash', ROOT / 'tools/keep_wordpress_login.sh', self.web], capture_output=True, text=True)
+        self.assertEqual((again.returncode, 'refused' in again.stdout), (1, True))   # the new rules don't have the names
+        for path in ('/some-door', '/some-room/admin.php', '/back-room', '/about/x'):
+            self.assertEqual(self.get(path)[0], 404, path)
 
     def test_newsletter_sign_up_and_links_in_sent_issues_reach_the_plugin(self):
         # the live site writes them with its renamed admin-ajax.php; the plugin then answers on its own page

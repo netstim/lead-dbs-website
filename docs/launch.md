@@ -1,7 +1,12 @@
 # Taking the new site live on www.lead-dbs.org
 
-The new site replaces the WordPress pages on the same Hetzner web space and the same domain. **Nothing here has
-been done on the server.** Every step that touches it is Andreas's (Andreas Horn, "Andy"), on a day Richard, Andreas and Philip agree on.
+The new site replaces the WordPress pages on the same Hetzner web space and the same domain. **The switch has not been
+made.** It happens on a day Richard, Andreas (Horn, "Andy") and Philip agree on, and needs Andreas's yes.
+
+**Checked on the server on 27 December 2026**, without changing the site: `deploy.py plan` with version 8a017b7 finds 2,983 new files,
+one file it replaces (the `.htaccess`) and nothing in the way; Python 3.13 and PHP 8.2 are there; the old `.htaccess` has been read, and
+what it needs is in `server/apache/htaccess`; WordPress's pages and posts were last changed on 2 December 2026.
+
 Everything marked *ready* has been rehearsed on this repository's side: a local Apache serving a fake copy of the
 web root (`tests/test_launch_server.py`).
 
@@ -99,21 +104,13 @@ every answer, and two headers that are rolled out in steps:
 
 ### Andreas (hosting)
 
-1. **Access and method.** SSH works: `.github/workflows/deploy-dev.yml` syncs the preview to
-   https://www.lead-dbs.org/dev/ (behind a password) with rsync since December 2026, and its `.htaccess` is
-   honoured there. Still to check: Python 3 on the server. If it is there, run `deploy.py` from the unpacked
-   package. If not, use "By hand" below.
-2. **The login address.** `/wp-admin/`, `/wp-login.php` and `/wp-admin/admin-ajax.php` send visitors to the
-   home page on the live site: a security plugin has renamed them. Copy its rules into
-   `server/apache/htaccess`, or nobody can log in to send newsletters after the switch. The new
-   rules already pass on `/ajax.php` and `/storage/`; check both against the plugin's own rules. The plugin also
-   serves plugin and theme files under `/core/` and `/lib/`: without its rules for these, the newsletter pages
-   that WordPress still shows lose their styling.
-3. **The current `.htaccess`.** Any rule outside its `# BEGIN WordPress … # END WordPress` block (for
-   `/release/`, PHP versions, old redirects) must be copied into `server/apache/htaccess` before the switch.
-4. **Name clashes.** Run `deploy.py plan` against the real web root. It lists every file of the build that
-   already exists there (e.g. `favicon.ico`, a `robots.txt`, a search-console proof file), and refuses on a
-   clash it can't handle safely.
+1. **Done: access and method.** SSH works (the key of `.github/workflows/deploy-dev.yml`) and Python 3 is there: `deploy.py` runs
+   from the unpacked package. "By hand" below is the fallback.
+2. **Done: the login address.** A security plugin has renamed `/wp-login.php`, `/wp-admin/` and the folders of the plugins and themes.
+   `tools/keep_wordpress_login.sh` reads the names from the old `.htaccess` right before the switch and leaves them on the server,
+   because this repository is public. Without that step nobody can log in to send newsletters.
+3. **Done: the old `.htaccess`.** Its redirects of three past workshops are redirect pages of the build. Its rules for private files are covered.
+4. **Done: name clashes.** None (see above). Run `plan` again on the day.
 5. **Server setup.** Confirm that Apache is 2.4 (the `.htaccess` uses `<If>`), that the web root's
    `.htaccess` is honoured in full (`AllowOverride All`), and that `mod_rewrite`, `mod_headers`, `mod_mime`
    and `mod_deflate` are on. Every block for an optional module is wrapped in `<IfModule>`, so a missing
@@ -221,12 +218,13 @@ Before, with the site still on WordPress:
 1. `git checkout main && git pull && tools/deploy.py package`. It stops on any problem. Note the commit and
    the `MANIFEST.json` sha256 it prints. Copy `dist/lead-dbs-site-<commit>.tar.gz` to the server, **outside**
    the web root, and unpack it. Keep the previous package's folder there too.
-2. `python3 lead-dbs-site-<commit>/deploy.py plan lead-dbs-site-<commit>/site <webroot> --state <outside>/lead-site-state`,
+2. `bash keep_wordpress_login.sh <webroot>` (from `tools/`): it must say "kept". It doesn't change WordPress as it is.
+3. `python3 lead-dbs-site-<commit>/deploy.py plan lead-dbs-site-<commit>/site <webroot> --state <outside>/lead-site-state`,
    and read what it would replace.
 
 The switch, which takes about a minute:
 
-3. The same command with `deploy` instead of `plan`.
+4. The same command with `deploy` instead of `plan`.
 
 Check at once, in a private browser window and then on a phone. **If any of 1–4 fails, roll back first and
 investigate afterwards.**
@@ -300,14 +298,10 @@ To roll back by hand:
 Until step 3 is done, addresses that are still files of the build show the new site (the old rules serve any
 file that exists).
 
-## Not checked, because the live server is off limits
+## Not checked yet
 
-- the real web root's contents and `.htaccess`
-- the PHP version
-- whether `mod_rewrite` and `mod_headers` are allowed
-- Hetzner's domain and TLS settings
+- whether Hetzner honours every rule of the new `.htaccess` in the web root (it does in `/dev/`); the switch-day checks show it
 - the newsletter plugin's version and settings
-- what changed on WordPress since the import
 - which other files on the server are linked from elsewhere
 
 ### Manual importer recovery
