@@ -23,7 +23,7 @@ final class Forum
     public const TITLES = ['Dr.', 'PD Dr.', 'Prof.', 'Prof. Dr.'], DEGREES = ['BSc', 'MSc', 'MD', 'PhD', 'MD, PhD'],
         POSITIONS = ['Student', 'PhD student', 'Postdoc', 'Research scientist', 'Group leader', 'Professor', 'Resident physician', 'Neurologist', 'Neurosurgeon', 'Psychiatrist', 'Neuroradiologist', 'Neuropsychologist', 'Medical physicist', 'Engineer', 'Nurse'],
         SHOWN = ['full', 'title', 'initial', 'first', 'own'], PROFILE = ['first' => '', 'last' => '', 'shown' => 'full', 'title' => '', 'degree' => '', 'position' => '', 'institution' => ''];
-    private const DESIGN = 7, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
+    private const DESIGN = 8, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
     private PDO $db;
 
     /** @param array $config see config() */
@@ -37,9 +37,10 @@ final class Forum
             $made = (int) $this->value('PRAGMA user_version');
             if ($made === 0) $this->build();
             // a change of the tables needs its own step here
-            elseif (in_array($made, [5, 6], true)) $this->together(function () {
+            elseif (in_array($made, [5, 6, 7], true)) $this->together(function () {
                 if ((int) $this->value('PRAGMA user_version') === self::DESIGN) return;   // somebody else was faster
-                $this->db->exec('DROP TABLE IF EXISTS drafts; ALTER TABLE people ADD COLUMN profile TEXT NOT NULL DEFAULT \'{}\'; PRAGMA user_version=' . self::DESIGN);
+                if (!in_array('profile', array_column($this->run('PRAGMA table_info(people)')->fetchAll(), 'name'), true)) $this->db->exec('ALTER TABLE people ADD COLUMN profile TEXT NOT NULL DEFAULT \'{}\'');
+                $this->db->exec('DROP TABLE IF EXISTS drafts; PRAGMA user_version=' . self::DESIGN);
             });
             elseif ($made !== self::DESIGN) throw new RuntimeException('the database is of another version');
         } finally {
@@ -148,8 +149,8 @@ final class Forum
     {
         $name = self::one($text, self::NAME, $field, 'Enter the name to show beside your posts.');
         if (str_contains($name, '@') || str_contains($name, '://')) throw new Problem('Enter a name, not an address: everyone can see it.', field: $field);
-        // the badge says who is in the team; a name must not
-        if (preg_match('/lead[\s_-]*dbs|\b(?:admin|moderator|administrator)\b/i', $name)) throw new Problem('Enter your own name.', field: $field);
+        // the badge says who is in the team; a name must not. "New member" is an account that has no name yet
+        if (preg_match('/lead[\s_-]*dbs|\b(?:admin|moderator|administrator)\b|^(?:new|former) member$/i', $name)) throw new Problem('Enter your own name.', field: $field);
         return $name;
     }
 
@@ -341,6 +342,10 @@ final class Forum
     {
         $this->together(function () use ($me, $said) {
             $me = $this->known($this->run('SELECT * FROM people WHERE id = ?', [$me['id']])->fetch() ?: throw new Problem('This account is gone.', 404));
+            // the parts of a name make one name: put together from two pages it would be one nobody chose
+            $of = static fn(string $is): array => array_map(static fn($k) => $said["$is$k"] ?? '', ['first', 'last', 'title', 'shown', 'own']);
+            $now = array_map(static fn($k) => self::stored($me)[$k], ['first', 'last', 'title', 'shown', 'own']);
+            if (isset($said['was_first']) && $of('was_') !== $now && $of('') !== $of('was_')) throw new Problem('Your name was changed in the meantime. Check it, then save again.', 409);
             $said = self::merged($said, $me);
             [[$name, $profile], $mail] = [self::account($said), $said['mail'] === '1'];
             // a copy that is put back has the name from before: it must not show it (restore)
@@ -719,7 +724,7 @@ final class Forum
         $before = umask(0077);
         touch($mark);   // at once, so that not every visitor of this moment sets it off
         try {
-            $this->run('DELETE FROM codes WHERE created < :day OR json_extract(draft, \'$.at\') < :day', [':day' => time() - 86400]);
+            $this->run('DELETE FROM codes WHERE created < :day OR json_extract(draft, \'$.at\') < CAST(:day AS INTEGER)', [':day' => time() - 86400]);
             $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
             $this->run('DELETE FROM sessions WHERE seen < ?', [time() - 86400 * self::SESSION_DAYS]);
             foreach ([...glob($this->beside('backup-*')) ?: [], ...glob($this->beside('replaced-*')) ?: [], ...glob($this->beside('new-*')) ?: []] as $old) if (is_file($old) && filemtime($old) < time() - 6.5 * 86400) unlink($old);

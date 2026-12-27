@@ -422,7 +422,7 @@ class ForumTests(unittest.TestCase):
             if state == 'held':
                 self.do(team, 'hide', at)
         self.assertEqual(self.mails('cleo@example.org')[1:], [])
-        for name in ('Lead-DBS Team', 'admin'):
+        for name in ('Lead-DBS Team', 'admin', 'New member'):
             self.assertIn('first-wrong', member('/forum/account/', first=name)[2])
 
     def test_words_that_were_never_confirmed(self):
@@ -462,6 +462,7 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(v('/forum/code/')[0], 200, 'the first code is lost')
         v('/forum/sign-in/', email='doris@example.org')
         v('/forum/code/', code=self.code('doris@example.org'))
+        self.care()   # the daily care leaves alone what is new
         self.assertIn('Third.</textarea>', v('/forum/draft/')[2])
         # whoever comes after her finds nothing
         v('/forum/sign-out/', x='1')
@@ -556,7 +557,7 @@ class ForumTests(unittest.TestCase):
         self.assertIn('MD, PhD, Neurologist, Charité – Universitätsmedizin Berlin', page)
         self.assertNotIn('Öztürk', page, 'the full name is shown beside another one')
         page = ben('/forum/account/')[2]
-        for there in ('value="Öztürk"', 'value="brainfan"', '<option value="own" selected>', '<option value="Neurologist" selected>', '<option value="title">Dr. Anna Lena Öztürk</option>'):
+        for there in ('value="Öztürk"', 'value="brainfan"', '<option value="own" selected>', '<option value="Neurologist" selected>', '<option value="title">Title, first and last name</option>'):
             self.assertIn(there, page)
         # a page from before somebody changed the position and the emails: only what is changed there is changed
         old = {f'was_{k}': v for k, v in {**full, 'shown': 'own', 'own': 'brainfan'}.items()}
@@ -576,6 +577,13 @@ class ForumTests(unittest.TestCase):
         page = ben(at)[2]
         self.assertNotIn('King', page)
         self.assertIn('<b>Anna Lena Öztürk</b>', page)
+        # a name is not put together from two pages
+        ben('/forum/account/', **{**full, 'shown': 'first'})
+        page = ben('/forum/account/', **{**full, 'last': 'Secret', 'shown': 'own', 'own': 'brainfan', **old})
+        self.assertEqual(page[0], 409)
+        self.assertIn('Your name was changed in the meantime', page[2])
+        self.assertIn('value="Secret"', page[2])
+        self.assertIn('<b>Anna Lena</b>', ben(at)[2])
         # two at the same moment change two things
         with contextlib.closing(sqlite3.connect(self.db, isolation_level=None)) as db, concurrent.futures.ThreadPoolExecutor() as pool:
             now = {**full, 'position': '', 'shown': 'full', 'own': '', 'mail': '1', 'who': re.search(r'name="who" value="(\d+)"', ben('/forum/account/')[2])[1]}
@@ -590,10 +598,10 @@ class ForumTests(unittest.TestCase):
         self.assertIn('value="University of Oxford"', page)
         gone = Visitor(self.site)('/forum/account/', first='Anna', institution='Charité')
         self.assertEqual(gone[0], 403)
-        self.assertIn('Anna\nCharité</textarea>', gone[2])
+        self.assertIn('First name: Anna\nInstitution: Charité\nName on your posts: first and last name\nEmails about answers: no</textarea>', gone[2])
         # a name typed in one field when asking is taken apart
         cleo = self.asked('cleo@example.org', 'Another question altogether')[0]
-        self.assertIn('name="first" required autocomplete="given-name" maxlength="60" value="Anna"', cleo('/forum/account/')[2])
+        self.assertIn('name="first" required autocomplete="off" maxlength="60" value="Anna"', cleo('/forum/account/')[2])
 
     def test_what_cannot_be_noted_is_not_deleted(self):
         _, at, _ = self.asked('ben@example.org')
@@ -700,7 +708,10 @@ class ForumTests(unittest.TestCase):
         Visitor(self.site)('/forum/')
         with contextlib.closing(sqlite3.connect(self.db)) as db:
             db.executescript('CREATE TABLE drafts (id INTEGER); ALTER TABLE people DROP COLUMN profile; PRAGMA user_version=6;')
-        self.assertEqual(self.asked()[0]('/forum/')[0], 200)
+        self.assertEqual(self.asked()[0]('/forum/1/')[0], 200)
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            db.executescript("ALTER TABLE people DROP COLUMN profile; ALTER TABLE people ADD COLUMN about TEXT NOT NULL DEFAULT ''; PRAGMA user_version=7;")
+        self.assertIn('No error at all', self.signed_in('team@example.org', 'Team')('/forum/1/')[2])
         with contextlib.closing(sqlite3.connect(self.db)) as db:
             db.executescript('PRAGMA user_version=4;')
         self.assertEqual(Visitor(self.site)('/forum/')[0], 503)

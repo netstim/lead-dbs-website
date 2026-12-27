@@ -10,17 +10,23 @@ const done = document.querySelector('[data-done]')?.dataset;
 if (done?.done.startsWith('asked')) store.set('forum:ask');
 if (done?.done.startsWith('answered')) store.set(`forum:answer-${done.of}`);
 if (done?.done === 'saved' && done.of) store.set(`forum:edit-${done.of}`);
-if (done && ['out', 'forgotten'].includes(done.done)) store.clear();
+// signing out ends it in every tab, also for what was written before signing in; a page that was made before that is made anew
+const began = Date.now(), left = () => { try { return Number(localStorage.getItem('forum:out')); } catch { return 0; } };
+const anew = () => { if (left() > began) { store.clear(); location.replace(location.pathname + location.search); } };
+if (done && ['out', 'forgotten'].includes(done.done)) { store.clear(); try { localStorage.setItem('forum:out', began); } catch { /* private window */ } }
+addEventListener('storage', (e) => { if (e.key === 'forum:out') anew(); });
+addEventListener('pageshow', (e) => { if (e.persisted) anew(); });
 if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true; }, 8000);
 
 for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
   if (form.dataset.draft) {
     const key = `forum:${form.dataset.draft}`, who = form.elements.who?.value ?? '', fields = [...form.querySelectorAll('#title, #body')], kept = store.get(key);
+    const old = kept && (kept.at ?? 0) <= left();
     // an edit comes back only by "Back" or a reload, and with the version it was made from: a newer one then shows, as it does without
     const seen = form.elements.seen, back = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
-    const keep = () => store.set(key, { who, seen: seen?.value, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
+    const keep = () => store.set(key, { who, at: Date.now(), seen: seen?.value, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
     // all of it or nothing, and only for who wrote it: another account may have signed in, or nobody, in another tab
-    if (kept?.who && kept.who !== who) store.set(key);
+    if (old || (kept?.who && kept.who !== who)) store.set(key);
     else if (kept && (seen ? back && !form.previousElementSibling : fields.every((f) => !f.value))) {
       for (const f of fields) f.value = kept[f.name] ?? '';
       if (seen) seen.value = kept.seen;
@@ -82,9 +88,11 @@ if (account) {
     const [f, l, t] = [first, last, rank].map((x) => x.value.trim()), full = `${f} ${l}`.trim();
     const ways = { full: full || 'First and last name', ...(t && { title: `${t} ${full}`.trim() }), initial: f && l ? `${f} ${[...l][0].toUpperCase()}.` : f || 'First name and initial', first: f || 'First name only', own: 'Another name' };
     const now = ways[shown.value] ? shown.value : 'full';
-    shown.replaceChildren(...Object.entries(ways).map(([value, label]) => new Option(label, value, false, value === now)));
+    // two ways that come out the same are one
+    shown.replaceChildren(...Object.entries(ways).filter(([v, label], i, all) => v === now || !all.some(([w, same], k) => same === label && (w === now || k < i))).map(([value, label]) => new Option(label, value, false, value === now)));
   };
   for (const x of [first, last, rank]) x.addEventListener('input', names);
+  names();
 
   const field = account.elements.institution, box = document.createElement('ul'), plain = (s) => ` ${s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()}`;
   let all, at = -1;

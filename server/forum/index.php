@@ -379,24 +379,25 @@ function page_code(?Problem $wrong = null): never
 
 function page_account(array $said = [], ?Problem $wrong = null): never
 {
-    global $me, $e;
+    global $me, $e, $root;
     if (!$me) go('/forum/sign-in/');
     $now = Forum::stored($me);
     // what stood here before: only what somebody changes is changed (another tab may have saved something else)
     $was = implode('', array_map(static fn($k) => "<input type=\"hidden\" name=\"was_$k\" value=\"" . $e($now[$k]) . '">', array_keys($now)));
     $said = array_intersect_key($said, $now) + $now;
-    // the ways to show the name, as they come out; a script keeps them up to date while somebody types
-    $ways = ['full' => Forum::shown('full', $said) ?: 'First and last name'];
-    if ($said['title'] !== '') $ways['title'] = Forum::shown('title', $said);
-    $ways += ['initial' => Forum::shown('initial', $said) ?: 'First name and initial', 'first' => $said['first'] ?: 'First name only', 'own' => 'Another name'];
+    // in words, true whatever is typed; a script shows how each comes out
+    $ways = ['full' => 'First and last name', 'title' => 'Title, first and last name', 'initial' => 'First name and initial', 'first' => 'First name only', 'own' => 'Another name'];
+    // without a script the browser's own list of institutions; with one, forum.js shows ours
+    $names = json_decode((string) @file_get_contents($root . BASE . '/forum-shell/institutions.json'), true) ?: [];
+    $names = '<noscript><datalist id="all-institutions">' . implode('', array_map(static fn($n) => '<option value="' . $e($n) . '">', $names)) . '</datalist></noscript>';
     $some = static fn(array $all): array => ['' => ''] + array_combine($all, $all);
     $opt = ' <span class="field__opt">optional</span>';
     show('Your account', head('Your account', '<p class="page-lead">' . $e($me['email']) . '</p>') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form forum-account" method="post" action="/forum/account/">' . $was
-        . field('first', 'First name', $said['first'], $wrong, 'autocomplete="given-name" maxlength="60"', wide: false) . field('last', 'Last name' . $opt, $said['last'], $wrong, 'autocomplete="family-name" maxlength="60"', wide: false, must: false)
+        . field('first', 'First name', $said['first'], $wrong, 'autocomplete="off" maxlength="60"', wide: false) . field('last', 'Last name' . $opt, $said['last'], $wrong, 'autocomplete="off" maxlength="60"', wide: false, must: false)
         . choice('title', 'Title' . $opt, $some(Forum::TITLES), $said['title']) . choice('degree', 'Degree' . $opt, $some(Forum::DEGREES), $said['degree'])
         . choice('position', 'Position' . $opt, $some(Forum::POSITIONS), $said['position'])
-        . field('institution', 'Institution' . $opt, $said['institution'], $wrong, 'autocomplete="organization" maxlength="' . Forum::INSTITUTION . '" data-institutions="' . BASE . '/forum-shell/institutions.json"', wide: false, must: false)
-        . choice('shown', 'Name on your posts', $ways, isset($ways[$said['shown']]) ? $said['shown'] : 'full') . '<div class="forum-own">' . field('own', 'Another name', $said['own'], $wrong, 'autocomplete="nickname" maxlength="60"', wide: false, must: false) . '</div>'
+        . field('institution', 'Institution' . $opt, $said['institution'], $wrong, 'autocomplete="off" list="all-institutions" maxlength="' . Forum::INSTITUTION . '" data-institutions="' . BASE . '/forum-shell/institutions.json"', wide: false, must: false) . $names
+        . choice('shown', 'Name on your posts', $ways, $said['shown']) . '<div class="forum-own">' . field('own', 'Another name', $said['own'], $wrong, 'autocomplete="off" maxlength="60"', wide: false, must: false) . '</div>'
         . '<p class="forum-hint">Everyone sees this name, your degree, position and institution on your posts. Nobody sees the rest.</p>'
         . '<div class="field field--check field--full"><input type="checkbox" id="mail" name="mail" value="1"' . ($said['mail'] === '1' ? ' checked' : '') . '><label for="mail">Email me when somebody answers a question I follow</label></div>'
         . '<div class="btn-row"><button class="btn btn--primary">Save</button></div></form><form class="forum-out" method="post" action="/forum/sign-out/"><button class="btn btn--secondary">Sign out</button></form>'
@@ -410,9 +411,14 @@ function page_kept(Problem $wrong, array $said, string $back = '/forum/'): never
     show('Not saved', head('This was not saved', '<p class="page-lead">' . Text::e($wrong->getMessage()) . '</p>') . '<div class="wrap forum forum--form"><div class="form"><div class="field field--full"><label for="kept">Your text, to copy</label><textarea id="kept" rows="9" readonly>' . Text::e($words) . '</textarea></div><div class="btn-row"><a class="btn btn--primary" href="' . $back . '">Back</a></div></div></div>', $wrong->status);
 }
 
+/** what somebody typed on the account's page, to be copied */
 function profile_words(array $said): array
 {
-    return ['body' => implode("\n", array_filter(array_intersect_key($said, ['own' => ''] + Forum::PROFILE, array_flip(['title', 'first', 'last', 'own', 'degree', 'position', 'institution']))))];
+    $names = ['first' => 'First name', 'last' => 'Last name', 'title' => 'Title', 'degree' => 'Degree', 'position' => 'Position', 'institution' => 'Institution', 'own' => 'Another name'];
+    $lines = array_map(static fn($k, $label) => ($said[$k] ?? '') === '' ? '' : "$label: $said[$k]", array_keys($names), $names);
+    $lines[] = 'Name on your posts: ' . (['title' => 'with title', 'initial' => 'first name and initial', 'first' => 'first name only', 'own' => 'another name'][$said['shown'] ?? ''] ?? 'first and last name');
+    $lines[] = 'Emails about answers: ' . (($said['mail'] ?? '') === '1' ? 'yes' : 'no');
+    return ['body' => implode("\n", array_filter($lines))];
 }
 
 /** what this browser wrote before somebody signed in: never sent by itself, because they may be somebody else */
@@ -580,6 +586,7 @@ try {
             if ($route === 'sign-in') page_sign_in($said, $wrong);
             if ($route === 'code') page_code($wrong);
             if ($route === 'account' && $other) page_kept($wrong, profile_words($said), '/forum/account/');
+            if ($route === 'account' && $me) $me = $forum->person((string) $_COOKIE[SESSION]) ?? $me;   // as it stands now
             if ($route === 'account' && $me) page_account(Forum::merged($said, $me), $wrong);
             if ($route === 'edit' && $me && in_array($wrong->status, [400, 409, 503], true)) try {
                 page_edit((int) ($_GET['post'] ?? 0), $said, $wrong);
