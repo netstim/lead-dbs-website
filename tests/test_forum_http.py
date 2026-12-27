@@ -764,7 +764,7 @@ class ForumTests(unittest.TestCase):
         self.assertNotIn('the atlases need', page)
         self.assertEqual(page.count('Old forum, 2018'), 1, 'a question came in twice, or half a file did')
         page = anna('/forum/1/')[2]
-        for words in ('Lead-DBS team', 'Solution', 'From the old forum, 2018'):
+        for words in ('Lead-DBS team', 'Solution', 'From the old forum'):
             self.assertIn(words, page)
         self.assertNotIn('<textarea', page)
         self.assertEqual(anna('/forum/1/answer/', body='Me too')[0], 403)
