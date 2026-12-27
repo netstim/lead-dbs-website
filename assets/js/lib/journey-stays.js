@@ -2,14 +2,14 @@
 // and changes; the words pass below it at the page's own pace and give way before they reach it. The browser holds the drawing (CSS
 // sticky, home.css), no script carries it, so it stands still beside the words even where scripts only get 30 pictures a second.
 // While a caption is read its scene nearly rests; between two captions the camera goes to the next one.
-import { through, clamp } from './dots.js';
+import { through, clamp } from './space.js';
 import { LENS } from './journey.js';
 import { follow } from './follow.js';
 
 const ramp = (x, a, b) => clamp((x - a) / (b - a)), soft = (x, a, b) => { const t = ramp(x, a, b); return t * t * (3 - 2 * t); };
 const SCENES = [0, 1.06, 2.16, 3.02, 4.1, 5];   // the time of the journey (journey.js) at which each caption is read; after the last one the whole brain again
 const DRIFT = [.04, .05, .06, .08, .08, 0];     // how far that time moves on while it is read
-const SIZES = [1, 1.1, 1.4, .72, .9, 1];        // each scene fills the picture's place
+const SIZES = [.95, 1.1, 1.4, .8, .95, .95];        // each scene fills the picture's place
 const sizeAt = through(SCENES, SIZES);
 const HIGH = .54;   // of the window, at most: how high the picture's place is (--picture, home.css)
 const LEAVES = 90;  // px the opening scrolls before the camera sets off

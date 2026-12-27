@@ -1,5 +1,5 @@
 // The journey on the home page ([data-story], layouts/_partials/home-story.html): the opening and the four things Lead-DBS
-// does, each with its picture of one drawing in dots (its scenes: lib/journey.js). There are two ways through it:
+// does, each with its picture of one drawing (its scenes: lib/journey.js). There are two ways through it:
 //   wide windows (lib/journey-wide.js): the drawing stands still behind the words, as large as the window, and moves on as
 //     the page scrolls, as much for every pixel; the captions pass over it
 //   phones and upright tablets (lib/journey-stays.js): the drawing opens the page and stays under the header, the captions pass
@@ -8,7 +8,7 @@
 // costs nothing. With reduced motion the pictures change without moving. Without WebGL, script or the data (asked for in
 // head.html) every step shows its picture (html.story-live goes).
 import { journey } from './lib/journey.js';
-import { clamp } from './lib/dots.js';
+import { clamp } from './lib/space.js';
 import { wide } from './lib/journey-wide.js';
 import { stays } from './lib/journey-stays.js';
 

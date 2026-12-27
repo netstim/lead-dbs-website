@@ -1088,12 +1088,12 @@ await journey('without motion the globe shows its end, and a country can be aske
   if (!/\S \d[\d,]* requests? by /.test(told)) fail(`no country answers the mouse: “${told}”`);
 });
 await journey('a drawing at the head of a page follows the mouse, runs on after a flick and holds when it is let go at rest', desktop, async (page, fail) => {
-  // the angle it is seen from: the eye's place, which lib/dots.js gives the graphics card with every picture
+  // the angle it is seen from, out of the turn of the camera that lib/draft.js gives the graphics card with every picture
   await page.addInitScript(() => {
-    const give = WebGLRenderingContext.prototype.uniform3fv;
-    WebGLRenderingContext.prototype.uniform3fv = function (place, v) {
-      if (this.canvas.closest('.page-head') && Math.hypot(v[0], v[1]) > 300) window.angle = Math.atan2(v[1], v[0]) * 180 / Math.PI;
-      return give.call(this, place, v);
+    const give = WebGLRenderingContext.prototype.uniformMatrix3fv;
+    WebGLRenderingContext.prototype.uniformMatrix3fv = function (place, turned, v) {
+      if (this.canvas.closest('.page-head')) window.angle = Math.atan2(v[3], v[0]) * 180 / Math.PI;
+      return give.call(this, place, turned, v);
     };
   });
   await page.goto(url('community/'), { waitUntil: 'load' });

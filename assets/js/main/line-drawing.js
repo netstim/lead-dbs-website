@@ -1,59 +1,63 @@
-// The dotted drawings outside the home page ([data-lines], layouts/_partials/line-drawing.html): fiber pathways and outlines
-// of nuclei from the atlases of Lead-DBS (tools/line_drawings.py writes the files), drawn by lib/dots.js. A
-// drawing grows in
-// once and turns into place; after that it moves only with the reader: it turns a little as it scrolls through the window,
-// and a mouse or a finger turns it (lib/hand.js). With reduced motion it stands still. Without WebGL or script the still
-// picture in the figure shows instead (.is-still, components.css).
-//   data-shape what it is (see shapes)            data-src   its file, where it has one
+// The drawings outside the home page ([data-lines], layouts/_partials/line-drawing.html): fiber pathways and nuclei from the atlases
+// of Lead-DBS, with the pen of the home page (lib/draft.js). A drawing grows in once and turns into place; after that it moves only with
+// the reader: it turns a little as it scrolls through the window, and a mouse or a finger turns it (lib/hand.js). With reduced motion it
+// stands still. Without WebGL or script the still picture in the figure shows instead (.is-still, components.css).
+//   data-shape what it is (see shapes)            data-src   its file
 //   data-view  "azimuth elevation" of the eye in degrees
 //   data-center "x y z" in mm                    data-span  "width height" in mm that must fit into the canvas
-//   data-step  mm between two dots               data-alpha how strong a dot is (more where dots rarely overlap)
-//   data-light light runs along the lines while the drawing moves (only where the lines carry signals)
-import { dotter, dots, walk, lengthOf, clamp, add, cross, unit, BLUE, CORAL, GREY, SLATE, TEAL, OCHRE, BRICK, WHITE } from '../lib/dots.js';
+import { clamp, cross, unit, add, mix } from '../lib/space.js';
+import { drafter } from '../lib/draft.js';
+import { read, rod, join, tipped, rims, hatched, TURN, RINGS, NUCLEI, METAL, BODY, INK, WARM } from '../lib/anatomy.js';
 import { hand } from '../lib/hand.js';
 import { follow } from '../lib/follow.js';
 
 const FAR = 420, BIRTH = 2400;   // mm from the eye to the middle of a drawing; ms it takes to grow in, as the journey
-const numbers = (text) => text.split(' ').map(Number);
+const numbers = (text) => text.split(' ').map(Number), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const PALE = [[.62, .74, .95], [.5, .63, .88], [.42, .53, .76]];
 
-const INKS = [BLUE, CORAL, GREY, OCHRE, TEAL, BRICK, SLATE];   // the groups of tools/line_drawings.py
-// What can be drawn. Each makes groups of dots with their look; `reach`: how far (mm) a drawing grows before it is whole.
+// What can be drawn. Each returns draw(view, how far it has grown, seconds)
 const shapes = {
-  // lines from an atlas: uint16 number of lines; per line uint8 colour and uint8 number of points; the points as int16 x y z in 1/100 mm
-  lines(pen, step, buffer) {
-    const view = new DataView(buffer), count = view.getUint16(0, true), sets = INKS.map(() => []);
+  // fibers: uint16 number of lines; per line uint8 group (1: the motor pathway) and uint8 number of points; the points as int16 x y z in 1/100 mm
+  lines(pen, buffer) {
+    const view = new DataView(buffer), count = view.getUint16(0, true), sets = [[], []];
     let at = 2 + 2 * count;
     for (let i = 0; i < count; i++) {
-      const line = [];
-      for (let n = view.getUint8(3 + 2 * i); n; n--, at += 6) line.push([0, 2, 4].map((o) => view.getInt16(at + o, true) / 100));
-      sets[view.getUint8(2 + 2 * i)].push(line);
+      const points = [];
+      for (let n = view.getUint8(3 + 2 * i); n; n--, at += 6) points.push([0, 2, 4].map((o) => view.getInt16(at + o, true) / 100));
+      sets[view.getUint8(2 + 2 * i) === 1 ? 1 : 0].push({ points, phase: (i * .618) % 1 });
     }
-    return { reach: 260, groups: sets.map((lines, i) => {
-      const list = dots(lines.reduce((n, line) => n + Math.ceil(lengthOf(line) / step) + 1, 0));
-      lines.forEach((line, i) => walk(line, step, (place, mm) => list.at(place, mm, { phase: (i * .618) % 1 })));
-      return { group: pen.group(list), look: { tint: INKS[i], light: 1, strong: i === 2 ? .7 : 1 } };
-    }) };
+    const [others, motor] = sets.map((list) => pen.lines(list));
+    return (_, grown, clock, light) => {
+      pen.drawLines(others, { colours: PALE, reach: 160, alpha: .5, wide: .16, thin: .8, front: 260 * grown, run: .5 * light, wave: 120, time: clock });
+      pen.drawLines(motor, { colours: WARM, reach: 130, alpha: .95, wide: .24, thin: 1.1, front: 260 * grown, run: .8 * light, wave: 120, time: clock });
+    };
   },
-  // the nuclei of DISTAL Nano with an electrode in the STN on either side: a shaft and four contacts of 1.5 mm, 0.5 mm apart
-  placed(pen, step, buffer) {
-    const { reach, groups } = shapes.lines(pen, step, buffer), shaft = dots(24000), contacts = dots(9000), RADIUS = .8, LENGTH = 48;
-    for (const side of [-1, 1]) {
-      const axis = unit([side * .34, .42, .84]), tip = add([side * 12, -13.5, -7.5], axis, -3.4), face = unit(cross(axis, [0, 1, 0])), aside = cross(axis, face);
-      for (let h = -.7; h < LENGTH; h += .34) {
-        const contact = h >= .6 && h < 8.6 && (h - .6) % 2 < 1.5, round = h < 0 ? Math.sqrt(1 - (h / .75) ** 2) : 1, ring = Math.round(h / .34) % 2;
-        for (let a = 0; a < 18; a++) {
-          const angle = (a + .5 * ring) * Math.PI / 9, out = add(face.map((v) => v * Math.cos(angle)), aside, Math.sin(angle));
-          (contact ? contacts : shaft).at(add(add(tip, axis, h), out, RADIUS * round), 60 + Math.max(0, h) * 2, { facing: out, weight: h > 20 ? 1 - (h - 20) / (LENGTH - 20) : 1 });
-        }
+  nuclei(pen, buffer, placed = false) {
+    const { meshes } = read(buffer), forms = Object.entries(meshes).map(([name, mesh]) => [pen.body(...mesh, 1), NUCLEI[name.slice(0, -3)], name.startsWith('STN')]), leads = [];
+    // an electrode in the STN on either side: four contacts of 1.5 mm, 0.5 mm apart
+    if (placed) for (const side of [-1, 1]) {
+      const axis = unit([side * .34, .42, .84]), face = unit(cross(axis, [0, 1, 0])), aside = cross(axis, face);
+      leads.push({ at: add([side * 12, -13.5, -7.5], axis, -2.4), axis, k: 1, r: .68, round: (angle) => add(face.map((v) => v * Math.cos(angle)), aside, Math.sin(angle)) });
+    }
+    const shafts = leads.map((lead) => pen.body(...rod(lead, tipped(lead, 44)))), metal = placed && pen.body(...join(leads.flatMap((lead) => RINGS.map((i) => rod(lead, [[2 * i - .75, lead.r * 1.012], [2 * i + .75, lead.r * 1.012]], 28))))), edges = placed && pen.lines(leads.flatMap((lead) => RINGS.flatMap((i) => rims(lead, i, 0, TURN).map((points) => ({ points })))));
+    const strokes = placed && pen.lines(leads.flatMap((lead) => RINGS.flatMap((i) => hatched(lead, i, 0, TURN))));
+    return (view, grown) => {
+      const seen = clamp(grown * 1.6);
+      for (const shaft of shafts) pen.drawSketch(shaft, { tint: BODY, ink: INK, ground: .08, light: .22, glass: 0, rough: 0, hatch: .5, gap: 4.2, bend: 0, stray: .7, alpha: seen });
+      if (placed) {
+        pen.drawBody(metal, { tint: METAL, ground: .18, light: .3, gap: 0, outline: 0, alpha: seen });
+        pen.drawLines(strokes, { alpha: .6 * seen, wide: 0, thin: .75, bias: .0014, hand: .4, loose: .6, solid: false });
+        pen.drawLines(edges, { alpha: seen, wide: .04, thin: .9, bias: .0014, hand: .4, loose: .5 });
       }
-    }
-    return { reach, groups: [...groups, { group: pen.group(shaft), look: { tint: WHITE, strong: .5, rim: .75, size: .26 } }, { group: pen.group(contacts), look: { tint: WHITE, strong: 1.3, rim: .3, size: .36 } }] };
+      forms.map(([body, tint, stn]) => [body, tint, stn, dot(body.middle.map((v, c) => v - view.eye[c]), view.ahead)]).sort((a, b) => b[3] - a[3])
+        .forEach(([body, tint, stn]) => pen.drawSketch(body, { tint, ink: tint.map((v) => mix(v, 1, .45)), ground: stn ? .5 : .36, light: .62, clear: .08, gap: 4.6, far: 60, alpha: seen }));
+    };
   },
+  distal: (pen, buffer) => shapes.nuclei(pen, buffer, true),
 };
 
 function start(figure, buffer) {
-  const canvas = figure.querySelector('canvas'), pen = dotter(canvas), { dataset } = figure;
-  const { reach, groups } = shapes[dataset.shape || 'lines'](pen, Number(dataset.step), buffer);
+  const canvas = figure.querySelector('canvas'), pen = drafter(canvas), { dataset } = figure, paint = shapes[dataset.shape](pen, buffer);
   const [azimuth, elevation] = numbers(dataset.view), [across, high] = numbers(dataset.span), center = numbers(dataset.center);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let frame = 0, last = 0, begun = 0, seen = false, lost = false, light = 0, clock = 0;
@@ -73,10 +77,7 @@ function start(figure, buffer) {
     clock += passed;
     const settle = 1 - (1 - grown) ** 3;
     const { width, height } = pen, fit = Math.min(width / across, height / high);   // px per mm
-    const alpha = Number(dataset.alpha) * clamp(fit / 5, .85, 1.4);   // drawn large, its dots stand further apart
-    pen.frame({ target: center, dist: FAR, azimuth: azimuth + (held?.turned[0] || 0) + leaning - 24 * (1 - settle), elevation, scale: fit * FAR, blur: 5, time: clock * .16 });
-    groups.forEach(({ group, look: { strong, light: lit, ...look } }) => pen.draw(group, { size: .42, least: 1.15, most: 3, far: 80, wave: 120, front: reach * settle, ...look,
-      alpha: alpha * strong, light: lit && dataset.light !== undefined ? .8 * light : 0 }));
+    paint(pen.frame({ target: center, dist: FAR, azimuth: azimuth + (held?.turned[0] || 0) + leaning - 24 * (1 - settle), elevation, scale: fit * FAR }), settle, clock * .16, light);
     return moving || light > .02;
   }
   const tick = (now) => {

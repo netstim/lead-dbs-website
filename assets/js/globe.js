@@ -1,12 +1,13 @@
-// The globe of the home page (#worldwide, "Lead-DBS worldwide"): the land in dots of light, like the journey and the other
-// drawings (lib/dots.js). It replays the downloads of Lead-DBS from November 2015 to now, in seven seconds: with its first
+// The globe of the home page (#worldwide, "Lead-DBS worldwide"), drawn with the pen of the journey (lib/draft.js): a ball with coasts,
+// borders and a grid of degrees. It replays the downloads of Lead-DBS from November 2015 to now, in seven seconds: with its first
 // download a country lights up, coral for a moment and then blue, and grows a small electrode with a coral tip; both grow as
 // its downloads add up. The globe turns from Asia to Europe meanwhile and comes to rest. The round button pauses it and plays it again, the
 // bar goes to a month, a mouse or a finger turns it and asks a country for its downloads so far. With reduced motion it shows
 // the end, still. Without WebGL or the data the section shows its words (.is-unavailable).
-// The land: assets/data/globe.json (tools/globe.py). The downloads: data/downloads.json (tools/downloads.py), published by
+// The land: assets/data/globe.json (tools/globe.py), its lines and countries: globe.bin and globe-countries.png (tools/globe_lines.py). The downloads: data/downloads.json (tools/downloads.py), published by
 // layouts/home.html. Both are fetched when the section comes near the screen.
-import { dotter, dots, add, clamp, CORAL, GREY, MIST, WHITE, between } from './lib/dots.js';
+import { clamp, mix } from './lib/space.js';
+import { drafter } from './lib/draft.js';
 import { hand } from './lib/hand.js';
 import { showPlayState } from './lib/play-state.js';
 
@@ -17,10 +18,15 @@ const at = (lon, lat) => [Math.cos(lat * RAD) * Math.cos(lon * RAD), Math.cos(la
 // a turn that starts and stops softly and is even in between
 const turning = (x, soft = .12) => (x < soft ? x * x / 2 / soft : x > 1 - soft ? 1 - soft - (1 - x) ** 2 / 2 / soft : x - soft / 2) / (1 - soft);
 
-function start(section, map, downloads) {
+const SEA = [.3, .36, .45], LAND = [.38, .45, .56], REACHED = [.5, .66, 1], FLASH = [.96, .42, .34], INK = [.86, .9, .95];
+
+const HOME = [6.96, 50.94];   // Cologne
+const FIBRE = [[.98, .66, .36], [.93, .34, .27], [.78, .27, .52]];
+
+function start(section, map, downloads, drawn, image) {
   const $ = (name) => section.querySelector(`[data-globe-${name}]`);
   const canvas = section.querySelector('[data-globe]'), tip = $('tip'), button = $('pause'), bar = $('bar');
-  const pen = dotter(canvas), number = new Intl.NumberFormat('en'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const pen = drafter(canvas), number = new Intl.NumberFormat('en'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const months = downloads.months.length;
   const names = downloads.months.map(([month]) => new Date(`${month}-15T00:00Z`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }));
 
@@ -38,41 +44,43 @@ function start(section, map, downloads) {
   const [opens, closes] = [downloads.months[0][0], downloads.months.at(-1)[0]].map((month) => month.slice(0, 4) - -(month.slice(5) - 1) / 12);
   const studiesBy = (time) => Object.entries(downloads.studies).reduce((n, [year, count]) => n + count * clamp((time - year) / Math.min(1, closes + 1 / 12 - year)), 0);
 
-  // the land; a country too small for a dot of its own has its electrode
-  const count = map.rows.reduce((n, row) => n + row.reduce((m, run, i) => m + (i % 2 || !row[i + 1] ? 0 : run), 0), 0);
-  const land = dots(count), owner = new Uint16Array(count), places = [];
+  // what a mouse can ask: a net of points, each with its country
+  const owner = [], places = [];
   map.rows.forEach((row, r) => {
     const lat = map.south + r * map.step, around = row.reduce((n, run, i) => n + (i % 2 ? 0 : run), 0);
-    for (let i = 0, j = 0; i < row.length; i += 2) for (let n = row[i]; n; n--, j++) if (row[i + 1]) {
-      const up = at(360 * (j + .5 * (r % 2)) / around - 180, lat);
-      owner[land.length] = row[i + 1];
-      places.push(up);
-      land.at(up.map((x) => x * RADIUS));
-    }
+    for (let i = 0, j = 0; i < row.length; i += 2) for (let n = row[i]; n; n--, j++) if (row[i + 1]) { owner.push(row[i + 1]); places.push(at(360 * (j + .5 * (r % 2)) / around - 180, lat)); }
   });
-  // the water: a few faint dots on every third circle, so that the globe stays round where there is no land
-  const sea = dots(4000);
-  for (let r = 0; r < map.rows.length + 20; r += 3) {
-    const lat = -82.5 + r * map.step;
-    for (let j = 0, n = Math.round(360 * Math.cos(lat * RAD) / map.step / 3); j < n; j++) sea.at(at(360 * (j + .5 * (r % 2)) / n - 180, lat).map((x) => x * RADIUS));
+  // the ball, its grid, the coasts and the borders
+  const p = [], f = [], ROWS = 48, COLUMNS = 96;
+  for (let r = 0; r <= ROWS; r++) for (let c = 0; c <= COLUMNS; c++) {
+    p.push(...at(360 * c / COLUMNS - 180, 180 * r / ROWS - 90).map((x) => x * RADIUS));
+    if (r && c) { const n = r * (COLUMNS + 1) + c; f.push(n - COLUMNS - 2, n - COLUMNS - 1, n - 1, n - COLUMNS - 1, n, n - 1); }
   }
-  const STEM = 1.15, flash = dots(count), stems = dots(countries.length * 16), tips = dots(countries.length);
-  const groups = { land: pen.group(land), sea: pen.group(sea), flash: pen.group(flash), stems: pen.group(stems), tips: pen.group(tips) };
-  const bytes = land.bytes(), STRIDE = bytes.length / count;
+  const lift = (lon, lat, by = .15) => at(lon, lat).map((x) => x * (RADIUS + by)), run = (n, each) => Array.from({ length: n + 1 }, (_, i) => each(i / n));
+  const head = new Uint16Array(drawn, 0, 2), sizes = new Uint16Array(drawn, 4, head[0] + head[1]), numbers = new Int16Array(drawn, 4 + 2 * sizes.length), traced = [];
+  let from = 0;
+  for (const size of sizes) { traced.push({ points: Array.from({ length: size }, () => lift(numbers[from++] / 100, numbers[from++] / 100)) }); }
+  const grid = [];
+  for (let lon = -180; lon < 180; lon += 30) grid.push({ points: run(60, (t) => lift(lon, 160 * t - 80, .05)) });
+  for (let lat = -60; lat <= 60; lat += 30) grid.push({ points: run(120, (t) => lift(360 * t - 180, lat, .05)) });
+  // a long coast is drawn in as many groups as the graphics card needs
+  const inGroups = (list) => { const out = []; let part = [], n = 0; for (const line of list) { if (n + line.points.length > 32000) { out.push(pen.lines(part)); part = []; n = 0; } part.push(line); n += line.points.length; } return [...out, pen.lines(part)]; };
+  const groups = { ball: pen.body(Float32Array.from(p), Uint16Array.from(f)), coasts: inGroups(traced.slice(0, head[0])), borders: inGroups(traced.slice(head[0])), grid: pen.lines(grid), ...Object.fromEntries(['strong', 'faint', 'ends'].map((name) => [name, pen.lines([{ points: [[0, 0, 0], [0, 0, 1]] }])])) };
+  // from Cologne to a country, the higher the further it is
+  const from_ = at(...HOME), arc = (to) => { const angle = Math.acos(clamp(from_[0] * to[0] + from_[1] * to[1] + from_[2] * to[2], -1, 1)), s = Math.sin(angle) || 1; return Array.from({ length: 41 }, (_, i) => { const t = i / 40, a = Math.sin((1 - t) * angle) / s, b = Math.sin(t * angle) / s, h = RADIUS * (1.002 + .3 * (angle / Math.PI) ** .9 * Math.sin(Math.PI * t)); return [0, 1, 2].map((c) => (a * from_[c] + b * to[c]) * h); }); };
+  countries.forEach((country) => { if (country.up) country.arc = arc(country.up); });
+  const colours = new Uint8Array(256 * 4), paint = pen.picture(1, colours);
+  pen.picture(0, image);
 
   let clock = reduced.matches ? months : 0, playing = !reduced.matches, seen = false, frame = 0, last = 0, told = 0;
   let asked = null, project = null, eye = null;
 
   // ---------------------------------------------------------------- a picture
-  const lamp = [-.12, .5, .86];   // where the light comes from, as the eye sees it: from the left, from above, from the front
   function light(now) {
     let glowing = false;
-    const [azimuth, elevation] = view(), front = at(azimuth, elevation), right = at(azimuth + 90, 0), top = at(azimuth, elevation + 90);
-    const sun = front.map((x, c) => lamp[0] * right[c] + lamp[1] * top[c] + lamp[2] * x);
-    const facing = (up, way) => up[0] * way[0] + up[1] * way[1] + up[2] * way[2];
-    // soft light on a ball: bright towards the lamp, dark away from it, and quiet at the rim, where the dots crowd
-    const shade = (up) => clamp(-.08 + 1.15 * facing(up, sun)) * clamp(.12 + 1.8 * facing(up, front));
-    flash.length = stems.length = tips.length = 0;
+    const strong = [], faint = [], ends = [];
+    colours.fill(0);
+    map.ids.forEach((_, i) => colours.set([...LAND.map((v) => 255 * v), 255 * .55], 4 * (i + 1)));
     for (const country of countries) {
       const requests = upTo(country.sum, clock);
       if (requests < .5) { country.born = null; country.share = country.lit = 0; continue; }
@@ -81,36 +89,36 @@ function start(section, map, downloads) {
       if (age < 1.1) glowing = true;
       country.share = Math.log1p(requests) / most;
       country.lit = clamp(age / .45);
-      country.glow = 1 - clamp(age / 1.1);
+      const glow = 1 - clamp(age / 1.1), full = country.lit * (.45 + .55 * country.share);
+      if (country.index) colours.set([...LAND.map((v, c) => 255 * mix(mix(v, REACHED[c], full), FLASH[c], .9 * glow)), 255 * mix(.55, 1, full)], 4 * country.index);
       if (!country.up) continue;
-      const tall = (3.5 + 11.5 * country.share) * grown;
-      for (let h = STEM; h < tall - 1; h += STEM) stems.at(country.up.map((x) => x * (RADIUS + h)));
-      country.tip = country.up.map((x) => x * (RADIUS + tall));
-      tips.at(country.tip, 0, { weight: (.35 + .65 * country.share) * country.lit * clamp(.15 + 1.1 * shade(country.up)) });
+      const tall = (3.5 + 11.5 * country.share) * grown, place = (h) => country.up.map((x) => x * (RADIUS + h));
+      country.tip = place(tall);
+      // a fiber grows from Cologne to the country; the countries that ask most have the bright ones
+      const reach = Math.max(2, Math.ceil(41 * (1 - (1 - clamp(age / 1.1)) ** 2)));
+      (country.share > .58 ? strong : faint).push({ points: country.arc.slice(0, reach), phase: (country.index * .618) % 1 });
+      country.tip = country.up.map((x) => x * RADIUS);
+      ends.push({ points: [country.tip, country.up.map((x) => x * (RADIUS + .9))] });
     }
-    for (let i = 0; i < count; i++) {
-      const country = of.get(owner[i]), lit = country?.lit || 0;
-      bytes[i * STRIDE + 15] = 255 * shade(places[i]) * (lit ? .26 + lit * (.14 + .6 * country.share) : .26);
-      bytes[i * STRIDE + 22] = 255 * lit;
-      if (lit && country.glow) flash.at(places[i].map((x) => x * RADIUS), 0, { weight: country.glow });
-    }
-    pen.group(land, groups.land);
-    for (const [name, list] of Object.entries({ flash, stems, tips })) groups[name] = pen.group(list, groups[name]);
+    pen.picture(1, colours, paint);
+    for (const [name, list] of Object.entries({ strong, faint, ends })) groups[name] = list.length ? pen.lines(list, groups[name]) : { ...groups[name], count: 0 };
     return glowing;
   }
   const view = () => [WEST + SWEEP * (1 - turning(clock / months)) + held.turned[0], NORTH + held.turned[1]];
   function draw() {
     const [azimuth, elevation] = view();
     eye = at(azimuth, elevation);
-    project = pen.frame({ target: [0, 0, 0], dist: FAR, azimuth, elevation, scale: radius() * Math.sqrt(FAR * FAR - RADIUS * RADIUS) / RADIUS });
-    const look = { far: RADIUS, behind: .1, least: 1.2 };
-    pen.draw(groups.sea, { ...look, tint: GREY, size: .8, alpha: .14 });
-    pen.draw(groups.land, { ...look, tint: GREY, hot: between(WHITE, MIST, .55), size: 1.25, alpha: 1.9 });
-    pen.draw(groups.flash, { ...look, tint: CORAL, size: 1.25, alpha: .8 });
-    pen.draw(groups.stems, { ...look, tint: WHITE, size: .5, alpha: .3, behind: 0 });
-    pen.draw(groups.tips, { ...look, tint: CORAL, size: 1.7, least: 2.6, alpha: 1, behind: 0 });
+    ({ land: project } = pen.frame({ target: [0, 0, 0], dist: FAR, azimuth, elevation, scale: radius() * Math.sqrt(FAR * FAR - RADIUS * RADIUS) / RADIUS }));
+    // a shell of glass, as the brain of the journey: the coasts of the far side shine through, and fibers leave Cologne
+    for (const lines of groups.coasts) pen.drawLines(lines, { ink: INK, alpha: .1, wide: 0, thin: .6, through: true });
+    pen.drawBody(groups.ball, { tint: [.42, .54, .74], light: .26, ink: INK, gap: 0, far: 900, outline: .7, mapped: 1 });
+    for (const lines of groups.coasts) pen.drawLines(lines, { ink: INK, alpha: .62, wide: 0, thin: .8, solid: false });
+    const fibre = { colours: FIBRE, reach: 170, wide: .2, wave: 150, time: performance.now() / 5200, bias: .0008 };
+    pen.drawLines(groups.faint, { ...fibre, alpha: .26, thin: .75 });
+    pen.drawLines(groups.strong, { ...fibre, alpha: .85, thin: .95, run: .7 });
+    pen.drawLines(groups.ends, { ink: [1, .8, .7], wide: 1.1, thin: 2, bias: .002 });
   }
-  const radius = () => pen.width * .43;   // of the globe, in px
+  const radius = () => pen.width * .41;   // of the globe, in px
 
   // ---------------------------------------------------------------- the words beside it
   const say = (node, text) => { if (node.firstChild.data !== text) node.firstChild.data = text; };
@@ -215,8 +223,10 @@ if (section) {
   const near = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     near.disconnect();
-    const json = (address) => fetch(address).then((answer) => { if (!answer.ok) throw new Error(answer.status); return answer.json(); });
-    Promise.all([json(section.dataset.map), json(section.dataset.downloads)]).then((data) => start(section, ...data))
+    const get = (address, as) => fetch(address).then((answer) => { if (!answer.ok) throw new Error(answer.status); return answer[as](); });
+    const picture = async (address) => { const image = new Image(); image.src = address; await image.decode(); return image; };
+    const { map, downloads, lines, places } = section.dataset;
+    Promise.all([get(map, 'json'), get(downloads, 'json'), get(lines, 'arrayBuffer'), picture(places)]).then((data) => start(section, ...data))
       .catch(() => section.classList.add('is-unavailable'));
   }, { rootMargin: '800px 0px' });
   near.observe(section);

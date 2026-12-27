@@ -2,7 +2,7 @@
 // words pass over it at the page's own pace. When a caption stands in the middle of the window its scene is there; in between,
 // the camera moves as much for every pixel of the scroll, without a stop and without a rush. The drawing follows the scroll
 // closely (follow.js), only the steps of a wheel are smoothed.
-import { through, clamp } from './dots.js';
+import { through, clamp } from './space.js';
 import { LENS, wayAt, timeAt } from './journey.js';
 import { follow } from './follow.js';
 

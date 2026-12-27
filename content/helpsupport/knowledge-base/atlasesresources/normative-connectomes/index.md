@@ -7,8 +7,6 @@ weight: 3
 aliases: ["/sdm_downloads/groupconnectome-horn-2013/"]
 # the picture shown when the page is shared (head.html)
 share: "images/renders/catalog-fibers.jpg"
-# its picture on Atlases and data (layouts/_partials/atlas/frame.html)
-hub: "images/renders/atlas-connectome.jpg"
 # "Related" at the end of the page (layouts/_partials/next-steps.html)
 next:
   - {page: "/helpsupport/knowledge-base/atlasesresources/cortical-atlas-parcellations-mni-space/"}

@@ -39,11 +39,10 @@ uses them; it does not bring its own.
 - **What opens in place** (folds, atlas entries) is a line in a panel with a plus at its right end.
 - **A page shows what most readers came for and folds the rest.** Download is the button and three steps; the requirements, the other
   servers, what runs without MATLAB and the releases open on demand, and a link to one of them opens it (`main/page.js`).
-- **Dots are for anatomy and for what is counted** (`assets/js/lib/dots.js`): the journey on the home page, at most one drawing beside a
-  page's title and the one in Community's panel (`layouts/_partials/line-drawing.html`), the globe (`globe.js`), a dot per study on About, the map
-  of the workshops. Their data comes from atlases of Lead-DBS (`tools/line_drawings.py`) and the credits on Dependencies name it. Never
-  for numbers, letters, icons or a pattern that only decorates: years, a version number and a dot per gigabyte, tried in December 2026, made
-  the site look like a tech start-up's. Where a render says it better, take the render.
+- **Anatomy is drawn** (`assets/js/lib/draft.js`; home-and-media.md, "The journey"): a technical drawing with depth, thin lines, nuclei sketched by a loose hand, the brain a shell of glass, measures where they say
+  something. The journey, the globe, the atlas pictures, at most one drawing beside a page's title. Neighbouring pictures are the same object and the same pen; similar is not enough. Methods, where a page shows
+  what Lead-DBS computes, has its glass renders.
+- **Dots are for what is counted**: a dot per study on About, the map of the workshops. Never for numbers, letters, icons or a pattern that only decorates.
 - **A number that stands as a picture** is type: `--t-figure`, in the ink (a version on the home page when its post has no poster).
 - **A year is written one way** (`.year` in `.years`, `components.css`): small beside a thin line, with a dot on it (coral: the current one), and
   what belongs to it as open rows, without a panel. It stays in view while they are read, so the dot travels down the line. News, Studies and the
@@ -51,9 +50,8 @@ uses them; it does not bring its own.
 - **Tiles of one grid** (the funders on About): side by side and close together, a picture or logo, a name, one line; the whole tile is the link.
 - **Things with the same parts are rows with straight columns**, parted by hairlines: the credits on Contributors, the
   lists on Download. On a phone the parts of a row stand under one another.
-- **The DBS targets have the hues of Lead-DBS** (DISTAL): STN orange, GPi green, GPe blue, red nucleus red, but in the drawings of nuclei (Download, Community) as calm as in the
-  renders of the atlases (`OCHRE`, `TEAL`, `SLATE`, `BRICK` in `lib/dots.js`): in full colour, dots of light look like neon. The home page's journey keeps blue and coral, where coral marks what is stimulated or works better.
-  The pictures of the three catalogues are drawn in the same two colours and the same dots.
+- **The DBS targets have the hues of Lead-DBS** (DISTAL; `NUCLEI` in `lib/anatomy.js`): STN orange, GPi green, GPe blue, red nucleus red. Fibers run warm (orange to magenta) from what is stimulated or helps, blue where
+  the outcome is worse.
 - **Nothing moves by itself.** A drawing grows in once, then it turns a little with the scroll (less on a phone, where all of the turn is in view), and a mouse or a finger turns it.
   The globe replays the downloads once and rests. Rows of pictures wait to be moved. Why: what drifts or loops pulls the eye away
   from the text, costs a phone its battery and needs a button to stop it. The one exception is a silent clip in an article, which
@@ -111,7 +109,7 @@ moves down to `components.css` (or the shell file it belongs to). Sheets load in
 family's rules come after the shell's at equal specificity.
 
 The site's own script is one file per concern in `assets/js/main/`, with the helpers they share in
-`assets/js/lib/` (`dots.js`, the drawings; `hand.js`, turning one; `follow.js`, following the scroll; `pace.js`, the speed of a flick; `unfold.js`, what opens in
+`assets/js/lib/` (`draft.js`, the pen of the drawings; `anatomy.js`, what they are made of; `space.js`, vectors; `hand.js`, turning one; `follow.js`, following the scroll; `pace.js`, the speed of a flick; `unfold.js`, what opens in
 place; `enlarge.js`, a picture shown large; `dialog.js`, `backdrop.js`; `copy.js`; `fragment.js`, a fragment as an id;
 `play-state.js`, the round pause and play button). Hugo (`js.Build`, no npm) bundles them from the entries in `assets/js/bundles/`, which mirror the
 style families; `layouts/baseof.html` loads `main.js` on every page and the family's bundle where there is one,
@@ -121,7 +119,7 @@ minified, fingerprinted and deferred:
   `page.js` (the table of contents, links into folds, paper rows, citation tabs, the old forum's addresses),
   `search.js` and `clipboard.js` (copy buttons and page-link copying);
 - `home.js`: `globe.js` (it fetches its data once its section is near)
-  and `events.js`; the journey has a script of its own (`story.js` with `lib/journey.js`, `lib/journey-wide.js`, `lib/journey-stays.js` and `lib/dots.js`);
+  and `events.js`; the journey has a script of its own (`story.js` with `lib/journey.js`, `lib/journey-wide.js`, `lib/journey-stays.js`, `lib/anatomy.js` and `lib/draft.js`);
 - `content.js`: `videos.js`, `forms.js`, `clips.js` (silent clips), `news.js` and `line-drawing.js`;
 - `events.js` (events by the visitor's clock, the countdown), `gallery.js`,
   `manual.js` (the chapter drawer, long code examples and the command tabs).
@@ -281,7 +279,7 @@ The rules come from Emil Kowalski's design-engineering skills (https://github.co
   itself scrolls at 60: a drawing that a script holds or moves stutters beside the words, however it is smoothed. What stands still is held by the browser (CSS sticky); script only
   changes what is in the picture (`lib/journey-stays.js`). Test motion at 30 pictures a second, not only at 60.
 - **Per frame, only the graphics card works.** Drawings run in WebGL and rest when nothing moves. The globe on a 2D canvas
-  took 51 ms of script a frame with the processor slowed down four times (17 frames a second), in dots it takes 1 (60).
+  took 51 ms of script a frame with the processor slowed down four times (17 frames a second), in WebGL it takes 1 (60).
 - **Reduced motion** drops movement and scale and keeps colour and opacity.
 - **Nothing makes room late.** A control that needs script has the class `needs-js`: its room is there from the first
   paint, and it is gone without script or when a script fails to arrive (`html.script-lost`, `head.html`). A button

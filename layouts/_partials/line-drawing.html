@@ -1,19 +1,19 @@
-{{- /* A dotted line drawing of real data (assets/js/main/line-drawing.js), as big as its box. Argument: dict
-         name    assets/data/<name>.bin, written by tools/line_drawings.py: tracts (fiber pathways), nuclei (the DBS targets) or distal (those from DISTAL Nano, and an electrode on either side). The cameras are set below
+{{- /* A drawing of real data (assets/js/main/line-drawing.js), as big as its box. Argument: dict
+         name    tracts (fiber pathways, assets/data/tracts.bin of tools/line_drawings.py), nuclei (the DBS targets) or distal (the same with an
+                 electrode on either side; both nuclei-forms.bin of tools/draft_forms.py). The cameras are set below
          alt     what it shows; "" for one that says nothing the words beside it don't
          class   of the figure
          quiet   it lies inside a link: a mouse doesn't turn it
-       Dots are for anatomy, fields, fibers and things that are counted, not for numbers, letters or icons (docs/design.md).
        assets/images/drawings/<name>.png is the still picture that shows without script or WebGL. */ -}}
 {{- $cameras := dict
-  "tracts"    (dict "view" "332 8"  "center" "0 -4 14"  "span" "146 138" "step" "1.35" "alpha" ".62" "light" true)
-  "nuclei"    (dict "view" "282 16" "center" "-2 -6 -2" "span" "66 40"   "step" ".5"   "alpha" ".6")
-  "distal"    (dict "view" "292 14" "center" "0 -8 4"   "span" "66 52"   "step" ".42"  "alpha" ".56" "shape" "placed") -}}
+  "tracts"    (dict "view" "332 8"  "center" "0 -4 14"  "span" "146 138" "shape" "lines" "data" "tracts")
+  "nuclei"    (dict "view" "282 16" "center" "-2 -6 -2" "span" "66 40"   "shape" "nuclei" "data" "nuclei-forms")
+  "distal"    (dict "view" "292 14" "center" "0 -8 4"   "span" "66 52"   "shape" "distal" "data" "nuclei-forms") -}}
 {{- $c := index $cameras .name -}}
 {{- if not $c }}{{ errorf "line-drawing: unknown drawing %q" .name }}{{ end -}}
-{{- $data := resources.Get (printf "data/%s.bin" .name) }}{{ if not $data }}{{ errorf "line-drawing: no data for %q" .name }}{{ end -}}
+{{- $data := resources.Get (printf "data/%s.bin" $c.data) }}{{ if not $data }}{{ errorf "line-drawing: no data for %q" .name }}{{ end -}}
 {{ $still := (resources.Get (printf "images/drawings/%s.png" .name)).Resize "1200x webp q80" -}}
-<figure class="lines {{ .class }}" data-lines{{ with $c.shape }} data-shape="{{ . }}"{{ end }}{{ with $data }} data-src="{{ (. | fingerprint).RelPermalink }}"{{ end }} data-view="{{ $c.view }}" data-center="{{ $c.center }}" data-span="{{ $c.span }}" data-step="{{ $c.step }}" data-alpha="{{ $c.alpha }}"{{ if $c.light }} data-light{{ end }}{{ if .quiet }} data-quiet aria-hidden="true"{{ end }}>
+<figure class="lines {{ .class }}" data-lines data-shape="{{ $c.shape }}"{{ with $data }} data-src="{{ (. | fingerprint).RelPermalink }}"{{ end }} data-view="{{ $c.view }}" data-center="{{ $c.center }}" data-span="{{ $c.span }}"{{ if .quiet }} data-quiet aria-hidden="true"{{ end }}>
   <img src="{{ $still.RelPermalink }}" width="{{ $still.Width }}" height="{{ $still.Height }}" alt="" loading="lazy" decoding="async">
   <canvas{{ with .alt }} role="img" aria-label="{{ . }}"{{ end }}></canvas>
 </figure>

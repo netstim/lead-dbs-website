@@ -26,7 +26,7 @@
   {{ $places := ($map.Content | transform.Unmarshal).ids }}{{ range $d.countries }}{{ if not (in $places (index . 0)) }}{{ warnf "the globe has no place for %s (%s): add it to PINS in tools/globe.py" (index . 1) (index . 0) }}{{ end }}{{ end }}
   {{ $studies := dict }}{{ range hugo.Data.studies }}{{ $y := string .year }}{{ $studies = merge $studies (dict $y (add 1 (index $studies $y | default 0))) }}{{ end }}
   {{ $figures := dict "countries" $d.countries "months" $d.months "studies" $studies | jsonify | resources.FromString "data/downloads.json" | fingerprint }}
-  <section class="wrap sec worldwide" id="worldwide" aria-labelledby="worldwide-h" data-map="{{ $map.RelPermalink }}" data-downloads="{{ $figures.RelPermalink }}">
+  <section class="wrap sec worldwide" id="worldwide" aria-labelledby="worldwide-h" data-map="{{ $map.RelPermalink }}" data-lines="{{ (resources.Get "data/globe.bin" | fingerprint).RelPermalink }}" data-places="{{ (resources.Get "images/globe-countries.png" | fingerprint).RelPermalink }}" data-downloads="{{ $figures.RelPermalink }}">
     <div class="worldwide__grid">
       {{/* one sentence says it: its figures count along with the globe, over an unseen copy with the last ones, which holds the lines */}}
       {{ $total := lang.FormatNumber 0 $d.total }}{{ $since := substr $d.from 0 4 }}{{ $said := printf "%s <span class=\"sec__second\">%s</span>" (printf $w.title $total) (printf $w.second (string (len $d.countries)) $since) | safeHTML }}

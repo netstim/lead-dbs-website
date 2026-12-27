@@ -1,6 +1,6 @@
 {{ define "main" }}
 {{- /* The download page (content/download/index.md, front matter layout: download) opens as
-       every main page does: the title and one button beside a drawing in dots; under it, a row or a column each, what one has to know. Then
+       every main page does: the title and one button beside a drawing; under it, a row or a column each, what one has to know. Then
        the three steps to install it and the builds without MATLAB, by system. What only some readers look for is folded at the
        end, a row each: the requirements, the other servers, the releases. Where the content comes from:
          data/release.yaml    the current version, its date and notes, MATLAB, toolboxes, SPM12, memory
@@ -22,7 +22,7 @@
 {{- $first := index $mirrors 0 -}}
 {{- $dl := `<svg class="dl-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` | safeHTML -}}
 <main id="top" class="page page--main dl">
-  {{- /* the opening, as on every main page: the title and the button, beside them a drawing in dots (front matter drawing); under it
+  {{- /* the opening, as on every main page: the title and the button, beside them a drawing (front matter drawing); under it
          the facts */}}
   {{ partial "page-head.html" (dict "page" . "title" (partial "inline/download-title.html" $r.version) "more" (partial "inline/download-main.html" (dict "page" . "release" $r "first" $first "icon" $dl))) }}
   <div class="wrap">

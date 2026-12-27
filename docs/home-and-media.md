@@ -7,18 +7,18 @@ How the renders, the journey on the home page, the drawings, the gallery and the
 ### The journey
 
 The opening and the four things Lead-DBS does, each with its picture (`layouts/_partials/home-story.html`, styles in
-`assets/css/home.css`). The pictures are scenes of one drawing, made of dots along real anatomy:
+`assets/css/home.css`). The pictures are scenes of one technical drawing with depth, of real anatomy:
 
 | Scene | What it shows | From |
 |---|---|---|
 | Opening | the brain with both electrodes of one patient | cortex of the MNI template; a Lead Tutor case |
-| Electrode localization | the left electrode among STN, GPi and red nucleus, on the MRI | DISTAL Minimal (Ewert 2017); the 7 T brain of Edlow et al. (2019) at z = -8.5 mm |
+| Electrode localization | the left electrode among STN, GPi, GPe and red nucleus, with its measures (those of a Medtronic SenSight B33005) | DISTAL Nano (Ewert 2017) |
 | Stimulation modeling | the lines of a bipolar field between two contacts | computed on the page, a hypothetical setting |
 | Connectivity analysis | fibers, lit from where they pass the contacts | DBS Tractography Atlas (Middlebrooks 2020) |
-| Group analysis | the electrodes of nine patients; a contact is the redder, the better the outcome a map finds at its place | Lead Tutor; Parkinson's sweet spot map of the Human Dysfunctome Atlas (Hollunder 2024): its sweet part in coral, its sour part in blue, and the fibers that pass them |
+| Group analysis | one patient clear among eight faded ones; a contact is the redder, the better the outcome a map finds at its place | Lead Tutor; Parkinson's sweet spot map of the Human Dysfunctome Atlas (Hollunder 2024): its sweet part in coral, its sour part in blue, and the fibers that pass them |
 
 - `assets/js/lib/journey.js` holds the scenes, the camera (`VIEWS`: where it looks, from how far, from which side) and what each
-  scene shows (`draw`); `assets/js/story.js` runs them; `assets/js/lib/dots.js` draws. There are two ways through them:
+  scene shows (`draw`); `assets/js/story.js` runs them; `assets/js/lib/draft.js` is the pen. There are two ways through them:
 - **In a wide window** (`lib/journey-wide.js`) the drawing is as large as the window and stands still. The captions pass over it at the
   page's own pace, one every `--gap` (`home.css`), and a scene is there when its caption is in the middle (`SCENES`). The last caption waits in the middle while the camera draws back; when the whole brain stands beside it, where it stood at the start, both leave with the page. In between the
   camera moves as much for every pixel of the scroll: it follows the way it has to come (`wayAt`, `timeAt` in `journey.js`), not the
@@ -36,26 +36,26 @@ The opening and the four things Lead-DBS does, each with its picture (`layouts/_
   cohort beside the first two, the others from `features.cards` in `content/_index.md`.
 - `data-scene` on the section names the scene it shows; `check-interactions.mjs` uses it.
 
-`tools/line_drawings.py` packs the data into `assets/data/story.bin` (140 KB) from a Lead-DBS installation, the reconstructions
-of the Lead Tutor cases (the first one given is the patient the journey follows) and the 7 T brain. `/about/lead-dbs-dependencies/#drawings`
-names what the drawings are made from; keep the two in step.
+**The pen** (`assets/js/lib/draft.js`, WebGL) draws bodies and lines. A nucleus is a sketch (`drawSketch`): its outline is found anew in every picture and gone over three times by a loose hand, inside
+it ragged hatching. The brain is a shell of glass (`glass`, `folds`): one looks into it. Electrodes have a dark body and contacts hatched along the axis (`hatched` in `lib/anatomy.js`, which also holds
+the colours). It came about in the night of 27 December 2026, after the technical drawing of the first version (November): dots looked like a printing error on a phone, solid bodies too full, visible
+meshes too technical. Lines are drawn with their place in the scene, so they never shiver while the camera moves.
+
+`tools/line_drawings.py` packs `assets/data/story.bin` from a Lead-DBS installation, the reconstructions of the Lead Tutor cases (the first one given is the patient the journey follows) and the 7 T
+brain; `tools/draft_forms.py` makes of it and of the atlases what the page loads: `draft.bin` (540 KB) and `nuclei-forms.bin`. `/about/lead-dbs-dependencies/#drawings` names what the drawings are made
+from; keep the two in step.
 
 ### The drawings beside a title
 
-Community, Download and the panel "Add your atlas or dataset" carry one drawing each: fiber
-pathways of the DBS Tractography Atlas (Middlebrooks 2020) and the DBS targets of DISTAL (Ewert 2017). `tools/line_drawings.py` writes
-`assets/data/tracts.bin`, `nuclei.bin` and `distal.bin` (DISTAL Nano, as the thalamus of the larger versions hid the targets; its electrodes are
-computed in `line-drawing.js` and pass through no nucleus but the STN); the camera of each is set in
-`layouts/_partials/line-drawing.html`; `assets/js/main/line-drawing.js` draws them, and a mouse or a finger turns them. `assets/images/drawings/<name>.png` is the
-still picture for browsers without WebGL or script: on black, 1200 px wide, a screenshot of the drawing at rest. Methods and
-Atlases and data have none: their pictures stand right under the title.
+Community, Download and the panel "Add your atlas or dataset" carry one drawing each, with the same pen: fiber pathways of the DBS Tractography Atlas (Middlebrooks 2020; `tracts.bin`) and the DBS
+targets of DISTAL Nano (Ewert 2017; `nuclei-forms.bin`), on Download with an electrode in the STN on either side. The camera of each is set in `layouts/_partials/line-drawing.html`;
+`assets/js/main/line-drawing.js` draws them, and a mouse or a finger turns them. `assets/images/drawings/<name>.png` is the still picture for browsers without WebGL or script: on black, 1200 px wide,
+a screenshot of the drawing at rest. Methods and Atlases and data have none: their pictures stand right under the title.
 
 ### The atlas pictures
 
-DISTAL and FOCUS each show the whole atlas on black, on their page and on their card under Atlases and data. FOCUS's picture is the team's. DISTAL's
-was rendered in December 2026 (Blender Cycles) from the files of *DISTAL (Ewert 2017)*: every structure of the left hemisphere but the cortex, striatum,
-claustrum, amygdala, optic tract, capsules, laminae and other white matter, with lightly smoothed surfaces. Every nucleus is glass; coral is the STN in its three zones.
-A picture on black gets `whole: true` and no fade.
+DISTAL and FOCUS each show the whole atlas on black, on their page and on their card under Atlases and data. FOCUS's picture is the team's. DISTAL's is drawn with the pen of the home page, see
+[The pictures of the atlases](#the-pictures-of-the-atlases). A picture on black gets `whole: true` and no fade.
 
 ### The history on About
 
@@ -113,15 +113,11 @@ same scene; one from another source, or in other colours, breaks the set. Depend
 
 ## The pictures of the atlases
 
-**On Atlases and data** (`atlas/frame.html`, the frame of Methods) stand renders of the same set as those of Methods, `atlas-<name>.jpg` (1600 × 1100 px, front matter `hub` of each
-page): the deep nuclei of MNI PD25 (Xiao 2017) as glass over the 7 T scan, the template's left cortex in the regions of the DKT annotation of Lead-DBS, a little apart (coral: the
-precentral gyrus), 5,000 streamlines of the MGH-USC HCP 32 connectome (Horn 2017; coral: those that pass within 5 mm of an STN) and DISTAL (Ewert 2017), every nucleus of glass, the STN coral.
-DISTAL's own page has the same picture, square (`distal-atlas.webp`). FOCUS keeps the figure of its paper, there toned down by CSS; a glass one needs the atlas files. The solid, coloured render of DISTAL that stood
-here before looked "meaty".
-
-**On the home page** the catalogues are drawings in dots, like the journey above them and the globe below: `catalog-subcortex.jpg`, `catalog-cortex.jpg` and `catalog-fibers.jpg` (1600 × 1100 px, the `share`
-pictures of the three pages): the DBS targets of DISTAL Nano (coral: the STN), the left cortex in sagittal slices (coral: the precentral gyrus) and streamlines of the DBS Tractography Atlas (Middlebrooks 2020; coral:
-the motor fibers of the STN); on a phone one row to swipe.
+The home page and Atlases and data show the same ones, drawn with the pen of the home page's story, so that they are one hand with it (1600 × 1100 px, `assets/images/renders/`; the `share` pictures of the
+three catalogues): `catalog-subcortex.jpg`, the DBS targets of DISTAL Nano, sketched; `catalog-cortex.jpg`, the brain of the story with the regions of the DKT annotation of Lead-DBS coloured in;
+`catalog-fibers.jpg`, the same brain of glass with 315 streamlines of the MGH-USC HCP 32 connectome (Horn 2017; warm: those that pass within 5 mm of an STN). `atlas-distal.jpg` (front matter `hub`) and, square,
+`distal-atlas.webp` show the whole left side of DISTAL (Ewert 2017), the thalamic nuclei coloured in side by side. They are screenshots of `lib/draft.js` (work folder `draft-tiles/`: `tiles.html`, `shot.mjs`). FOCUS
+keeps the figure of its paper; a drawn one needs the atlas files. Sent back before: solid renders ("meaty"), contour lines, dots, glass next to drawings.
 
 ## Who uses it, and the last words
 
@@ -173,7 +169,7 @@ really made with Lead-DBS.
 
 ## The install steps
 
-The download page opens as every main page: the title beside a drawing in dots, here the DISTAL nuclei with an electrode in the STN on either side, what one downloads Lead-DBS
+The download page opens as every main page: the title beside a drawing, here the DISTAL nuclei with an electrode in the STN on either side, what one downloads Lead-DBS
 for. (The logo in glass and a DBS lead as a macro photograph stood there for an evening: good pictures, but the only page that opened with a photograph in a frame.) Under it stand the
 facts, a row each on a phone and a column each in a wide window, and three steps, as superlogical.com/rex and linear.app show what a product does: above, a small true piece of
 the screen on a panel (the folder, MATLAB's own menu "Add to Path", the Command Window with the command to copy), below it one sentence with its first words in white. They are drawn in HTML
@@ -200,11 +196,11 @@ exclusions. Public output contains aggregate counts and quality information,
 with no addresses, event timestamps, cities or network names. See
 [download-analytics.md](download-analytics.md) for definitions and limitations.
 
-- **The globe** (`assets/js/globe.js`) is drawn in the same dots as the journey. It replays the months once, while it turns from Asia to Europe (where the electrodes stand closest; over the Atlantic they stood at the rim and the middle was empty), and rests (the first quote beside it changes just then); the round
-  button pauses it and plays it again, the bar goes to a month, a mouse or a finger turns it, and a country under the mouse or a
-  tap says how many downloads it had so far. The land is `assets/data/globe.json`: dots on circles of latitude, each with its
-  country, written by `tools/globe.py` from Natural Earth's map (world-atlas package). A country too small for a dot still has its
-  small electrode. The downloads are `data/downloads.json`, published by `layouts/home.html` as a file of its own. Both are
+- **The globe** (`assets/js/globe.js`) is a shell of glass drawn with the pen of the journey: coasts, those of the far side shining through, and a fiber from Cologne, where Lead-DBS is coordinated, to every
+  country with a request, brighter where there are more (`share > .58`). It replays the months once, while it turns from Asia to Europe, and rests (the first quote beside it changes just then); the round
+  button pauses it and plays it again, the bar goes to a month, a mouse or a finger turns it, and a country under the mouse or a tap says how many downloads it had so far. The countries are
+  `assets/data/globe.json` (`tools/globe.py`), the coasts `globe.bin` and which country lies where `globe-countries.png` (`tools/globe_lines.py`), all from Natural Earth's map (world-atlas package). Dots with small
+  electrodes, blue areas and striped countries were sent back. The downloads are `data/downloads.json`, published by `layouts/home.html` as a file of its own. All are
   fetched when the section comes within 800 px of the screen; its place is reserved, so nothing moves. Without JavaScript or
   WebGL the section shows its words only. Its texts are `worldwide:` in `content/_index.md`.
 

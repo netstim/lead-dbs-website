@@ -1,18 +1,14 @@
 #!/usr/bin/env python3
-"""Writes the site's dotted drawings (assets/js/lib/dots.js) from the atlases and templates of Lead-DBS.
+"""Writes the lines of the site's drawings (assets/js/lib/draft.js) from the atlases and templates of Lead-DBS.
 
     python3 tools/line_drawings.py <leaddbs>/templates/space/MNI152NLin2009bAsym \\
         [--leads sub-*_desc-reconstruction.mat ... --mri edlow_flash25_200um.nii.gz]
 
 The drawings at the head of a page (assets/js/main/line-drawing.js):
 - assets/data/tracts.bin: streamlines of the DBS Tractography Atlas (Middlebrooks 2020), a sample of each tract;
-- assets/data/nuclei.bin: outlines of the STN, GPi, GPe and red nucleus, slice by slice, from DISTAL Minimal
-  (Ewert 2017);
-- assets/data/distal.bin: the same four nuclei in finer slices, from DISTAL Nano (Ewert 2017), for the head of the
-  download page, where an electrode stands in the STN on either side.
 
 The journey on the home page (assets/js/story.js), only when --leads and --mri are given:
-- assets/data/story.bin: the cortex of the template in sagittal slices, its folds evened out; the nuclei of DISTAL
+- assets/data/story.bin (tools/draft_forms.py makes of it what the page loads): the cortex of the template in sagittal slices, its folds evened out; the nuclei of DISTAL
   Minimal; streamlines of the DBS Tractography Atlas that pass the STN; the electrodes of the Lead Tutor cases, the
   first file's pair being the one the journey follows, with the value of the Parkinson's sweet spot map of the Human
   Dysfunctome Atlas (Hollunder 2024) at each contact; the sweet and the sour part of that map, and per streamline which
@@ -239,5 +235,3 @@ if __name__ == "__main__":
     else:
         atlases = a.space / "atlases"
         write("tracts.bin", tracts(atlases / "DBS Tractography Atlas (Middlebrooks 2020)", TRACTS))
-        write("nuclei.bin", outlines(atlases / "DISTAL Minimal (Ewert 2017)", NUCLEI, axis=2, gap=1))
-        write("distal.bin", outlines(atlases / "DISTAL Nano (Ewert 2017)", NUCLEI, axis=2, gap=.75, smooth=.3))

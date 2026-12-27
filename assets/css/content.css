@@ -469,7 +469,7 @@
 .method--objects ul.scenes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .method--objects .scene__picture { aspect-ratio: 3 / 2; }
 .method--three .scene__picture { aspect-ratio: 16 / 11; }
-.prose .method__frame .scene__picture--whole img { object-fit: contain; filter: saturate(.3); }   /* a picture from elsewhere, toned down to the set */
+.prose .method__frame .scene__picture--whole img { object-fit: contain; }
 .prose h2 + .method { margin-top: 0; }
 .prose h2.sr-only + .method { margin-top: var(--s-5); }
 .scene__title, .scene__words { transition: color var(--t-in) var(--ease); }

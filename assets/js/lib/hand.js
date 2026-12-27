@@ -4,7 +4,7 @@
 //   degrees()   how far a pixel turns it         tilt    how far it can be tilted (0: it only turns)
 //   still()     no running on (reduced motion)   wake()  asks for the next picture
 //   tap(event)  a press that neither turned nor stopped it   grab()  it starts to turn
-import { clamp } from './dots.js';
+import { clamp } from './space.js';
 import { pace } from './pace.js';
 
 const HOLD = 6;   // px before it turns
