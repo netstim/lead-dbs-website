@@ -55,7 +55,12 @@ jobs:
       - name: Build the preview
         env:
           HUGO_PARAMS_PREVIEW: "true"
-        run: hugo --gc --minify --baseURL "${DEV_URL%/}/" --destination "$RUNNER_TEMP/dev"
+          # the forum runs here first (server/forum/README.md); its settings and data are on the server, outside the web root
+          HUGO_PARAMS_FORUM: "own"
+        run: |
+          hugo --gc --minify --baseURL "${DEV_URL%/}/" --destination "$RUNNER_TEMP/dev"
+          install -d "$RUNNER_TEMP/dev/forum"
+          cp server/forum/{index.php,Forum.php,Text.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
       - name: Check the preview
         continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |
@@ -101,6 +106,7 @@ jobs:
 
           ssh_opts="-i $HOME/.ssh/hetzner_deploy -p $port -o BatchMode=yes -o StrictHostKeyChecking=$host_check"
           ssh $ssh_opts "$HETZNER_USER@$HETZNER_HOST" "mkdir -p '$remote_path'"
-          rsync -az --delete --delay-updates -e "ssh $ssh_opts" \
+          # forum/where.php names the forum's private settings and is written on the server by hand
+          rsync -az --delete --delay-updates --exclude /forum/where.php -e "ssh $ssh_opts" \
             "$RUNNER_TEMP/dev/" "$HETZNER_USER@$HETZNER_HOST:$remote_path/"
           rm -f "$HOME/.ssh/hetzner_deploy"

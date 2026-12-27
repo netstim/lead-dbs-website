@@ -8,6 +8,7 @@ declare(strict_types=1);
 //   /forum/ask/                               a new one
 //   /forum/12/its-title/                      a question and its answers
 //   /forum/code/  /forum/account/             signing in, one's own account
+// Addresses are written from the site's root. Where the site stands in a folder (the preview, /dev/), show(), go() and cookie() add it.
 ini_set('display_errors', '0');
 require_once __DIR__ . '/Text.php';
 require_once __DIR__ . '/Forum.php';
@@ -29,7 +30,9 @@ $e = Text::e(...);
 function show(string $title, string $html, int $status = 200, string $about = '', ?string $path = null): never
 {
     global $root, $e, $config, $me;
-    $shell = (string) @file_get_contents($root . '/forum-shell/index.html');
+    $shell = (string) @file_get_contents($root . BASE . '/forum-shell/index.html');
+    // only our own markup holds href="/…: what people write is escaped, and its links start with http
+    if (BASE !== '') $html = preg_replace('~ (href|action)="/(?!/)~', ' $1="' . BASE . '/', $html);
     $hole = '<div data-forum></div>';
     if (substr_count($shell, $hole) !== 1) {
         http_response_code(503);
@@ -58,14 +61,14 @@ function go(string $to): never
 {
     http_response_code(303);
     header('Cache-Control: no-store');
-    header('Location: ' . $to);
+    header('Location: ' . BASE . $to);
     exit;
 }
 
 function cookie(string $name, string $value, int $days): void
 {
     global $config;
-    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 86400 * $days, 'path' => '/forum/', 'secure' => str_starts_with($config['site'], 'https:'), 'httponly' => true, 'samesite' => 'Lax']);
+    setcookie($name, $value, ['expires' => $value === '' ? 1 : time() + 86400 * $days, 'path' => BASE . '/forum/', 'secure' => str_starts_with($config['site'], 'https:'), 'httponly' => true, 'samesite' => 'Lax']);
 }
 
 function at(int $id, string $title): string
@@ -80,7 +83,7 @@ function mailto(string $to, string $subject, string $body): bool
     global $config;
     $headers = ['From' => 'Lead-DBS forum <' . $config['from'] . '>', 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => 'base64', 'Auto-Submitted' => 'auto-generated'];
     $subject = mb_encode_mimeheader(preg_replace('/[\r\n]+/', ' ', $subject), 'UTF-8', 'B', "\r\n");
-    $text = $body . "\n\n-- \nLead-DBS forum\n" . rtrim($config['site'], '/') . "/forum/\n";
+    $text = $body . "\n\n-- \nLead-DBS forum\n" . rtrim($config['site'], '/') . "/forum/\nNobody reads replies to this email. Please answer on the page.\n";
     if ($config['delivery'] === 'outbox') {
         $lines = "To: $to\r\nSubject: " . mb_decode_mimeheader($subject) . "\r\n";
         return @file_put_contents(rtrim($config['outbox'], '/') . '/' . sprintf('%.6f', microtime(true)) . '-' . bin2hex(random_bytes(3)) . '.eml', "$lines\r\n$text") !== false;
@@ -113,6 +116,7 @@ function ask_code(string $email, string $name, ?array $draft): never
     global $forum, $config;
     $forum->limit('code', 'a' . ($_SERVER['REMOTE_ADDR'] ?? ''), 10, 3600);
     $forum->limit('code', 'e' . $email, 5, 3600);
+    $forum->limit('code', 'all', 200, 3600);   // whoever has many addresses at hand can't send a flood of emails through us
     ['id' => $id, 'code' => $code] = $forum->code($email, $name, $draft);
     if (!mailto($email, "$code is your code for the Lead-DBS forum", "Your code: $code\n\nEnter it on the page you came from. It works for 20 minutes.\nIf you didn’t ask for it, you can ignore this email.")) throw new Problem('We couldn’t send the email. Try again later.', 503);
     cookie(CODE, $id, 1);
@@ -185,9 +189,18 @@ function rows(array $rows): string
     foreach ($rows as $t) {
         $n = (int) $t['answers'];
         $out .= '<li><a href="' . at($t['id'], $t['title']) . '"><span class="forum-list__title">' . $e($t['title']) . '</span><span class="forum-list__words">' . $e(Text::plain($t['body'], 150)) . '</span>'
-            . '<span class="forum-list__meta">' . ($t['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>' : '') . ($t['state'] === 'held' ? '<span>Waiting</span>' : '') . '<span>' . ($n ? $n . ($n === 1 ? ' answer' : ' answers') : 'No answer yet') . '</span><span>' . $e($t['name'] ?? 'Former member') . '</span><span>' . ago($t['active']) . '</span></span></a></li>';
+            . '<span class="forum-list__meta">' . ($t['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>' : '') . ($t['state'] === 'held' ? '<span>Waiting</span>' : '') . '<span>' . ($n ? $n . ($n === 1 ? ' answer' : ' answers') : 'No answer yet') . '</span>' . ($t['old'] ? '<span>Old forum, ' . gmdate('Y', $t['created']) . '</span>' : '<span>' . $e($t['name'] ?? 'Former member') . '</span><span>' . ago($t['active']) . '</span>') . '</span></a></li>';
     }
     return "<ol class=\"forum-list\">$out</ol>";
+}
+
+/** the common questions of the manual that fit, before the questions of the forum */
+function common(string $q, int $most): string
+{
+    global $root;
+    $out = '';
+    foreach (Forum::common($root . BASE . '/forum-shell/questions.json', $q, $most) as $c) $out .= '<li><a href="' . Text::e($c['url']) . '"><span class="forum-list__title">' . Text::e($c['title']) . '</span><span class="forum-list__words">' . Text::e($c['text']) . '</span></a></li>';
+    return $out === '' ? '' : "<h2 class=\"forum-count\">Common questions</h2><ol class=\"forum-list\">$out</ol>";
 }
 
 // ---------------------------------------------------------------- the pages
@@ -201,12 +214,14 @@ function page_list(): never
     $page = max(1, min(5000, (int) (is_string($_GET['page'] ?? null) ? $_GET['page'] : 1)));
     $found = $q !== '' ? ['rows' => $forum->search($q), 'more' => false] : $forum->topics($which, $page);
     $tab = static fn(string $key, string $to, string $label) => '<a href="' . $to . '"' . ($q === '' && $which === $key ? ' aria-current="page"' : '') . ">$label</a>";
-    $html = head('Forum', '<p class="page-lead">Ask about installation, an error or an analysis. Users and developers answer, and everyone can read along.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/ask/">Ask a question</a><a class="btn btn--secondary" href="/manual/common-questions/">Common questions</a></div>', false)
+    $html = head('Forum', '<p class="page-lead">The <a href="/manual/common-questions/">common questions</a> answer most of it. Ask here about the rest: users and developers answer.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/ask/">Ask a question</a></div>', false)
         . '<div class="wrap forum"><div class="forum-bar"><nav class="forum-tabs" aria-label="Questions">' . $tab('all', '/forum/', 'All') . $tab('open', '/forum/?show=open', 'Unsolved')
         . (($me['team'] ?? false) ? $tab('held', '/forum/?show=held', 'Waiting <span class="num">' . $forum->waiting() . '</span>') : '') . '</nav>'
         . '<form class="forum-search" role="search" action="/forum/"><label class="sr-only" for="q">Search the questions</label><input id="q" type="search" name="q" placeholder="Search the questions" value="' . $e($q) . '" maxlength="120"></form>'
         . ($me ? '<a class="forum-me" href="/forum/account/">' . $e($me['name']) . '</a>' : '<a class="forum-me" href="/forum/sign-in/">Sign in</a>') . '</div>';
-    $html .= $found['rows'] ? rows($found['rows']) : '<p class="forum-none">' . ($q !== '' ? 'No question holds these words. <a href="/forum/ask/?title=' . $e(rawurlencode($q)) . '">Ask it</a>.' : ($which === 'all' ? 'No questions yet.' : 'Nothing here.')) . '</p>';
+    $common = $q === '' ? '' : common($q, 4);
+    if ($common !== '') $html .= $common . '<h2 class="forum-count">Forum</h2>';
+    $html .= $found['rows'] ? rows($found['rows']) : '<p class="forum-none">' . ($q !== '' ? 'No question in the forum holds these words. <a href="/forum/ask/?title=' . $e(rawurlencode($q)) . '">Ask it</a>.' : ($which === 'all' ? 'No questions yet.' : 'Nothing here.')) . '</p>';
     $link = static fn(int $n, string $label) => '<a class="link" href="/forum/?' . $e(http_build_query(array_filter(['show' => $which === 'all' ? null : $which, 'page' => $n > 1 ? $n : null]))) . "\">$label</a>";
     if ($page > 1 || $found['more']) $html .= '<nav class="forum-pages" aria-label="Pages">' . ($page > 1 ? $link($page - 1, 'Newer') : '<span></span>') . ($found['more'] ? $link($page + 1, 'Older') : '') . '</nav>';
     show('Forum', $html . '</div>', 200, 'Questions and answers about Lead-DBS: installation, errors and analyses.', $q === '' && $which === 'all' && $page === 1 ? '/forum/' : null);
@@ -217,7 +232,7 @@ function page_ask(array $said = [], ?Problem $wrong = null): never
     global $me;
     $said += ['title' => is_string($_GET['title'] ?? null) ? mb_substr(mb_scrub($_GET['title']), 0, Forum::TITLE) : ''];
     show('Ask a question', head('Ask a question') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/ask/" data-draft="ask">'
-        . field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '" autocomplete="off" placeholder="Why is the VTA not calculated after coregistration?" data-similar')
+        . field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '" autocomplete="off" placeholder="Why is the VTA not calculated after coregistration?" data-similar="' . BASE . '/forum/similar"')
         . '<div class="forum-similar" data-similar-list hidden aria-live="polite"></div>'
         . field('body', 'What happened?', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', 'The step you were on, the full error message as text, your Lead-DBS version, MATLAB version and operating system. ' . MARKS, 'textarea')
         . '<p class="forum-patient"><strong>No patient data.</strong> Remove names, dates and other identifiers, also from file paths.</p>'
@@ -243,7 +258,7 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
         if ($forum->may('delete', $full, $me)) $acts .= button('delete', $p['id'], 'Delete', sure: $question ? 'Delete this question with all its answers?' : 'Delete this answer?');
         if ($forum->may('block', $full, $me)) $acts .= button('block', $p['id'], 'Block author', sure: 'Block this person and hide everything they wrote?');
         return '<article class="forum-post' . ($solved ? ' is-answer' : '') . ($p['state'] !== 'live' ? ' is-out' : '') . '" id="p' . $p['id'] . '">'
-            . '<p class="forum-post__who"><b>' . $e($p['name'] ?? 'Former member') . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '') . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . '</a>' . ($p['edited'] ? '<span>edited</span>' : '') . ($solved ? '<span class="forum-solved">' . TICK . 'Solution</span>' : '') . '</p>'
+            . '<p class="forum-post__who"><b>' . $e($p['name'] ?? ($t['old'] ? ($question ? 'Question' : 'Answer') : 'Former member')) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '') . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . '</a>' . ($p['edited'] ? '<span>edited</span>' : '') . ($solved ? '<span class="forum-solved">' . TICK . 'Solution</span>' : '') . '</p>'
             . ($p['state'] === 'held' ? '<p class="forum-state">' . ($me['team'] ? 'Waits for you: the first post of a new member.' : 'Only you can see this. The team looks at the first post of a new member, then it is public.') . '</p>' : '') . ($p['state'] === 'hidden' ? '<p class="forum-state">Hidden from everyone but the team.</p>' : '')
             . '<div class="prose">' . Text::html($p['body']) . '</div>' . ($acts ? "<div class=\"forum-acts\">$acts</div>" : '') . '</article>';
     };
@@ -253,11 +268,12 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
     usort($answers, static fn($a, $b) => [$b['id'] === $t['answer'], $a['id']] <=> [$a['id'] === $t['answer'], $b['id']]);
     $html = str_replace('class="page-head"', 'class="page-head page-head--topic"', head($t['title'])) . '<div class="wrap forum forum--topic">' . $post($first)
         . ($n ? '<h2 class="forum-count">' . $n . ($n === 1 ? ' answer' : ' answers') . '</h2>' . implode('', array_map($post, $answers)) : '');
-    if ($t['closed']) $html .= '<p class="forum-none">This question is closed.</p>';
+    if ($t['old']) $html .= '<p class="forum-none">From the old forum, ' . gmdate('Y', $t['created']) . '. Menus and versions may have changed. <a href="/forum/ask/">Ask a new question</a> if this doesn’t help.</p>';
+    elseif ($t['closed']) $html .= '<p class="forum-none">This question is closed.</p>';
     else $html .= '<form class="form forum-reply" id="answer" method="post" action="/forum/' . $id . '/answer/" data-draft="answer-' . $id . '">' . alert($wrong)
         . field('body', $n ? 'Your answer' : 'Your answer, or more about the question', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', MARKS . ' No patient data.', 'textarea')
         . ($me ? '' : who($said, $wrong)) . '<div class="btn-row"><button class="btn btn--primary">' . ($me ? 'Answer' : 'Continue') . '</button></div></form>';
-    if ($me) $html .= '<form class="forum-follow" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '"><button class="forum-act">' . ($t['follows'] ? 'No emails about this question' : 'Email me about new answers') . '</button></form>';
+    if ($me && !$t['closed']) $html .= '<form class="forum-follow" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '"><button class="forum-act">' . ($t['follows'] ? 'No emails about this question' : 'Email me about new answers') . '</button></form>';
     show($t['title'], $html . '</div>', $wrong?->status ?? 200, Text::plain($first['body']), $first['state'] === 'live' ? $right : null);
 }
 
@@ -302,6 +318,7 @@ function page_edit(int $id, array $said = [], ?Problem $wrong = null): never
 
 try {
     $config = Forum::config(getenv('LEAD_FORUM_CONFIG') ?: null, $root);
+    define('BASE', rtrim((string) parse_url($config['site'], PHP_URL_PATH), '/'));
     $forum = new Forum($config);
 } catch (Throwable $error) {
     error_log('Lead forum: ' . $error->getMessage());
@@ -311,7 +328,7 @@ try {
 }
 $me = $forum->person(is_string($_COOKIE[SESSION] ?? null) ? $_COOKIE[SESSION] : '');
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+$path = substr((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), strlen(BASE));
 $parts = array_values(array_filter(explode('/', substr($path, strlen('/forum'))), 'strlen'));
 $route = $parts[0] ?? '';
 $said = array_map(static fn($v) => is_string($v) ? $v : '', $_POST);
@@ -323,6 +340,7 @@ try {
         if (!in_array($_SERVER['HTTP_ORIGIN'] ?? '', $config['origins'], true)) throw new Problem('This form was not sent from the forum. Open the page again.', 403);
         // a bot fills the field people never see
         if (($said['website'] ?? '') !== '') go('/forum/');
+        try { $forum->backup(); } catch (Throwable $error) { error_log('Lead forum: no backup, ' . $error->getMessage()); }
         try {
             switch (true) {
                 case $route === 'ask':
@@ -396,8 +414,10 @@ try {
     if ($route === 'similar') {
         header('Content-Type: application/json; charset=UTF-8');
         header('Cache-Control: private, max-age=60');
-        $rows = $forum->search(is_string($_GET['q'] ?? null) ? mb_scrub($_GET['q']) : '', 4);
-        exit(json_encode(array_map(static fn($t) => ['title' => $t['title'], 'url' => at($t['id'], $t['title']), 'solved' => (bool) $t['answer'], 'answers' => (int) $t['answers']], $rows), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $q = is_string($_GET['q'] ?? null) ? mb_scrub($_GET['q']) : '';
+        $rows = array_map(static fn($c) => ['title' => $c['title'], 'url' => BASE . $c['url'], 'state' => 'Common question'], Forum::common($root . BASE . '/forum-shell/questions.json', $q, 3));
+        foreach ($forum->search($q, 4) as $t) $rows[] = ['title' => $t['title'], 'url' => BASE . at($t['id'], $t['title']), 'state' => $t['answer'] ? 'Solved' : ($t['answers'] ? $t['answers'] . ((int) $t['answers'] === 1 ? ' answer' : ' answers') : 'No answer yet')];
+        exit(json_encode(array_slice($rows, 0, 5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
     if ($route === 'quiet') {
         // a button, not the link alone: mail programs open links on their own to look for viruses

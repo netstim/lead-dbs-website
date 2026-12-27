@@ -1,6 +1,47 @@
 {
   "leaddbs-py": {
-    "steps": ["other"],
-    "errors": ["Other"]
+    "steps": [
+      "apply_warp_refinement",
+      "brainshift",
+      "coregister",
+      "diffusion",
+      "diffusion_import",
+      "functional",
+      "import",
+      "normalize",
+      "orient",
+      "recalc_reco",
+      "recalculate",
+      "reconstruct",
+      "remove_warp_refinement",
+      "segment",
+      "stim_vcm",
+      "other"
+    ],
+    "errors": [
+      "ApprovedStageError",
+      "AssertionError",
+      "DamagedImageError",
+      "DataRootNotFound",
+      "FileExistsError",
+      "FileNotFoundError",
+      "ImportError",
+      "IndexError",
+      "KeyError",
+      "LeadAssignmentError",
+      "MemoryError",
+      "MissingFile",
+      "MultiVolumeImageError",
+      "OSError",
+      "PermissionError",
+      "ReconstructionExistsError",
+      "RuntimeError",
+      "TimeoutError",
+      "TypeError",
+      "ValueError",
+      "WarpRefinementExistsError",
+      "WriteConflict",
+      "Other"
+    ]
   }
 }

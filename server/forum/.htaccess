@@ -1,11 +1,12 @@
 # Everything under /forum/ is answered by index.php; no other file here can be fetched.
-Options -Indexes
-<FilesMatch "^(?!index\.php$).*">
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+# Only names of files that are here: this is decided before the rules below, for /forum/12/ too.
+<FilesMatch "^\.|(?<!^index)\.(?:php|json|md|sqlite.*)$">
   Require all denied
 </FilesMatch>
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /forum/
   RewriteRule ^index\.php$ - [L]
   RewriteRule ^ index.php [L]
 </IfModule>

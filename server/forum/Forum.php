@@ -29,21 +29,23 @@ final class Forum
         try {
             $this->db = new PDO('sqlite:' . $config['database'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
             $this->db->exec('PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;');
-            if ((int) $this->value('PRAGMA user_version') < 1) $this->build();
+            if ((int) $this->value('PRAGMA user_version') < 2) $this->build();
         } finally {
             umask($before);
         }
     }
 
-    /** the private configuration (README.md): LEAD_FORUM_CONFIG, or lead-forum/config.json beside the web root */
+    /** the private configuration (README.md): LEAD_FORUM_CONFIG, or the path that where.php in this folder returns, or lead-forum/config.json beside the web root */
     public static function config(?string $path, string $root): array
     {
+        if (!$path && is_file(__DIR__ . '/where.php')) $path = require __DIR__ . '/where.php';
         $path = $path ?: dirname((string) realpath($root)) . '/lead-forum/config.json';
         $c = json_decode((string) @file_get_contents($path), true);
         if (!is_array($c)) throw new RuntimeException('no configuration');
         foreach (['database', 'key', 'site', 'from'] as $k) if (!is_string($c[$k] ?? null) || $c[$k] === '') throw new RuntimeException("no $k");
         if (strlen($c['key']) < 32 || str_starts_with($c['key'], 'replace ')) throw new RuntimeException('the key is too short');
-        $c += ['origins' => [$c['site']], 'team' => [], 'approve_first' => true, 'delivery' => 'mail', 'demo' => false, 'envelope_sender' => false];
+        if (!preg_match('~^https?://[^/]+~', $c['site'], $origin)) throw new RuntimeException('site is not an address');
+        $c += ['origins' => $origin, 'team' => [], 'approve_first' => true, 'delivery' => 'mail', 'demo' => false, 'envelope_sender' => false, 'backups' => true];
         $web = realpath($root);
         foreach ([$path, $c['database']] as $file) {
             $real = realpath($file) ?: realpath(dirname($file));
@@ -60,12 +62,12 @@ final class Forum
             CREATE TABLE IF NOT EXISTS people (id INTEGER PRIMARY KEY, email TEXT UNIQUE, name TEXT NOT NULL, created INTEGER NOT NULL, blocked INTEGER NOT NULL DEFAULT 0, mail INTEGER NOT NULL DEFAULT 1);
             CREATE TABLE IF NOT EXISTS codes (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, draft TEXT);
             CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, seen INTEGER NOT NULL);
-            CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0);
-            CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, person INTEGER REFERENCES people(id) ON DELETE SET NULL, body TEXT NOT NULL, created INTEGER NOT NULL, edited INTEGER, state TEXT NOT NULL DEFAULT \'live\' CHECK (state IN (\'live\', \'held\', \'hidden\')));
+            CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE);
+            CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, person INTEGER REFERENCES people(id) ON DELETE SET NULL, body TEXT NOT NULL, created INTEGER NOT NULL, edited INTEGER, state TEXT NOT NULL DEFAULT \'live\' CHECK (state IN (\'live\', \'held\', \'hidden\')), team INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS follows (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, PRIMARY KEY (person, topic));
             CREATE TABLE IF NOT EXISTS rates (what TEXT NOT NULL, at INTEGER NOT NULL);
             CREATE INDEX IF NOT EXISTS posts_topic ON posts(topic, id); CREATE INDEX IF NOT EXISTS topics_active ON topics(active); CREATE INDEX IF NOT EXISTS rates_what ON rates(what, at);
-            PRAGMA user_version=1; COMMIT;');
+            PRAGMA user_version=2; COMMIT;');
     }
 
     private function run(string $sql, array $with = []): \PDOStatement
@@ -282,7 +284,8 @@ final class Forum
         $may = static fn(array $p): bool => $p['state'] === 'live' || ($me && ($me['team'] || ($p['state'] === 'held' && $p['person'] === $me['id'])));
         if (!$posts || !$may($posts[0])) throw new Problem('There is no such question. It may have been removed.', 404);
         $t['posts'] = array_map(function (array $p): array {
-            $p['team'] = $p['email'] !== null && in_array($p['email'], $this->config['team'], true);
+            // a post of the old forum has no account; what stands there is whether the team wrote it
+            $p['team'] = $p['email'] === null ? (bool) $p['team'] : in_array($p['email'], $this->config['team'], true);
             unset($p['email']);
             return $p;
         }, array_values(array_filter($posts, $may)));
@@ -290,7 +293,7 @@ final class Forum
         return $t;
     }
 
-    private const ROW = 'SELECT t.id, t.title, t.created, t.active, t.answer, q.body, q.state, p.name,
+    private const ROW = 'SELECT t.id, t.title, t.created, t.active, t.answer, t.old, q.body, q.state, p.name,
         (SELECT COUNT(*) FROM posts r WHERE r.topic = t.id AND r.state = \'live\' AND r.id <> q.id) AS answers
         FROM topics t JOIN posts q ON q.id = (SELECT MIN(id) FROM posts WHERE topic = t.id) LEFT JOIN people p ON p.id = t.person';
 
@@ -298,7 +301,7 @@ final class Forum
     public function topics(string $which, int $page, int $size = 20): array
     {
         $where = match ($which) {
-            'open' => 'q.state = \'live\' AND t.answer IS NULL',
+            'open' => 'q.state = \'live\' AND t.answer IS NULL AND NOT t.closed',
             'held' => 'EXISTS (SELECT 1 FROM posts h WHERE h.topic = t.id AND h.state = \'held\')',
             default => 'q.state = \'live\'',
         };
@@ -311,11 +314,40 @@ final class Forum
         return (int) $this->value('SELECT COUNT(*) FROM posts WHERE state = \'held\'');
     }
 
+    /** the words of a text that say what it is about, without their endings: "calculated" also finds "calculation" */
+    private static function words(string $text): array
+    {
+        preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}._-]*[\p{L}\p{N}]/u', mb_strtolower(mb_substr($text, 0, 300)), $m);
+        $words = array_filter($m[0], static fn($w) => mb_strlen($w) > 2 && !in_array($w, ['the', 'and', 'for', 'not', 'how', 'why', 'does', 'can', 'with', 'what', 'when', 'from', 'are', 'was', 'has', 'have', 'this', 'that', 'lead-dbs', 'leaddbs', 'lead', 'dbs'], true));
+        $words = array_map(static fn($w) => preg_match('/^\p{L}+$/u', $w) ? (mb_strlen($w) > 7 ? mb_substr($w, 0, 7) : (mb_strlen($w) > 4 ? preg_replace('/s$/', '', $w) : $w)) : $w, $words);
+        return array_slice(array_values(array_unique($words)), 0, 8);
+    }
+
+    /**
+     * the common questions of the manual (written by the site's build, layouts/forum.html) that share the most words with a text
+     * @return array<array{title: string, url: string, text: string}>
+     */
+    public static function common(string $file, string $text, int $most): array
+    {
+        $all = json_decode((string) @file_get_contents($file), true);
+        $words = self::words($text);
+        if (!is_array($all) || !$words) return [];
+        $found = [];
+        foreach ($all as $i => $c) {
+            [$head, $rest] = [mb_strtolower($c['title']), mb_strtolower($c['text'])];
+            $in = count(array_filter($words, static fn($w) => str_contains($head, $w)));
+            $near = count(array_filter($words, static fn($w) => str_contains($head, $w) || str_contains($rest, $w)));
+            // half of the words, and one of them in the question itself
+            if ($in && 2 * $near >= count($words)) $found[$i] = 2 * $in + $near;
+        }
+        arsort($found);
+        return array_map(static fn($i) => $all[$i], array_slice(array_keys($found), 0, $most));
+    }
+
     /** the questions that share the most words with a text: a word in the title counts three times, a rare one more */
     public function search(string $text, int $most = 20): array
     {
-        preg_match_all('/[\p{L}\p{N}][\p{L}\p{N}._-]*[\p{L}\p{N}]/u', mb_strtolower(mb_substr($text, 0, 300)), $m);
-        $words = array_slice(array_values(array_unique(array_filter($m[0], static fn($w) => mb_strlen($w) > 2 && !in_array($w, ['the', 'and', 'for', 'not', 'how', 'why', 'does', 'can', 'with', 'what', 'when', 'from', 'are', 'was', 'has', 'have', 'this', 'that', 'lead-dbs', 'leaddbs', 'lead', 'dbs'], true)))), 0, 8);
+        $words = self::words($text);
         if (!$words) return [];
         $found = $shared = [];
         foreach ($words as $word) {
@@ -340,7 +372,7 @@ final class Forum
     {
         if (!$me) return false;
         return match ($what) {
-            'edit' => $me['team'] || $post['person'] === $me['id'],
+            'edit' => $me['team'] || ($post['person'] === $me['id'] && $post['state'] !== 'hidden'),
             'solve' => !$post['question'] && $post['state'] === 'live' && ($me['team'] || $post['asker'] === $me['id']),
             'approve' => $me['team'] && $post['state'] !== 'live',
             'hide' => $me['team'] && $post['state'] !== 'hidden',
@@ -392,5 +424,43 @@ final class Forum
         if (!hash_equals($this->pass($person, $topic), $pass)) return false;
         $this->run('DELETE FROM follows WHERE person = ? AND topic = ?', [$person, $topic]);
         return true;
+    }
+
+    // ---------------------------------------------------------------- care
+
+    /** once a day a copy beside the database, one for each day of the week, so that a mistake can be undone */
+    public function backup(): void
+    {
+        $copy = dirname($this->config['database']) . '/backup-' . gmdate('N') . '.sqlite';
+        if (!$this->config['backups'] || (is_file($copy) && filemtime($copy) > time() - 2 * 86400)) return;
+        $new = "$copy." . bin2hex(random_bytes(4));
+        $before = umask(0077);
+        try {
+            $this->run('VACUUM INTO ?', [$new]);
+            rename($new, $copy);
+        } finally {
+            umask($before);
+            if (is_file($new)) unlink($new);
+        }
+    }
+
+    /**
+     * one question of the old forum (import.php), without names; again with the same number it is written anew
+     * @param array{old: int, title: string, posts: array<array{body: string, created: int, team: bool, answer: bool}>} $topic
+     */
+    public function import(array $topic): void
+    {
+        $title = self::title($topic['title']);
+        $this->together(function () use ($topic, $title) {
+            $first = $topic['posts'][0]['created'];
+            $id = $this->value('SELECT id FROM topics WHERE old = ?', [$topic['old']]) ?: null;
+            if ($id) $this->run('DELETE FROM posts WHERE topic = ?', [$id]);
+            $this->run('INSERT INTO topics (id, title, created, active, closed, old) VALUES (?, ?, ?, ?, 1, ?) ON CONFLICT(id) DO UPDATE SET title = excluded.title, answer = NULL', [$id, $title, $first, end($topic['posts'])['created'], $topic['old']]);
+            $id ??= (int) $this->db->lastInsertId();
+            foreach ($topic['posts'] as $p) {
+                $this->run('INSERT INTO posts (topic, body, created, team) VALUES (?, ?, ?, ?)', [$id, self::body($p['body']), $p['created'], (int) $p['team']]);
+                if ($p['answer']) $this->run('UPDATE topics SET answer = ? WHERE id = ?', [(int) $this->db->lastInsertId(), $id]);
+            }
+        });
     }
 }

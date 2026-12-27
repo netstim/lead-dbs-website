@@ -1,4 +1,14 @@
 {{ define "main" }}
+{{- /* The manual's common questions for the forum's search: they come before what is in the forum. */ -}}
+{{- $all := slice }}{{ with site.GetPage "/manual/common-questions" }}{{ $url := .RelPermalink | strings.TrimPrefix (strings.TrimSuffix "/" site.Home.RelPermalink) -}}
+{{- range after 1 (split (string .Content) "<h3 ") }}{{ $parts := split . "</h3>" -}}
+{{- $id := index (index (findRESubmatch `id="?([^"\s>]+)` (index $parts 0) 1) 0) 1 -}}
+{{- $title := index $parts 0 | replaceRE `<a class="?heading-anchor(?s:.*)` "" | printf "<h3 %s" | plainify | htmlUnescape | strings.TrimSpace -}}
+{{- $text := index (split (index $parts 1) "<h2") 0 | plainify | htmlUnescape | replaceRE `\s+` " " | strings.TrimSpace -}}
+{{- $all = $all | append (dict "title" $title "url" (printf "%s#%s" $url $id) "text" $text) -}}
+{{- end }}{{ end -}}
+{{- if lt (len $all) 10 }}{{ errorf "layouts/forum.html: only %d common questions found" (len $all) }}{{ end -}}
+{{- (resources.FromString "forum-shell/questions.json" (jsonify $all)).Publish -}}
 {{- /* The frame of the forum (content/forum-shell/): the site's header, footer and styles around one empty element, which
        server/forum/index.php replaces by a page of the forum. Its text must stay exactly as it is. */ -}}
 <main id="top" class="page page--forum">

@@ -12,7 +12,7 @@ if (title && list) {
     last = words;
     if (words.length < 8) { list.hidden = true; return; }
     try {
-      const answer = await fetch(`/forum/similar?q=${encodeURIComponent(words)}`), found = answer.ok ? await answer.json() : [];
+      const answer = await fetch(`${title.dataset.similar}?q=${encodeURIComponent(words)}`), found = answer.ok ? await answer.json() : [];
       if (words !== last) return;
       list.hidden = !found.length;
       if (!found.length) return;
@@ -20,7 +20,7 @@ if (title && list) {
       list.lastChild.append(...found.map((t) => {
         const row = document.createElement('li'), link = document.createElement('a'), state = document.createElement('span');
         link.href = t.url; link.target = '_blank'; link.append(t.title, state);
-        state.textContent = t.solved ? 'Solved' : t.answers ? `${t.answers} answer${t.answers === 1 ? '' : 's'}` : 'No answer yet';
+        state.textContent = t.state;
         row.append(link);
         return row;
       }));
@@ -45,6 +45,6 @@ for (const form of document.querySelectorAll('form[data-draft]')) {
   form.addEventListener('submit', () => { form.querySelector('button').setAttribute('aria-busy', 'true'); });
 }
 // once it is out, the kept copy goes: a post is on the page
-if (document.querySelector('.forum--topic') && location.hash.startsWith('#p')) { store.set('forum:ask'); store.set(`forum:answer-${location.pathname.split('/')[2]}`); }
+if (document.querySelector('.forum--topic') && location.hash.startsWith('#p')) { store.set('forum:ask'); store.set(`forum:answer-${location.pathname.match(/\/forum\/(\d+)/)[1]}`); }
 
 for (const form of document.querySelectorAll('form[data-sure]')) form.addEventListener('submit', (event) => { if (!confirm(form.dataset.sure)) event.preventDefault(); });

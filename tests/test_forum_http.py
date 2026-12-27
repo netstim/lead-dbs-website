@@ -43,13 +43,16 @@ class Visitor:
 
 @needs(shutil.which('php'), 'PHP CLI')
 class ForumTests(unittest.TestCase):
-    def setUp(self):
+    def setUp(self, base=''):
         self.tmp = Path(tempfile.mkdtemp(prefix='lead-forum-')).resolve()
         self.addCleanup(shutil.rmtree, self.tmp)
-        web = self.tmp / 'web'
-        (web / 'forum-shell').mkdir(parents=True)
-        (web / 'forum-shell/index.html').write_text(SHELL)
-        shutil.copytree(ROOT / 'server/forum', web / 'forum')
+        web, here = self.tmp / 'web', self.tmp / ('web' + base)
+        (here / 'forum-shell').mkdir(parents=True)
+        (here / 'forum-shell/index.html').write_text(SHELL)
+        (here / 'forum-shell/questions.json').write_text(json.dumps([
+            {'title': 'Why do my images not import?', 'url': '/manual/common-questions/#images', 'text': 'Remove spaces from folder names.'},
+            {'title': 'Where is the VTA saved?', 'url': '/manual/common-questions/#vta', 'text': 'In the stimulations folder.'}]))
+        shutil.copytree(ROOT / 'server/forum', here / 'forum')
         (self.tmp / 'outbox').mkdir()
         with socket.socket() as s:
             s.bind(('127.0.0.1', 0))
@@ -57,9 +60,9 @@ class ForumTests(unittest.TestCase):
         self.site = f'http://127.0.0.1:{port}'
         self.db = self.tmp / 'forum.sqlite'
         config = self.tmp / 'config.json'
-        config.write_text(json.dumps({'database': str(self.db), 'key': 'k' * 40, 'site': self.site, 'from': 'forum@example.org', 'team': ['Team@example.org'],
+        config.write_text(json.dumps({'database': str(self.db), 'key': 'k' * 40, 'site': self.site + base, 'from': 'forum@example.org', 'team': ['Team@example.org'],
                                       'delivery': 'outbox', 'outbox': str(self.tmp / 'outbox')}))
-        (self.tmp / 'router.php').write_text("<?php require $_SERVER['DOCUMENT_ROOT'] . '/forum/index.php';")
+        (self.tmp / 'router.php').write_text(f"<?php require $_SERVER['DOCUMENT_ROOT'] . '{base}/forum/index.php';")
         log = (self.tmp / 'php.log').open('w')
         server = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', '-t', str(web), str(self.tmp / 'router.php')], stdout=log, stderr=log,
                                   env=dict(os.environ, LEAD_FORUM_CONFIG=str(config)))
@@ -129,7 +132,9 @@ class ForumTests(unittest.TestCase):
         anna('/forum/ask/', title='How do I export the coordinates?', body='As a table.')
         self.assertIn('How do I export', guest('/forum/')[2])
         found = json.loads(guest('/forum/similar?q=' + urllib.parse.quote('import folder stays empty'))[2])
-        self.assertEqual([t['url'] for t in found], [at])
+        self.assertEqual([t['url'] for t in found], ['/manual/common-questions/#images', at], 'the common question stands first')
+        page = guest('/forum/?q=import')[2]
+        self.assertLess(page.index('Why do my images not import?'), page.index('Why does the import stay empty?'))
         self.assertIn(at, guest('/forum/sitemap.xml')[2])
         # the link in the email ends the emails, by a button
         link = html.unescape(re.search(r'(/forum/quiet/\S+)', mail)[1])
@@ -206,6 +211,48 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(spam(at)[0], 404)
         spam('/forum/sign-in/', email='spam@example.org')
         self.assertEqual(spam('/forum/code/', code=self.code('spam@example.org'))[0], 403)
+
+    def test_in_a_folder_of_the_site(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        anna = Visitor(self.site)
+        page = anna('/dev/forum/ask/')[2]
+        self.assertIn('action="/dev/forum/ask/"', page)
+        self.assertNotRegex(page, r'(href|action)="/(?!dev/)')
+        status, at, page, _ = anna('/dev/forum/ask/', title='Why does the import stay empty?', body='See [this](https://a.org/ href="/x").', name='Anna', email='anna@example.org')
+        self.assertEqual((status, at), (200, '/dev/forum/code/'), page)
+        self.assertEqual({c.path for c in anna.jar}, {'/dev/forum/'})
+        status, at, page, _ = anna('/dev/forum/code/', code=self.code('anna@example.org'))
+        self.assertEqual((status, at.split('#')[0]), (200, '/dev/forum/1/why-does-the-import-stay-empty/'))
+        self.assertIn(self.site + '/dev/forum/1/', self.mails('team@example.org')[0])
+        self.assertEqual(json.loads(anna('/dev/forum/similar?q=images+import')[2])[0]['url'], '/dev/manual/common-questions/#images')
+
+    def test_the_old_forum(self):
+        old = self.tmp / 'old.json'
+        topic = {'old': 77, 'title': 'Which MNI space do the atlases use?', 'posts': [
+            {'body': 'I found two templates.', 'created': 1520000000, 'team': False, 'answer': False},
+            {'body': 'The 2009b nonlinear asymmetric one.', 'created': 1520100000, 'team': True, 'answer': True}]}
+        for title in (topic['title'], 'Which MNI space do the atlases need?'):
+            old.write_text(json.dumps([{**topic, 'title': title}]))
+            subprocess.run(['php', ROOT / 'server/forum/import.php', old], check=True, capture_output=True, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
+        anna, at, _ = self.asked()
+        page = anna('/forum/')[2]
+        self.assertIn('Old forum, 2018', page)
+        self.assertNotIn('the atlases use', page, 'the same question came in twice')
+        page = anna('/forum/1/')[2]
+        for words in ('Lead-DBS team', 'Solution', 'From the old forum, 2018'):
+            self.assertIn(words, page)
+        self.assertNotIn('<textarea', page)
+        self.assertEqual(anna('/forum/1/answer/', body='Me too')[0], 403)
+        self.assertNotIn('MNI space', anna('/forum/?show=open')[2])
+
+    def test_a_copy_every_day(self):
+        self.asked()
+        copies = list(self.tmp.glob('backup-*.sqlite'))
+        self.assertEqual(len(copies), 1)
+        self.assertEqual(copies[0].stat().st_mode & 0o077, 0)
+        with sqlite3.connect(copies[0]) as db:
+            self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
 
     def test_without_a_right_configuration_it_stays_closed(self):
         config = self.tmp / 'config.json'
