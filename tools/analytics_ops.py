@@ -39,7 +39,14 @@ COLLECTOR_STALE_DAYS = 2
 STORAGE_WARNING_PERCENT = 90
 
 SERIES = {'access': {'day','country','n'}, 'tools': {'day','item','n'},
-          'download_requests': {'day','item','country','n'}, 'outcomes': {'day','kind','outcome','traffic','n'}}
+          'download_requests': {'day','item','country','n'}, 'outcomes': {'day','kind','outcome','traffic','n'},
+          'software_opens': {'day','product','country','n'}, 'software_versions': {'day','product','app_version','n'},
+          'software_systems': {'day','product','os','n'},
+          'software_steps': {'day','product','item','outcome','error_type','n'}}
+# What a field of the software series may look like; the collector has already replaced unknown words by "other".
+SOFTWARE_FIELDS = {'product': r'[a-z][a-z0-9-]{1,30}', 'app_version': r'[0-9A-Za-z.+-]{1,32}',
+                   'os': r'macos|windows|linux|other', 'item': r'[a-z][a-z0-9_]{0,39}',
+                   'outcome': r'finished|failed|cancelled', 'error_type': r'(?:[A-Za-z_][A-Za-z0-9_]{0,63})?'}
 
 
 def validate_batch(batch):
@@ -59,6 +66,9 @@ def validate_batch(batch):
                 raise ValueError('Invalid country')
             if 'item' in row and not re.fullmatch(r'[A-Za-z0-9_.-]{1,100}', row['item']):
                 raise ValueError('Invalid artifact')
+            if name.startswith('software_') and any(
+                    not re.fullmatch(shape, row[field]) for field, shape in SOFTWARE_FIELDS.items() if field in row):
+                raise ValueError('Invalid software row')
             if name == 'tools' and row['item'] not in {'dbs','group','connectome','anatomy','other'}:
                 raise ValueError('Invalid tool')
             if name == 'outcomes' and (row['kind'] not in {'access','download'} or row['outcome'] not in {'request','redirect','file_response','not_found'} or row['traffic'] not in {'unclassified','declared_automation'}):
@@ -89,6 +99,7 @@ def ingest(archive, batch):
 
 def summarize(stored, cutoff):
     access,downloads,tools,countries = (collections.Counter() for _ in range(4))
+    software = {}
     unknown = 0
     days = []
     for day,payload in stored:
@@ -103,10 +114,34 @@ def summarize(stored, cutoff):
             else: countries[row['country']] += row['n']
         for row in series['download_requests']: downloads[day[:7]] += row['n']
         for row in series['tools']: tools[row['item']] += row['n']
+        for name, rows in series.items():
+            if name.startswith('software_'):
+                for row in rows: add_software(software, name, row)
     return {'schema':1,'timezone':'UTC','from':min(days) if days else None,'to':cutoff,
             'access':{'total':sum(access.values()),'months':dict(sorted(access.items())),
                       'countries':dict(sorted(countries.items())),'unknown_country':unknown,'tools':dict(sorted(tools.items()))},
-            'download_requests':{'total':sum(downloads.values()),'months':dict(sorted(downloads.items()))}}
+            'download_requests':{'total':sum(downloads.values()),'months':dict(sorted(downloads.items()))},
+            'software':{product:{part:{key:sort_counts(value) for key,value in counts.items()} if part == 'steps'
+                                 else sort_counts(counts) for part,counts in parts.items()}
+                        for product,parts in sorted(software.items())}}
+
+
+def sort_counts(counts):
+    return dict(sorted(counts.items()))
+
+
+def add_software(software, name, row):
+    """Adds one row of the Python version's series: openings, versions and systems, and how each step ended."""
+    product = software.setdefault(row['product'], {'opened': collections.Counter(), 'countries': collections.Counter(),
+        'versions': collections.Counter(), 'systems': collections.Counter(), 'errors': collections.Counter(), 'steps': {}})
+    if name == 'software_opens':
+        product['opened'][row['day']] += row['n']
+        product['countries'][row['country']] += row['n']
+    elif name == 'software_versions': product['versions'][row['app_version']] += row['n']
+    elif name == 'software_systems': product['systems'][row['os']] += row['n']
+    else:
+        product['steps'].setdefault(row['item'], collections.Counter())[row['outcome']] += row['n']
+        if row['error_type']: product['errors'][f"{row['item']} {row['error_type']}"] += row['n']
 
 
 def php_command(config, *args):

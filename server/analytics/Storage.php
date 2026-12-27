@@ -27,6 +27,7 @@ final class Storage
     private const EVENT_COLUMNS = [
         'event_id', 'day', 'hour', 'subject', 'kind', 'item',
         'app_version', 'runtime_version', 'country', 'outcome', 'traffic',
+        'product', 'os', 'error_type',
     ];
 
     private PDO $db;
@@ -64,7 +65,8 @@ final class Storage
                 event_id TEXT PRIMARY KEY, day TEXT NOT NULL, hour INTEGER NOT NULL,
                 subject TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL,
                 app_version TEXT NOT NULL, runtime_version TEXT NOT NULL,
-                country TEXT NOT NULL, outcome TEXT NOT NULL, traffic TEXT NOT NULL
+                country TEXT NOT NULL, outcome TEXT NOT NULL, traffic TEXT NOT NULL,
+                product TEXT NOT NULL, os TEXT NOT NULL, error_type TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS events_day ON events(day);
             CREATE TABLE IF NOT EXISTS buckets (bucket TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL);
@@ -220,7 +222,13 @@ final class Storage
             'access' => "SELECT day,country,COUNT(*) AS n FROM (SELECT day,hour,subject,MIN(country) AS country FROM events WHERE kind='access' AND day<=? GROUP BY day,hour,subject) GROUP BY day,country ORDER BY day,country",
             'tools' => "SELECT day,item,COUNT(*) AS n FROM (SELECT DISTINCT day,hour,subject,item FROM events WHERE kind='access' AND day<=?) GROUP BY day,item ORDER BY day,item",
             'download_requests' => "SELECT day,item,country,COUNT(*) AS n FROM (SELECT day,subject,item,MIN(country) AS country FROM events WHERE kind='download' AND outcome IN ('redirect','file_response') AND traffic='unclassified' AND day<=? GROUP BY day,subject,item) GROUP BY day,item,country ORDER BY day,item,country",
-            'outcomes' => "SELECT day,kind,outcome,traffic,COUNT(*) AS n FROM events WHERE day<=? GROUP BY day,kind,outcome,traffic ORDER BY day,kind,outcome,traffic",
+            'outcomes' => "SELECT day,kind,outcome,traffic,COUNT(*) AS n FROM events WHERE kind IN ('access','download') AND day<=? GROUP BY day,kind,outcome,traffic ORDER BY day,kind,outcome,traffic",
+            // The Python version. An opening counts once per address and day; country, version and system
+            // are never crossed with each other, so no row describes a single recognisable place.
+            'software_opens' => "SELECT day,item AS product,country,COUNT(*) AS n FROM (SELECT day,subject,item,MIN(country) AS country FROM events WHERE kind='open' AND day<=? GROUP BY day,subject,item) GROUP BY day,item,country ORDER BY day,item,country",
+            'software_versions' => "SELECT day,item AS product,app_version,COUNT(DISTINCT subject) AS n FROM events WHERE kind='open' AND day<=? GROUP BY day,item,app_version ORDER BY day,item,app_version",
+            'software_systems' => "SELECT day,item AS product,os,COUNT(DISTINCT subject) AS n FROM events WHERE kind='open' AND day<=? GROUP BY day,item,os ORDER BY day,item,os",
+            'software_steps' => "SELECT day,product,item,outcome,error_type,COUNT(*) AS n FROM events WHERE kind='step' AND day<=? GROUP BY day,product,item,outcome,error_type ORDER BY day,product,item,outcome,error_type",
         ];
         $out = ['schema' => 1, 'timezone' => 'UTC', 'cutoff' => $cutoff, 'series' => []];
         foreach ($queries as $name => $query) {

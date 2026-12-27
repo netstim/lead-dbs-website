@@ -23,8 +23,10 @@ final class Collector
         $this->countryLookup = Closure::fromCallable($countryLookup);
     }
 
+    /** Schema 1: the website's downloads and the MATLAB version. Schema 2: the Python version. */
     public static function validate(array $event): array
     {
+        if (($event['schema'] ?? null) === 2) return self::validateSoftware($event);
         $allowed = ['schema','event_id','kind','item','app_version','runtime_version','outcome','consent'];
         if (array_diff(array_keys($event), $allowed)) throw new InvalidArgumentException('Unsupported fields.');
         foreach (['schema','event_id','kind','item','outcome'] as $field) {
@@ -43,6 +45,58 @@ final class Collector
             if (!is_string($event[$field]) || !preg_match('/^(?:unknown|[0-9]{1,3}(?:\.[0-9]{1,4}){0,3}(?:-[a-z0-9]{1,12})?|R[0-9]{4}[ab])$/D', $event[$field])) throw new InvalidArgumentException('Invalid version.');
         }
         return $event;
+    }
+
+    /**
+     * One opening of the Python version, or one step that ended. Steps and error types that are not in
+     * software.json are kept as "other": a newer version is still counted, and no unknown word is stored.
+     */
+    private static function validateSoftware(array $event): array
+    {
+        $required = ['schema','event_id','product','kind','app_version','runtime_version','os','consent'];
+        $kind = $event['kind'] ?? null;
+        if (!in_array($kind, ['open','step'], true)) throw new InvalidArgumentException('Invalid event kind.');
+        if ($kind === 'step') array_push($required, 'step', 'outcome');
+        if (($event['outcome'] ?? null) === 'failed') $required[] = 'error_type';
+        if (array_diff(array_keys($event), $required)) throw new InvalidArgumentException('Unsupported fields.');
+        foreach ($required as $field) {
+            if (!array_key_exists($field, $event)) throw new InvalidArgumentException('Missing required field.');
+            if (!in_array($field, ['schema','consent'], true) && !is_string($event[$field])) throw new InvalidArgumentException('Invalid field.');
+        }
+        if ($event['consent'] !== true) throw new InvalidArgumentException('App analytics requires opt-in.');
+        $lists = self::softwareLists()[$event['product']] ?? null;
+        if ($lists === null) throw new InvalidArgumentException('Invalid product.');
+        $shapes = [
+            'event_id' => '/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/D',
+            'app_version' => '/^[0-9A-Za-z.+-]{1,32}$/D',
+            'runtime_version' => '/^(?:unknown|[0-9]{1,2}\.[0-9]{1,2})$/D',
+            'os' => '/^(?:macos|windows|linux|other)$/D',
+            'step' => '/^[a-z][a-z0-9_]{0,39}$/D',
+            'outcome' => '/^(?:finished|failed|cancelled)$/D',
+            'error_type' => '/^[A-Za-z_][A-Za-z0-9_]{0,63}$/D',
+        ];
+        foreach ($shapes as $field => $shape) {
+            if (isset($event[$field]) && !preg_match($shape, $event[$field])) throw new InvalidArgumentException('Invalid ' . $field . '.');
+        }
+        $step = $event['step'] ?? '';
+        $error = $event['error_type'] ?? '';
+        return [
+            'event_id' => $event['event_id'],
+            'kind' => $kind,
+            'item' => $kind === 'open' ? $event['product'] : (in_array($step, $lists['steps'], true) ? $step : 'other'),
+            'app_version' => $event['app_version'],
+            'runtime_version' => $event['runtime_version'],
+            'outcome' => $kind === 'open' ? 'request' : $event['outcome'],
+            'product' => $event['product'],
+            'os' => $event['os'],
+            'error_type' => $error === '' || in_array($error, $lists['errors'], true) ? $error : 'Other',
+        ];
+    }
+
+    private static function softwareLists(): array
+    {
+        static $lists = null;
+        return $lists ??= json_decode((string) file_get_contents(__DIR__ . '/software.json'), true, 8, JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -80,6 +134,9 @@ final class Collector
             'country' => $country,
             'outcome' => $event['outcome'],
             'traffic' => $traffic,
+            'product' => $event['product'] ?? '',
+            'os' => $event['os'] ?? '',
+            'error_type' => $event['error_type'] ?? '',
         ], $bucket);
     }
 }

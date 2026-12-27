@@ -11,12 +11,19 @@ import unittest
 from unittest.mock import Mock, patch
 
 from tools import analytics_ops as ops
+from tools import software_overview
 
 BATCH = {'schema': 1, 'timezone': 'UTC', 'cutoff': '2026-01-02', 'series': {
     'access': [{'day': '2026-01-02', 'country': 'DE', 'n': 2}],
     'tools': [{'day': '2026-01-02', 'item': 'dbs', 'n': 2}],
     'download_requests': [{'day': '2026-01-02', 'item': 'latest', 'country': 'DE', 'n': 1}],
-    'outcomes': [{'day': '2026-01-02', 'kind': 'access', 'outcome': 'request', 'traffic': 'unclassified', 'n': 3}]}}
+    'outcomes': [{'day': '2026-01-02', 'kind': 'access', 'outcome': 'request', 'traffic': 'unclassified', 'n': 3}],
+    'software_opens': [{'day': '2026-01-02', 'product': 'leaddbs-py', 'country': 'DE', 'n': 4}],
+    'software_versions': [{'day': '2026-01-02', 'product': 'leaddbs-py', 'app_version': '0.4.0a2', 'n': 4}],
+    'software_systems': [{'day': '2026-01-02', 'product': 'leaddbs-py', 'os': 'macos', 'n': 4}],
+    'software_steps': [
+        {'day': '2026-01-02', 'product': 'leaddbs-py', 'item': 'normalize', 'outcome': 'finished', 'error_type': '', 'n': 7},
+        {'day': '2026-01-02', 'product': 'leaddbs-py', 'item': 'normalize', 'outcome': 'failed', 'error_type': 'ValueError', 'n': 2}]}}
 
 NOW = dt.datetime(2026, 1, 3, 4, 0, tzinfo=dt.timezone.utc)
 MIB = 1024 * 1024
@@ -88,6 +95,22 @@ class OperationsTests(unittest.TestCase):
         with closing(sqlite3.connect(archive)) as db, closing(sqlite3.connect(backup)) as destination:
             db.backup(destination)
         self.assertEqual(first, ops.ingest(backup, BATCH))
+
+    def test_python_version_report_and_overview(self):
+        report = ops.ingest(self.root / 'archive.sqlite', BATCH)
+        python = report['software']['leaddbs-py']
+        self.assertEqual(python['steps'], {'normalize': {'failed': 2, 'finished': 7}})
+        self.assertEqual(python['errors'], {'normalize ValueError': 2})
+        self.assertEqual((python['opened'], python['systems']), ({'2026-01-02': 4}, {'macos': 4}))
+        shown = software_overview.page(report)
+        for part in ['4 openings', '22%', 'normalize ValueError', '0.4.0a2', 'macOS']:
+            self.assertIn(part, shown)
+        self.assertIn('Nothing received yet', software_overview.page({**report, 'software': {}}))
+        for field, value in [('item', '/Users/name'), ('error_type', 'no file: x'), ('outcome', 'done')]:
+            batch = copy.deepcopy(BATCH)
+            batch['series']['software_steps'][0][field] = value
+            with self.assertRaises(ValueError):
+                ops.validate_batch(batch)
 
     def test_private_fields_and_future_dates_rejected(self):
         for field, value in [('ip', '192.0.2.1'), ('subject', 'token'), ('day', '2026-01-03')]:

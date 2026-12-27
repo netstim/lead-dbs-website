@@ -13,9 +13,9 @@ if ($body === false || strlen($body) > 4096) { http_response_code(413); exit; }
 try {
     $event = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
     if (!is_array($event) || array_is_list($event)) throw new InvalidArgumentException('Expected event object.');
-    // Direct clients can submit access requests only. Download outcomes must be
+    // Direct clients can submit what the software reports about itself only. Download outcomes must be
     // recorded by the server integration that actually selected the response.
-    if (($event['kind'] ?? '') !== 'access') throw new InvalidArgumentException('Server-only event.');
+    if (($event['kind'] ?? '') === 'download') throw new InvalidArgumentException('Server-only event.');
     LeadAnalytics\Collector::validate($event);
     $result = lead_analytics_collector('collect')->record($event, $_SERVER['REMOTE_ADDR'] ?? '', $_SERVER['HTTP_USER_AGENT'] ?? '');
     if ($result === 'rate_limited') {

@@ -88,6 +88,38 @@ try {
     $arbitraryTool['item'] = 'patient_name';
     rejects(fn() => Collector::validate($arbitraryTool), 'accepted arbitrary tool');
 
+    // Schema 2, the Python version: openings and steps, nothing else.
+    $python = fn(int $i, array $more = []): array => $more + [
+        'schema' => 2, 'event_id' => sprintf('22345678-1234-4234-8234-%012d', $i), 'product' => 'leaddbs-py', 'kind' => 'open',
+        'app_version' => '0.4.0a2', 'runtime_version' => '3.11', 'os' => 'macos', 'consent' => true];
+    $failed = ['kind' => 'step', 'step' => 'invented_step', 'outcome' => 'failed', 'error_type' => 'PatientNameError'];
+    $softwarePath = $dir . '/software.sqlite';
+    $software = new Storage($softwarePath);
+    $receiver = new Collector($software, random_bytes(32), fn(string $ip): string => 'DE');
+    check($receiver->record($python(1), '192.0.2.1', 'Lead-DBS', $now) === 'accepted', 'accept opening');
+    $receiver->record($python(2), '192.0.2.1', 'Lead-DBS', $now->modify('+3 hours'));
+    $receiver->record($python(3, ['os' => 'linux']), '192.0.2.2', 'Lead-DBS', $now);
+    $receiver->record($python(4, $failed), '192.0.2.1', 'Lead-DBS', $now);
+    $receiver->record($python(5, ['kind' => 'step', 'step' => 'other', 'outcome' => 'finished']), '192.0.2.1', 'Lead-DBS', $now);
+    $series = $software->aggregate('2026-01-02')['series'];
+    check($series['software_opens'] === [['day' => '2026-01-02', 'product' => 'leaddbs-py', 'country' => 'DE', 'n' => 2]],
+        'an address counts once a day');
+    check(array_column($series['software_systems'], 'n', 'os') === ['linux' => 1, 'macos' => 1], 'systems counted');
+    check(array_column($series['software_steps'], 'error_type', 'outcome') === ['failed' => 'Other', 'finished' => ''],
+        'step outcomes counted, unknown error type kept as Other');
+    check(array_unique(array_column($series['software_steps'], 'item')) === ['other'], 'unknown step kept as other');
+    check($series['access'] === [] && $series['tools'] === [] && $series['outcomes'] === [], 'the older series stay their own');
+    $stored = file_get_contents($softwarePath);
+    check(!str_contains($stored, 'PatientName') && !str_contains($stored, 'invented_step'), 'unknown words are not stored');
+    foreach ([['consent' => false], ['patient' => 'x'], ['message' => 'x'], ['os' => 'BeOS'], ['product' => 'unknown'],
+              ['kind' => 'access'], ['kind' => 'step'], ['step' => 'other'], ['app_version' => 'a b'], ['app_version' => 3],
+              ['kind' => 'step', 'step' => '/Users/name', 'outcome' => 'finished'],
+              ['kind' => 'step', 'step' => 'other', 'outcome' => 'finished', 'error_type' => 'ValueError'],
+              ['kind' => 'step', 'step' => 'other', 'outcome' => 'failed'],
+              ['error_type' => 'No such file: /Users/name'] + $failed] as $wrong) {
+        rejects(fn() => Collector::validate($python(9, $wrong)), 'accepted ' . json_encode($wrong));
+    }
+
     // Rate-limit saturation: 192.0.2.1 has used 6 of its 60 requests in this minute.
     for ($i = 10; $i < 64; $i++) {
         $collector->record(event($i), '192.0.2.1', 'MATLAB', $now);

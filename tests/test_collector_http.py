@@ -119,6 +119,13 @@ class CollectorHTTPTests(unittest.TestCase):
         self.assertEqual(self.request('{}', headers={'Content-Type': 'text/plain'})[0], 415)
         self.assertEqual(self.request(method='GET')[0], 405)
 
+    def test_python_version_events(self):
+        event = {'schema': 2, 'event_id': '32345678-1234-4234-8234-000000000001', 'product': 'leaddbs-py', 'kind': 'open',
+                 'app_version': '0.4.0a2', 'runtime_version': '3.11', 'os': 'macos', 'consent': True}
+        self.assertEqual(self.request(json.dumps(event))[0], 204)
+        self.assertEqual(self.request(json.dumps({**event, 'traceback': '/Users/name/patient.nii'}))[0], 400)
+        self.assertEqual(self.request(json.dumps({**event, 'consent': False}))[0], 400)
+
     def test_privacy_signals_and_server_only_outcomes(self):
         for header in ['DNT', 'Sec-GPC']:
             self.assertEqual(self.request('{}', headers={'Content-Type': 'application/json', header: '1'})[0], 204)

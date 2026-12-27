@@ -81,6 +81,17 @@ rate limiting, 503 with `Retry-After: 3600` at the storage ceiling, and 503
 without `Retry-After` for service failure. IDs are caller-generated and cannot
 establish human identity.
 
+Schema 2 is the Python version (`netstim/leaddbs-py`), also with `consent: true`
+only: `product`, `kind` (`open`, or `step` when a step has ended), `app_version`,
+`runtime_version`, `os` (macos, windows, linux, other) and, for a step, `step`,
+`outcome` (finished, failed, cancelled) and, if it failed, `error_type`, the name
+of the exception's class. There is no field for a message, a path or a name.
+`software.json` lists the steps and error types that are known; any other word is
+stored as `other`, so extend the list when the software gets a new step. The
+export has openings (one per address and day) by country, by version and by
+system, never crossed with each other, and how the steps ended.
+`tools/software_overview.py` makes one page for the team from the report.
+
 Each address may make 60 requests per UTC minute. Once it has, further requests
 in that minute are rejected after a plain read of the rate bucket: no country
 lookup, no write lock and no write. A request turned away at the storage

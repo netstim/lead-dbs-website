@@ -16,6 +16,8 @@ FILES={
     'collector/download-hook.php':'server/analytics/download-hook.php',
     'collector/maintenance.php':'server/analytics/maintenance.php',
     'collector/.htaccess':'server/analytics/.htaccess',
+    'collector/software.json':'server/analytics/software.json',
+    'tools/software_overview.py':'tools/software_overview.py',
     'collector/composer.json':'server/analytics/composer.json',
     'collector/composer.lock':'server/analytics/composer.lock',
     'collector/artifacts.json':'analytics/artifacts.json',
