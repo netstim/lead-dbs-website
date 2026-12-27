@@ -125,7 +125,7 @@ After the journey come the atlases and data, then who uses Lead-DBS: the globe, 
 download figures and a quote. One sentence says it, white and then gray, as the covers further down and
 linear.app do, with a link to the studies; its figures count along with the globe over an unseen copy, so the lines hold still. In a wide window it stands beside the globe,
 over a quote in a panel. A title, three figures in a row, a player with a filled button and a globe in two loud colours were five things at once. The globe is nearly without
-colour: soft light from above (`shade` in `globe.js`), coral only at the tips of the electrodes; on a phone its lower part goes into the dark. All three figures count along with the globe; of a study only its year is known, so
+colour: soft light from above (`shade` in `globe.js`), colour only in the fibers; on a phone its lower part goes into the dark. All three figures count along with the globe; of a study only its year is known, so
 within a year they are spread evenly.
 The funders' logos stand in one row in the full ink, as on netstim.org and linear.app; on a phone it goes over the window's edges and passes by slowly (`main/funders.js`), a finger holds and
 pulls it, with reduced motion it stands and scrolls sideways. In two or three lines, small and gray, they never made a calm picture; as a sentence without logos they were missed.
@@ -196,8 +196,9 @@ exclusions. Public output contains aggregate counts and quality information,
 with no addresses, event timestamps, cities or network names. See
 [download-analytics.md](download-analytics.md) for definitions and limitations.
 
-- **The globe** (`assets/js/globe.js`) is a shell of glass drawn with the pen of the journey: coasts, those of the far side shining through, and a fiber from Cologne, where Lead-DBS is coordinated, to every
-  country with a request, brighter where there are more (`share > .58`). It replays the months once, while it turns from Asia to Europe, and rests (the first quote beside it changes just then); the round
+- **The globe** (`assets/js/globe.js`) is a shell of glass drawn with the pen of the journey: coasts, those of the far side shining through, and a fiber between any two
+  countries that published a study together, brighter from three and from ten studies on (`data/study-countries.json`, `tools/study_countries.py`, every night from OpenAlex); a country with a download is lit. Fibers
+  from Cologne to every country looked good and meant nothing (sent back 27 December 2026); upright lines as high as the downloads point at the eye where it looks and vanish. It replays the months once, while it turns from Asia to the Atlantic, and rests (the first quote beside it changes just then); the round
   button pauses it and plays it again, the bar goes to a month, a mouse or a finger turns it, and a country under the mouse or a tap says how many downloads it had so far. The countries are
   `assets/data/globe.json` (`tools/globe.py`), the coasts `globe.bin` and which country lies where `globe-countries.png` (`tools/globe_lines.py`), all from Natural Earth's map (world-atlas package). Dots with small
   electrodes, blue areas and striped countries were sent back. The downloads are `data/downloads.json`, published by `layouts/home.html` as a file of its own. All are
@@ -212,12 +213,11 @@ minimum threshold. Keep its `countries`, `months`, `total`, `from` and `to` fiel
 compatible with `assets/js/globe.js`. The animation represents monthly country
 aggregates, not individual people or precise locations.
 
-The `/usage/` page is taken off the site for now (it forwards to the home page; restore
-`content/usage/index.md`, `layouts/usage.html` and `layouts/_partials/usage-schema.html` from git history to bring it
-back). `data/usage.json` still holds schema-2 **access request aggregates**, counting each address
-once per recorded clock hour, and the page showed them with a combined Every country table of
-program download requests. These metrics are separate. Access data never
-contains individual event timestamps or a replay.
+The button beside the globe leads to `/about/numbers/` (`content/about/numbers/index.md`, `layouts/_shortcodes/numbers.html`): downloads by
+year and country, studies by country and the countries that published together most, all counted when the site is built. The old `/usage/`
+leads there. `data/usage.json` still holds schema-2 **access request aggregates**, counting each address once per recorded clock hour; the
+site does not show them (the old page is in git history). These metrics are separate. Access data never contains individual event
+timestamps or a replay.
 
 See [analytics.md](analytics.md) for refresh instructions and definitions, and
 [analytics-completion.md](analytics-completion.md) for the whole-system status.

@@ -346,9 +346,17 @@ enableGitInfo = true
       bandLine = false
   [[menus.main]]
     parent = "about"
+    name = "Numbers"
+    pageRef = "/about/numbers"
+    weight = 5
+    [menus.main.params]
+      card = "Downloads, countries and studies"
+      bandLine = false
+  [[menus.main]]
+    parent = "about"
     name = "Dependencies"
     pageRef = "/about/lead-dbs-dependencies"
-    weight = 5
+    weight = 6
     [menus.main.params]
       card = "Open-source tools and their citations"
       bandLine = false

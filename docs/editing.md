@@ -34,6 +34,7 @@ Nobody needs to start any of this; each can be run at once with "Run workflow" u
 | What | Where it comes from | When | How |
 |---|---|---|---|
 | The studies on `/about/studies/` and the newest five on Publications | the lab's Zotero library [Lead-DBS-publications](https://www.zotero.org/groups/5193749/lead-dbs-publications/library) | every night | `keep-current.yml`, `tools/bibliography.py studies` |
+| The countries of these studies: the lines of the globe, and `/about/numbers/` | [OpenAlex](https://openalex.org/), by DOI | every night | `keep-current.yml`, `tools/study_countries.py` |
 | Authors, title and journal of a paper added with only its DOI | Crossref | after the edit | `keep-current.yml`, `tools/bibliography.py papers` |
 | The next event, dates | `data/events.yaml` | every night | the rebuild in `pages.yml` and `deploy-dev.yml` |
 | The live site, once it is switched on | every version that passed the checks | after each edit | `deploy-live.yml`, see [launch.md](launch.md#automatic-deploys) |

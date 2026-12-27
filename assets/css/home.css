@@ -121,6 +121,9 @@ html.js .worldwide:not(.is-unavailable) .worldwide__fig { display: block; }
 .worldwide__count > span { grid-area: 1 / 1; }
 .worldwide__count > :first-child { visibility: hidden; }
 .worldwide__head { margin: 0; }
+.worldwide__key { margin: 0; color: var(--muted); text-wrap: pretty; }
+.worldwide__more { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-4); margin: 0; }
+@media (max-width: 39.9375em) { .worldwide__more { margin-top: var(--s-4); } }
 /* What researchers say. On a phone or a tablet: cards in a row that a thumb pushes on, the next one looking in at the side, under them the link to all */
 .voices__row { display: grid; grid-auto-flow: column; grid-auto-columns: min(82vw, 24rem); gap: var(--s-3); margin-inline: calc(-1 * var(--gut)); padding-inline: var(--gut); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gut); scrollbar-width: none; }
 .voice { display: grid; grid-template-rows: 1fr auto; gap: var(--s-7); min-width: 0; margin: 0; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); scroll-snap-align: start; }

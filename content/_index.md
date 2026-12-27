@@ -1,6 +1,4 @@
 ---
-# /usage/ (the usage statistics) was taken off the site for now; it forwards here.
-aliases: ["/usage/"]
 # The home page. Every text and list on it is set here; the layout is layouts/home.html.
 # Version, date, requirements and license come from data/release.yaml, events from data/events.yaml.
 # Pictures are file names in assets/images/renders/ (replace a file there, or change a name here).
@@ -45,6 +43,8 @@ features:
 worldwide:
   title: "%s download requests"
   second: "from %s countries since %s."   # the gray half of the sentence; its figures count along with the globe
+  key: "Each line connects two countries that published a study together."   # what the lines of the globe are (data/study-countries.json)
+  numbers: "All numbers"   # the button to /about/numbers/
   studies: "%s published studies"   # the link; the number comes from data/studies.json
 
 # The next version, the last of three under "News and events": promise no release date.

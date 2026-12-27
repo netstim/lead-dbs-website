@@ -1,5 +1,6 @@
 # Fetches what the site would otherwise need typing (tools/bibliography.py):
 #   every night        the studies that used Lead-DBS, from the lab's Zotero library (data/studies.json)
+#                      and the countries their authors work in, from OpenAlex (data/study-countries.json)
 #   after an edit      papers added with nothing but their DOI get their authors, title and journal (data/papers.yaml)
 # A change is committed to main. The nightly one goes online with the nightly rebuild an hour later; after an edit the
 # previews are rebuilt at once. If a source does not answer, everything stays as it was.
@@ -36,6 +37,11 @@ jobs:
         if: github.event_name != 'push'
         continue-on-error: true
         run: python3 tools/bibliography.py studies --report "$GITHUB_STEP_SUMMARY"
+      - name: Countries of the studies from OpenAlex
+        id: countries
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python3 tools/study_countries.py --report "$GITHUB_STEP_SUMMARY"
       - name: Papers from their DOI
         id: papers
         continue-on-error: true
@@ -43,7 +49,7 @@ jobs:
       - name: Commit what changed
         id: commit
         run: |
-          git add data/studies.json data/papers.yaml
+          git add data/studies.json data/study-countries.json data/papers.yaml
           if git diff --cached --quiet; then exit; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -62,7 +68,7 @@ jobs:
           gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main -f words=true
           gh workflow run deploy-dev.yml --repo "$GITHUB_REPOSITORY" --ref main -f words=true
       - name: Say so when something could not be fetched
-        if: steps.studies.outcome == 'failure' || steps.papers.outcome == 'failure'
+        if: steps.studies.outcome == 'failure' || steps.countries.outcome == 'failure' || steps.papers.outcome == 'failure'
         run: |
           echo "::error::Something could not be fetched. The summary of this run says what; the site keeps what it had."
           exit 1

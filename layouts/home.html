@@ -25,13 +25,17 @@
   {{ $map := resources.Get "data/globe.json" | fingerprint }}
   {{ $places := ($map.Content | transform.Unmarshal).ids }}{{ range $d.countries }}{{ if not (in $places (index . 0)) }}{{ warnf "the globe has no place for %s (%s): add it to PINS in tools/globe.py" (index . 1) (index . 0) }}{{ end }}{{ end }}
   {{ $studies := dict }}{{ range hugo.Data.studies }}{{ $y := string .year }}{{ $studies = merge $studies (dict $y (add 1 (index $studies $y | default 0))) }}{{ end }}
-  {{ $figures := dict "countries" $d.countries "months" $d.months "studies" $studies | jsonify | resources.FromString "data/downloads.json" | fingerprint }}
+  {{/* the countries that published a study together, by year: the fibers of the globe */}}
+  {{ $of := index hugo.Data "study-countries" }}{{ $joint := slice }}{{ range hugo.Data.studies }}{{ $c := index $of (lower (strings.TrimPrefix "https://doi.org/" .url)) | default slice }}{{ if gt (len $c) 1 }}{{ $joint = $joint | append (dict "year" .year "countries" $c) }}{{ end }}{{ end }}
+  {{ $figures := dict "countries" $d.countries "months" $d.months "studies" $studies "joint" $joint | jsonify | resources.FromString "data/downloads.json" | fingerprint }}
   <section class="wrap sec worldwide" id="worldwide" aria-labelledby="worldwide-h" data-map="{{ $map.RelPermalink }}" data-lines="{{ (resources.Get "data/globe.bin" | fingerprint).RelPermalink }}" data-places="{{ (resources.Get "images/globe-countries.png" | fingerprint).RelPermalink }}" data-downloads="{{ $figures.RelPermalink }}">
     <div class="worldwide__grid">
       {{/* one sentence says it: its figures count along with the globe, over an unseen copy with the last ones, which holds the lines */}}
       {{ $total := lang.FormatNumber 0 $d.total }}{{ $since := substr $d.from 0 4 }}{{ $said := printf "%s <span class=\"sec__second\">%s</span>" (printf $w.title $total) (printf $w.second (string (len $d.countries)) $since) | safeHTML }}
       <div class="sec__head worldwide__head"><h2 id="worldwide-h"><span class="sr-only">{{ $said }}</span><span class="worldwide__count num" aria-hidden="true"><span>{{ $said }}</span><span>{{ printf $w.title (printf "<span data-globe-total>%s</span>" $total) | safeHTML }} <span class="sec__second">{{ printf $w.second (printf "<span data-globe-countries>%d</span>" (len $d.countries)) $since | safeHTML }}</span></span></span></h2>
-      {{ with site.GetPage "/about/studies" }}<a class="link" href="{{ .RelPermalink }}"><span class="num">{{ printf $w.studies (printf "<span data-globe-studies>%d</span>" (len hugo.Data.studies)) | safeHTML }}</span>{{ $arrow }}</a>{{ end }}</div>
+      <p class="worldwide__key">{{ $w.key }}</p>
+      <p class="worldwide__more">{{ with site.GetPage "/about/numbers" }}<a class="btn btn--secondary" href="{{ .RelPermalink }}">{{ $w.numbers }}</a>{{ end }}
+        {{ with site.GetPage "/about/studies" }}<a class="link" href="{{ .RelPermalink }}"><span class="num">{{ printf $w.studies (printf "<span data-globe-studies>%d</span>" (len hugo.Data.studies)) | safeHTML }}</span>{{ $arrow }}</a>{{ end }}</p></div>
       {{/* the globe and, under it, the line of time that runs it */}}
       <figure class="worldwide__fig">
         <div class="worldwide__stage">
