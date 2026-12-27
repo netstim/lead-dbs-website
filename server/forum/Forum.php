@@ -225,7 +225,7 @@ final class Forum
 
     public function discard(array $me, int $draft): void
     {
-        $this->run('DELETE FROM drafts WHERE person = ? AND id = ?', [$me['id'], $draft]);
+        if ($this->run('DELETE FROM drafts WHERE person = ? AND id = ?', [$me['id'], $draft])->rowCount()) $this->gone('draft', $draft);
     }
 
     /** @return array{person: array, session: string, draft: ?array} */
@@ -244,6 +244,10 @@ final class Forum
             if (!$person) {
                 $this->run('INSERT INTO people (email, name, created) VALUES (?, ?, ?)', [$row['email'], $row['name'] !== '' ? $row['name'] : 'New member', time()]);
                 $person = $this->run('SELECT * FROM people WHERE email = ?', [$row['email']])->fetch();
+            }
+            if ($person['name'] === 'New member' && $row['name'] !== '') {
+                $this->run('UPDATE people SET name = ? WHERE id = ?', [$row['name'], $person['id']]);
+                $person['name'] = $row['name'];
             }
             if ($person['blocked']) throw new Problem('This account can’t post here. Write to us if you think this is a mistake.', 403);
             $session = bin2hex(random_bytes(32));
@@ -642,6 +646,7 @@ final class Forum
                 if ($kind === 'person' && $p = $forum->run('SELECT * FROM people WHERE id = ?', [(int) $id])->fetch()) $forum->forget($p, $posts === '1');
                 if ($kind === 'topic') $forum->run('DELETE FROM topics WHERE id = ?', [(int) $id]);
                 if ($kind === 'post') $forum->run('DELETE FROM posts WHERE id = ?', [(int) $id]);
+                if ($kind === 'draft') $forum->run('DELETE FROM drafts WHERE id = ?', [(int) $id]);
                 if ($kind === 'hide') $forum->run('UPDATE posts SET state = \'hidden\' WHERE id = ?', [(int) $id]);
                 if (in_array($kind, ['mute', 'unmute'], true)) $forum->run('UPDATE people SET mail = ? WHERE id = ?', [(int) ($kind === 'unmute'), (int) $id]);
                 if (in_array($kind, ['quiet', 'hear'], true)) $forum->run('INSERT INTO follows (person, topic, mail) SELECT p.id, t.id, ? FROM people p, topics t WHERE p.id = ? AND t.id = ?
@@ -650,7 +655,7 @@ final class Forum
             }
             $forum->run('UPDATE topics SET answer = NULL WHERE answer NOT IN (SELECT id FROM posts WHERE state = \'live\')');
             $forum->run('UPDATE posts SET rev = rev + 1000');
-            foreach (['people', 'topics', 'posts'] as $table) {
+            foreach (['people', 'topics', 'posts', 'drafts'] as $table) {
                 $last = (int) $forum->value('SELECT seq FROM sqlite_sequence WHERE name = ?', [$table]);   // none before the first row
                 $forum->run('DELETE FROM sqlite_sequence WHERE name = ?', [$table]);
                 $forum->run('INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)', [$table, $last + 1000]);

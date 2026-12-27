@@ -447,12 +447,36 @@ class ForumTests(unittest.TestCase):
         self.assertIn('First.', v('/forum/')[2])
         v('/forum/draft/2/', draft='2')
         self.assertNotIn('First.', v('/forum/')[2])
+        self.assertIn('Second.</textarea>', v('/forum/1/follow/', on='1', draft='3')[2])
         v('/forum/1/answer/', body='Second.', name='Ben', draft='3')
-        self.assertIn('An answer waits for the team', v('/forum/')[2])
+        page = v('/forum/')[2]
+        self.assertIn('An answer waits for the team', page)
+        self.assertNotIn('No answer yet', page)
         self.assertNotIn('An answer waits', Visitor(self.site)('/forum/')[2])
         page = Visitor(self.site)('/forum/code/')
         self.assertEqual(page[0], 410)
         self.assertNotIn('Send a new code', page[2])
+
+    def test_a_name_that_comes_later_and_a_draft_that_is_gone(self):
+        anna = Visitor(self.site)
+        anna('/forum/sign-in/', email='anna@example.org')
+        anna('/forum/code/', code=self.code('anna@example.org'))
+        v = Visitor(self.site)
+        v('/forum/ask/', title='A text that is discarded', body='x', name='Anna B.', email='anna@example.org')
+        anna('/forum/sign-out/', x='1')
+        anna('/forum/sign-in/', email='anna@example.org')
+        anna('/forum/code/', code=self.code('anna@example.org'))
+        self.care()
+        copy, = self.tmp.glob('backup-*.sqlite')
+        time.sleep(1.1)
+        self.assertIn('Not sent yet', anna('/forum/')[2])
+        anna('/forum/draft/1/', x='1')
+        self.care('restore', copy)
+        v = Visitor(self.site)
+        v('/forum/ask/', title='Why does the import stay empty?', body='No error.', name='Anna B.', email='anna@example.org')
+        page = v('/forum/code/', code=self.code('anna@example.org'))[2]
+        self.assertIn('<b>Anna B.</b>', page)
+        self.assertNotIn('discarded', v('/forum/')[2], 'a discarded text came back')
 
     def test_rejected_words_come_back(self):
         ben, at, page = self.asked('ben@example.org')

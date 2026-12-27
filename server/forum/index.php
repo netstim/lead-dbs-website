@@ -233,15 +233,15 @@ function button(string $what, array $post, string $label, string $class = 'forum
 
 const TICK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-/** @param bool $waiting whether the reader may know of answers that wait for the team */
-function rows(array $rows, bool $waiting = false): string
+/** @param bool|array $waiting whether the reader may know of answers that wait for the team, or for which questions */
+function rows(array $rows, bool|array $waiting = false): string
 {
     global $e;
     $out = '';
     foreach ($rows as $t) {
         $n = (int) $t['answers'];
         $out .= '<li><a href="' . at($t['id'], $t['title']) . '"><span class="forum-list__title">' . $e($t['title']) . '</span><span class="forum-list__words">' . $e(Text::plain($t['body'], 150)) . '</span>'
-            . '<span class="forum-list__meta">' . ($t['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>' : '') . ($t['state'] === 'held' ? '<span>Waiting</span>' : '') . '<span>' . ($waiting && $t['waiting'] ? 'An answer waits for the team' : ($n ? $n . ($n === 1 ? ' answer' : ' answers') : 'No answer yet')) . '</span>' . ($t['old'] ? '<span>Old forum, ' . gmdate('Y', $t['created']) . '</span>' : '<span>' . $e($t['name'] ?? 'Former member') . '</span><span>' . ago($t['active']) . '</span>') . '</span></a></li>';
+            . '<span class="forum-list__meta">' . ($t['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>' : '') . ($t['state'] === 'held' ? '<span>Waiting</span>' : '') . '<span>' . ($t['waiting'] && (is_array($waiting) ? in_array($t['id'], $waiting, true) : $waiting) ? 'An answer waits for the team' : ($n ? $n . ($n === 1 ? ' answer' : ' answers') : 'No answer yet')) . '</span>' . ($t['old'] ? '<span>Old forum, ' . gmdate('Y', $t['created']) . '</span>' : '<span>' . $e($t['name'] ?? 'Former member') . '</span><span>' . ago($t['active']) . '</span>') . '</span></a></li>';
     }
     return "<ol class=\"forum-list\">$out</ol>";
 }
@@ -279,7 +279,7 @@ function page_list(): never
     }
     if ($me && !$me['team'] && $which === 'all' && $q === '' && $page === 1 && $mine = $forum->mine($me)) $html .= '<h2 class="forum-count">Yours, waiting for the team</h2>' . rows($mine, true) . '<h2 class="forum-count">All questions</h2>';
     if ($which === 'hidden' && $q === '' && $blocked = $forum->blocked()) $html .= '<h2 class="forum-count">Blocked</h2><ul class="forum-people">' . implode('', array_map(static fn($p) => '<li><span>' . $e("{$p['name']}, {$p['email']}") . '</span><form method="post" action="/forum/unblock/"><button class="forum-act" name="person" value="' . $p['id'] . '">Unblock</button></form></li>', $blocked)) . '</ul>';
-    $html .= $found['rows'] ? rows($found['rows'], $which === 'held') : '<p class="forum-none">' . ($q !== '' ? 'No question in the forum holds these words. <a href="/forum/ask/?title=' . $e(rawurlencode($q)) . '">Ask it</a>.' : ($which === 'all' ? 'No questions yet.' : 'Nothing here.')) . '</p>';
+    $html .= $found['rows'] ? rows($found['rows'], $me ? ($me['team'] ?: array_column($forum->mine($me), 'id')) : false) : '<p class="forum-none">' . ($q !== '' ? 'No question in the forum holds these words. <a href="/forum/ask/?title=' . $e(rawurlencode($q)) . '">Ask it</a>.' : ($which === 'all' ? 'No questions yet.' : 'Nothing here.')) . '</p>';
     $link = static fn(int $n, string $label) => '<a class="link" href="/forum/?' . $e(http_build_query(array_filter(['q' => $q === '' ? null : $q, 'show' => $q !== '' || $which === 'all' ? null : $which, 'page' => $n > 1 ? $n : null]))) . "\">$label</a>";
     if ($page > 1 || $found['more']) $html .= '<nav class="forum-pages" aria-label="Pages">' . ($page > 1 ? $link($page - 1, $q === '' ? 'Newer' : 'Back') : '<span></span>') . ($found['more'] ? $link($page + 1, $q === '' ? 'Older' : 'More') : '') . '</nav>';
     show('Forum', $html . '</div>', 200, 'Questions and answers about Lead-DBS: installation, errors and analyses.', $q === '' && $which === 'all' && $page === 1 ? '/forum/' : null);
@@ -334,7 +334,7 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
         . field('body', $n ? 'Your answer' : 'Your answer, or more about the question', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', MARKS . ' No patient data.', 'textarea')
         . who($said, $wrong) . '<div class="btn-row"><button class="btn btn--primary">' . ($me ? 'Answer' : 'Continue') . '</button>' . discard($said) . '</div></form>';
     if ($me && !$t['closed'] && !$me['mail']) $html .= '<p class="forum-hint">You get no emails from the forum. <a href="/forum/account/">Turn them on</a> to hear about new answers.</p>';
-    elseif ($me && !$t['closed']) $html .= '<form class="forum-follow" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '"><button class="forum-act">' . ($t['follows'] ? 'No emails about this question' : 'Email me about new answers') . '</button></form>';
+    elseif ($me && !$t['closed']) $html .= '<form class="forum-follow" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '">' . draft($said) . '<button class="forum-act">' . ($t['follows'] ? 'No emails about this question' : 'Email me about new answers') . '</button></form>';
     show($t['title'], $html . '</div>', $wrong?->status ?? 200, Text::plain($first['body']), $first['state'] === 'live' ? $right : null);
 }
 
@@ -370,7 +370,7 @@ function page_account(array $said = [], ?Problem $wrong = null): never
 function page_kept(Problem $wrong, array $said, string $back = '/forum/'): never
 {
     $words = trim(($said['title'] ?? '') . "\n\n" . ($said['body'] ?? ''));
-    show('Not saved', head('This was not saved', '<p class="page-lead">' . Text::e($wrong->getMessage()) . '</p>') . '<div class="wrap forum forum--form"><div class="form"><div class="field field--full"><label for="kept">Your text, to copy</label><textarea id="kept" rows="9" readonly>' . Text::e($words) . '</textarea></div><div class="btn-row"><a class="btn btn--primary" href="' . $back . '">Back</a></div></div></div>', $wrong->status);
+    show('Not saved', head('This was not saved', '<p class="page-lead">' . Text::e($wrong->getMessage()) . '</p>') . '<div class="wrap forum forum--form"><div class="form"><div class="field field--full"><label for="kept">Your text, to copy</label><textarea id="kept" rows="9" readonly>' . Text::e($words) . '</textarea></div><div class="btn-row"><a class="btn btn--primary" href="' . $back . '">Back</a>' . (isset($said['id']) ? '<form method="post" action="/forum/draft/' . (int) $said['id'] . '/"><button class="btn btn--secondary">Discard</button></form>' : '') . '</div></div></div>', $wrong->status);
 }
 
 /** something that was written before signing in, to be sent or discarded */
@@ -507,7 +507,8 @@ try {
                     go(at($post['topic'], $post['title']) . "#p$id", 'saved');
                 case ctype_digit($route) && ($parts[1] ?? '') === 'follow':
                     $forum->follow($me, (int) $route, ($said['on'] ?? '') === '1');
-                    go(at((int) $route, $forum->topic((int) $route, $me)['title']), ($said['on'] ?? '') === '1' ? 'follow' : 'unfollow');
+                    // a kept answer stands in the form beside this button: back to it
+                    go(($said['draft'] ?? '') !== '' ? '/forum/draft/' . (int) $said['draft'] . '/' : at((int) $route, $forum->topic((int) $route, $me)['title']), ($said['on'] ?? '') === '1' ? 'follow' : 'unfollow');
                 case $route === 'account':
                     $forum->change($me, $said['name'] ?? '', ($said['mail'] ?? '') === '1');
                     go('/forum/', 'saved');

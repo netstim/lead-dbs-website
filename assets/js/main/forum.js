@@ -15,10 +15,14 @@ if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true
 for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
   if (form.dataset.draft) {
     const key = `forum:${form.dataset.draft}`, who = form.dataset.who, fields = [...form.querySelectorAll('#title, #body')], kept = store.get(key);
-    // all of it or nothing, and only for who wrote it: another account may have signed in, or nobody, in another tab
-    if (kept?.who && kept.who !== who) store.set(key);
-    else if (kept && fields.every((f) => !f.value)) for (const f of fields) f.value = kept[f.name] ?? '';
-    form.addEventListener('input', debounce(() => store.set(key, { who, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) }), 300));
+    // a text the server keeps ("Not sent yet") is sent or discarded there: no second copy here
+    if (form.elements.draft) store.set(key);
+    else {
+      // all of it or nothing, and only for who wrote it: another account may have signed in, or nobody, in another tab
+      if (kept?.who && kept.who !== who) store.set(key);
+      else if (kept && fields.every((f) => !f.value)) for (const f of fields) f.value = kept[f.name] ?? '';
+      form.addEventListener('input', debounce(() => store.set(key, { who, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) }), 300));
+    }
   }
   // a folder of a person's computer often carries the patient's name or number
   const body = form.querySelector('#body'), note = document.createElement('p');
