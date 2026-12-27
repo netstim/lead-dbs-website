@@ -118,7 +118,8 @@ class ForumTests(unittest.TestCase):
     def test_from_a_question_to_its_solution(self):
         anna, at, page = self.asked()
         self.assertRegex(at, r'^/forum/1/why-does-the-import-stay-empty/$')
-        self.assertIn('Only you can see this', page)
+        self.assertIn('Only you and the team can see this', page)
+        self.assertIn('Why does the import', anna('/forum/')[2], 'the author does not find it again')
         guest, team = Visitor(self.site), self.signed_in('team@example.org', 'Team')
         self.assertEqual(guest(at)[0], 404, 'the first post of a new member is public at once')
         self.assertNotIn('import stay empty', guest('/forum/')[2])
@@ -342,6 +343,7 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(len(set(found[0] + found[1])), 25)
         self.assertIn('q=coregistration&amp;page=2', pages[0])
         self.assertIn('for case', v('/forum/?q=CT')[2])
+        self.assertIn('for case', v('/forum/?q=ct')[2])
         self.assertNotIn('for case', v('/forum/?q=ca')[2])
         self.assertIn('Where is the VTA saved?', v('/forum/?q=stimulations')[2], 'a word of the answer finds a common question')
 
@@ -415,6 +417,52 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(self.mails('cleo@example.org')[1:], [])
         for name in ('Lead-DBS Team', 'admin'):
             self.assertIn('name-wrong', member('/forum/account/', name=name)[2])
+
+    def test_words_that_were_never_confirmed(self):
+        v = Visitor(self.site)
+        v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Anna', email='anna@example.org')
+        v = Visitor(self.site)   # the page was closed; days later she signs in
+        v('/forum/sign-in/', email='anna@example.org')
+        page = v('/forum/code/', code=self.code('anna@example.org'))[2]
+        self.assertIn('An hour of typing.</textarea>', page)
+        self.assertIn('has not been sent yet', page)
+        self.assertEqual(self.mails('team@example.org'), [], 'it went out by itself')
+        page = Visitor(self.site)('/forum/code/')
+        self.assertEqual(page[0], 410)
+        self.assertNotIn('Send a new code', page[2])
+
+    def test_rejected_words_come_back(self):
+        ben, at, page = self.asked('ben@example.org')
+        team, post = self.signed_in('team@example.org', 'Team'), self.post_id(page)
+        self.do(team, 'approve', at)
+        answer = self.post_id(team('/forum/1/answer/', body='A first answer.')[2])
+        before = self.seen(team, at, post)
+        team(f'/forum/edit/?post={answer}', body='A corrected answer.', seen='1')
+        self.assertIn('A corrected answer.', team('/forum/do/', what='delete', post=post, seen=before, sure='1')[2])
+        self.do(team, 'hide', at, n=0)
+        for who, path, form in ((ben, f'/forum/edit/?post={post}', {'title': 'A title he thought about', 'seen': '1'}), (team, '/forum/1/answer/', {}), (team, '/forum/edit/?post=999', {'seen': '1'})):
+            status, _, page, _ = who(path, body='Words worth keeping.', **form)
+            self.assertIn(status, (403, 404, 409))
+            self.assertIn('Words worth keeping.</textarea>', page)
+
+    def test_who_wants_no_emails_gets_none(self):
+        ben, at, _ = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        self.do(team, 'approve', at)
+        self.care()
+        copy, = self.tmp.glob('backup-*.sqlite')
+        time.sleep(1.1)
+        self.assertIn('No more emails about this question.', ben('/forum/1/follow/', on='0')[2])
+        ben('/forum/1/answer/', body='Thank you.')
+        before = len(self.mails('ben@example.org'))
+        team('/forum/1/answer/', body='You are welcome.')
+        self.assertEqual(len(self.mails('ben@example.org')), before)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.care('restore', self.db)
+        self.care('restore', copy)
+        team = self.signed_in('team@example.org', 'Team')
+        team('/forum/1/answer/', body='Again.')
+        self.assertEqual(len(self.mails('ben@example.org')), before)
 
     def test_a_copy_from_before_the_first_post(self):
         Visitor(self.site)('/forum/')

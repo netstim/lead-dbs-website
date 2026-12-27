@@ -19,7 +19,7 @@ final class Problem extends RuntimeException
 final class Forum
 {
     public const TITLE = 140, BODY = 20000, NAME = 60;
-    private const DESIGN = 4, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
+    private const DESIGN = 5, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
     private PDO $db;
 
     /** @param array $config see config() */
@@ -70,7 +70,7 @@ final class Forum
             CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, seen INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE);
             CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, person INTEGER REFERENCES people(id) ON DELETE SET NULL, body TEXT NOT NULL, created INTEGER NOT NULL, edited INTEGER, state TEXT NOT NULL DEFAULT \'live\' CHECK (state IN (\'live\', \'held\', \'hidden\')), team INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL DEFAULT 1);
-            CREATE TABLE IF NOT EXISTS follows (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, PRIMARY KEY (person, topic));
+            CREATE TABLE IF NOT EXISTS follows (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, mail INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (person, topic));
             CREATE TABLE IF NOT EXISTS imported (old INTEGER PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS copy (taken INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS rates (what TEXT NOT NULL, at INTEGER NOT NULL);
@@ -196,6 +196,23 @@ final class Forum
         return ['email' => $row['email'], 'code' => $code];
     }
 
+    /** whether there is still something to confirm with a code */
+    public function pending(string $id): bool
+    {
+        return preg_match('/^[0-9a-f]{48}$/', $id) && $this->value('SELECT 1 FROM codes WHERE id = ?', [hash('sha256', $id)]);
+    }
+
+    /**
+     * what somebody wrote under this address and never confirmed; it is theirs to look at, not to be sent by itself: anybody can type an address
+     */
+    public function left(array $me): ?array
+    {
+        $row = $this->run('SELECT id, draft FROM codes WHERE email = ? AND draft IS NOT NULL ORDER BY created DESC LIMIT 1', [$me['email']])->fetch();
+        if (!$row) return null;
+        $this->run('DELETE FROM codes WHERE email = ? AND draft IS NOT NULL', [$me['email']]);
+        return json_decode($row['draft'], true);
+    }
+
     /** @return array{person: array, session: string, draft: ?array} */
     public function enter(string $id, string $code): array
     {
@@ -248,6 +265,7 @@ final class Forum
     public function change(array $me, string $name, bool $mail): void
     {
         $this->run('UPDATE people SET name = ?, mail = ? WHERE id = ?', [self::name($name), (int) $mail, $me['id']]);
+        if ((bool) $me['mail'] !== $mail) $this->gone($mail ? 'unmute' : 'mute', $me['id']);
     }
 
     /** deletes the account; the posts stay without a name, or go as well */
@@ -306,19 +324,19 @@ final class Forum
         $state = $this->state($me);
         $this->run('INSERT INTO posts (topic, person, body, created, state) VALUES (?, ?, ?, ?, ?)', [$topic, $me['id'], $body, time(), $state]);
         $id = (int) $this->db->lastInsertId();
-        $this->run('INSERT OR IGNORE INTO follows VALUES (?, ?)', [$me['id'], $topic]);
+        $this->run('INSERT OR IGNORE INTO follows (person, topic) VALUES (?, ?)', [$me['id'], $topic]);   // who has said no before keeps it
         if ($state === 'live') $this->run('UPDATE topics SET active = ? WHERE id = ?', [time(), $topic]);
         return $this->post($id);
     }
 
     public function post(int $id): array
     {
-        $row = $this->run('SELECT q.*, t.title, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) FROM posts WHERE topic = q.topic) AS last, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
+        $row = $this->run('SELECT q.*, t.title, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) || \'.\' || SUM(rev) FROM posts WHERE topic = q.topic) AS last, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
         if (!$row) throw new Problem('There is no such post.', 404);
         return $row + ['question' => $row['first'] === $row['id']];
     }
 
-    /** what somebody saw when they pressed a button: the version of the text, whether it was public, and for a question its newest answer */
+    /** what somebody saw when they pressed a button: the version of the text, whether it was public, and for a question its answers */
     public static function seen(array $post): string
     {
         return "{$post['rev']}-{$post['state']}" . ($post['question'] ? "-{$post['last']}" : '');
@@ -337,8 +355,8 @@ final class Forum
             unset($p['email']);
             return $p;
         }, array_values(array_filter($posts, $may)));
-        $t['last'] = end($posts)['id'];
-        $t['follows'] = $me && $this->value('SELECT 1 FROM follows WHERE person = ? AND topic = ?', [$me['id'], $id]);
+        $t['last'] = end($posts)['id'] . '.' . array_sum(array_column($posts, 'rev'));
+        $t['follows'] = $me && $this->value('SELECT 1 FROM follows WHERE person = ? AND topic = ? AND mail', [$me['id'], $id]);
         return $t;
     }
 
@@ -359,6 +377,12 @@ final class Forum
         return ['rows' => array_slice($rows, 0, $size), 'more' => count($rows) > $size];
     }
 
+    /** the questions where something of $me still waits for the team */
+    public function mine(array $me): array
+    {
+        return $this->run(self::ROW . ' WHERE EXISTS (SELECT 1 FROM posts h WHERE h.topic = t.id AND h.state = \'held\' AND h.person = ?) AND (q.state = \'live\' OR q.person = ?) ORDER BY t.id DESC', [$me['id'], $me['id']])->fetchAll();
+    }
+
     public function waiting(): int
     {
         return (int) $this->value('SELECT COUNT(*) FROM posts WHERE state = \'held\'');
@@ -374,7 +398,7 @@ final class Forum
         $words = [];
         foreach ($m[0] as $word) {
             $w = mb_strtolower($word);
-            $name = (bool) preg_match('/^(?=.*[A-Z])[A-Z0-9]{2,3}$|^\p{L}\p{N}$/u', $word);
+            $name = (bool) preg_match('/^(?=.*[A-Z])[A-Z0-9]{2,3}$|^\p{L}\p{N}$|^\p{N}\p{L}$|^(?:ct|mr|ac|pc|gm|wm)$/ui', $word) && ($word === mb_strtoupper($word) || mb_strlen($word) === 2);
             if (!$name && (mb_strlen($w) < 3 || in_array($w, ['the', 'and', 'for', 'not', 'how', 'why', 'does', 'did', 'can', 'you', 'use', 'get', 'with', 'what', 'when', 'where', 'which', 'from', 'are', 'was', 'has', 'have', 'this', 'that', 'there', 'after', 'into', 'lead-dbs', 'leaddbs', 'lead', 'dbs'], true))) continue;
             if (in_array($w, ['dbs'], true)) continue;
             if (mb_strlen($w) > 3 && preg_match('/^\p{L}+$/u', $w)) $w = mb_strlen($w) > 7 ? mb_substr($w, 0, 7) : (mb_strlen($w) > 4 ? preg_replace('/s$/', '', $w) : $w);
@@ -497,7 +521,13 @@ final class Forum
     public function follow(array $me, int $topic, bool $on): void
     {
         $this->topic($topic, $me);
-        $this->run($on ? 'INSERT OR IGNORE INTO follows VALUES (?, ?)' : 'DELETE FROM follows WHERE person = ? AND topic = ?', [$me['id'], $topic]);
+        $this->hear($me['id'], $topic, $on);
+    }
+
+    private function hear(int $person, int $topic, bool $on): void
+    {
+        $this->run('INSERT INTO follows (person, topic, mail) VALUES (?, ?, ?) ON CONFLICT(person, topic) DO UPDATE SET mail = excluded.mail', [$person, $topic, (int) $on]);
+        $this->gone($on ? 'hear' : 'quiet', $person, $topic);
     }
 
     // ---------------------------------------------------------------- email
@@ -506,7 +536,7 @@ final class Forum
     public function listeners(array $post): array
     {
         if ($post['about'] !== 'live') return [];
-        return $this->run('SELECT p.id, p.email FROM follows f JOIN people p ON p.id = f.person WHERE f.topic = ? AND p.mail AND NOT p.blocked AND p.id IS NOT ?', [$post['topic'], $post['person']])->fetchAll();
+        return $this->run('SELECT p.id, p.email FROM follows f JOIN people p ON p.id = f.person WHERE f.topic = ? AND f.mail AND p.mail AND NOT p.blocked AND p.id IS NOT ?', [$post['topic'], $post['person']])->fetchAll();
     }
 
     /** the signature of a link that ends the emails about a question without signing in */
@@ -518,7 +548,7 @@ final class Forum
     public function quiet(int $person, int $topic, string $pass): bool
     {
         if (!hash_equals($this->pass($person, $topic), $pass)) return false;
-        $this->run('DELETE FROM follows WHERE person = ? AND topic = ?', [$person, $topic]);
+        if ($this->value('SELECT 1 FROM follows WHERE person = ? AND topic = ?', [$person, $topic])) $this->hear($person, $topic, false);
         return true;
     }
 
@@ -529,7 +559,7 @@ final class Forum
         return dirname($this->config['database']) . '/' . $name;
     }
 
-    /** what was deleted, hidden or blocked, as numbers only: a copy that is put back must not bring it back (restore) */
+    /** what was deleted, hidden, blocked, and which emails were stopped, as numbers only: a copy that is put back must not bring it back (restore) */
     private function gone(string $kind, int $id, int $posts = 0): void
     {
         $before = umask(0077);
@@ -576,6 +606,7 @@ final class Forum
     {
         $here = dirname($config['database']);
         if (!is_file($copy) || !is_readable($copy)) throw new RuntimeException('there is no such copy');
+        if (realpath($copy) === realpath($config['database'])) throw new RuntimeException('this is the forum itself, not a copy');
         $old = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         if ($old->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('the copy is damaged');
         if ((int) $old->query('PRAGMA user_version')->fetchColumn() !== self::DESIGN || !($taken = (int) $old->query('SELECT taken FROM copy')->fetchColumn())) throw new RuntimeException('this is no copy of the forum');
@@ -595,6 +626,8 @@ final class Forum
                 if ($kind === 'topic') $forum->run('DELETE FROM topics WHERE id = ?', [(int) $id]);
                 if ($kind === 'post') $forum->run('DELETE FROM posts WHERE id = ?', [(int) $id]);
                 if ($kind === 'hide') $forum->run('UPDATE posts SET state = \'hidden\' WHERE id = ?', [(int) $id]);
+                if (in_array($kind, ['mute', 'unmute'], true)) $forum->run('UPDATE people SET mail = ? WHERE id = ?', [(int) ($kind === 'unmute'), (int) $id]);
+                if (in_array($kind, ['quiet', 'hear'], true)) $forum->run('UPDATE follows SET mail = ? WHERE person = ? AND topic = ?', [(int) ($kind === 'hear'), (int) $id, (int) $posts]);
                 if ($kind === 'block') [$forum->run('UPDATE people SET blocked = 1 WHERE id = ?', [(int) $id]), $forum->run('UPDATE posts SET state = \'hidden\' WHERE person = ?', [(int) $id])];
             }
             $forum->run('UPDATE topics SET answer = NULL WHERE answer NOT IN (SELECT id FROM posts WHERE state = \'live\')');
