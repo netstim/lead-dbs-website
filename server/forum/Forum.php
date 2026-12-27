@@ -19,7 +19,8 @@ final class Problem extends RuntimeException
 final class Forum
 {
     public const TITLE = 140, BODY = 20000, NAME = 60;
-    private const DESIGN = 5, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
+    private const DESIGN = 6, DRAFTS = 'CREATE TABLE IF NOT EXISTS drafts (id INTEGER PRIMARY KEY AUTOINCREMENT, person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, name TEXT NOT NULL, draft TEXT NOT NULL, created INTEGER NOT NULL);',
+        CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
     private PDO $db;
 
     /** @param array $config see config() */
@@ -32,7 +33,8 @@ final class Forum
             $this->db->exec('PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;');
             $made = (int) $this->value('PRAGMA user_version');
             if ($made === 0) $this->build();
-            // a change of the tables from here on needs its own step that rebuilds them
+            // a change of the tables needs its own step here
+            elseif ($made === 5) $this->db->exec('BEGIN IMMEDIATE; ' . self::DRAFTS . ' PRAGMA user_version=6; COMMIT;');
             elseif ($made !== self::DESIGN) throw new RuntimeException('the database is of another version');
         } finally {
             umask($before);
@@ -71,6 +73,7 @@ final class Forum
             CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE);
             CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, person INTEGER REFERENCES people(id) ON DELETE SET NULL, body TEXT NOT NULL, created INTEGER NOT NULL, edited INTEGER, state TEXT NOT NULL DEFAULT \'live\' CHECK (state IN (\'live\', \'held\', \'hidden\')), team INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL DEFAULT 1);
             CREATE TABLE IF NOT EXISTS follows (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, mail INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (person, topic));
+            ' . self::DRAFTS . '
             CREATE TABLE IF NOT EXISTS imported (old INTEGER PRIMARY KEY);
             CREATE TABLE IF NOT EXISTS copy (taken INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS rates (what TEXT NOT NULL, at INTEGER NOT NULL);
@@ -203,14 +206,26 @@ final class Forum
     }
 
     /**
-     * what somebody wrote under this address and never confirmed; it is theirs to look at, not to be sent by itself: anybody can type an address
+     * What somebody wrote under this address and never confirmed becomes theirs when they sign in: kept for a week, until they send or discard it.
+     * It is never sent by itself, because anybody can type an address.
      */
-    public function left(array $me): ?array
+    public function collect(array $me): void
     {
-        $row = $this->run('SELECT id, draft FROM codes WHERE email = ? AND draft IS NOT NULL ORDER BY created DESC LIMIT 1', [$me['email']])->fetch();
-        if (!$row) return null;
-        $this->run('DELETE FROM codes WHERE email = ? AND draft IS NOT NULL', [$me['email']]);
-        return json_decode($row['draft'], true);
+        $this->together(function () use ($me) {
+            $this->run('INSERT INTO drafts (person, name, draft, created) SELECT ?, name, draft, created FROM codes WHERE email = ? AND draft IS NOT NULL ORDER BY created', [$me['id'], $me['email']]);
+            $this->run('DELETE FROM codes WHERE email = ? AND draft IS NOT NULL', [$me['email']]);
+        });
+    }
+
+    /** @return array<array{id: int, name: string, title?: string, topic?: int, body: string}> the newest first */
+    public function drafts(array $me): array
+    {
+        return array_map(static fn($d) => ['id' => $d['id'], 'name' => $d['name']] + json_decode($d['draft'], true), $this->run('SELECT * FROM drafts WHERE person = ? ORDER BY id DESC', [$me['id']])->fetchAll());
+    }
+
+    public function discard(array $me, int $draft): void
+    {
+        $this->run('DELETE FROM drafts WHERE person = ? AND id = ?', [$me['id'], $draft]);
     }
 
     /** @return array{person: array, session: string, draft: ?array} */
@@ -361,7 +376,8 @@ final class Forum
     }
 
     private const ROW = 'SELECT t.id, t.title, t.created, t.active, t.answer, t.old, q.body, q.state, p.name,
-        (SELECT COUNT(*) FROM posts r WHERE r.topic = t.id AND r.state = \'live\' AND r.id <> q.id) AS answers
+        (SELECT COUNT(*) FROM posts r WHERE r.topic = t.id AND r.state = \'live\' AND r.id <> q.id) AS answers,
+        (SELECT COUNT(*) FROM posts w WHERE w.topic = t.id AND w.state = \'held\' AND w.id <> q.id) AS waiting
         FROM topics t JOIN posts q ON q.id = (SELECT MIN(id) FROM posts WHERE topic = t.id) LEFT JOIN people p ON p.id = t.person';
 
     /** @return array{rows: array, more: bool} */
@@ -580,6 +596,7 @@ final class Forum
             touch($mark);
             $this->run('DELETE FROM codes WHERE created < ?', [time() - 86400]);
             $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
+            $this->run('DELETE FROM drafts WHERE created < ?', [time() - 7 * 86400]);
             $this->run('DELETE FROM sessions WHERE seen < ?', [time() - 86400 * self::SESSION_DAYS]);
             foreach ([...glob($this->beside('backup-*')) ?: [], ...glob($this->beside('replaced-*')) ?: [], ...glob($this->beside('new-*')) ?: []] as $old) if (filemtime($old) < time() - 6.5 * 86400) unlink($old);
             $log = $this->beside('gone.log');
@@ -609,7 +626,7 @@ final class Forum
         if (realpath($copy) === realpath($config['database'])) throw new RuntimeException('this is the forum itself, not a copy');
         $old = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         if ($old->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('the copy is damaged');
-        if ((int) $old->query('PRAGMA user_version')->fetchColumn() !== self::DESIGN || !($taken = (int) $old->query('SELECT taken FROM copy')->fetchColumn())) throw new RuntimeException('this is no copy of the forum');
+        if ((int) $old->query('PRAGMA user_version')->fetchColumn() < 5 || !($taken = (int) $old->query('SELECT taken FROM copy')->fetchColumn())) throw new RuntimeException('this is no copy of the forum');
         $old = null;
         $before = umask(0077);
         $new = "$here/new-" . bin2hex(random_bytes(4)) . '.sqlite';
@@ -627,7 +644,8 @@ final class Forum
                 if ($kind === 'post') $forum->run('DELETE FROM posts WHERE id = ?', [(int) $id]);
                 if ($kind === 'hide') $forum->run('UPDATE posts SET state = \'hidden\' WHERE id = ?', [(int) $id]);
                 if (in_array($kind, ['mute', 'unmute'], true)) $forum->run('UPDATE people SET mail = ? WHERE id = ?', [(int) ($kind === 'unmute'), (int) $id]);
-                if (in_array($kind, ['quiet', 'hear'], true)) $forum->run('UPDATE follows SET mail = ? WHERE person = ? AND topic = ?', [(int) ($kind === 'hear'), (int) $id, (int) $posts]);
+                if (in_array($kind, ['quiet', 'hear'], true)) $forum->run('INSERT INTO follows (person, topic, mail) SELECT p.id, t.id, ? FROM people p, topics t WHERE p.id = ? AND t.id = ?
+                    ON CONFLICT(person, topic) DO UPDATE SET mail = excluded.mail', [(int) ($kind === 'hear'), (int) $id, (int) $posts]);
                 if ($kind === 'block') [$forum->run('UPDATE people SET blocked = 1 WHERE id = ?', [(int) $id]), $forum->run('UPDATE posts SET state = \'hidden\' WHERE person = ?', [(int) $id])];
             }
             $forum->run('UPDATE topics SET answer = NULL WHERE answer NOT IN (SELECT id FROM posts WHERE state = \'live\')');

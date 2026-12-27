@@ -423,10 +423,33 @@ class ForumTests(unittest.TestCase):
         v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Anna', email='anna@example.org')
         v = Visitor(self.site)   # the page was closed; days later she signs in
         v('/forum/sign-in/', email='anna@example.org')
-        page = v('/forum/code/', code=self.code('anna@example.org'))[2]
+        _, at, page, _ = v('/forum/code/', code=self.code('anna@example.org'))
+        self.assertEqual(at, '/forum/draft/1/')
         self.assertIn('An hour of typing.</textarea>', page)
         self.assertIn('has not been sent yet', page)
+        self.assertIn('value="Anna"', page, 'a new account sends without a name')
         self.assertEqual(self.mails('team@example.org'), [], 'it went out by itself')
+        self.assertIn('Not sent yet', v('/forum/')[2])
+        self.assertIn('An hour of typing.', v(at)[2], 'it can be looked at only once')
+        self.assertEqual(Visitor(self.site)(at)[0], 404)
+        v('/forum/ask/', title='Why does the import stay empty?', body='An hour of typing.', name='Dott.ssa Bianchi', draft='1')
+        page = v('/forum/')[2]
+        self.assertNotIn('Not sent yet', page)
+        self.assertIn('Dott.ssa Bianchi', page)
+        # two at once, and an answer
+        self.do(self.signed_in('team@example.org', 'Team'), 'approve', '/forum/1/')
+        v = Visitor(self.site)
+        v('/forum/ask/', title='Which MATLAB version do I need?', body='First.', name='Ben', email='ben@example.org')
+        v('/forum/1/answer/', body='Second.', name='Ben', email='ben@example.org')
+        v = Visitor(self.site)
+        v('/forum/sign-in/', email='ben@example.org')
+        self.assertIn('Second.</textarea>', v('/forum/code/', code=self.code('ben@example.org'))[2])
+        self.assertIn('First.', v('/forum/')[2])
+        v('/forum/draft/2/', draft='2')
+        self.assertNotIn('First.', v('/forum/')[2])
+        v('/forum/1/answer/', body='Second.', name='Ben', draft='3')
+        self.assertIn('An answer waits for the team', v('/forum/')[2])
+        self.assertNotIn('An answer waits', Visitor(self.site)('/forum/')[2])
         page = Visitor(self.site)('/forum/code/')
         self.assertEqual(page[0], 410)
         self.assertNotIn('Send a new code', page[2])
@@ -444,6 +467,7 @@ class ForumTests(unittest.TestCase):
             status, _, page, _ = who(path, body='Words worth keeping.', **form)
             self.assertIn(status, (403, 404, 409))
             self.assertIn('Words worth keeping.</textarea>', page)
+        self.assertIn('Words worth keeping.</textarea>', Visitor(self.site)('/forum/edit/?post=1', body='Words worth keeping.', seen='1')[2])
 
     def test_who_wants_no_emails_gets_none(self):
         ben, at, _ = self.asked('ben@example.org')
@@ -457,12 +481,29 @@ class ForumTests(unittest.TestCase):
         before = len(self.mails('ben@example.org'))
         team('/forum/1/answer/', body='You are welcome.')
         self.assertEqual(len(self.mails('ben@example.org')), before)
+        team('/forum/1/follow/', on='1')
+        team('/forum/1/follow/', on='0')
         with self.assertRaises(subprocess.CalledProcessError):
             self.care('restore', self.db)
         self.care('restore', copy)
         team = self.signed_in('team@example.org', 'Team')
         team('/forum/1/answer/', body='Again.')
         self.assertEqual(len(self.mails('ben@example.org')), before)
+        before = len(self.mails('team@example.org'))
+        ben = Visitor(self.site)
+        ben('/forum/sign-in/', email='ben@example.org')
+        ben('/forum/code/', code=self.code('ben@example.org'))
+        ben('/forum/1/answer/', body='Thanks again.')
+        self.assertEqual(len(self.mails('team@example.org')), before, 'a no from after the copy is forgotten')
+
+    def test_a_database_of_the_version_before(self):
+        Visitor(self.site)('/forum/')
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            db.executescript('DROP TABLE drafts; PRAGMA user_version=5;')
+        self.assertEqual(self.asked()[0]('/forum/')[0], 200)
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            db.executescript('PRAGMA user_version=4;')
+        self.assertEqual(Visitor(self.site)('/forum/')[0], 503)
 
     def test_a_copy_from_before_the_first_post(self):
         Visitor(self.site)('/forum/')
