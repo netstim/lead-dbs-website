@@ -50,6 +50,9 @@ enableGitInfo = true
   # slack = false retires the Slack everywhere at once. At least one of the two must be on.
   forum = ""
   slack = true
+  # Counting visits: "" counts nothing. "plausible" or "umami" (data/analytics.yaml) turns it on, on the live site only.
+  # Before turning it on: docs/website-analytics.md.
+  analytics = ""
   # Preview deployments (GitHub Pages) set this to true: shows an "under construction"
   # banner, adds noindex, and points canonical URLs at the live site.
   preview = false

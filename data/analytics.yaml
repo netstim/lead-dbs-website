@@ -1,0 +1,13 @@
+# The services that can count the visits of the site; params.analytics in hugo.toml names the one in use (empty: nothing is
+# counted). docs/website-analytics.md says what is sent and what has to be settled first.
+#   api   how it wants its messages (assets/js/main/measure.js): plausible or umami
+#   send  the address they go to; tools/deploy.py adds it to connect-src in the site's security rules
+#   site  the name (Plausible) or the id (Umami) under which the site is registered there
+plausible:
+  api: plausible
+  send: https://plausible.io/api/event
+  site: lead-dbs.org
+umami:
+  api: umami
+  send: https://gateway.umami.is/api/send   # Umami's own cloud; on a server of the lab: https://…/api/send
+  site: ""                                  # the id from Umami: Settings, Websites

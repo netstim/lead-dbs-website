@@ -5,3 +5,4 @@ import '../main/theme.js';
 import '../main/page.js';
 import '../clipboard.js';
 import '../search.js';
+import '../main/measure.js';

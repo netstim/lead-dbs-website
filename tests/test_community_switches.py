@@ -1,4 +1,4 @@
-"""The three switches of hugo.toml (docs/community.md): newsletter, forum, slack. Each combination is built and
+"""The switches of hugo.toml: newsletter, forum, slack (docs/community.md) and analytics (docs/website-analytics.md). Each combination is built and
 read. Needs hugo."""
 import os
 from pathlib import Path
@@ -48,6 +48,14 @@ class SwitchTests(unittest.TestCase):
             self.assertIn(address, page('helpsupport/ask'))
             for path in ('helpsupport/ask', 'events', 'contact', 'community', 'manual', '.'):
                 self.assertNotRegex(page(path), r'(?i)inviter\.co|leadsuite|join slack|user slack', path)
+
+    def test_visits_are_counted_only_when_it_is_on_and_only_on_the_live_site(self):
+        for params, counted in (({}, False), ({'analytics': 'plausible'}, True), ({'analytics': 'plausible', 'preview': 'true'}, False)):
+            r, page = build(self, **params)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertEqual('data-measure=' in page('.')[:600], counted, params)
+        for params in ({'analytics': 'nosuch'}, {'analytics': 'umami'}):   # umami has no id yet
+            self.assertNotEqual(build(self, **params)[0].returncode, 0, params)
 
     def test_nowhere_to_ask_or_an_unknown_name_stops_the_build(self):
         for params in ({'slack': 'false'}, {'forum': 'nosuch'}, {'newsletter': 'nosuch'}):

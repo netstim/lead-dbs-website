@@ -1,0 +1,6 @@
+{{- /* The service that counts visits (assets/js/main/measure.js), which baseof.html writes on <html>: only when params.analytics names a service of
+       data/analytics.yaml, and only in the build for the live address (not on the previews, not on www.lead-dbs.org/dev). */ -}}
+{{- $on := false }}{{ with site.Params.analytics }}{{ $s := index hugo.Data.analytics . -}}
+{{- if not $s }}{{ errorf "params.analytics: %q is not in data/analytics.yaml" . }}{{ else if or (not $s.site) (not $s.send) }}{{ errorf "data/analytics.yaml: %q needs its site and its address" . -}}
+{{- else if and (not site.Params.preview) (eq (strings.TrimSuffix "/" site.BaseURL) site.Params.liveSite) }}{{ $on = $s }}{{ end }}{{ end -}}
+{{- return $on -}}

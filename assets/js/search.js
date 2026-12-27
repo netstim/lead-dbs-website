@@ -87,7 +87,7 @@ import { closeOnBackdrop } from './lib/backdrop.js';
     fallback.hidden = true;
     fallback.innerHTML = `<a class="search__hit search__hit--manual" href="${MANUAL}">Browse the Lead-DBS manual<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10M7.5 2.5 11 6l-3.5 3.5"/></svg></a>`;
     list.after(fallback);
-    let timer = 0, generation = 0;
+    let timer = 0, generation = 0, found = 0;
     const start = box.querySelector('.search__start');
     // on /search/ the cards to start from show only while there is no query
     const doors = box.closest('.search-page')?.querySelectorAll('[data-search-doors]') || [];
@@ -105,6 +105,8 @@ import { closeOnBackdrop } from './lib/backdrop.js';
       const hits = all.slice(0, SHOWN);
       status.textContent = !all.length ? 'No results. Try a shorter search.'
         : all.length > SHOWN ? `The best ${SHOWN} of ${all.length} results` : `${all.length} result${all.length === 1 ? '' : 's'}`;
+      clearTimeout(found);
+      if (!all.length) found = setTimeout(() => { if (input.value.trim() === q) document.dispatchEvent(new CustomEvent('search:none', { detail: q })); }, 1500);   // main/measure.js
       const words = terms(q);
       list.innerHTML = hits.map((r) => {
         const section = r.s ? `<span class="search__section">${esc(r.s)}</span>` : '';

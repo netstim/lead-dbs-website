@@ -52,6 +52,15 @@ The site uses **no cookies**, no tracking and no analytics in your browser, and 
 from other companies. If you choose a light or dark theme, your browser stores the choice locally
 (`localStorage`, key `theme`). It never leaves your device.
 
+### Counting visits  *(only once `analytics` is switched on, docs/website-analytics.md)*
+
+We count visits with Plausible (Plausible Insights OÜ, Estonia) [confirm]. Your browser tells it the address of the page, the
+name of the site you came from, when you start a download, go on to ask a question, or search for something this site does not
+have (the words you typed). It uses no cookies and stores nothing in your browser. Your IP address reaches Plausible with the
+request; according to Plausible it is not stored. We have a data-processing agreement with Plausible [confirm]. Visitors whose browser sends
+Do Not Track or Global Privacy Control are not counted. Legal basis: our legitimate interest in improving the site (Art. 6(1)(f)
+GDPR) [the data-protection officer confirms]. The sentence "no analytics in your browser" above then has to go.
+
 ### Downloads
 
 When you download Lead-DBS through the download page, the server records the download with your IP

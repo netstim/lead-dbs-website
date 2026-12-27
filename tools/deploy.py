@@ -221,13 +221,28 @@ def inline_script_hashes(site):
     return sorted(hashes)
 
 
+def counting_service(site):
+    """the origin to which the build's pages report visits (layouts/_partials/measure.html), or None"""
+    try:
+        with open(os.path.join(site, "index.html"), encoding="utf-8") as f:
+            m = re.search(r'<html[^>]*\sdata-measure="?(https://[A-Za-z0-9.:-]+)/', f.read())
+    except FileNotFoundError:
+        return None
+    return m.group(1) if m else None
+
+
 def render_htaccess(text, site):
-    """server/apache/htaccess with the build's inline-script hashes in its Content Security Policy"""
+    """server/apache/htaccess with the build's inline-script hashes in its Content Security Policy, and the visit counter if it is on"""
     lines = text.splitlines(keepends=True)
     rules = [i for i, line in enumerate(lines) if CSP_MARKER in line and not line.lstrip().startswith("#")]
     if len(rules) != 1:
         fail("server/apache/htaccess must name {} in exactly one rule".format(CSP_MARKER))
     lines[rules[0]] = lines[rules[0]].replace(CSP_MARKER, " ".join(inline_script_hashes(site)))
+    counter = counting_service(site)
+    if counter:
+        if lines[rules[0]].count("connect-src 'self';") != 1:
+            fail("server/apache/htaccess must have exactly one connect-src 'self'; for the visit counter to join")
+        lines[rules[0]] = lines[rules[0]].replace("connect-src 'self';", "connect-src 'self' {};".format(counter))
     return "".join(lines)
 
 

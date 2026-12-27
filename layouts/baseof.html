@@ -2,7 +2,9 @@
 {{- /* Styles: the files of assets/css/, the shell and the page family's sheets (head.html, docs/design.md). Font: Inter,
      self-hosted. The research-use statement is a short line (hero facts, footer, about, download).
      The site is dark; html[data-theme="light"] is a reader's choice (head.html, main/theme.js). */}}
-<html lang="{{ site.Language.Locale }}"{{ if site.Params.preview }} class="is-preview"{{ end }}>
+{{- $count := partial "measure.html" 0 }}
+{{ if $count }}<html lang="{{ site.Language.Locale }}" data-measure="{{ $count.send }}" data-measure-api="{{ $count.api }}" data-measure-site="{{ $count.site }}" data-measure-host="{{ (urls.Parse site.BaseURL).Host }}">
+{{ else }}<html lang="{{ site.Language.Locale }}"{{ if site.Params.preview }} class="is-preview"{{ end }}>{{ end }}
 <head>
   {{ partial "head.html" . }}
 </head>
