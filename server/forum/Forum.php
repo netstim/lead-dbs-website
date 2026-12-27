@@ -43,6 +43,7 @@ final class Forum
     public static function config(?string $path, string $root): array
     {
         if (!$path && is_file(__DIR__ . '/where.php')) $path = require __DIR__ . '/where.php';
+        if (!$path && $root === '') throw new RuntimeException('name the configuration in LEAD_FORUM_CONFIG');
         $path = $path ?: dirname((string) realpath($root)) . '/lead-forum/config.json';
         $c = json_decode((string) @file_get_contents($path), true);
         if (!is_array($c)) throw new RuntimeException('no configuration');
@@ -50,7 +51,7 @@ final class Forum
         if (strlen($c['key']) < 32 || str_starts_with($c['key'], 'replace ')) throw new RuntimeException('the key is too short');
         if (!preg_match('~^https?://[^/]+~', $c['site'], $origin)) throw new RuntimeException('site is not an address');
         $c += ['origins' => $origin, 'team' => [], 'approve_first' => true, 'delivery' => 'mail', 'demo' => false, 'envelope_sender' => false, 'backups' => true];
-        $web = realpath($root);
+        $web = $root === '' ? false : realpath($root);   // on the command line there is no web root, and realpath('') is the folder one is in
         foreach ([$path, $c['database']] as $file) {
             $real = realpath($file) ?: realpath(dirname($file));
             if ($real === false || ($web && ($real === $web || str_starts_with($real, $web . '/')))) throw new RuntimeException('private files belong outside the web root');
@@ -596,7 +597,11 @@ final class Forum
             }
             $forum->run('UPDATE topics SET answer = NULL WHERE answer NOT IN (SELECT id FROM posts WHERE state = \'live\')');
             $forum->run('UPDATE posts SET rev = rev + 1000');
-            $forum->run('UPDATE sqlite_sequence SET seq = seq + 1000');
+            foreach (['people', 'topics', 'posts'] as $table) {
+                $last = (int) $forum->value('SELECT seq FROM sqlite_sequence WHERE name = ?', [$table]);   // none before the first row
+                $forum->run('DELETE FROM sqlite_sequence WHERE name = ?', [$table]);
+                $forum->run('INSERT INTO sqlite_sequence (name, seq) VALUES (?, ?)', [$table, $last + 1000]);
+            }
             $forum->run('DELETE FROM sessions');
             $forum->run('DELETE FROM codes');
             $forum->run('PRAGMA wal_checkpoint(TRUNCATE)')->fetchAll();

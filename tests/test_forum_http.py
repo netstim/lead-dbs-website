@@ -349,7 +349,7 @@ class ForumTests(unittest.TestCase):
         subprocess.run(['php', ROOT / 'server/forum/import.php', file], check=True, capture_output=True, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
 
     def care(self, *more):
-        subprocess.run(['php', ROOT / 'server/forum/care.php', *map(str, more)], check=True, capture_output=True, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
+        subprocess.run(['php', ROOT / 'server/forum/care.php', *map(str, more)], check=True, capture_output=True, cwd=self.tmp, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
 
     def test_a_copy_that_is_put_back(self):
         ben, at, page = self.asked('ben@example.org')
@@ -390,6 +390,14 @@ class ForumTests(unittest.TestCase):
             os.utime(file, (old, old))
         self.care()
         self.assertEqual(len(list(self.tmp.glob('*-*.sqlite*'))), 1, 'copies stay for longer than a week')
+
+    def test_a_copy_from_before_the_first_post(self):
+        Visitor(self.site)('/forum/')
+        copy, = self.tmp.glob('backup-*.sqlite')
+        self.asked('ben@example.org')
+        self.care('restore', copy)
+        _, _, page = self.asked('cleo@example.org', 'The first one after that')
+        self.assertGreater(int(self.post_id(page)), 1000, 'an old page fits a new post')
 
     def test_a_busy_forum_gives_the_words_back(self):
         ben, at, _ = self.asked('ben@example.org')
