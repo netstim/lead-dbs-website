@@ -932,7 +932,7 @@ DirectoryIndex index.html index.php
 
     def test_text_is_compressed_for_clients_that_ask(self):
         for path in ['/', self.files('css/*.css')[0], self.files('js/main.min.*.js')[0], '/search-index.json',
-                     '/sitemap.xml', self.files('images/*.svg')[0], self.files('data/story.*.bin')[0]]:
+                     '/sitemap.xml', self.files('images/*.svg')[0], self.files('data/draft.*.bin')[0]]:
             with self.subTest(path=path):
                 status, r, body = self.request(path, Accept_Encoding='gzip')
                 self.assertEqual((status, r.getheader('Content-Encoding')), (200, 'gzip'))
