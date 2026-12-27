@@ -44,12 +44,11 @@ leaves that file alone.
 
 1. PHP 8.2 or newer with `pdo_sqlite` and `mbstring`, and a `mail()` that arrives: **send yourself a code first**, to Gmail and to a hospital
    address too. Without working email nobody can sign in. `from` must be an address of the domain (SPF and DKIM set).
-2. Copy `index.php`, `Forum.php`, `Text.php` and `.htaccess` to `forum/` in the web root (not the others). A deploy of the site leaves the folder alone.
+2. Copy the PHP files and `.htaccess` to `forum/` in the web root, all but `examples.php`: only `index.php` answers there, the others are closed. A deploy of the site leaves the folder alone.
 3. In the home directory, not in the web root: `lead-forum/` (`chmod 700`) with `config.json` (`chmod 600`) after `config.example.json`. The key:
    `php -r 'echo bin2hex(random_bytes(32));'`. Name it in `forum/where.php`: `<?php return '/…/lead-forum/config.json';`
-4. Beside `config.json`: `care.php`, `import.php`, `Forum.php` and `Text.php` again in a folder `tools/`, and a daily cron job:
-   `17 3 * * * LEAD_FORUM_CONFIG=$HOME/lead-forum/config.json php $HOME/lead-forum/tools/care.php`. Without it the first visitor of a day sets it off.
-   After a mistake: `… php care.php restore $HOME/lead-forum/backup-2027-01-31.sqlite`. The forum closes for some seconds, everybody signs in again,
+4. A daily cron job: `17 3 * * * php $HOME/public_html/sites/leaddbs/forum/care.php`. Without it the first visitor of a day sets it off.
+   After a mistake: `php …/forum/care.php restore $HOME/lead-forum/backup-2027-01-31.sqlite`. The forum closes for some seconds, everybody signs in again,
    and what was deleted, hidden or blocked since that copy is so again.
 5. The privacy policy names the forum (docs/launch/privacy-draft.md).
 6. `forum = "own"` in `hugo.toml`, deploy. The menu then says "Forum", and every "Ask a question" leads there.

@@ -60,7 +60,7 @@ jobs:
         run: |
           hugo --gc --minify --baseURL "${DEV_URL%/}/" --destination "$RUNNER_TEMP/dev"
           install -d "$RUNNER_TEMP/dev/forum"
-          cp server/forum/{index.php,Forum.php,Text.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
+          cp server/forum/{index.php,Forum.php,Text.php,care.php,import.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
       - name: Check the preview
         continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |
