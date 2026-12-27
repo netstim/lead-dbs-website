@@ -19,18 +19,21 @@ final class Problem extends RuntimeException
 final class Forum
 {
     public const TITLE = 140, BODY = 20000, NAME = 60;
-    private const CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
+    private const DESIGN = 4, CODE_MINUTES = 20, CODE_TRIES = 6, SESSION_DAYS = 180;
     private PDO $db;
 
     /** @param array $config see config() */
-    public function __construct(private readonly array $config)
+    public function __construct(private readonly array $config, bool $care = false)
     {
-        if (is_file(dirname($config['database']) . '/closed')) throw new RuntimeException('closed while a copy is put back');
+        if (!$care && is_file(dirname($config['database']) . '/closed')) throw new RuntimeException('closed while a copy is put back');
         $before = umask(0077);
         try {
             $this->db = new PDO('sqlite:' . $config['database'], null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
             $this->db->exec('PRAGMA busy_timeout=4000; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;');
-            if ((int) $this->value('PRAGMA user_version') < 3) $this->build();
+            $made = (int) $this->value('PRAGMA user_version');
+            if ($made === 0) $this->build();
+            // a change of the tables from here on needs its own step that rebuilds them
+            elseif ($made !== self::DESIGN) throw new RuntimeException('the database is of another version');
         } finally {
             umask($before);
         }
@@ -67,9 +70,11 @@ final class Forum
             CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE);
             CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, person INTEGER REFERENCES people(id) ON DELETE SET NULL, body TEXT NOT NULL, created INTEGER NOT NULL, edited INTEGER, state TEXT NOT NULL DEFAULT \'live\' CHECK (state IN (\'live\', \'held\', \'hidden\')), team INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL DEFAULT 1);
             CREATE TABLE IF NOT EXISTS follows (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, PRIMARY KEY (person, topic));
+            CREATE TABLE IF NOT EXISTS imported (old INTEGER PRIMARY KEY);
+            CREATE TABLE IF NOT EXISTS copy (taken INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS rates (what TEXT NOT NULL, at INTEGER NOT NULL);
             CREATE INDEX IF NOT EXISTS posts_topic ON posts(topic, id); CREATE INDEX IF NOT EXISTS topics_active ON topics(active); CREATE INDEX IF NOT EXISTS rates_what ON rates(what, at);
-            PRAGMA user_version=3; COMMIT;');
+            PRAGMA user_version=' . self::DESIGN . '; COMMIT;');
     }
 
     private function run(string $sql, array $with = []): \PDOStatement
@@ -249,15 +254,15 @@ final class Forum
             if ($posts) {
                 $this->run('UPDATE topics SET answer = NULL WHERE answer IN (SELECT id FROM posts WHERE person = ?)', [$me['id']]);
                 // a question that others have answered keeps its place; its words go
-                $this->run('UPDATE posts SET body = ? WHERE person = ? AND id IN (SELECT MIN(id) FROM posts GROUP BY topic) AND topic IN (SELECT topic FROM posts WHERE person IS NOT ?)', ['(Deleted by the author.)', $me['id'], $me['id']]);
+                $this->run('UPDATE posts SET rev = rev + 1, body = ? WHERE person = ? AND id IN (SELECT MIN(id) FROM posts GROUP BY topic) AND topic IN (SELECT topic FROM posts WHERE person IS NOT ?)', ['(Deleted by the author.)', $me['id'], $me['id']]);
                 $this->run('UPDATE topics SET title = ? WHERE person = ? AND id IN (SELECT topic FROM posts WHERE person IS NOT ?)', ['(Deleted by the author)', $me['id'], $me['id']]);
                 $this->run('DELETE FROM topics WHERE person = ? AND id NOT IN (SELECT topic FROM posts WHERE person IS NOT ?)', [$me['id'], $me['id']]);
                 $this->run('DELETE FROM posts WHERE person = ? AND id NOT IN (SELECT MIN(id) FROM posts GROUP BY topic)', [$me['id']]);
             }
             $this->run('DELETE FROM codes WHERE email = ?', [$me['email']]);
             $this->run('DELETE FROM people WHERE id = ?', [$me['id']]);
+            $this->gone('person', $me['id'], (int) $posts);
         });
-        $this->gone('person', $me['id'], (int) $posts);
     }
 
     // ---------------------------------------------------------------- questions and answers
@@ -283,11 +288,14 @@ final class Forum
     public function answer(array $me, int $topic, string $body): array
     {
         $body = self::body($body);
-        $t = $this->topic($topic, $me);
-        if ($t['closed']) throw new Problem('This question is closed.', 403);
-        if ($t['posts'][0]['state'] !== 'live') throw new Problem('This question is not public. It has to be published before somebody answers.', 409);
+        $this->topic($topic, $me);
         $this->limit('post', 'p' . $me['id'], 10, 3600);
-        return $this->together(fn() => $this->add($me, $topic, $body));
+        return $this->together(function () use ($me, $topic, $body) {
+            $t = $this->topic($topic, $me);
+            if ($t['closed']) throw new Problem('This question is closed.', 403);
+            if ($t['posts'][0]['state'] !== 'live') throw new Problem('This question is not public. It has to be published before somebody answers.', 409);
+            return $this->add($me, $topic, $body);
+        });
     }
 
     private function add(array $me, int $topic, string $body): array
@@ -302,9 +310,15 @@ final class Forum
 
     public function post(int $id): array
     {
-        $row = $this->run('SELECT q.*, t.title, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
+        $row = $this->run('SELECT q.*, t.title, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) FROM posts WHERE topic = q.topic) AS last, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
         if (!$row) throw new Problem('There is no such post.', 404);
         return $row + ['question' => $row['first'] === $row['id']];
+    }
+
+    /** what somebody saw when they pressed a button: the version of the text, whether it was public, and for a question its newest answer */
+    public static function seen(array $post): string
+    {
+        return "{$post['rev']}-{$post['state']}" . ($post['question'] ? "-{$post['last']}" : '');
     }
 
     /** a question with the posts that $me may read */
@@ -320,6 +334,7 @@ final class Forum
             unset($p['email']);
             return $p;
         }, array_values(array_filter($posts, $may)));
+        $t['last'] = end($posts)['id'];
         $t['follows'] = $me && $this->value('SELECT 1 FROM follows WHERE person = ? AND topic = ?', [$me['id'], $id]);
         return $t;
     }
@@ -426,28 +441,27 @@ final class Forum
         if (!$me) return false;
         return match ($what) {
             'edit' => $me['team'] || ($post['person'] === $me['id'] && $post['state'] !== 'hidden'),
-            'solve' => !$post['question'] && $post['state'] === 'live' && $post['answer'] !== $post['id'] && ($me['team'] || $post['asker'] === $me['id']),
+            'solve' => !$post['question'] && $post['state'] === 'live' && ($me['team'] || $post['asker'] === $me['id']),
             'unsolve' => $post['answer'] === $post['id'] && ($me['team'] || $post['asker'] === $me['id']),
             // an answer comes out under a question that is out
             'approve' => $me['team'] && $post['state'] !== 'live' && ($post['question'] || $post['about'] === 'live'),
             'hide' => $me['team'] && $post['state'] !== 'hidden',
             'block' => $me['team'] && $post['person'] !== null && $post['person'] !== $me['id'] && !$post['blocked'],
-            'unblock' => $me['team'] && $post['person'] !== null && (bool) $post['blocked'],
             'delete' => $me['team'] || ($post['person'] === $me['id'] && $post['state'] !== 'hidden' && (!$post['question'] || !$this->value('SELECT 1 FROM posts WHERE topic = ? AND id <> ?', [$post['topic'], $post['id']]))),
             default => false,
         };
     }
 
     /**
-     * @param int $rev the version of the text that stood on the page: nobody publishes or overwrites words they have not seen
+     * @param string $seen what stood on the page (seen()): nobody publishes, overwrites or deletes what they have not seen
      * @return array the post as it was, so that the caller knows where to go and whom to write to
      */
-    public function act(string $what, int $id, array $me, int $rev, array $with = []): array
+    public function act(string $what, int $id, array $me, string $seen, array $with = []): array
     {
-        $post = $this->together(function () use ($what, $id, $me, $rev, $with): array {
+        $post = $this->together(function () use ($what, $id, $me, $seen, $with): array {
             $post = $this->post($id);
             if (!$this->may($what, $post, $me)) throw new Problem($what === 'approve' && $me['team'] ? 'This has been published already, or its question is not public.' : 'You can’t do that here.', $what === 'approve' && $me['team'] ? 409 : 403);
-            if (in_array($what, ['approve', 'edit', 'delete'], true) && $rev !== $post['rev']) throw new Problem('The text was changed in the meantime. Read it again first.', 409);
+            if ($what === 'edit' ? (int) $seen !== $post['rev'] : in_array($what, ['approve', 'delete'], true) && $seen !== self::seen($post)) throw new Problem('This was changed in the meantime. Read it again first.', 409);
             match ($what) {
                 'edit' => [$this->run('UPDATE posts SET body = ?, edited = ?, rev = rev + 1 WHERE id = ?', [self::body($with['body'] ?? ''), time(), $id]),
                     $post['question'] && $this->run('UPDATE topics SET title = ? WHERE id = ?', [self::title($with['title'] ?? ''), $post['topic']])],
@@ -456,13 +470,25 @@ final class Forum
                 'approve' => [$this->run('UPDATE posts SET state = \'live\' WHERE id = ?', [$id]), $post['state'] === 'held' && $this->run('UPDATE topics SET active = ? WHERE id = ?', [time(), $post['topic']])],
                 'hide' => [$this->run('UPDATE posts SET state = \'hidden\' WHERE id = ?', [$id]), $this->run('UPDATE topics SET answer = NULL WHERE answer = ?', [$id])],
                 'block' => [$this->run('UPDATE people SET blocked = 1 WHERE id = ?', [$post['person']]), $this->run('DELETE FROM sessions WHERE person = ?', [$post['person']]), $this->run('UPDATE posts SET state = \'hidden\' WHERE person = ?', [$post['person']]), $this->run('UPDATE topics SET answer = NULL WHERE answer IN (SELECT id FROM posts WHERE person = ?)', [$post['person']])],
-                'unblock' => $this->run('UPDATE people SET blocked = 0 WHERE id = ?', [$post['person']]),
                 'delete' => $post['question'] ? $this->run('DELETE FROM topics WHERE id = ?', [$post['topic']]) : [$this->run('UPDATE topics SET answer = NULL WHERE answer = ?', [$id]), $this->run('DELETE FROM posts WHERE id = ?', [$id])],
             };
+            if ($what === 'delete') $this->gone($post['question'] ? 'topic' : 'post', $post['question'] ? $post['topic'] : $id);
+            if ($what === 'hide') $this->gone('hide', $id);
+            if ($what === 'block') $this->gone('block', $post['person']);
             return $post;
         });
-        if ($what === 'delete') $this->gone($post['question'] ? 'topic' : 'post', $post['question'] ? $post['topic'] : $id);
         return $post;
+    }
+
+    /** the people the team has blocked, who may have no post left */
+    public function blocked(): array
+    {
+        return $this->run('SELECT id, name, email FROM people WHERE blocked ORDER BY name')->fetchAll();
+    }
+
+    public function unblock(int $person): void
+    {
+        $this->run('UPDATE people SET blocked = 0 WHERE id = ?', [$person]);
     }
 
     public function follow(array $me, int $topic, bool $on): void
@@ -500,7 +526,7 @@ final class Forum
         return dirname($this->config['database']) . '/' . $name;
     }
 
-    /** what was deleted, as numbers only: a copy that is put back must not bring it back (restore) */
+    /** what was deleted, hidden or blocked, as numbers only: a copy that is put back must not bring it back (restore) */
     private function gone(string $kind, int $id, int $posts = 0): void
     {
         $before = umask(0077);
@@ -522,12 +548,13 @@ final class Forum
             $this->run('DELETE FROM codes WHERE created < ?', [time() - 86400]);
             $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
             $this->run('DELETE FROM sessions WHERE seen < ?', [time() - 86400 * self::SESSION_DAYS]);
-            foreach ([...glob($this->beside('backup-*')) ?: [], ...glob($this->beside('replaced-*')) ?: []] as $old) if (filemtime($old) < time() - 6.5 * 86400) unlink($old);
+            foreach ([...glob($this->beside('backup-*')) ?: [], ...glob($this->beside('replaced-*')) ?: [], ...glob($this->beside('new-*')) ?: []] as $old) if (filemtime($old) < time() - 6.5 * 86400) unlink($old);
             $log = $this->beside('gone.log');
             if (is_file($log)) file_put_contents($log, array_filter(file($log), static fn($l) => (int) $l > time() - 8 * 86400), LOCK_EX);
             if ($this->config['backups']) {
                 $copy = $this->beside('backup-' . gmdate('Y-m-d') . '.sqlite');
                 $new = "$copy." . bin2hex(random_bytes(4));
+                $this->together(fn() => [$this->run('DELETE FROM copy'), $this->run('INSERT INTO copy VALUES (?)', [time()])]);
                 $this->run('VACUUM INTO ?', [$new]);
                 rename($new, $copy);
             }
@@ -538,58 +565,74 @@ final class Forum
         return true;
     }
 
-    /** Puts a copy back (care.php): everybody signs in again, and what was deleted since then is deleted again. */
+    /**
+     * Puts a copy back (care.php). It is made ready beside the database, which it replaces only at the end: everybody signs in again, and what
+     * was deleted, hidden or blocked since the copy was made is so again. Numbers go on far above the old ones, so that no old page fits.
+     */
     public static function restore(array $config, string $copy): void
     {
         $here = dirname($config['database']);
+        if (!is_file($copy) || !is_readable($copy)) throw new RuntimeException('there is no such copy');
+        $old = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        if ($old->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('the copy is damaged');
+        if ((int) $old->query('PRAGMA user_version')->fetchColumn() !== self::DESIGN || !($taken = (int) $old->query('SELECT taken FROM copy')->fetchColumn())) throw new RuntimeException('this is no copy of the forum');
+        $old = null;
         $before = umask(0077);
+        $new = "$here/new-" . bin2hex(random_bytes(4)) . '.sqlite';
         touch("$here/closed");
         try {
             sleep(5);   // requests that are under way end first
-            $check = new PDO('sqlite:' . $copy, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            if ($check->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('the copy is damaged');
-            $check = null;
-            if (is_file($config['database'])) rename($config['database'], "$here/replaced-" . gmdate('Y-m-d-His') . '.sqlite');
-            foreach (['-wal', '-shm'] as $end) if (is_file($config['database'] . $end)) unlink($config['database'] . $end);
-            copy($copy, $config['database']);
+            if (!copy($copy, $new)) throw new RuntimeException('the copy could not be read');
+            $forum = new self(['database' => $new] + $config, true);
+            $gone = is_file("$here/gone.log") ? file("$here/gone.log") : [];
+            foreach ($gone as $line) {
+                [$time, $kind, $id, $posts] = [...explode(' ', trim($line)), '', '', ''];
+                if ((int) $time < $taken) continue;
+                if ($kind === 'person' && $p = $forum->run('SELECT * FROM people WHERE id = ?', [(int) $id])->fetch()) $forum->forget($p, $posts === '1');
+                if ($kind === 'topic') $forum->run('DELETE FROM topics WHERE id = ?', [(int) $id]);
+                if ($kind === 'post') $forum->run('DELETE FROM posts WHERE id = ?', [(int) $id]);
+                if ($kind === 'hide') $forum->run('UPDATE posts SET state = \'hidden\' WHERE id = ?', [(int) $id]);
+                if ($kind === 'block') [$forum->run('UPDATE people SET blocked = 1 WHERE id = ?', [(int) $id]), $forum->run('UPDATE posts SET state = \'hidden\' WHERE person = ?', [(int) $id])];
+            }
+            $forum->run('UPDATE topics SET answer = NULL WHERE answer NOT IN (SELECT id FROM posts WHERE state = \'live\')');
+            $forum->run('UPDATE posts SET rev = rev + 1000');
+            $forum->run('UPDATE sqlite_sequence SET seq = seq + 1000');
+            $forum->run('DELETE FROM sessions');
+            $forum->run('DELETE FROM codes');
+            $forum->run('PRAGMA wal_checkpoint(TRUNCATE)')->fetchAll();
+            $forum->run('PRAGMA journal_mode=DELETE')->fetchAll();
+            $forum = null;
+            foreach (['-wal', '-shm', ''] as $end) if (is_file($config['database'] . $end) && !rename($config['database'] . $end, "$here/replaced-" . gmdate('Y-m-d-His') . ".sqlite$end")) throw new RuntimeException('the old file could not be moved');
+            if (!rename($new, $config['database'])) throw new RuntimeException("the copy is ready as $new, but could not be moved to its place");
+            (new self($config, true))->run('PRAGMA journal_mode=WAL')->fetchAll();
         } finally {
+            foreach (['', '-wal', '-shm'] as $end) if (is_file($config['database']) && is_file($new . $end)) unlink($new . $end);
             unlink("$here/closed");
             umask($before);
-        }
-        $forum = new self($config);
-        $forum->run('DELETE FROM sessions');
-        $forum->run('DELETE FROM codes');
-        foreach (is_file("$here/gone.log") ? file("$here/gone.log") : [] as $line) {
-            [$time, $kind, $id, $posts] = explode(' ', trim($line));
-            if ((int) $time < filemtime($copy) - 60) continue;
-            if ($kind === 'person') { if ($p = $forum->run('SELECT * FROM people WHERE id = ?', [(int) $id])->fetch()) $forum->forget($p, $posts === '1'); }
-            else $forum->run($kind === 'topic' ? 'DELETE FROM topics WHERE id = ?' : 'DELETE FROM posts WHERE id = ?', [(int) $id]);
         }
     }
 
     /**
-     * questions of the old forum (import.php), all or none; again with the same number a question is written anew, and stays hidden if the team hid it
+     * questions of the old forum (import.php), all or none; one that has been here is left alone, whatever the team has done with it since
      * @param array<array{old: int, title: string, posts: array<array{body: string, created: int, team: bool, answer: bool}>}> $topics
+     * @return int how many are new
      */
-    public function import(array $topics): void
+    public function import(array $topics): int
     {
-        $this->together(function () use ($topics) {
+        return $this->together(function () use ($topics) {
+            $new = 0;
             foreach ($topics as $topic) {
                 [$title, $posts] = [self::title($topic['title']), $topic['posts']];
-                $id = $this->value('SELECT id FROM topics WHERE old = ?', [$topic['old']]) ?: null;
-                $state = $id ? $this->value('SELECT state FROM posts WHERE topic = ? ORDER BY id LIMIT 1', [$id]) : 'live';
-                if ($id) $this->run('DELETE FROM posts WHERE topic = ?', [$id]);
-                $dates = [$posts[0]['created'], end($posts)['created']];
-                if ($id) $this->run('UPDATE topics SET title = ?, created = ?, active = ?, answer = NULL WHERE id = ?', [$title, ...$dates, $id]);
-                else {
-                    $this->run('INSERT INTO topics (title, created, active, closed, old) VALUES (?, ?, ?, 1, ?)', [$title, ...$dates, $topic['old']]);
-                    $id = (int) $this->db->lastInsertId();
-                }
-                foreach ($posts as $i => $p) {
-                    $this->run('INSERT INTO posts (topic, body, created, team, state) VALUES (?, ?, ?, ?, ?)', [$id, self::body($p['body']), $p['created'], (int) $p['team'], $i ? 'live' : $state]);
+                if (!$this->run('INSERT OR IGNORE INTO imported VALUES (?)', [$topic['old']])->rowCount()) continue;
+                $this->run('INSERT INTO topics (title, created, active, closed, old) VALUES (?, ?, ?, 1, ?)', [$title, $posts[0]['created'], end($posts)['created'], $topic['old']]);
+                $id = (int) $this->db->lastInsertId();
+                foreach ($posts as $p) {
+                    $this->run('INSERT INTO posts (topic, body, created, team) VALUES (?, ?, ?, ?)', [$id, self::body($p['body']), $p['created'], (int) $p['team']]);
                     if ($p['answer']) $this->run('UPDATE topics SET answer = ? WHERE id = ?', [(int) $this->db->lastInsertId(), $id]);
                 }
+                $new++;
             }
+            return $new;
         });
     }
 }

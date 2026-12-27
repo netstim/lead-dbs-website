@@ -9,6 +9,6 @@ require_once __DIR__ . '/Forum.php';
 mb_internal_encoding('UTF-8');
 $config = LeadForum\Forum::config(getenv('LEAD_FORUM_CONFIG') ?: null, '');
 if (($argv[1] ?? '') === 'restore') {
-    LeadForum\Forum::restore($config, (string) realpath($argv[2] ?? ''));
+    LeadForum\Forum::restore($config, $argv[2] ?? '');
     echo "put back; the file it replaced is beside it as replaced-….sqlite: delete it when all is well\n";
 } else (new LeadForum\Forum($config))->care(true);

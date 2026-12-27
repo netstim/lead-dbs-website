@@ -105,8 +105,15 @@ class ForumTests(unittest.TestCase):
     def do(self, who, what, at, n=-1, **more):
         """presses a button of the post, with what stands in the form"""
         post = self.post_id(who(at)[2], n)
-        rev = re.search(rf'name="post" value="{post}"><input type="hidden" name="rev" value="(\d+)"', who(at)[2])
-        return who('/forum/do/', what=what, post=post, rev=rev[1] if rev else '1', **more)
+        return who('/forum/do/', what=what, post=post, seen=self.seen(who, at, post), **more)
+
+    def leave(self, who):
+        sure = re.search(r'name="sure" value="(\d+)"', who('/forum/forget/', posts='1')[2])[1]
+        return who('/forum/forget/', posts='1', sure=sure)
+
+    def seen(self, who, at, post):
+        found = re.search(rf'name="post" value="{post}"><input type="hidden" name="seen" value="([^"]+)"', who(at)[2])
+        return found[1] if found else '1-live'
 
     def test_from_a_question_to_its_solution(self):
         anna, at, page = self.asked()
@@ -208,7 +215,7 @@ class ForumTests(unittest.TestCase):
         self.do(team, 'approve', at)
         team('/forum/1/answer/', body='An answer that stays.')
         self.assertIn('Delete your account?', ben('/forum/forget/', posts='1')[2])
-        self.assertEqual(ben('/forum/forget/', posts='1', sure='1')[1], '/forum/')
+        self.assertEqual(self.leave(ben)[1], '/forum/')
         page = Visitor(self.site)(at)
         self.assertEqual(page[0], 200)
         self.assertNotIn('No error at all', page[2])
@@ -224,7 +231,12 @@ class ForumTests(unittest.TestCase):
         # the team finds it again and can change its mind
         self.assertIn('wonderful offer', team('/forum/?show=hidden')[2])
         self.assertNotIn('wonderful offer', spam('/forum/?show=hidden')[2])
-        self.do(team, 'unblock', at)
+        self.do(team, 'delete', at, sure='1')
+        page = team('/forum/?show=hidden')[2]
+        self.assertIn('spam@example.org', page)
+        person = re.search(r'name="person" value="(\d+)"', page)[1]
+        self.assertEqual(Visitor(self.site)('/forum/unblock/', person=person)[1], '/forum/sign-in/')
+        team('/forum/unblock/', person=person)
         spam('/forum/sign-in/', email='spam@example.org')
         self.assertEqual(spam('/forum/code/', code=self.code('spam@example.org'))[0], 200)
 
@@ -235,23 +247,61 @@ class ForumTests(unittest.TestCase):
         self.do(team, 'delete', at, sure='1')
         _, new, page = self.asked('cleo@example.org', 'Another question altogether')
         self.assertNotEqual((new, self.post_id(page)), (at, old), 'a number is given twice')
-        self.assertEqual(team('/forum/do/', what='delete', post=old, rev='1', sure='1')[0], 404)
+        self.assertEqual(team('/forum/do/', what='delete', post=old, seen='1-held-1', sure='1')[0], 404)
         self.assertEqual(team(new)[0], 200)
 
     def test_nobody_publishes_or_overwrites_what_they_have_not_seen(self):
         ben, at, page = self.asked('ben@example.org')
         team, post = self.signed_in('team@example.org', 'Team'), self.post_id(page)
-        ben(f'/forum/edit/?post={post}', title='Changed while the team was reading', body='With a name in it.', rev='1')
-        page = team('/forum/do/', what='approve', post=post, rev='1')[2]
-        self.assertIn('was changed in the meantime', page)
+        before = self.seen(team, at, post)
+        ben(f'/forum/edit/?post={post}', title='Changed while the team was reading', body='With a name in it.', seen='1')
+        page = team('/forum/do/', what='approve', post=post, seen=before)[2]
+        self.assertIn('changed in the meantime', page)
         self.assertIn('With a name in it.', page)
         self.assertEqual(Visitor(self.site)(at)[0], 404)
-        status, _, page, _ = team(f'/forum/edit/?post={post}', title='What the team wants to write', body='Mine', rev='1')
+        status, _, page, _ = team(f'/forum/edit/?post={post}', title='What the team wants to write', body='Mine', seen='1')
         self.assertEqual(status, 409)
         self.assertIn('Mine</textarea>', page)
         self.assertIn('With a name in it.', page)
+        self.assertIn('Changed while the team', page.split('The text now')[1])
+        # somebody else of the team hid it; the page with "Publish" is still open
+        before = self.seen(team, at, post)
+        self.do(team, 'hide', at)
+        self.assertIn('changed in the meantime', team('/forum/do/', what='approve', post=post, seen=before)[2])
+        self.assertEqual(Visitor(self.site)(at)[0], 404)
         self.assertEqual(self.do(team, 'approve', at)[0], 200)
         self.assertEqual(Visitor(self.site)(at)[0], 200)
+        # an answer came while somebody was asked whether to delete the question with all its answers
+        before = self.seen(team, at, post)
+        team('/forum/1/answer/', body='An answer in the meantime.')
+        self.assertIn('An answer in the meantime.', team('/forum/do/', what='delete', post=post, seen=before, sure='1')[2])
+
+    def test_what_an_author_deleted_stays_deleted(self):
+        ben, at, page = self.asked('ben@example.org', body='Words he regrets.')
+        team, post = self.signed_in('team@example.org', 'Team'), self.post_id(page)
+        self.do(team, 'approve', at)
+        team('/forum/1/answer/', body='An answer.')
+        self.leave(ben)
+        status, _, page, _ = team(f'/forum/edit/?post={post}', title='Why does the import stay empty?', body='Words he regrets.', seen='1')
+        self.assertEqual(status, 409)
+        self.assertNotIn('regrets', Visitor(self.site)(at)[2])
+
+    def test_a_question_that_goes_while_somebody_answers(self):
+        _, at, _ = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        self.do(team, 'approve', at)
+        cleo = Visitor(self.site)
+        cleo('/forum/1/answer/', body='An hour of thought.', name='Cleo', email='cleo@example.org')
+        self.do(team, 'hide', at)
+        page = cleo('/forum/code/', code=self.code('cleo@example.org'))[2]
+        self.assertIn('An hour of thought.</textarea>', page)
+        self.assertIn('An hour of thought.</textarea>', cleo('/forum/1/answer/', body='An hour of thought.')[2])
+
+    def test_the_question_about_an_account_belongs_to_it(self):
+        ben = self.signed_in('ben@example.org', 'Ben')
+        self.assertIn('ben@example.org', ben('/forum/forget/', posts='')[2])
+        self.assertIn('Delete your account?', ben('/forum/forget/', sure='99')[2])
+        self.assertEqual(ben('/forum/account/')[1], '/forum/account/')
 
     def test_a_hidden_question_is_silent(self):
         ben, at, _ = self.asked('ben@example.org')
@@ -302,24 +352,44 @@ class ForumTests(unittest.TestCase):
         subprocess.run(['php', ROOT / 'server/forum/care.php', *map(str, more)], check=True, capture_output=True, env=dict(os.environ, LEAD_FORUM_CONFIG=str(self.tmp / 'config.json')))
 
     def test_a_copy_that_is_put_back(self):
-        ben, at, _ = self.asked('ben@example.org')
-        copy, = self.tmp.glob('backup-*.sqlite')
-        copy.unlink()
+        ben, at, page = self.asked('ben@example.org')
+        team = self.signed_in('team@example.org', 'Team')
+        spam, bad, _ = self.asked('spam@example.org', 'Hidden after the copy was made')
+        self.do(team, 'approve', bad)
+        cleo, stays, _ = self.asked('cleo@example.org', 'A question that is to stay')
+        self.do(team, 'approve', stays)
+        answer = self.post_id(team('/forum/3/answer/', body='The solution, for now.')[2])
+        self.do(team, 'solve', stays)
         self.care()
         copy, = self.tmp.glob('backup-*.sqlite')
-        os.utime(copy, (time.time() - 3600,) * 2)
-        ben('/forum/forget/', posts='1', sure='1')
-        cleo = self.asked('cleo@example.org', 'Written after the copy was made')[0]
+        time.sleep(1.1)
+        self.leave(ben)
+        self.do(team, 'hide', bad)
+        self.do(team, 'delete', stays, sure='1')
+        late, new, page = self.asked('dora@example.org', 'Written after the copy was made')
+        late = self.post_id(page)
+        os.utime(copy, (time.time() + 600,) * 2)   # the time of the file says nothing
+        for wrong in ('missing.sqlite', 'config.json'):
+            with self.assertRaises(subprocess.CalledProcessError):
+                self.care('restore', self.tmp / wrong)
+        self.assertIn('Written after', team(new)[2], 'a wrong name has cost the database')
         self.care('restore', copy)
-        self.assertEqual(cleo('/forum/account/')[1], '/forum/sign-in/')
-        with sqlite3.connect(self.db) as db:
-            self.assertEqual(db.execute('SELECT (SELECT COUNT(*) FROM people), (SELECT COUNT(*) FROM topics)').fetchone(), (0, 0), 'a deleted account came back')
-        self.assertEqual(Visitor(self.site)('/forum/')[0], 200)
+        guest = Visitor(self.site)
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(guest(bad)[0], 404, 'what was hidden is public again')
+        page = guest(stays)[2]
+        self.assertNotIn('for now', page)
+        self.assertNotIn('Solved', guest('/forum/')[2])
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual([r[0] for r in db.execute('SELECT email FROM people ORDER BY id')], ['team@example.org', 'spam@example.org', 'cleo@example.org'])
+        _, again, page = self.asked('ella@example.org', 'The first one after that')
+        self.assertGreater(int(self.post_id(page)), int(late) + 900)
+        self.assertFalse((self.tmp / 'closed').exists())
         old = time.time() - 8 * 86400
-        for file in self.tmp.glob('*-*.sqlite'):
+        for file in self.tmp.glob('*-*.sqlite*'):
             os.utime(file, (old, old))
         self.care()
-        self.assertEqual(len(list(self.tmp.glob('*-*.sqlite'))), 1, 'copies stay for longer than a week')
+        self.assertEqual(len(list(self.tmp.glob('*-*.sqlite*'))), 1, 'copies stay for longer than a week')
 
     def test_a_busy_forum_gives_the_words_back(self):
         ben, at, _ = self.asked('ben@example.org')
@@ -352,16 +422,25 @@ class ForumTests(unittest.TestCase):
         for title in (topic['title'], 'Which MNI space do the atlases need?'):
             old.write_text(json.dumps([{**topic, 'title': title}]))
             self.bring(old)
+        old.write_text(json.dumps([{**topic, 'old': 78}, {**topic, 'old': 79, 'title': 'short'}]))
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.bring(old)
         anna, at, _ = self.asked()
         page = anna('/forum/')[2]
         self.assertIn('Old forum, 2018', page)
-        self.assertNotIn('the atlases use', page, 'the same question came in twice')
+        self.assertNotIn('the atlases need', page)
+        self.assertEqual(page.count('Old forum, 2018'), 1, 'a question came in twice, or half a file did')
         page = anna('/forum/1/')[2]
         for words in ('Lead-DBS team', 'Solution', 'From the old forum, 2018'):
             self.assertIn(words, page)
         self.assertNotIn('<textarea', page)
         self.assertEqual(anna('/forum/1/answer/', body='Me too')[0], 403)
         self.assertNotIn('MNI space', anna('/forum/?show=open')[2])
+        team = self.signed_in('team@example.org', 'Team')
+        self.do(team, 'delete', '/forum/1/', n=0, sure='1')
+        old.write_text(json.dumps([topic]))
+        self.bring(old)
+        self.assertNotIn('MNI space', anna('/forum/')[2], 'a deleted question comes back')
 
     def test_a_copy_every_day(self):
         self.asked()

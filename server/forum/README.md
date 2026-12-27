@@ -13,8 +13,8 @@ free plan allows neither an address nor a design of our own. Try it on your comp
   [common questions](../../content/manual/common-questions/_index.md) come first, there and in the forum's search; the site's build writes them
   to `/forum-shell/questions.json` (`layouts/forum.html`).
 - Questions of the old forum can be brought in (`import.php`): without names, closed, marked with their year.
-- Nobody publishes, overwrites or deletes a text they have not seen: every form carries the version it was made from.
-- The team finds hidden questions under "Hidden", and can unblock whom it blocked.
+- Nobody publishes, overwrites or deletes a text they have not seen: every form carries what it was made from.
+- The team finds hidden questions under "Hidden", and there too the people it blocked.
 - Once a day (`care.php`) a copy of the database is put beside it, kept for a week, and old codes, drafts and sessions go.
 - The asker or the team marks the solution, which then stands first. An email tells all who follow a question about an answer; each has a link
   that ends them.
@@ -50,7 +50,7 @@ leaves that file alone.
 4. Beside `config.json`: `care.php`, `import.php`, `Forum.php` and `Text.php` again in a folder `tools/`, and a daily cron job:
    `17 3 * * * LEAD_FORUM_CONFIG=$HOME/lead-forum/config.json php $HOME/lead-forum/tools/care.php`. Without it the first visitor of a day sets it off.
    After a mistake: `… php care.php restore $HOME/lead-forum/backup-2027-01-31.sqlite`. The forum closes for some seconds, everybody signs in again,
-   and what people deleted since that copy is deleted again.
+   and what was deleted, hidden or blocked since that copy is so again.
 5. The privacy policy names the forum (docs/launch/privacy-draft.md).
 6. `forum = "own"` in `hugo.toml`, deploy. The menu then says "Forum", and every "Ask a question" leads there.
 

@@ -24,7 +24,7 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 const SESSION = 'lead_forum', CODE = 'lead_forum_code', NOTE = 'lead_forum_note';
 /** what the next page says after something was done (go) */
 const NOTES = ['asked' => 'Your question is out.', 'asked-held' => 'Thank you. We look at a first post before it is public.', 'answered' => 'Your answer is out.', 'answered-held' => 'Thank you. We look at a first post before it is public.',
-    'in' => 'You are signed in.', 'out' => 'You are signed out.', 'forgotten' => 'Your account is deleted.', 'saved' => 'Saved.', 'again' => 'We sent you a new code.', 'changed' => 'The text was changed in the meantime. This is the new one.',
+    'in' => 'You are signed in.', 'out' => 'You are signed out.', 'forgotten' => 'Your account is deleted.', 'saved' => 'Saved.', 'again' => 'We sent you a new code.', 'changed' => 'This was changed in the meantime. Here is how it stands now.',
     'approve' => 'Published.', 'hide' => 'Hidden. Only the team can see it.', 'delete' => 'Deleted.', 'solve' => 'Marked as the solution.', 'unsolve' => 'No longer the solution.', 'block' => 'Blocked. Everything they wrote is hidden.', 'unblock' => 'Unblocked. What they wrote stays hidden until you publish it.'];
 
 $root = $_SERVER['DOCUMENT_ROOT'] ?? '';
@@ -203,7 +203,7 @@ function who(array $said, ?Problem $wrong): string
 
 function button(string $what, array $post, string $label, string $class = 'forum-act', bool $sure = false): string
 {
-    return "<form method=\"post\" action=\"/forum/do/\"><input type=\"hidden\" name=\"post\" value=\"{$post['id']}\"><input type=\"hidden\" name=\"rev\" value=\"{$post['rev']}\">" . ($sure ? '<input type="hidden" name="sure" value="1">' : '') . "<button class=\"$class\" name=\"what\" value=\"$what\">$label</button></form>";
+    return "<form method=\"post\" action=\"/forum/do/\"><input type=\"hidden\" name=\"post\" value=\"{$post['id']}\"><input type=\"hidden\" name=\"seen\" value=\"" . Forum::seen($post) . '">' . ($sure ? '<input type="hidden" name="sure" value="1">' : '') . "<button class=\"$class\" name=\"what\" value=\"$what\">$label</button></form>";
 }
 
 const TICK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -247,6 +247,7 @@ function page_list(): never
         . ($me ? '<a class="forum-me" href="/forum/account/">' . $e($me['name']) . '</a>' : '<a class="forum-me" href="/forum/sign-in/">Sign in</a>') . '</div>';
     $common = $q === '' || $page > 1 ? '' : common($q, 4);
     if ($common !== '') $html .= $common . '<h2 class="forum-count">Forum</h2>';
+    if ($which === 'hidden' && $q === '' && $blocked = $forum->blocked()) $html .= '<h2 class="forum-count">Blocked</h2><ul class="forum-people">' . implode('', array_map(static fn($p) => '<li><span>' . $e("{$p['name']}, {$p['email']}") . '</span><form method="post" action="/forum/unblock/"><button class="forum-act" name="person" value="' . $p['id'] . '">Unblock</button></form></li>', $blocked)) . '</ul>';
     $html .= $found['rows'] ? rows($found['rows']) : '<p class="forum-none">' . ($q !== '' ? 'No question in the forum holds these words. <a href="/forum/ask/?title=' . $e(rawurlencode($q)) . '">Ask it</a>.' : ($which === 'all' ? 'No questions yet.' : 'Nothing here.')) . '</p>';
     $link = static fn(int $n, string $label) => '<a class="link" href="/forum/?' . $e(http_build_query(array_filter(['q' => $q === '' ? null : $q, 'show' => $q !== '' || $which === 'all' ? null : $which, 'page' => $n > 1 ? $n : null]))) . "\">$label</a>";
     if ($page > 1 || $found['more']) $html .= '<nav class="forum-pages" aria-label="Pages">' . ($page > 1 ? $link($page - 1, $q === '' ? 'Newer' : 'Back') : '<span></span>') . ($found['more'] ? $link($page + 1, $q === '' ? 'Older' : 'More') : '') . '</nav>';
@@ -257,7 +258,7 @@ function page_ask(array $said = [], ?Problem $wrong = null): never
 {
     global $me;
     $said += ['title' => is_string($_GET['title'] ?? null) ? mb_substr(mb_scrub($_GET['title']), 0, Forum::TITLE) : ''];
-    show('Ask a question', head('Ask a question') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/ask/" data-draft="ask">'
+    show('Ask a question', head('Ask a question') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/ask/" data-draft="ask" data-who="' . ($me['id'] ?? '') . '">'
         . field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '" autocomplete="off" placeholder="Why is the VTA not calculated after coregistration?" data-similar="' . BASE . '/forum/similar"')
         . '<div class="forum-similar" data-similar-list hidden aria-live="polite"></div>'
         . field('body', 'What happened?', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', 'The step you were on, the full error message as text, your Lead-DBS version, MATLAB version and operating system. ' . MARKS, 'textarea')
@@ -274,17 +275,16 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
     $first = $t['posts'][0];
     $post = static function (array $p) use ($t, $first, $forum, $me, $e): string {
         $question = $p['id'] === $first['id'];
-        $full = $p + ['question' => $question, 'asker' => $t['person'], 'answer' => $t['answer'], 'about' => $first['state']];
+        $full = $p + ['question' => $question, 'asker' => $t['person'], 'answer' => $t['answer'], 'about' => $first['state'], 'last' => $t['last']];
         $solved = $t['answer'] === $p['id'];
         $acts = '';
-        if ($forum->may('approve', $full, $me)) $acts .= button('approve', $p, 'Publish');
-        if ($forum->may('solve', $full, $me)) $acts .= button('solve', $p, 'This solved it');
-        if ($forum->may('unsolve', $full, $me)) $acts .= button('unsolve', $p, 'Not the solution');
+        if ($forum->may('approve', $full, $me)) $acts .= button('approve', $full, 'Publish');
+        if (!$solved && $forum->may('solve', $full, $me)) $acts .= button('solve', $full, 'This solved it');
+        if ($forum->may('unsolve', $full, $me)) $acts .= button('unsolve', $full, 'Not the solution');
         if ($forum->may('edit', $full, $me)) $acts .= '<a class="forum-act" href="/forum/edit/?post=' . $p['id'] . '">Edit</a>';
-        if ($forum->may('hide', $full, $me)) $acts .= button('hide', $p, 'Hide');
-        if ($forum->may('delete', $full, $me)) $acts .= button('delete', $p, 'Delete');
-        if ($forum->may('block', $full, $me)) $acts .= button('block', $p, 'Block author');
-        if ($forum->may('unblock', $full, $me)) $acts .= button('unblock', $p, 'Unblock author');
+        if ($forum->may('hide', $full, $me)) $acts .= button('hide', $full, 'Hide');
+        if ($forum->may('delete', $full, $me)) $acts .= button('delete', $full, 'Delete');
+        if ($forum->may('block', $full, $me)) $acts .= button('block', $full, 'Block author');
         return '<article class="forum-post' . ($solved ? ' is-answer' : '') . ($p['state'] !== 'live' ? ' is-out' : '') . '" id="p' . $p['id'] . '">'
             . '<p class="forum-post__who"><b>' . $e($p['name'] ?? ($t['old'] ? ($question ? 'Question' : ($p['team'] ? 'Answer' : 'Reply')) : 'Former member')) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '') . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . '</a>' . ($p['edited'] ? '<span>edited</span>' : '') . ($solved ? '<span class="forum-solved">' . TICK . 'Solution</span>' : '') . '</p>'
             . ($p['state'] === 'held' ? '<p class="forum-state">' . ($me['team'] ? 'Waits for you: the first post of a new member.' : 'Only you can see this. The team looks at the first post of a new member, then it is public.') . '</p>' : '') . ($p['state'] === 'hidden' ? '<p class="forum-state">Hidden from everyone but the team.</p>' : '')
@@ -299,7 +299,7 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
     if ($t['old']) $html .= '<p class="forum-none">From the old forum, ' . gmdate('Y', $t['created']) . '. Menus and versions may have changed. <a href="/forum/ask/">Ask a new question</a> if this doesn’t help.</p>';
     elseif ($first['state'] !== 'live') $html .= ($me['team'] ?? false) ? '<p class="forum-none">Nobody can answer until the question is published.</p>' : '';
     elseif ($t['closed']) $html .= '<p class="forum-none">This question is closed.</p>';
-    else $html .= '<form class="form forum-reply" id="answer" method="post" action="/forum/' . $id . '/answer/" data-draft="answer-' . $id . '">' . alert($wrong)
+    else $html .= '<form class="form forum-reply" id="answer" method="post" action="/forum/' . $id . '/answer/" data-draft="answer-' . $id . '" data-who="' . ($me['id'] ?? '') . '">' . alert($wrong)
         . field('body', $n ? 'Your answer' : 'Your answer, or more about the question', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', MARKS . ' No patient data.', 'textarea')
         . ($me ? '' : who($said, $wrong)) . '<div class="btn-row"><button class="btn btn--primary">' . ($me ? 'Answer' : 'Continue') . '</button></div></form>';
     if ($me && !$t['closed'] && !$me['mail']) $html .= '<p class="forum-hint">You get no emails from the forum. <a href="/forum/account/">Turn them on</a> to hear about new answers.</p>';
@@ -347,8 +347,8 @@ function page_edit(int $id, array $said = [], ?Problem $wrong = null): never
     if (!$forum->may('edit', $post, $me)) throw new Problem('You can’t do that here.', 403);
     $said += $post;
     // somebody changed it in the meantime: their text stands below, and saving again is a decision
-    $theirs = $wrong?->status === 409 ? '<h2 class="forum-count">The text now</h2><div class="prose">' . Text::html($post['body']) . '</div>' : '';
-    show('Edit', head('Edit') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/edit/?post=' . $id . '"><input type="hidden" name="rev" value="' . $post['rev'] . '">' . ($post['question'] ? field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '"') : '')
+    $theirs = $wrong?->status === 409 ? '<h2 class="forum-count">The text now</h2><div class="prose">' . ($post['question'] ? '<p><strong>' . Text::e($post['title']) . '</strong></p>' : '') . Text::html($post['body']) . '</div>' : '';
+    show('Edit', head('Edit') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/edit/?post=' . $id . '"><input type="hidden" name="seen" value="' . $post['rev'] . '">' . ($post['question'] ? field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '"') : '')
         . field('body', 'Text', $said['body'], $wrong, 'maxlength="' . Forum::BODY . '"', MARKS, 'textarea') . PATIENT . '<div class="btn-row"><button class="btn btn--primary">Save</button><a class="btn btn--secondary" href="' . at($post['topic'], $post['title']) . '">Cancel</a></div></form>' . $theirs . '</div>', $wrong?->status ?? 200);
 }
 
@@ -413,21 +413,26 @@ try {
                     ['person' => $me, 'session' => $session, 'draft' => $draft] = $forum->enter(is_string($_COOKIE[CODE] ?? null) ? $_COOKIE[CODE] : '', $said['code'] ?? '');
                     cookie(SESSION, $session, 180);
                     cookie(CODE, '', 0);
-                    if ($draft) publish($me, $draft);
+                    if ($draft) try {
+                        publish($me, $draft);
+                    } catch (Problem $wrong) {
+                        // the code is used up and the question they answered may be gone: their words come back in a form
+                        page_ask(['title' => $draft['title'] ?? '', 'body' => $draft['body']], new Problem($wrong->getMessage(), $wrong->status));
+                    }
                     go($me['name'] === 'New member' ? '/forum/account/' : '/forum/', 'in');
             }
             if (!$me) go('/forum/sign-in/');
             switch (true) {
                 case $route === 'do':
-                    [$id, $rev, $what] = [(int) ($said['post'] ?? 0), (int) ($said['rev'] ?? 0), $said['what'] ?? ''];
+                    [$id, $seen, $what] = [(int) ($said['post'] ?? 0), $said['seen'] ?? '', $said['what'] ?? ''];
                     $post = $forum->post($id);
                     $here = at($post['topic'], $post['title']);
-                    if (in_array($what, ['delete', 'block'], true) && ($said['sure'] ?? '') !== '1' && $forum->may($what, $post, $me)) {
+                    if (in_array($what, ['delete', 'block'], true) && ($what !== 'delete' || $seen === Forum::seen($post)) && ($said['sure'] ?? '') !== '1' && $forum->may($what, $post, $me)) {
                         if ($what === 'block') page_sure('Block ' . $post['name'] . '?', 'They can no longer post, and everything they wrote is hidden.', button('block', $post, 'Block', 'btn btn--primary', true), "$here#p$id");
-                        page_sure($post['question'] ? 'Delete this question with all its answers?' : 'Delete this answer?', Text::plain($post['question'] ? $post['title'] : $post['body'], 200), button('delete', ['rev' => $rev] + $post, 'Delete', 'btn btn--primary', true), "$here#p$id");
+                        page_sure($post['question'] ? 'Delete this question with all its answers?' : 'Delete this answer?', Text::plain($post['question'] ? $post['title'] : $post['body'], 200), button('delete', $post, 'Delete', 'btn btn--primary', true), "$here#p$id");
                     }
                     try {
-                        $post = $forum->act($what, $id, $me, $rev);
+                        $post = $forum->act($what, $id, $me, $seen);
                     } catch (Problem $wrong) {
                         if ($wrong->status === 409) go("$here#p$id", 'changed');
                         throw $wrong;
@@ -437,7 +442,7 @@ try {
                     go($what === 'delete' && $post['question'] ? '/forum/' : $here . ($what === 'delete' ? '' : "#p$id"), $what);
                 case $route === 'edit':
                     $id = (int) ($_GET['post'] ?? 0);
-                    $forum->act('edit', $id, $me, (int) ($said['rev'] ?? 0), $said);
+                    $forum->act('edit', $id, $me, $said['seen'] ?? '', $said);
                     $post = $forum->post($id);
                     go(at($post['topic'], $post['title']) . "#p$id", 'saved');
                 case ctype_digit($route) && ($parts[1] ?? '') === 'follow':
@@ -446,13 +451,18 @@ try {
                 case $route === 'account':
                     $forum->change($me, $said['name'] ?? '', ($said['mail'] ?? '') === '1');
                     go('/forum/', 'saved');
+                case $route === 'unblock':
+                    if (!$me['team']) throw new Problem('You can’t do that here.', 403);
+                    $forum->unblock((int) ($said['person'] ?? 0));
+                    go('/forum/?show=hidden', 'unblock');
                 case $route === 'sign-out':
                     $forum->leave((string) $_COOKIE[SESSION]);
                     cookie(SESSION, '', 0);
                     go('/forum/', 'out');
                 case $route === 'forget':
                     $all = ($said['posts'] ?? '') === '1';
-                    if (($said['sure'] ?? '') !== '1') page_sure('Delete your account?', $all ? 'What you wrote is deleted as well.' : 'What you wrote stays, without your name.', '<form method="post" action="/forum/forget/"><input type="hidden" name="sure" value="1"><input type="hidden" name="posts" value="' . (int) $all . '"><button class="btn btn--primary">Delete my account</button></form>', '/forum/account/');
+                    // the page that asks belongs to one account: somebody else may have signed in since
+                    if (($said['sure'] ?? '') !== (string) $me['id']) page_sure('Delete your account?', $me['email'] . '. ' . ($all ? 'What you wrote is deleted as well.' : 'What you wrote stays, without your name.'), '<form method="post" action="/forum/forget/"><input type="hidden" name="sure" value="' . $me['id'] . '"><input type="hidden" name="posts" value="' . (int) $all . '"><button class="btn btn--primary">Delete my account</button></form>', '/forum/account/');
                     $forum->forget($me, ($said['posts'] ?? '') === '1');
                     cookie(SESSION, '', 0);
                     go('/forum/', 'forgotten');
@@ -465,7 +475,8 @@ try {
             if ($route === 'code') page_code($wrong);
             if ($route === 'account' && $me) page_account(['name' => $said['name'] ?? '', 'mail' => ($said['mail'] ?? '') === '1'], $wrong);
             if ($route === 'edit' && $me && in_array($wrong->status, [400, 409, 503], true)) page_edit((int) ($_GET['post'] ?? 0), $said, $wrong);
-            if (ctype_digit($route) && ($parts[1] ?? '') === 'answer' && $wrong->status !== 404) page_topic((int) $route, $path, $said, $wrong);
+            if (ctype_digit($route) && ($parts[1] ?? '') === 'answer' && $wrong->status === 404) page_ask(['title' => '', 'body' => $said['body'] ?? '', 'name' => $said['name'] ?? '', 'email' => $said['email'] ?? ''], $wrong);
+            if (ctype_digit($route) && ($parts[1] ?? '') === 'answer') page_topic((int) $route, $path, $said, $wrong);
             throw $wrong;
         }
     }
