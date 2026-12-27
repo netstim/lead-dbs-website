@@ -140,6 +140,8 @@ final class Forum
     {
         $name = self::one($text, self::NAME, 'name', 'Enter the name to show beside your posts.');
         if (str_contains($name, '@') || str_contains($name, '://')) throw new Problem('Enter a name, not an address: everyone can see it.', field: 'name');
+        // the badge says who is in the team; a name must not
+        if (preg_match('/lead[\s_-]*dbs|\b(?:admin|moderator|administrator)\b/i', $name)) throw new Problem('Enter your own name.', field: 'name');
         return $name;
     }
 

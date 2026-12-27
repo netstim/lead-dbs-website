@@ -391,6 +391,31 @@ class ForumTests(unittest.TestCase):
         self.care()
         self.assertEqual(len(list(self.tmp.glob('*-*.sqlite*'))), 1, 'copies stay for longer than a week')
 
+    def test_what_waits_or_is_hidden_shows_nowhere(self):
+        _, at, page = self.asked('ben@example.org', 'Zebra question that waits', body='Zebra words that wait.')
+        team = self.signed_in('team@example.org', 'Team')
+        post = self.post_id(page)
+        self.asked('spam@example.org', 'Another one that is public')
+        self.do(team, 'approve', '/forum/2/')
+        member = self.signed_in('cleo@example.org', 'Cleo')
+        for state in ('held', 'hidden'):
+            for who in (Visitor(self.site), member):
+                asked = [('/forum/', {}), (at, {}), ('/forum/1/', {}), ('/forum/?q=zebra', {}), ('/forum/?show=held', {}), ('/forum/?show=hidden', {}),
+                         ('/forum/?show=open', {}), ('/forum/sitemap.xml', {}), (f'/forum/edit/?post={post}', {}), ('/forum/similar', {'q': 'zebra question'}),
+                         ('/forum/1/follow/', {'on': '1'}), ('/forum/1/answer/', {'body': 'x', 'name': 'X', 'email': 'x@example.org'}),
+                         (f'/forum/edit/?post={post}', {'title': 'Mine from now on, all of it', 'body': 'x', 'seen': '1'})]
+                asked += [('/forum/do/', {'what': what, 'post': post, 'seen': seen, 'sure': '1'}) for what in ('approve', 'hide', 'delete', 'block', 'solve', 'unsolve', 'edit')
+                          for seen in ('1', f'1-{state}-{post}')]
+                for path, form in asked:
+                    with self.subTest(state=state, path=path, form=form):
+                        status, url, text, _ = who(path, **form)
+                        self.assertNotIn('zebra', ((url if url != path else '') + text).lower().replace('value="zebra"', '').replace('?q=zebra', '').replace('?title=zebra', ''))
+            self.assertIn('Zebra words', team(at)[2])
+            self.do(team, 'hide', at)
+        self.assertEqual(self.mails('cleo@example.org')[1:], [])
+        for name in ('Lead-DBS Team', 'admin'):
+            self.assertIn('name-wrong', member('/forum/account/', name=name)[2])
+
     def test_a_copy_from_before_the_first_post(self):
         Visitor(self.site)('/forum/')
         copy, = self.tmp.glob('backup-*.sqlite')
