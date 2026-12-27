@@ -44,7 +44,9 @@ final class Text
             if ($all('/^\s*[-*] \S/')) {
                 $out .= '<ul>' . implode('', array_map(static fn($l) => '<li>' . self::line(preg_replace('/^\s*[-*] /', '', $l)) . '</li>', $lines)) . '</ul>';
             } elseif ($all('/^\s*\d{1,3}[.)] \S/')) {
-                $out .= '<ol>' . implode('', array_map(static fn($l) => '<li>' . self::line(preg_replace('/^\s*\d+[.)] /', '', $l)) . '</li>', $lines)) . '</ol>';
+                // the number it starts with: a list with a paragraph between its points goes on counting
+                $start = (int) trim($lines[0]);
+                $out .= '<ol' . ($start > 1 ? " start=\"$start\"" : '') . '>' . implode('', array_map(static fn($l) => '<li>' . self::line(preg_replace('/^\s*\d+[.)] /', '', $l)) . '</li>', $lines)) . '</ol>';
             } elseif ($all('/^>/')) {
                 $out .= '<blockquote><p>' . implode('<br>', array_map(static fn($l) => self::line(preg_replace('/^> ?/', '', $l)), $lines)) . '</p></blockquote>';
             } else {
