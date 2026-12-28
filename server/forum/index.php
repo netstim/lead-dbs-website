@@ -315,10 +315,10 @@ function page_list(array $input): never
     if ($which === 'hidden' && $q === '' && $blocked = $forum->blocked()) $html .= '<h2 class="forum-count">Blocked</h2><ul class="forum-people">' . implode('', array_map(static fn($p) => '<li><span>' . $e("{$p['name']}, {$p['email']}") . '</span><form method="post" action="/forum/unblock/"><button class="forum-act" name="person" value="' . $p['id'] . '">Unblock</button></form></li>', $blocked)) . '</ul>';
     $html .= $found['rows'] ? rows($found['rows'], $me ? ($me['team'] ?: array_column($forum->mine($me), 'id')) : false) : '<p class="forum-none">' . ($q !== '' ? ($common !== '' ? 'No matching questions in the forum.' : 'No matching questions. <button class="link" form="forum-search" name="prefill" value="1" formaction="/forum/ask/">Ask a new one</button>.') : ($which === 'all' ? 'No questions yet.' : 'Nothing here.')) . '</p>';
     $link = static function (int $n, string $label) use ($q, $which, $e, $page): string {
-        $class = 'link' . ($n < $page ? ' link--back' : '');
-        if ($q !== '') return '<button class="' . $class . '" form="forum-search" name="page" value="' . $n . '">' . $label . '</button>';
+        $class = $n < $page ? 'class="link link--back"' : 'class="link"';
+        if ($q !== '') return '<button ' . $class . ' form="forum-search" name="page" value="' . $n . '">' . $label . '</button>';
         $args = http_build_query(array_filter(['show' => $which === 'all' ? null : $which, 'page' => $n > 1 ? $n : null]));
-        return '<a class="' . $class . '" href="/forum/' . ($args ? '?' . $e($args) : '') . '">' . $label . '</a>';
+        return '<a ' . $class . ' href="/forum/' . ($args ? '?' . $e($args) : '') . '">' . $label . '</a>';
     };
     if ($page > 1 || $found['more']) $html .= '<nav class="forum-pages" aria-label="Pages">' . ($page > 1 ? $link($page - 1, $q === '' ? 'Newer' : 'Back') : '<span></span>') . ($found['more'] ? $link($page + 1, $q === '' ? 'Older' : 'More') : '') . '</nav>';
     show('Forum', $html . '</div>', 200, 'Questions and answers about Lead-DBS: installation, errors and analyses.', $q === '' && $which === 'all' && $page === 1 ? '/forum/' : null);
