@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Checks that a build is the one to put on www.lead-dbs.org, not a preview or a test build.
 
-    python3 tools/check_launch.py <build folder>
+    python3 tools/check_launch.py <build folder> [--forum-and-slack]
+
+Use --forum-and-slack for the first switch to check that both support channels are present.
 
 Errors (exit 1): a page of the preview (noindex, nofollow, the "under construction" banner), a robots.txt
 that shuts search engines out or names no absolute sitemap, a sitemap address that is not
@@ -29,8 +31,10 @@ class Text(html.parser.HTMLParser):
     def __init__(self):
         super().__init__()
         self.skip, self.parts = 0, []
+        self.links = set()
 
     def handle_starttag(self, tag, attrs):
+        self.links.update(value for name, value in attrs if name in ('href', 'src', 'action') and value)
         if tag in ("script", "style", "template"):
             self.skip += 1
 
@@ -48,7 +52,7 @@ def read(path):
         return f.read()
 
 
-def main(root):
+def main(root, forum_and_slack=False):
     errors, notes = [], []
     err, note = errors.append, notes.append
     for need in ("index.html", "404.html", "robots.txt", "sitemap.xml", "news/index.xml", "search-index.json"):
@@ -68,6 +72,7 @@ def main(root):
             err("sitemap address not on " + LIVE + ": " + l)
 
     server_paths, offline_forms, pages = set(), set(), 0
+    support_links = set()
     for dirpath, _, files in os.walk(root):
         for name in files:
             if not name.endswith(".html"):
@@ -92,13 +97,23 @@ def main(root):
                 err(url + ": unfinished text: " + m.group(0))
             if "form-offline" in raw:
                 offline_forms.add(url)
-            for m in SERVER_PATHS.finditer(raw):
-                p = m.group(1)
-                server_paths.add(p.split("?")[0] if p.startswith("release/") else p.replace("&amp;", "&"))
+            if url == "/helpsupport/ask/":
+                support_links = t.links
+            # A WordPress upload on a different domain is not a dependency of this host.
+            for link in t.links:
+                m = SERVER_PATHS.match(link)
+                if m:
+                    server_paths.add(m.group(1))
 
     shell = os.path.join(root, "forum-shell", "index.html")
     notice = os.path.join(root, "privacy-policy", "index.html")
-    if os.path.isfile(shell) and "data-forum-active" in read(shell):
+    active = os.path.isfile(shell) and "data-forum-active" in read(shell)
+    if forum_and_slack:
+        if not active or not {"/forum/", "/forum/ask/"}.issubset(support_links):
+            err("the joint launch needs the forum and its question form on the support page")
+        if "https://inviter.co/lead-dbs" not in support_links or "https://leadsuite.slack.com/" not in support_links:
+            err("the joint launch needs Slack invitation and workspace links on the support page")
+    if active:
         if not os.path.isfile(notice) or not re.search(r'data-forum-privacy="?approved\b', read(notice)):
             err("the forum requires the approved forum privacy notice")
 
@@ -119,7 +134,7 @@ def main(root):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--forum-and-slack"]):
         print(__doc__)
         sys.exit(2)
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1], forum_and_slack=len(sys.argv) == 3))

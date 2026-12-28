@@ -45,7 +45,7 @@ running until unsubscribe links in old emails no longer matter.
 
 ## Forum
 
-The site's own forum runs on the password-protected preview. Public activation requires an approved notice,
+The site's own forum runs on the password-protected preview. It launches alongside Slack on day one. Public activation requires an approved notice,
 moderator enrollment and a separate server switch. The [runbook](../server/forum/README.md) covers installation,
 backup and shutdown. To try it locally, run `tools/forum_preview.sh`.
 
@@ -74,9 +74,9 @@ On the [free plan](https://www.discourse.org/pricing)
 `data/forums.yaml` also describes GitHub Discussions (`forum = "github"`), which needs a GitHub account to
 post and has to be turned on by an owner of `netstim/leaddbs`. Another forum is one more entry there.
 
-## Retiring the Slack
+## If the lab later retires Slack
 
-1. Turn the forum on and leave `slack = true` for a while; the page then offers both.
+1. Keep `slack = true` at launch. Any future retirement needs a separate decision and date.
 2. Announce the date in Slack (drafts: `docs/launch/community-texts.md`). Save answers worth keeping: Slack's free plan hides messages after 90 days and
    deletes them after a year.
 3. Set `slack = false` and deploy. The page says that the Slack has closed; event pages no longer point to it.

@@ -1,6 +1,6 @@
 # Lead-DBS forum
 
-The public site can launch with Slack while this service stays closed. The password-protected preview is under `/dev/forum/`. Its database, key, moderator devices and mail settings are separate from production. The preview still shares a browser origin and hosting account with WordPress. Before public activation, move the preview to a separate host and service account or retire the preview PHP and its deploy permissions.
+Launch this service with the public site and keep Slack open alongside it. The password-protected preview is under `/dev/forum/`. Its database, key, moderator devices and mail settings are separate from production. The preview still shares a browser origin and hosting account with WordPress. Before public activation, move the preview to a separate host and service account or retire the preview PHP and its deploy permissions.
 
 ## Local checks
 

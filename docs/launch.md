@@ -3,12 +3,15 @@
 The new site replaces the WordPress pages on the same Hetzner web space and the same domain. **The switch has not been
 made.** It happens on a day Richard, Andreas (Horn, "Andy") and Philip agree on, and needs Andreas's yes.
 
-**Checked on the server on 27 December 2026**, without changing the site: `deploy.py plan` with version 8a017b7 finds 2,983 new files,
-one file it replaces (the `.htaccess`) and nothing in the way; Python 3.13 and PHP 8.2 are there; the old `.htaccess` has been read, and
-what it needs is in `server/apache/htaccess`; WordPress's pages and posts were last changed on 2 December 2026.
+**Launch the website and its own forum together. Keep Slack open.** The Community page offers Forum first,
+then Slack. The support page keeps both the invitation and workspace links.
 
-Everything marked *ready* has been rehearsed on this repository's side: a local Apache serving a fake copy of the
-web root (`tests/test_launch_server.py`).
+On 28 December 2026 both the default package at `007e545` and a rehearsal build with the forum and Slack
+passed the file plan against the live Hetzner web root. Each added 2,983 files, replaced only the root
+`.htaccess` and had no conflicts. A separate private rehearsal on that host used the current WordPress
+rules, preserved the login mappings and restored the starting files byte for byte. It used synthetic forum
+data and a test mailbox. A separate real sign-in email from the preview reached Gmail. The public virtual
+host still runs WordPress. Repeat the checks with the final approved release and a fresh backup.
 
 ## How the switch works
 
@@ -18,6 +21,7 @@ The Hugo build is copied **into the web root beside WordPress**, and a new `.hta
 | Address | Answered by |
 |---|---|
 | every page of the site; old WordPress addresses (`/about/citing_leaddbs/`, `/lead-dbs-3-0-out-now/`, `/category/…`) | the Hugo build (old addresses are redirect pages in it) |
+| `/forum/` | The new PHP forum, installed separately from the static package |
 | `/forums/…` (the retired forum), `/author/…` | HTTP 301 to `/helpsupport/forum/` and `/about/team/` (the build keeps redirect pages for the same addresses, for a host without these rules) |
 | `/?na=…`: newsletter sign-up, confirmation, **unsubscribe links in emails already sent**, archive `/?na=view&id=…` | WordPress, which stays installed |
 | `/ajax.php?action=tnp&na=…`: the same newsletter links as the live site writes them (its security plugin serves `wp-admin/admin-ajax.php` as `/ajax.php`), and `/newsletter/?nm=…`, the page they end on | WordPress |
@@ -68,6 +72,8 @@ the last two packages, unpacked, outside the web root).
   - has a robots.txt that shuts search engines out, or a sitemap off www.lead-dbs.org
   - shows TODO text
   - lacks its 404 page, feed or search index
+  - enables the forum without its approved privacy notice
+  - omits either channel when run with `--forum-and-slack`
 
   It also lists the server addresses the site depends on, so they can be checked after the switch.
 - The contact form (`server/forms/`, PR #36) is written but switched off. The page shows the email address until
@@ -200,8 +206,6 @@ every answer, and the following protections.
 - **Newsletter sign-up on the new site.** The subscribers stay in WordPress, and the new form signs people up
   there: `newsletter = "wordpress"` in `hugo.toml`, after the checks in docs/community.md. Until then the
   page points to News and RSS.
-- **Forum and Slack.** Keep Slack available at the site switch. The [forum runbook](../server/forum/README.md)
-  covers activation, staffing, authentication, backup and independent rollback. Changing links cannot close the PHP service.
 - **The analytics collector** (`server/analytics/`) is a separate project and not needed for the switch.
 
 ## Who does what
@@ -212,20 +216,35 @@ every answer, and the following protections.
 | Philip | merge #36 and the launch PR, tag the deployed commit (`live-YYYY-MM-DD`), later deploys; branch protection for `main` requiring the checks `checks`, `browser` (Checks) and `backend` (Backend) |
 | Richard | content check, go/no-go, the first-day check list, Search Console |
 
+## Joint website and forum launch
+
+Before the switch, follow the [forum runbook](../server/forum/README.md). Stage the matching PHP release
+outside the live web root. Use the separate production settings, initialize the database, enroll at least
+one confirmed moderator who receives alerts, check email and verify recovery and the scheduled maintenance
+job. Keep any imported discussions private until reviewed. The preview database must stay separate.
+
+After the lab approves the forum notice, commit `forum = "own"`, `slack = true` and
+`forumPrivacyApproved = true` in `hugo.toml` for the release. The PHP service also needs explicit activation.
+Keep it restricted during installation. A successful static package alone does not establish forum readiness.
+
 ## Switch day
 
 Before, with the site still on WordPress:
 
 1. `git checkout main && git pull && tools/deploy.py package`. It stops on any problem. Note the commit and
-   the `MANIFEST.json` sha256 it prints. Copy `dist/lead-dbs-site-<commit>.tar.gz` to the server, **outside**
-   the web root, and unpack it. Keep the previous package's folder there too.
+   the `MANIFEST.json` sha256 it prints. Run
+   `python3 tools/check_launch.py dist/lead-dbs-site-<commit>/site --forum-and-slack` on that build.
+   Check the output before copying `dist/lead-dbs-site-<commit>.tar.gz` to the server **outside**
+   the web root. Unpack it there. Keep the previous package's folder there too.
 2. `bash keep_wordpress_login.sh <webroot>` (from `tools/`): it must say "kept". It doesn't change WordPress as it is.
 3. `python3 lead-dbs-site-<commit>/deploy.py plan lead-dbs-site-<commit>/site <webroot> --state <outside>/lead-site-state`,
    and read what it would replace.
 
 The switch, which takes about a minute:
 
-4. The same command with `deploy` instead of `plan`.
+4. Place the matching PHP release under `forum/` with the service restricted. Run the same command with
+   `deploy` instead of `plan`. Verify the approved notice, forum shell, mail settings and production
+   `php care.php check`. Enable the forum and remove the temporary restriction at the site switch.
 
 Check at once, in a private browser window and then on a phone. **If any of 1–4 fails, roll back first and
 investigate afterwards.**
@@ -234,7 +253,8 @@ investigate afterwards.**
 2. A **download button** works: `/release/download.php?id=…` starts the download, and the release log grows.
 3. `/?na=view&id=33` shows the newsletter, an unsubscribe link from a recent issue opens the plugin's page
    (don't confirm it), and the WordPress login works at its renamed address.
-4. A PDF under `/docs/` and one under `/wp-content/uploads/` open.
+4. A PDF under `/docs/` and a newsletter image under `/storage/` open. Verify both support channels on
+   Community. Check sign-in, a held question, moderator approval, reporting and unsubscribe with test accounts.
 5. Old addresses work: `/about/citing_leaddbs/`, `/lead-dbs-3-0-out-now/`, `/author/andreashorn/`, `/feed/`,
    `/?s=atlas`, `/?p=1`, `/forums/topic/anything/` (301 to the forum page).
 6. `/no-such-page/` shows the site's 404 page, with status 404.
@@ -242,6 +262,10 @@ investigate afterwards.**
 8. Run `bash tools/check_release.sh` to confirm both hostnames deny the logs. Repeat after any rollback.
 
 ## Rollback
+
+Close the forum first. Put `maintenance` beside its production database and verify the 503 response.
+Keep the data and journal private. Remove the PHP release from the web root after outstanding requests
+finish. The website rollback leaves the PHP folder untouched. Preserve the existing Slack invitation.
 
     python3 lead-dbs-site-<commit>/deploy.py rollback <webroot> --state <outside>/lead-site-state
 

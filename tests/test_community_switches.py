@@ -36,16 +36,31 @@ class SwitchTests(unittest.TestCase):
 
     def test_own_forum_requires_an_approved_notice_at_launch(self):
         for approved in ('false', 'true'):
-            r, page = build(self, forum='own', forumprivacyapproved=approved)
+            r, page = build(self, forum='own', slack='true', forumprivacyapproved=approved)
             self.assertEqual(r.returncode, 0, r.stdout)
             self.assertIn('data-forum-active', page('forum-shell'))
+            self.assertIn('href="/helpsupport/ask/#slack"', page('community'))
+            self.assertIn('href="/forum/"', page('community'))
             self.assertIn('authenticator app', page('privacy-policy'))
             self.assertNotIn('no user accounts', page('privacy-policy'))
             out = Path(r.args[r.args.index('--destination') + 1])
-            launch = subprocess.run([sys.executable, ROOT / 'tools/check_launch.py', out], capture_output=True, text=True)
+            launch = subprocess.run([sys.executable, ROOT / 'tools/check_launch.py', out, '--forum-and-slack'], capture_output=True, text=True)
             self.assertEqual(launch.returncode, int(approved == 'false'), launch.stdout)
             if approved == 'false':
                 self.assertIn('approved forum privacy notice', launch.stdout)
+
+    def test_joint_launch_catches_a_missing_channel_and_only_counts_local_uploads(self):
+        for forum, slack, expected in [('own', 'false', 'needs Slack'), ('', 'true', 'needs the forum')]:
+            r, page = build(self, forum=forum, slack=slack, forumprivacyapproved='true')
+            self.assertEqual(r.returncode, 0, r.stdout)
+            out = Path(r.args[r.args.index('--destination') + 1])
+            (out / 'host-links.html').write_text('<a href="https://elsewhere.example/wp-content/uploads/foreign.pdf">External</a>'
+                                                 '<a href="/wp-content/uploads/local.pdf">Local</a>')
+            result = subprocess.run([sys.executable, ROOT / 'tools/check_launch.py', out, '--forum-and-slack'],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(expected, result.stdout)
+            self.assertIn('1 address(es) under wp-content: e.g. wp-content/uploads/local.pdf', result.stdout)
 
     def test_newsletter_posts_to_the_plugin(self):
         r, page = build(self, newsletter='wordpress', forum='', slack='true')

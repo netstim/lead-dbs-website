@@ -8,7 +8,8 @@
 {{ $next := false }}{{ range where (partial "events/list.html" .) "over" false }}{{ if not $next }}{{ $next = . }}{{ end }}{{ end }}
 {{ $shops := site.GetPage "/helpsupport/workshops" }}
 {{ $ask := partial "ask-url.html" . }}
-{{ $go := printf `<p class="page-actions"><a class="btn btn--primary" href="%s">%s%s</a><a class="btn btn--secondary" href="%s">All events</a></p>` $ask.url $ask.label $arrow (site.GetPage "/events").RelPermalink | safeHTML }}
+{{ $support := partial "support.html" . }}
+{{ $go := partial "inline/community-actions.html" (dict "ask" $ask "arrow" $arrow "support" $support) }}
 <main id="top" class="page page--main cm">
   {{ partial "page-head.html" (dict "page" . "more" $go) }}
 
@@ -61,4 +62,13 @@
     <ul>{{ range $p.channels }}<li>{{ if hasPrefix .url "http" }}<a href="{{ .url }}">{{ .name }}<span class="sr-only"> (another site)</span></a>{{ else }}<a href="{{ partial "resolve-url.html" (dict "url" .url "page" $page) }}">{{ .name }}</a>{{ end }}</li>{{ end }}</ul>
   </div>
 </main>
+{{ end }}
+{{ define "_partials/inline/community-actions.html" }}
+<p class="page-actions">
+  <a class="btn btn--primary" href="{{ .ask.url }}">{{ .ask.label }}{{ .arrow }}</a>
+  {{ if and .support.slack .support.forum .support.forum.own }}
+  <a class="btn btn--secondary" href="{{ .support.page.RelPermalink }}#slack">Slack</a>
+  {{ end }}
+  <a class="btn btn--secondary" href="{{ (site.GetPage "/events").RelPermalink }}">All events</a>
+</p>
 {{ end }}
