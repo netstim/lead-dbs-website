@@ -1,61 +1,51 @@
-# The forum: ready, not deployed
+# Lead-DBS forum
 
-The forum of lead-dbs.org as pages of the site itself, under `/forum/`. Decided on 27 December 2026 instead of a hosted Discourse, whose
-free plan allows neither an address nor a design of our own. Try it on your computer:
+The public site can launch with Slack while this service stays closed. The password-protected preview is under `/dev/forum/`. Its database, key, moderator devices and mail settings are separate from production. The preview still shares a browser origin and hosting account with WordPress. Before public activation, move the preview to a separate host and service account or retire the preview PHP and its deploy permissions.
 
-    tools/forum_preview.sh            # http://127.0.0.1:1378/forum/, with three examples; the code is shown on the page
+## Local checks
 
-## What it does
+With PHP 8.2+, mbstring, pdo_sqlite, Composer, Hugo, Python and OpenSSL 3 installed, run these from the project root.
 
-- Everybody reads; search engines too (`/forum/sitemap.xml`). Who asks or answers gives a name and an email address and enters the code we
-  send there. There are no passwords. The browser stays signed in for 180 days.
-- While somebody types a question, similar ones appear (`/forum/similar`), so that the same question is not asked again. The manual's
-  [common questions](../../content/manual/common-questions/_index.md) come first, there and in the forum's search; the site's build writes them
-  to `/forum-shell/questions.json` (`layouts/forum.html`).
-- Questions of the old forum can be brought in (`import.php`): without names, closed, marked with their year.
-- Nobody publishes, overwrites, deletes or marks as the solution a text they have not seen, and nothing goes out under another account than
-  the one the form was made for: every form carries what and for whom it was made. A form that is sent twice makes one post.
-- The team finds hidden questions under "Hidden", and there too the people it blocked.
-- Once a day (`care.php`) a copy of the database is put beside it, kept for a week, and old codes, drafts and sessions go.
-- The asker or the team marks the solution, which then stands first. An email tells all who follow a question about an answer; each has a link
-  that ends them.
-- **The first post of a new member waits for the team**; from then on their posts are public at once. The team gets an email, publishes,
-  edits, hides, deletes and blocks on the page. Who is in the team is `team` in the configuration: they sign in like everybody.
-- Text only, with a little Markdown: no pictures and no files, because these carry patient data most often. The form warns about file paths.
-- Members choose which name stands on their posts (full, with title, first name and initial, or another one), add degree, position and
-  institution (suggested from `data/institutions.json`, `tools/institutions.py`), stop all emails, and delete their account, with or without what they wrote.
-- Bots: a hidden field, limits per address and person (10 posts and 5 codes an hour), the first post.
+    composer install --working-dir=server/forum --no-dev --no-plugins --no-scripts
+    LEAD_REQUIRE_INTEGRATION=1 python3 -m unittest discover -s tests -p test_forum_http.py -v
+    node tests/test_forum_browser.mjs
+    tools/forum_preview.sh
 
-`index.php` answers every address, `Forum.php` holds data and rules, `Text.php` turns what people write into HTML. The frame comes from the
-site's build (`/forum-shell/`, `layouts/forum.html`), the style from `assets/css/forum.css`. Everything works without script.
-Tests: `tests/test_forum_http.py`.
+The browser test uses the project's Playwright browsers and a disposable mailbox. The last command starts the local demo on port 1378. Use synthetic data only. It displays the code on the page and grants demo moderator access to `team@example.org`. Real mail and demo mode cannot be combined.
 
-## What is stored
+## Review and access
 
-One SQLite file outside the web root: name, email address, title, degree, position and institution if given, posts, which questions somebody follows; codes and sessions only as hashes. For
-the limits a keyed hash of the network address and the day, for a day. The log names errors, never what somebody wrote.
+Readers can see public posts and search engines can index them. A member submits a name and email and signs in with a six-digit code valid for 20 minutes. The account page controls display name, profile, subscriptions, sign-out on all devices and deletion with or without posts. Member sessions expire after 7 days idle or 30 days total.
 
-## Where it runs
+The **Waiting** tab contains all member submissions, edits and open reports. Check the title, error text and paths for identifiers before publishing. A reported post stays visible until a moderator hides it. Hide sensitive material promptly, restrict access to any evidence and involve the lab's privacy contact. Edit or delete it as appropriate. Dismiss a report only when the post has been reviewed. The team can see hidden material under **Hidden**. Review every imported thread before launch, including closed ones. Email alerts identify the forum or discussion without copying the post or author.
 
-The hosting is Hetzner webspace: Apache, PHP 8.2 with `pdo_sqlite`, `sqlite3` and SSH, all it needs (checked on 27 December 2026). Every
-push puts the forum on the password-protected preview, https://www.lead-dbs.org/dev/forum/ (`.github/workflows/deploy-dev.yml`). Its
-settings and data are in a folder of the home directory, which no address reaches, and `forum/where.php` there names it. The workflow
-leaves that file alone.
+1. Agree who covers the queue and who covers absences. Verify each person's identity, intended mailbox and acceptance privately. Set `team` to those candidates. Set `alerts` to the subset on duty. If omitted it defaults to the enrolled team. An empty list turns off moderator alerts and prevents public operation.
+2. In a private interactive terminal in the installed forum directory, run `php moderator.php pair`. Check the displayed site. Enter the confirmed email, add the setup key to that person's authenticator and verify the current six digits. Do not send the key in chat or log the terminal. The file `authenticators.json` lives beside the database with mode 0600. A candidate has ordinary member access until paired.
+3. Sign in with email, open **Moderator sign-in** and enter a fresh app code with the email code. Reuse of an app code is refused. Moderator sessions end after 30 minutes idle or 8 hours total. Blocking, unblocking or deleting requires sign-in within the last 10 minutes.
+4. To remove access or replace a lost device, use `php moderator.php revoke` and remove the address from the private lists if appropriate. Moderator sessions stop working on the next request. Verify the person again before pairing a replacement. Review successful moderator actions in the private SQLite `audit` table by actor ID, action, object ID and time. Daily cleanup removes entries older than 30 days. Account deletion and device removal are separate operations.
 
-## Putting it online
+## Installing a release
 
-1. PHP 8.2 or newer with `pdo_sqlite` and `mbstring`, and a `mail()` that arrives: **send yourself a code first**, to Gmail and to a hospital
-   address too. Without working email nobody can sign in. `from` must be an address of the domain (SPF and DKIM set).
-2. Copy the PHP files and `.htaccess` to `forum/` in the web root, all but `examples.php`: only `index.php` answers there, the others are closed. A deploy of the site leaves the folder alone.
-3. In the home directory, not in the web root: `lead-forum/` (`chmod 700`) with `config.json` (`chmod 600`) after `config.example.json`. The key:
-   `php -r 'echo bin2hex(random_bytes(32));'`. Name it in `forum/where.php`: `<?php return '/…/lead-forum/config.json';`
-4. A daily cron job: `17 3 * * * php $HOME/public_html/sites/leaddbs/forum/care.php`. Without it the first visitor of a day sets it off.
-   If it fails, it ends with an error and tries again an hour later.
-   After a mistake: `php …/forum/care.php restore $HOME/lead-forum/backup-2027-01-31.sqlite`. The forum closes for some seconds, everybody signs in again,
-   and what was deleted, hidden or blocked since that copy is so again. What was edited since is hidden, because the copy holds the words from
-   before (perhaps a patient's name that somebody took out): read it under "Hidden" and publish it. Who changed their name or profile since is asked for it again. `gone.log` beside the database knows all
-   this, as numbers; without it the restore stops, unless you add `anyway`.
-5. The privacy policy names the forum (docs/launch/privacy-draft.md).
-6. `forum = "own"` in `hugo.toml`, deploy. The menu then says "Forum", and every "Ask a question" leads there.
+1. Restrict HTTP access to operators while staging. Record the site and PHP revision. Use the same revision for the Hugo shell and the forum. The ordinary site deployer leaves `forum/` untouched. Install only `index.php`, `Forum.php`, `Text.php`, `care.php`, `import.php`, `moderator.php`, `.htaccess` and the locked Composer `vendor/` tree. Only the front controller serves requests. Test that private scripts, dependencies and settings cannot be fetched.
+2. Make a separate private folder outside every web root, mode 0700. Put `config.json` there with mode 0600, following `config.example.json`. Use a fresh key for each environment from `php -r 'echo bin2hex(random_bytes(32));'`. Set the exact HTTPS site and origin. Point `LEAD_FORUM_CONFIG` or the server-only `forum/where.php` at that file. Keep `enabled` false and `review_all` true. Use an existing verified domain sender.
+3. Before upgrading, make a private recovery copy with the existing release and verify it. Run `php care.php` from the installed release to initialize or migrate the database and make a fresh copy. Schema 9 upgrades versions 5–8, preserving posts and signing everybody out. Review imported content. Pair moderators separately in each environment.
+4. Schedule daily `php /path/to/forum/care.php` and hourly `php /path/to/forum/care.php check`. Route nonzero exits to the on-call operator. The check covers missing/stale copies and journals, disk space, a queue older than 48 hours, alert coverage and recent mail handoff failures. A successful handoff does not establish inbox delivery. With consenting testers, verify sign-in, alerts, replies and unsubscribe in Gmail and a hospital mailbox. Check spam placement and SPF/DKIM results.
+5. Review the [privacy notice](../../layouts/_shortcodes/forum-privacy.html), legal basis, retention and deletion process with the lab. Only after approval, build with `forum = "own"` and `forumPrivacyApproved = true`. The launch check rejects a missing approval. Production also requires the matching shell and notice, a populated configuration with an enrolled alert recipient, installed dependencies, backups and an initialized database. After testing behind the access restriction, explicitly enable production and verify it before removing that restriction.
 
-Somebody has to look in every few days: the first posts wait, and questions want answers. Two people are enough.
+## Backups and recovery
+
+Daily copies stay private for about a week. They omit sign-in codes, unconfirmed drafts, sessions and rate counters. Keep the current deletion journal and highest ID with every recovery copy. After care, seal the latest snapshot with the lab's **public** recovery certificate. Keep the matching private key offline on another machine.
+
+    python3 tools/forum_backup.py /private/forum /private/recovery.crt /private/export/forum-YYYY-MM-DD.cms
+
+Use a fresh destination name. The export contains only the sanitized SQLite copy, `gone.log` and `ids`. Transfer it to the approved independent store and monitor successful delivery and expiry. Preserve the newest journal separately after changes. Keep configuration and device recovery procedures in the lab's secret store. A copy on this host alone cannot recover from losing the host.
+
+To close the service, create `maintenance` beside the database. Verify HTTP 503, block external access at the host and let in-flight requests finish. Stop scheduled jobs while restoring. Keep the original data and code private. A site rollback alone does not roll back PHP. For a code rollback, use a compatible PHP and shell pair. Never run pre-migration PHP against schema 9.
+
+Rehearse data recovery in an empty private folder using a separate configuration, a fresh key, local outbox delivery and disabled outbound mail. On the recovery machine, decrypt successfully before extracting.
+
+    umask 077
+    openssl cms -decrypt -binary -inform DER -in forum-YYYY-MM-DD.cms -recip recovery.crt -inkey recovery.key -out recovery.tar.gz
+    tar -tzf recovery.tar.gz
+
+Check the three expected filenames before extraction. Supply the newest complete journal and ID record. Reconcile activity after the last export before reopening. Run `php care.php restore /private/forum/backup-YYYY-MM-DD.sqlite` with that isolated configuration. Recovery replays deletions, hides edits for review, restores blocks and opt-outs, invalidates sessions and advances IDs. Never bypass a journal gap during routine recovery. A failed file swap leaves the `closed` marker in place for investigation. Verify the database, mail preferences, hidden posts and an actual sign-in before restoring service. Remove `maintenance` deliberately and verify monitoring.

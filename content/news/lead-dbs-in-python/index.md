@@ -14,7 +14,7 @@ This was a long time coming, but we are finally (almost) ready to move Lead-DBS 
 
 Version 4, planned to be released at least as an alpha in January 2027, will still be hybrid, with most features existing on both platforms. The future is in Python, and we are glad to be finally saying goodbye to MATLAB licenses.
 
-The tool, spearheaded by Philipp Payonk, will be a major overhaul, not a one-to-one translation, and will work seamlessly with Maike Mustin’s BrainDeer, which also integrates with Blender and can create amazing graphics.
+Philipp Payonk is leading the redesign. The Python version will work with Maike Mustin’s BrainDeer, which integrates with Blender for 3D visualization.
 
 You will be able to work on the same projects in both MATLAB and Python, at least during this transition phase, since the data format is the same. We hope that this makes the transition smooth for everyone still getting familiar with the new tool in Python (where everything looks different – better!). Use both tools interchangeably on the same projects and simply pick and choose, until we have all become familiar with the new world.
 

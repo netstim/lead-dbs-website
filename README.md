@@ -189,7 +189,7 @@ with `rsync --delete` over SSH into the `dev/` folder of the web root. The live 
 repository's secrets say where:
 
 - `HETZNER_HOST`, `HETZNER_USER`, `HETZNER_SSH_KEY` (the deploy key's private half), `HETZNER_KNOWN_HOSTS`
-  (`ssh-keyscan -p 222 -H <host>`) and `HETZNER_PORT` (default `222`);
+  (required host key verified independently with the provider) and `HETZNER_PORT` (default `222`);
 - `HETZNER_DEV_PATH`, the folder relative to the SSH home (default `public_html/sites/leaddbs/dev`);
 - `HETZNER_HTPASSWD_PATH`, the absolute path of the password file outside the web root (required: without it
   the run fails rather than publish an open preview);
@@ -208,8 +208,8 @@ checks and the rollback) is described in [docs/launch.md](docs/launch.md).
 
 The contact and FOCUS forms send to `forms/send.php`, a small PHP script in `server/forms/` that is not on
 the server yet; [its README](server/forms/README.md) says how to put it there and check it before
-`formsEnabled` is set to true. The newsletter sign-up, the forum and the Slack are one line each in
-`hugo.toml`; [docs/community.md](docs/community.md) says what to check first.
+`formsEnabled` is set to true. [Community settings](docs/community.md) control which links appear. The
+[forum runbook](server/forum/README.md) covers its separate activation and shutdown.
 
 ## Re-importing from WordPress
 

@@ -6,6 +6,11 @@
 name: Backend
 
 on:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
   pull_request:
   schedule:
     - cron: "41 4 * * 1"
@@ -25,6 +30,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
       - name: Install PHP (CLI, SQLite, mbstring), Composer and Apache
         run: |
           sudo apt-get update
@@ -56,6 +63,12 @@ jobs:
       - name: Install the locked collector dependencies
         working-directory: server/analytics
         run: composer install --no-dev --no-plugins --no-scripts --prefer-dist --no-interaction
+      - name: Check and install moderator authentication
+        working-directory: server/forum
+        run: |
+          composer validate --no-check-publish --no-check-all
+          composer audit --locked --no-dev
+          composer install --no-dev --no-plugins --no-scripts --prefer-dist --no-interaction
       - name: PHP syntax
         run: for f in server/forms/*.php server/forum/*.php server/analytics/*.php tests/php/*.php; do php -l "$f"; done
       - name: Collector assertions (tests/php/collector.php)

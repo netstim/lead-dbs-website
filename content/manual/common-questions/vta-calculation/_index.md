@@ -46,7 +46,7 @@ If triangles in the electrode and tissue surfaces intersect, the voltage or elec
 [mesh.tet,mesh.pnt,activeidx,wmboundary,centroids,tissuetype]=ea_mesh_electrode(fv,elfv,ntissuetype,electrode,options,S,side,electrode.numel,Ymod,elspec);
 ```
 
-If MATLAB returns an error, [ask for help](/helpsupport/ask/) with the full error message. Remove patient identifiers and local paths before posting.
+If MATLAB returns an error, [ask for help](/helpsupport/ask/) with a short, de-identified excerpt of the error. Remove patient identifiers and local paths before posting.
 
 ## References
 

@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -30,6 +31,21 @@ class SwitchTests(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertNotIn('data-form-send', page('subscribe-to-our-newsletter'))
         self.assertIn('Join Slack', page('helpsupport/ask'))
+
+        self.assertNotIn('data-forum-privacy', page('privacy-policy'))
+
+    def test_own_forum_requires_an_approved_notice_at_launch(self):
+        for approved in ('false', 'true'):
+            r, page = build(self, forum='own', forumprivacyapproved=approved)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn('data-forum-active', page('forum-shell'))
+            self.assertIn('authenticator app', page('privacy-policy'))
+            self.assertNotIn('no user accounts', page('privacy-policy'))
+            out = Path(r.args[r.args.index('--destination') + 1])
+            launch = subprocess.run([sys.executable, ROOT / 'tools/check_launch.py', out], capture_output=True, text=True)
+            self.assertEqual(launch.returncode, int(approved == 'false'), launch.stdout)
+            if approved == 'false':
+                self.assertIn('approved forum privacy notice', launch.stdout)
 
     def test_newsletter_posts_to_the_plugin(self):
         r, page = build(self, newsletter='wordpress', forum='', slack='true')

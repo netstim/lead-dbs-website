@@ -25,6 +25,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     env:
       HUGO_VERSION: 0.169.0
@@ -34,6 +35,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - id: scope
         name: Is this only about words? (.github/scripts/scope.sh)
         env: {EVENT: "${{ inputs.words && 'words' || github.event_name }}", BEFORE: "${{ github.event.before }}"}
@@ -52,6 +54,15 @@ jobs:
         run: |
           python3 .github/scripts/check-design.py
           python3 .github/scripts/check-manual.py
+      - name: Check the forum before copying executable PHP
+        env:
+          LEAD_REQUIRE_INTEGRATION: "1"
+        run: |
+          composer validate --working-dir=server/forum --no-check-publish --no-check-all
+          composer audit --working-dir=server/forum --locked --no-dev
+          composer install --working-dir=server/forum --no-dev --no-plugins --no-scripts --prefer-dist --no-interaction
+          for file in server/forum/*.php; do php -l "$file"; done
+          python3 -m unittest discover -s tests -p test_forum_http.py -v
       - name: Build the preview
         env:
           HUGO_PARAMS_PREVIEW: "true"
@@ -60,7 +71,8 @@ jobs:
         run: |
           hugo --gc --minify --baseURL "${DEV_URL%/}/" --destination "$RUNNER_TEMP/dev"
           install -d "$RUNNER_TEMP/dev/forum"
-          cp server/forum/{index.php,Forum.php,Text.php,care.php,import.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
+          cp server/forum/{index.php,Forum.php,Text.php,care.php,moderator.php,import.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
+          cp -R server/forum/vendor "$RUNNER_TEMP/dev/forum/vendor"
       - name: Check the preview
         continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |
@@ -92,21 +104,21 @@ jobs:
           remote_path="${HETZNER_DEV_PATH:-public_html/sites/leaddbs/dev}"
           remote_path="${remote_path%/}"
 
+          if [ -z "$HETZNER_KNOWN_HOSTS" ]; then
+            echo "::error::A verified HETZNER_KNOWN_HOSTS entry is required."
+            exit 1
+          fi
+          [[ "$remote_path" =~ ^[a-zA-Z0-9._/-]+/dev$ && "$remote_path" != *..* && "$port" =~ ^[0-9]+$ ]] || exit 1
+          umask 077
+          trap 'rm -f "$HOME/.ssh/hetzner_deploy"' EXIT
           install -d -m 700 "$HOME/.ssh"
           printf '%s\n' "$HETZNER_SSH_KEY" > "$HOME/.ssh/hetzner_deploy"
           chmod 600 "$HOME/.ssh/hetzner_deploy"
-          if [ -n "$HETZNER_KNOWN_HOSTS" ]; then
-            printf '%s\n' "$HETZNER_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
-            host_check="yes"
-          else
-            ssh-keyscan -p "$port" -H "$HETZNER_HOST" > "$HOME/.ssh/known_hosts" 2>/dev/null
-            host_check="accept-new"
-          fi
+          printf '%s\n' "$HETZNER_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 644 "$HOME/.ssh/known_hosts"
 
-          ssh_opts="-i $HOME/.ssh/hetzner_deploy -p $port -o BatchMode=yes -o StrictHostKeyChecking=$host_check"
+          ssh_opts="-i $HOME/.ssh/hetzner_deploy -p $port -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes"
           ssh $ssh_opts "$HETZNER_USER@$HETZNER_HOST" "mkdir -p '$remote_path'"
           # forum/where.php names the forum's private settings and is written on the server by hand
           rsync -az --delete --delay-updates --exclude /forum/where.php -e "ssh $ssh_opts" \
             "$RUNNER_TEMP/dev/" "$HETZNER_USER@$HETZNER_HOST:$remote_path/"
-          rm -f "$HOME/.ssh/hetzner_deploy"

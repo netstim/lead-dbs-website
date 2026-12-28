@@ -15,7 +15,7 @@
 {{- end }}
 {{- else -}}
 {{- with $s.forum -}}
-{{- $text := "**What happened, and what did you expect?**\n\n\n**Full error message**\n\n\n**Lead-DBS version, MATLAB version, operating system**\n\n\n_Please remove patient names, dates and other identifiers, also from file paths and images._\n" -}}
+{{- $text := "**What happened, and what did you expect?**\n\n\n**Relevant error lines with identifying details removed**\n\n\n**Lead-DBS version, MATLAB version, operating system**\n\n\n_Please remove patient names, dates and other identifiers, also from file paths and images._\n" -}}
 {{- if .own }}{{ $ext = "" }}{{ end }}{{- $ask := .ask }}{{ with .template }}{{ $ask = printf "%s%s%s" $ask (cond (strings.Contains $ask "?") "&" "?") (replace (querify . $text) "+" "%20") }}{{ end }}
 <p class="ask-lead">Ask about installation, an error or an analysis. Questions and answers are public, so they help the next person too. See the <a href="{{ "manual/common-questions/" | relURL }}">common questions</a> first.</p>
 <div class="btn-row"><a class="btn btn--primary" data-ask href="{{ $ask }}">Ask a question{{ $ext }}</a><a class="btn btn--secondary" href="{{ .browse }}">Browse questions{{ $ext }}</a></div>

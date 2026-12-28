@@ -13,7 +13,7 @@
 {{- (resources.FromString "forum-shell/institutions.json" (jsonify hugo.Data.institutions)).Publish -}}
 {{- /* The frame of the forum (content/forum-shell/): the site's header, footer and styles around one empty element, which
        server/forum/index.php replaces by a page of the forum. Its text must stay exactly as it is. */ -}}
-<main id="top" class="page page--forum">
+<main id="top" class="page page--forum"{{ if eq site.Params.forum "own" }} data-forum-active="yes"{{ end }}>
 <div data-forum></div>
 </main>
 {{ end }}

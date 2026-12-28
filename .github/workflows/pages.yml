@@ -43,7 +43,11 @@ jobs:
         name: Is this only about words? (.github/scripts/scope.sh)
         env: {EVENT: "${{ inputs.words && 'words' || github.event_name }}", BEFORE: "${{ github.event.before }}"}
         run: |
-          .github/scripts/scope.sh "$EVENT" "${BEFORE:-none}" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+          if [ "${{ vars.LIVE_DEPLOY == 'on' }}" = "true" ]; then
+            echo "content=false" >> "$GITHUB_OUTPUT"  # release candidates always run browser and content checks
+          else
+            .github/scripts/scope.sh "$EVENT" "${BEFORE:-none}" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+          fi
           mkdir -p "$RUNNER_TEMP/report"
       - name: Install Hugo (checked against the release's checksums)
         run: |
@@ -119,6 +123,9 @@ jobs:
       - name: Manual interactions on the Pages build
         if: steps.scope.outputs.content != 'true'
         run: node .github/scripts/check-interactions.mjs public "${{ steps.pages.outputs.base_url }}/" --manual-only
+      - name: Forum sign-in, moderation and reports in Chromium and WebKit
+        if: steps.scope.outputs.content != 'true'
+        run: node tests/test_forum_browser.mjs
       - name: Content Security Policy (tests/test_csp_browser.mjs)
         if: steps.scope.outputs.content != 'true'
         run: node tests/test_csp_browser.mjs "$RUNNER_TEMP/production"

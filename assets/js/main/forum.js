@@ -9,7 +9,7 @@ const store = {
 const done = document.querySelector('[data-done]')?.dataset;
 if (done?.done.startsWith('asked')) store.set('forum:ask');
 if (done?.done.startsWith('answered')) store.set(`forum:answer-${done.of}`);
-if (done?.done === 'saved' && done.of) store.set(`forum:edit-${done.of}`);
+if (done && ['saved', 'review'].includes(done.done) && done.of) store.set(`forum:edit-${done.of}`);
 // signing out ends it in every tab, also for what was written before signing in; a page that was made before that is made anew
 const began = Date.now(), left = () => { try { return Number(localStorage.getItem('forum:out')); } catch { return 0; } };
 const anew = () => { if (left() > began) { store.clear(); location.replace(location.pathname + location.search); } };
@@ -24,7 +24,7 @@ if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true
 for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
   if (form.dataset.draft) {
     const key = `forum:${form.dataset.draft}`, who = form.elements.who?.value ?? '', fields = [...form.querySelectorAll('#title, #body')], kept = store.get(key);
-    const old = kept && (kept.at ?? 0) <= left();
+    const old = kept && (kept.at ?? 0) <= Math.max(left(), Date.now() - 86400000);
     // an edit comes back only by "Back" or a reload, and with the version it was made from: a newer one then shows, as it does without
     const seen = form.elements.seen, back = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
     const keep = () => store.set(key, { who, at: Date.now(), seen: seen?.value, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
@@ -38,13 +38,15 @@ for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
     form.addEventListener('input', debounce(keep, 300));
   }
   // a folder of a person's computer often carries the patient's name or number
-  const body = form.querySelector('#body'), note = document.createElement('p');
-  note.className = 'forum-wrong'; note.setAttribute('role', 'status'); note.hidden = true;
-  note.textContent = 'There is a file path in this text. Check it for patient names, numbers and dates.';
-  body.after(note);
-  const check = () => { note.hidden = !/(?:[A-Z]:\\|\/(?:Users|home|Volumes|mnt|media|data)\/)\S/.test(body.value); };
-  body.addEventListener('input', debounce(check, 400));
-  check();
+  for (const field of form.querySelectorAll('#title, #body')) {
+    const note = document.createElement('p');
+    note.className = 'forum-wrong'; note.setAttribute('role', 'status'); note.hidden = true;
+    note.textContent = 'This looks like a file path. Remove identifying details before posting.';
+    field.after(note);
+    const check = () => { note.hidden = !/(?:[A-Z]:\\|\/(?:Users|home|Volumes|mnt|media|data)\/)\S/i.test(field.value); };
+    field.addEventListener('input', debounce(check, 150));
+    check();
+  }
   const button = form.querySelector('button');
   form.addEventListener('submit', () => { button.setAttribute('aria-busy', 'true'); });
   addEventListener('pageshow', () => { button.removeAttribute('aria-busy'); });
@@ -59,7 +61,7 @@ if (title && list) {
     const words = title.value.trim();
     if (words === last || above()) return;
     last = words;
-    if (words.length < 8) { list.hidden = true; return; }
+    if (words.length < 8 || /[\\/@]/.test(words)) { list.hidden = true; return; }
     try {
       const answer = await fetch(title.dataset.similar, { method: 'POST', body: new URLSearchParams({ q: words }) }), found = answer.ok ? await answer.json() : [];
       if (words !== last) return;

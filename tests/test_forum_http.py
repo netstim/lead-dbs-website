@@ -12,6 +12,7 @@ import shutil
 import socket
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -43,7 +44,8 @@ class Visitor:
             r = self.open(request, timeout=20)
         except urllib.error.HTTPError as error:
             r = error
-        return r.status, r.url.replace(self.site, ''), r.read().decode(), r.headers
+        with r:
+            return r.status, r.url.replace(self.site, ''), r.read().decode(), r.headers
 
 
 @needs(shutil.which('php'), 'PHP CLI')
@@ -66,7 +68,7 @@ class ForumTests(unittest.TestCase):
         self.db = self.tmp / 'forum.sqlite'
         config = self.tmp / 'config.json'
         config.write_text(json.dumps({'database': str(self.db), 'key': 'k' * 40, 'site': self.site + base, 'from': 'forum@example.org', 'team': ['Team@example.org'],
-                                      'delivery': 'outbox', 'outbox': str(self.tmp / 'outbox')}))
+                                      'demo': True, 'review_all': False, 'delivery': 'outbox', 'outbox': str(self.tmp / 'outbox')}))
         (self.tmp / 'router.php').write_text(f"<?php require $_SERVER['DOCUMENT_ROOT'] . '{base}/forum/index.php';")
         log = (self.tmp / 'php.log').open('w')
         server = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', '-t', str(web), str(self.tmp / 'router.php')], stdout=log, stderr=log,
@@ -98,7 +100,7 @@ class ForumTests(unittest.TestCase):
     def asked(self, email='anna@example.org', title='Why does the import stay empty?', body='No error at all.'):
         v = Visitor(self.site)
         status, at, page, _ = v('/forum/ask/', title=title, body=body, name='Anna', email=email)
-        self.assertEqual((status, at), (200, '/forum/code/'), page)
+        self.assertEqual((status, at.split('?')[0]), (200, '/forum/code/'), page)
         status, at, page, _ = v('/forum/code/', code=self.code(email))
         self.assertEqual(status, 200)
         return v, at.split('#')[0], page
@@ -121,15 +123,201 @@ class ForumTests(unittest.TestCase):
         found = re.search(rf'name="post" value="{post}"><input type="hidden" name="seen" value="([^"]+)"', who(at)[2])
         return found[1] if found else '1-live'
 
+    def configure(self, **settings):
+        path = self.tmp / 'config.json'
+        path.write_text(json.dumps({**json.loads(path.read_text()), **settings}))
+
+    def test_pairing_is_required_for_privileges_and_codes_cannot_be_reused(self):
+        if not (ROOT / 'server/forum/vendor/autoload.php').is_file() and os.environ.get('LEAD_REQUIRE_INTEGRATION') != '1':
+            self.skipTest('composer install in server/forum')
+        self.configure(demo=False, review_all=True)
+        email = 'team@example.org'
+        before = self.signed_in(email, 'Candidate')
+        self.assertNotIn('?show=held', before('/forum/')[2])
+        self.asked()
+        self.assertEqual(len(self.mails(email)), 1, 'candidate has received a moderation alert')
+        seed, otp = json.loads(subprocess.check_output(['php', '-r',
+            r'''require 'vendor/autoload.php'; $t=\OTPHP\TOTP::generate(secretSize: 20); echo json_encode([$t->getSecret(),$t->now()]);'''],
+            cwd=ROOT / 'server/forum'))
+        keyfile = self.tmp / 'authenticators.json'
+        keyfile.write_text(json.dumps({email: seed}))
+        keyfile.chmod(0o644)
+        self.assertEqual(before('/forum/')[0], 503)
+        keyfile.chmod(0o600)
+        self.assertEqual(before('/forum/account/')[1], '/forum/sign-in/')
+        team = Visitor(self.site)
+        team('/forum/sign-in/', email=email)
+        code = self.code(email)
+        self.assertEqual(team('/forum/code/', code=code)[0], 400)
+        self.assertIn('?show=held', team('/forum/code/', code=code, otp=otp)[2])
+        other = Visitor(self.site)
+        other('/forum/sign-in/', email=email)
+        self.assertEqual(other('/forum/code/', code=self.code(email), otp=otp)[0], 400)
+        self.assertNotIn('?show=held', other('/forum/')[2])
+        keyfile.unlink()
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+
+    def test_reports_and_member_edits_go_to_review(self):
+        self.configure(review_all=True)
+        anna, at, _ = self.asked()
+        team = self.signed_in('team@example.org', 'Team')
+        guest = Visitor(self.site)
+        self.do(team, 'approve', at)
+        self.assertIn('Sign in to report', guest(at)[2])
+        for _ in range(2):
+            self.do(anna, 'report', at)
+        reports = [m for m in self.mails() if 'A forum post was reported' in m]
+        self.assertEqual(len(reports), 1)
+        self.assertNotIn('Why does', reports[0])
+        self.assertIn('Why does', team('/forum/?show=held')[2])
+        self.assertNotIn('Reported for review', guest(at)[2])
+        self.assertEqual(anna('/forum/do/', post='1', what='dismiss')[0], 403)
+        self.do(team, 'dismiss', at)
+        self.assertNotIn('Why does', team('/forum/?show=held')[2])
+        anna('/forum/1/answer/', body='Another update.')
+        self.assertNotIn('Another update.', guest(at)[2])
+        anna('/forum/edit/?post=1', title='New private title', body='Private detail', seen='1')
+        self.assertEqual(guest(at)[0], 404)
+        self.assertNotIn('New private title', guest('/forum/')[2])
+        self.assertNotIn('Private detail', ''.join(self.mails()))
+        self.assertNotIn('New private title', ''.join(self.mails()))
+        self.assertIn('New private title', team('/forum/?show=held')[2])
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(list(db.execute('SELECT action FROM audit ORDER BY rowid')), [('sign-in',), ('approve',), ('dismiss',)])
+
+    def test_fresh_sign_in_idle_limit_and_absolute_lifetime(self):
+        anna, at, _ = self.asked()
+        team = self.signed_in('team@example.org', 'Team')
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE sessions SET started=started-601")
+        self.assertIn('Please sign in again', self.do(team, 'block', at)[2])
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE sessions SET seen=seen-1801")
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(anna('/forum/account/')[1], '/forum/account/')
+        team = self.signed_in('team@example.org', 'Team')
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE sessions SET started=started-28801")
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE sessions SET started=started-2592001")
+        self.assertEqual(anna('/forum/account/')[1], '/forum/sign-in/')
+
+    def test_logout_everywhere_revokes_other_devices_and_pending_codes(self):
+        email = 'anna@example.org'
+        one, two = [self.signed_in(email, 'Anna') for _ in range(2)]
+        pending = Visitor(self.site)
+        pending('/forum/sign-in/', email=email)
+        code = self.code(email)
+        self.assertIn('Sign out everywhere', one('/forum/account/')[2])
+        one('/forum/sign-out/', everywhere='1')
+        for v in (one, two):
+            self.assertEqual(v('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(pending('/forum/code/', code=code)[0], 410)
+
+    def test_daily_copy_excludes_login_state_and_health_catches_failures(self):
+        self.asked()
+        Visitor(self.site)('/forum/ask/', email='other@example.org', name='Sam', title='Waiting for code', body='Unconfirmed')
+        self.care()
+        copy, = self.tmp.glob('backup-*.sqlite')
+        with sqlite3.connect(copy) as db:
+            for table in ('sessions', 'codes', 'rates'):
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM ' + table).fetchone()[0], 0)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM posts').fetchone()[0], 1)
+        self.assertEqual(json.loads(self.care('check'))['issues'], [])
+        (self.tmp / 'mail-failed').touch()
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.care('check')
+        self.assertIn('mail handoff failed', error.exception.stdout.decode())
+        self.assertNotIn('example.org', error.exception.stdout.decode())
+
+    def test_encrypted_recovery_in_an_isolated_folder(self):
+        import tarfile
+        if not shutil.which('openssl') and os.environ.get('LEAD_REQUIRE_INTEGRATION') != '1':
+            self.skipTest('OpenSSL for backup encryption')
+        anna, at, _ = self.asked()
+        self.care()
+        self.leave(anna)
+        key, cert, archive = (self.tmp / name for name in ('test.key', 'test.crt', 'test.cms'))
+        subprocess.run(['openssl', 'req', '-newkey', 'rsa:2048', '-nodes', '-x509', '-days', '1',
+                        '-subj', '/CN=Disposable recovery test', '-keyout', key, '-out', cert], check=True, capture_output=True)
+        cmd = [sys.executable, ROOT / 'tools/forum_backup.py', self.tmp, cert, archive]
+        subprocess.run(cmd, check=True, capture_output=True)
+        self.assertEqual(archive.stat().st_mode & 0o777, 0o600)
+        self.assertNotEqual(subprocess.run(cmd, capture_output=True).returncode, 0, 'archive replaced')
+        isolated = self.tmp / 'restore'
+        isolated.mkdir(mode=0o700)
+        recovered = isolated / 'test.tar.gz'
+        subprocess.run(['openssl', 'cms', '-decrypt', '-binary', '-inform', 'DER', '-in', archive,
+                        '-recip', cert, '-inkey', key, '-out', recovered], check=True, capture_output=True)
+        with tarfile.open(recovered) as bundle:
+            copy, = self.tmp.glob('backup-*.sqlite')
+            self.assertEqual(set(bundle.getnames()), {copy.name, 'ids', 'gone.log'})
+            for member in bundle.getnames():
+                (isolated / member).write_bytes(bundle.extractfile(member).read())
+        self.db = isolated / 'forum.sqlite'
+        self.configure(database=str(self.db))
+        self.care('restore', isolated / copy.name)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM people').fetchone()[0], 0)
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM posts').fetchone()[0], 0)
+        self.assertEqual(Visitor(self.site)(at)[0], 404)
+
+    def test_maintenance_and_activation_are_independent_of_links(self):
+        v = Visitor(self.site)
+        (self.tmp / 'maintenance').touch()
+        self.assertEqual(v('/forum/')[0], 503)
+        self.assertFalse(self.db.exists())
+        (self.tmp / 'maintenance').unlink()
+        self.configure(delivery='mail', demo=False)
+        self.assertEqual(v('/forum/')[0], 503)
+        self.configure(enabled=True)
+        self.assertEqual(v('/forum/')[0], 503)
+        self.assertFalse(self.db.exists())
+
+    def test_production_requires_an_approved_notice_and_an_active_shell(self):
+        v = Visitor(self.site)
+        self.assertEqual(v('/forum/')[0], 200)
+        self.configure(delivery='mail', demo=False, enabled=True, review_all=True)
+        keys = self.tmp / 'authenticators.json'
+        keys.write_text(json.dumps({'team@example.org': 'A' * 32}))
+        keys.chmod(0o600)
+        shell = self.tmp / 'web/forum-shell/index.html'
+        notice = self.tmp / 'web/privacy-policy/index.html'
+        notice.parent.mkdir()
+        notice.write_text('<h2 data-forum-privacy=pending>Forum</h2>')
+        shell.write_text(SHELL.replace('<main>', '<main data-forum-active=yes>'))
+        self.assertEqual(v('/forum/')[0], 503)
+        notice.write_text('<h2 data-forum-privacy=approved>Forum</h2>')
+        if (self.tmp / 'web/forum/vendor/autoload.php').is_file():
+            self.assertEqual(v('/forum/')[0], 200)
+        self.configure(alerts=[])
+        self.assertEqual(v('/forum/')[0], 503)
+        self.configure(alerts=['team@example.org'])
+        shell.write_text(SHELL)
+        self.assertEqual(v('/forum/')[0], 503)
+
+    def test_upgrade_ends_old_sessions_and_preserves_posts(self):
+        anna, at, _ = self.asked()
+        with sqlite3.connect(self.db) as db:
+            db.executescript('PRAGMA user_version=8; DROP TABLE reports; DROP TABLE audit; DROP TABLE used_steps;')
+        self.assertEqual(anna('/forum/account/')[1], '/forum/sign-in/')
+        self.assertIn('Why does', self.signed_in('anna@example.org', 'Anna')(at)[2])
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 9)
+
     def test_from_a_question_to_its_solution(self):
         anna, at, page = self.asked()
-        self.assertRegex(at, r'^/forum/1/why-does-the-import-stay-empty/$')
+        self.assertRegex(at, r'^/forum/1/$')
         self.assertIn('Only you and the team can see this', page)
         self.assertIn('Why does the import', anna('/forum/')[2], 'the author does not find it again')
         guest, team = Visitor(self.site), self.signed_in('team@example.org', 'Team')
         self.assertEqual(guest(at)[0], 404, 'the first post of a new member is public at once')
         self.assertNotIn('import stay empty', guest('/forum/')[2])
-        self.assertIn('Waiting for you: Why does', self.mails('team@example.org')[0])
+        notice = self.mails('team@example.org')[0]
+        self.assertIn('A forum post needs review', notice)
+        for word in ('Why does', 'No error at all', 'Anna', 'why-does'):
+            self.assertNotIn(word, notice)
         self.assertIn('Publish', team(at)[2])
         self.do(team, 'approve', at)
         self.assertEqual(len(self.mails('team@example.org')), 2, 'the team hears again of what it published itself')
@@ -143,8 +331,9 @@ class ForumTests(unittest.TestCase):
         self.assertIn("script-src 'self' 'sha256-", headers['Content-Security-Policy'])
         page = team('/forum/1/answer/', body='Unpack the ZIP file first.')[2]
         mail = self.mails('anna@example.org')[-1]
-        self.assertIn('Subject: New answer: Why does', mail)
-        self.assertIn('Unpack the ZIP', mail)
+        self.assertIn('Subject: New answer on the Lead-DBS forum', mail)
+        self.assertNotIn('Why does', mail)
+        self.assertNotIn('Unpack the ZIP', mail)
         answer = self.post_id(page)
         self.assertEqual(guest('/forum/do/', what='solve', post=answer)[1], '/forum/sign-in/')
         self.assertIn('Solution', self.do(anna, 'solve', at)[2])
@@ -334,7 +523,7 @@ class ForumTests(unittest.TestCase):
             db.execute('UPDATE codes SET created = created - 3600')
         self.assertEqual(v('/forum/code/', code=first)[0], 410)
         self.assertIn('We sent you a new code', v('/forum/code/', again='1')[2])
-        self.assertEqual(v('/forum/code/', code=self.code('anna@example.org'))[1].split('#')[0], '/forum/1/why-does-the-import-stay-empty/')
+        self.assertEqual(v('/forum/code/', code=self.code('anna@example.org'))[1].split('#')[0], '/forum/1/')
         self.assertIn('Anna', v('/forum/1/')[2])
 
     def test_search_reaches_everything_and_short_names(self):
@@ -342,12 +531,17 @@ class ForumTests(unittest.TestCase):
         old.write_text(json.dumps([{'old': n, 'title': f'Which coregistration for case {n}?', 'posts': [{'body': 'A CT scan.', 'created': 1500000000 + n, 'team': False, 'answer': False}]} for n in range(1, 26)]))
         self.bring(old)
         v = Visitor(self.site)
-        pages = [v(f'/forum/?q=coregistration&page={n}')[2] for n in (1, 2)]
+        pages = [v('/forum/', q='coregistration', page=str(n))[2] for n in (1, 2)]
         found = [re.findall(r'for case (\d+)\?</span>', page) for page in pages]
         self.assertEqual([len(f) for f in found], [20, 5])
         self.assertEqual(found[0][0], '25', 'the newest stands first')
         self.assertEqual(len(set(found[0] + found[1])), 25)
-        self.assertIn('q=coregistration&amp;page=2', pages[0])
+        self.assertIn('form="forum-search" name="page" value="2"', pages[0])
+        self.assertNotIn('?q=coregistration', pages[0])
+        page = v('/forum/', q='unmatchedword')[2]
+        self.assertIn('formaction="/forum/ask/"', page)
+        self.assertNotIn('?title=', page)
+        self.assertIn('value="unmatchedword"', v('/forum/ask/', q='unmatchedword', prefill='1')[2])
         self.assertIn('for case', v('/forum/?q=CT')[2])
         self.assertIn('for case', v('/forum/?q=ct')[2])
         self.assertNotIn('for case', v('/forum/?q=ca')[2])
@@ -543,7 +737,7 @@ class ForumTests(unittest.TestCase):
         ben, at, _ = self.asked('ben@example.org', body='The *volume* `a*b` is Δ = 2*3*4 > 20 & #1.\n\n```\nx = a * b > c;\n```\n[here](https://a.org)')
         self.do(self.signed_in('team@example.org', 'Team'), 'approve', at)
         text = 'The volume a*b is Δ = 2*3*4 > 20 & #1. x = a * b > c; here'
-        self.assertIn(text, self.mails('team@example.org')[0])
+        self.assertNotIn('volume', self.mails('team@example.org')[0])
         self.assertIn(html.escape(text), Visitor(self.site)('/forum/')[2])
 
     def test_an_account(self):
@@ -740,10 +934,10 @@ class ForumTests(unittest.TestCase):
         self.assertIn('action="/dev/forum/ask/"', page)
         self.assertNotRegex(page, r'(href|action)="/(?!dev/)')
         status, at, page, _ = anna('/dev/forum/ask/', title='Why does the import stay empty?', body='See [this](https://a.org/ href="/x").', name='Anna', email='anna@example.org')
-        self.assertEqual((status, at), (200, '/dev/forum/code/'), page)
+        self.assertEqual((status, at.split('?')[0]), (200, '/dev/forum/code/'), page)
         self.assertEqual({c.path for c in anna.jar}, {'/dev/forum/'})
         status, at, page, _ = anna('/dev/forum/code/', code=self.code('anna@example.org'))
-        self.assertEqual((status, at.split('#')[0]), (200, '/dev/forum/1/why-does-the-import-stay-empty/'))
+        self.assertEqual((status, at.split('#')[0]), (200, '/dev/forum/1/'))
         self.assertIn(self.site + '/dev/forum/1/', self.mails('team@example.org')[0])
         self.assertEqual(json.loads(anna('/dev/forum/similar', q='images import')[2])[0]['url'], '/dev/manual/common-questions/#images')
 

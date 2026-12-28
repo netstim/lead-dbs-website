@@ -1,8 +1,7 @@
 // The pages' Content Security Policy, measured: every page of a build in Chromium with the policy that
-// tools/deploy.py package puts in the .htaccess (server/apache/htaccess, inline-script hashes filled in), but
-// ENFORCED rather than report-only, so that anything it would block shows up here first. On each page it also
+// tools/deploy.py package puts in the .htaccess (server/apache/htaccess, inline-script hashes filled in). On each page it also
 // starts the first click-to-load video (the player's request is answered locally, nothing leaves this computer).
-// Fails on any violation. Run before switching the header from Report-Only to enforced (docs/launch.md).
+// Fails on any violation.
 //
 //     npm ci && npx playwright install chromium
 //     hugo --gc --minify && node tests/test_csp_browser.mjs public

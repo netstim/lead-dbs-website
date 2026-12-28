@@ -6,6 +6,7 @@
   "from": "forum@lead-dbs.org",
   "envelope_sender": true,
   "team": ["the.address@of.a.team.member"],
-  "approve_first": true,
+  "enabled": false,
+  "review_all": true,
   "delivery": "mail"
 }

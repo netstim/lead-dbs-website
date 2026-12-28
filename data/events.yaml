@@ -41,7 +41,7 @@ events:
     also_in: "America/New_York"
     where: "Online (Zoom)"
     online: true
-    text: "Monthly, open to anyone following development."
+    text: "Open to anyone following development."
     # Zoom's registration page: people leave their email address and Zoom sends them the link
     register_url: "https://uni-koeln.zoom.us/meeting/register/UiZRfHxiRHyyxCMEM0iSPg"
     links:

@@ -49,6 +49,7 @@ enableGitInfo = true
   # shows what is on here. forum: "" is none, or a name from data/forums.yaml ("own": the site's own, server/forum/; "discourse"; "github").
   # slack = false retires the Slack everywhere at once. At least one of the two must be on.
   forum = ""
+  forumPrivacyApproved = false  # only after the lab approves the forum notice and retention periods
   slack = true
   # Counting visits: "" counts nothing. "plausible" or "umami" (data/analytics.yaml) turns it on, on the live site only.
   # Before turning it on: docs/website-analytics.md.

@@ -96,6 +96,12 @@ def main(root):
                 p = m.group(1)
                 server_paths.add(p.split("?")[0] if p.startswith("release/") else p.replace("&amp;", "&"))
 
+    shell = os.path.join(root, "forum-shell", "index.html")
+    notice = os.path.join(root, "privacy-policy", "index.html")
+    if os.path.isfile(shell) and "data-forum-active" in read(shell):
+        if not os.path.isfile(notice) or not re.search(r'data-forum-privacy="?approved\b', read(notice)):
+            err("the forum requires the approved forum privacy notice")
+
     for url in sorted(offline_forms):
         note("form still switched off (shows its email/RSS line): " + url)
     kinds = {}

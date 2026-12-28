@@ -3,7 +3,7 @@ title: "Lead-DBS developer meeting"
 # its place in the Events list of the sidebar: in date order, as /events/ lists them
 weight: 1
 linkTitle: "Lead-DBS developer meeting"
-description: "Join the monthly Lead-DBS developer meeting on Zoom to follow development or contribute."
+description: "Join the Lead-DBS developer meeting on Zoom to follow development or contribute."
 keywords: ["zoom", "register", "registration", "developer meeting", "flyer"]
 # an event page (layouts/event.html): the facts and registration come from data/events.yaml
 layout: "event"
@@ -19,4 +19,4 @@ flyer:
 share: "lead-dbs-developer-meeting-flyer.jpg"
 ---
 
-The developers meet monthly on Zoom. Anyone interested in the project can join.
+The developers meet on Zoom. Anyone interested in the project can join.

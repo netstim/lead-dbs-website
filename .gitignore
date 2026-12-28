@@ -17,3 +17,5 @@ __pycache__/
 
 # packages of the site for the server (tools/deploy.py package)
 dist/
+
+/server/forum/vendor/

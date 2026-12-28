@@ -13,16 +13,11 @@ it and supplied the facts in square brackets. Publishing an approved notice is a
 
 ## Questions to settle first
 
-1. **Who is the controller and provider?** The imprint names Andreas Horn at the Institute for Network
-   Stimulation, University Hospital Cologne (Kerpener Straße 62, 50937 Köln), with an email address and no
-   telephone number. Should it be Andreas personally, the Institute for Network Stimulation / Uniklinik Köln,
-   or another body? A German provider usually has to name a postal address where they can be served, an
-   email address and a quick way to make contact (§ 5 DDG). Is a data-protection officer to be named?
-2. **Server logs.** How long does Hetzner keep access and error logs for this package, and does Andreas keep
-   other logs (`/release/` download logs)? [Andreas]
-3. **Download logs.** `/release/download.php` records each download with the IP address, and these logs
-   feed the download statistics and the globe (`docs/download-analytics.md`). How long are the raw logs
-   kept, and on what basis? [Andreas, the lab]
+1. **Controller and provider.** The current imprint and privacy page name Andreas Horn in Hürth. Confirm the
+   controller, service address, contact details and whether to name a data protection officer with the lab.
+2. **Server logs.** Confirm the host's log retention and handling of query strings, including forum search and unsubscribe links.
+3. **Download logs.** The release service keeps IP, time and a request identifier outside the web root. Country
+   statistics are calculated offline. Confirm raw retention, legal basis, access and the treatment of historical records.
 4. **The Lead-DBS software's own requests.** The access statistics (`docs/analytics.md`) come from requests
    the software makes. That belongs in the software's documentation or here; decide where. [the lab]
 5. **Newsletter.** Is double opt-in on in the WordPress Newsletter plugin? Who can see the list?
@@ -48,7 +43,7 @@ date and time, the page requested, the referring page and your browser's identif
 to deliver the site and keep it secure (Art. 6(1)(f) GDPR). The logs are deleted after [n] days [Andreas].
 We have a data-processing agreement with Hetzner [confirm].
 
-The site uses **no cookies**, no tracking and no analytics in your browser, and loads no fonts or scripts
+The site uses no advertising trackers or tracking cookies and loads no fonts or scripts
 from other companies. If you choose a light or dark theme, your browser stores the choice locally
 (`localStorage`, key `theme`). It never leaves your device.
 
@@ -104,12 +99,10 @@ GDPR). You can withdraw it at any time with the link in every newsletter. Reques
 
 ### Forum  *(only once the forum is switched on)*
 
-Our forum (`/forum/`) is part of this site and runs on the same server. You can read it without an account; reading sets no cookie.
-If you ask or answer, we store the name you choose, your email address, your title, degree, position and institution if you give them, what you write and which questions you follow. The name you choose to show, your degree, position and institution, and what you
-write are public; your full name is not, if you show another one; your email address is not. We send you a code by email to confirm the address, and emails about answers, which you can stop at any time.
-Signing in sets one cookie that is needed for it (180 days; the one for the code goes after a day). Against misuse we keep a scrambled form of your IP
-address for a day at most. In your account you can change your name and delete the account, and choose whether what you wrote goes as well.
-Please never post patient data. Legal basis: Art. 6(1)(b) GDPR, for the protection against misuse (f) [the data-protection officer confirms]. What you wrote but did not confirm with a code we delete within two days, or when you sign out. We keep daily copies of the forum for a week, so what is deleted is gone from them after that.
+The [forum notice](../../layouts/_shortcodes/forum-privacy.html) appears on the preview and builds with the
+site's own forum enabled. Review the rendered privacy page, public profile fields, mail, retention, recovery
+copies and deletion choices. Confirm the legal basis, off-site retention and any additional disclosures
+with the lab before setting `forumPrivacyApproved`. See the [runbook](../../server/forum/README.md).
 
 *(If the forum is hosted by Discourse instead:)* Our user forum runs at [leaddbs.discourse.group], a separate site hosted for us by Civilized Discourse
 Construction Kit, Inc. (Discourse), [USA; server location and transfer basis: confirm]. You can read it without

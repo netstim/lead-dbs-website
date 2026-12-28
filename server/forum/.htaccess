@@ -7,6 +7,7 @@ DirectoryIndex index.php
 </FilesMatch>
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule ^vendor(/|$) - [F,END,NC]
   RewriteRule ^index\.php$ - [L]
   RewriteRule ^ index.php [L]
 </IfModule>

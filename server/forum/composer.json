@@ -1,0 +1,7 @@
+{
+  "name": "netstim/lead-forum",
+  "description": "Moderator authentication for the Lead-DBS forum",
+  "type": "project",
+  "require": {"php": ">=8.2", "spomky-labs/otphp": "^11.3"},
+  "config": {"platform": {"php": "8.2.0"}, "allow-plugins": false, "sort-packages": true}
+}

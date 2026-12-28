@@ -90,6 +90,8 @@ jobs:
       - name: Pages in the browser (.github/scripts/check-browser.mjs)
         run: node .github/scripts/check-browser.mjs public https://www.lead-dbs.org/ "$RUNNER_TEMP/screenshots"
       # every page with the Content Security Policy of server/apache/htaccess enforced: no violations
+      - name: Forum sign-in, moderation and reports in Chromium and WebKit
+        run: node tests/test_forum_browser.mjs
       - name: Content Security Policy (tests/test_csp_browser.mjs)
         if: always()
         run: node tests/test_csp_browser.mjs public

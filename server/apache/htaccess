@@ -19,7 +19,7 @@ AddDefaultCharset utf-8
 # /.well-known/ (certificates, security.txt); Composer and npm metadata; config, environment and backup copies;
 # logs; the folders that hold dependencies, logs and backups; and PHP in WordPress's uploads. An <If> section is
 # applied after every other section, so a sub-folder's own .htaccess can't grant these again.
-<If "%{REQUEST_URI} =~ m#/\.(?!well-known/)# || %{REQUEST_URI} =~ m#/(vendor|node_modules|logs?|backups?)/#i || %{REQUEST_URI} =~ m#/(composer\.(json|lock)|auth\.json|package(-lock)?\.json|wp-config\.php.+|error_log|php_errorlog)$#i || %{REQUEST_URI} =~ m#(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|sql|sql\.gz|sqlite3?|db|log|ini|conf|cfg|inc|ya?ml)|~)$#i || %{REQUEST_URI} =~ m#^/wp-content/(updraft|cache)(/|$)#i || %{REQUEST_URI} =~ m#^/(wp-content/uploads|storage)/.*\.(php\d?|phtml|phar)$#i">
+<If "%{REQUEST_URI} =~ m#/\.(?!well-known/)# || %{REQUEST_URI} =~ m#/(vendor|node_modules|logs?|backups?)/#i || %{REQUEST_URI} =~ m#/(composer\.(json|lock)|auth\.json|package(-lock)?\.json|wp-config\.php.+|error_log|php_errorlog)$#i || %{REQUEST_URI} =~ m#(\.(bak|backup|old|orig|save|swp|swo|tmp|temp|dist|sql|sql\.gz|sqlite3?|db|log(?:[.-][^/]*)?|ini|conf|cfg|inc|ya?ml)|~)$#i || %{REQUEST_URI} =~ m#^/wp-content/(updraft|cache)(/|$)#i || %{REQUEST_URI} =~ m#^/(wp-content/uploads|storage)/.*\.(php\d?|phtml|phar)$#i">
   Require all denied
 </If>
 
@@ -123,7 +123,7 @@ AddDefaultCharset utf-8
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Referrer-Policy "strict-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # HTTPS only, and for a day at first: docs/launch.md says when to raise it. No includeSubDomains or preload
@@ -143,11 +143,11 @@ AddDefaultCharset utf-8
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
 
-  # The pages' Content Security Policy, reported and not yet enforced (docs/launch.md, Security headers). Only on
+  # The pages' Content Security Policy, enforced (docs/launch.md, Security headers). Only on
   # the build's pages: WordPress and the PHP folders send their own. tools/deploy.py package puts the sha256 of
   # each inline script of the build in place of INLINE_SCRIPT_HASHES.
   <FilesMatch "\.html$">
-    Header set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' INLINE_SCRIPT_HASHES; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self' INLINE_SCRIPT_HASHES; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
   </FilesMatch>
 </IfModule>
 

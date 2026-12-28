@@ -2,7 +2,7 @@
 title: "Privacy policy"
 description: "How lead-dbs.org handles personal data: server logs, downloads, videos and contact by email."
 date: "2022-04-18T14:13:06"
-lastmod: "2026-12-23"
+lastmod: "2026-12-28"
 # Follows the policy of the new netstim.org (github.com/netstim/netstim-website, content/privacy.md, 26 November 2026):
 # the same controller, sections and legal bases. Only "Downloads" and the list of links are Lead-DBS's own.
 # Every statement describes what the code does (layouts/_partials/form.html, assets/js/main/videos.js,
@@ -25,13 +25,15 @@ Email: [mail@andreas-horn.de](mailto:mail@andreas-horn.de)
 
 When you visit this website, our web server, hosted by Hetzner Online GmbH in Germany, automatically records technical access data in log files, such as your IP address, the date and time, the page requested, the referring page and your browser. Processing is based on Art. 6(1)(f) GDPR to deliver the website and keep it stable and secure. Log data is deleted once it is no longer required for these purposes.
 
-## No cookies or tracking
+## Browser storage and tracking
 
-This website uses no analytics services, advertising trackers, user accounts or comment forms, and sets no tracking cookies. All fonts are self-hosted. If you choose a light or dark theme, your browser stores that choice on your device only (`localStorage`). The manual stores its sidebar position the same way until you close the tab (`sessionStorage`). Neither is sent to us.
+This website uses no advertising trackers or tracking cookies. All fonts are self-hosted. If you choose a light or dark theme, your browser stores that choice on your device only (`localStorage`). The manual stores its sidebar position the same way until you close the tab (`sessionStorage`). Neither is sent to us.
+
+{{< forum-privacy >}}
 
 ## Downloads
 
-When you download Lead-DBS, the server records your IP address, the time and the file. We use these records to count downloads by country, which is our legitimate interest (Art. 6(1)(f) GDPR). Published figures contain no IP addresses. Some files come from other servers, such as pCloud or OneDrive, which have their own privacy policies.
+For download requests and software usage reports, our release server records your IP address, the time and the requested identifier. We use these records to count downloads and usage by country, which is our legitimate interest (Art. 6(1)(f) GDPR). Published figures contain no IP addresses. Some files come from other servers, such as pCloud or OneDrive, which have their own privacy policies.
 
 ## Videos and external links
 

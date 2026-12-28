@@ -21,8 +21,8 @@ next:
 
 - Your Lead-DBS version, MATLAB version and operating system
 - The step you were on, and what you expected to happen
-- The full error message, as text rather than a screenshot
+- Only the relevant lines of the error, with identifying details removed
 
-**Remove patient data before you post:** names, dates and other identifiers, also in file paths and images.
+**Remove patient data before you post.** Check file paths and images for names, dates and other identifiers.
 
 {{< ask "slack" >}}

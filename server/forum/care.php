@@ -10,6 +10,12 @@ mb_internal_encoding('UTF-8');
 // a failure ends with an error, so that cron tells
 set_exception_handler(static function (Throwable $e): void { fwrite(STDERR, 'Lead forum: ' . $e->getMessage() . "\n"); exit(1); });
 $config = LeadForum\Forum::config(getenv('LEAD_FORUM_CONFIG') ?: null, '');
+if (($argv[1] ?? '') === 'check') {
+    if (!is_file($config['database'])) throw new RuntimeException('No existing forum database.');
+    $health = (new LeadForum\Forum($config, true))->health();
+    echo json_encode($health, JSON_THROW_ON_ERROR), "\n";
+    exit($health['issues'] ? 1 : 0);
+}
 if (($argv[1] ?? '') === 'restore') {
     $edited = LeadForum\Forum::restore($config, $argv[2] ?? '', ($argv[3] ?? '') === 'anyway');
     echo "put back; the file it replaced is beside it as replaced-….sqlite: delete it when all is well\n";

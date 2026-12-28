@@ -247,7 +247,7 @@ def render_htaccess(text, site):
 
 
 def page_policy(htaccess):
-    m = re.search(r'Content-Security-Policy-Report-Only "([^"]+)"', htaccess)
+    m = re.search(r'Content-Security-Policy "([^"]+)"', htaccess)
     if not m or CSP_MARKER in m.group(1):
         fail("no filled-in Content Security Policy in the .htaccess")
     return m.group(1)

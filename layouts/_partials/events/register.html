@@ -9,6 +9,9 @@
 {{- /* a registration page on another site (Zoom) ends in the site's ↗, as every link that leaves it */ -}}
 {{- $ext := strings.HasPrefix $e.register_url "http" }}
 <p class="event__register"><a class="btn btn--primary" href="{{ partial "resolve-url.html" (dict "url" $e.register_url "page" .page) }}">Register{{ if and (not .terse) (strings.Contains (lower $e.where) "zoom") }} on Zoom{{ end }}{{ if $ext }}{{ partial "ext-mark.html" . }}<span class="sr-only"> (another site)</span>{{ end }}</a></p>
+{{- if strings.HasPrefix $e.register_url "https://docs.google.com/forms/" }}
+<p class="event__note">Google sign-in required. Without a Google account, <a href="{{ "contact/" | relURL }}">contact the team</a>.</p>
+{{- end }}
 {{- else if .terse -}}
 <p class="event__note">Registration not open yet</p>
 {{- else if $e.online -}}

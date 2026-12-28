@@ -84,17 +84,15 @@ the last two packages, unpacked, outside the web root).
 ## Security headers
 
 The `.htaccess` sends `nosniff`, a referrer policy, `X-Frame-Options: SAMEORIGIN` and a permissions policy on
-every answer, and two headers that are rolled out in steps:
+every answer, and the following protections.
 
-- **Content Security Policy, report-only.** On the build's pages only (WordPress and the PHP folders send
+- **Enforced Content Security Policy.** On the build's pages only (WordPress and the PHP folders send
   their own): scripts from the site itself plus the sha256 of each inline script of the build (filled in by
   `deploy.py package`, which refuses a page with an inline event handler), styles from the site and inline,
   pictures from the site and `data:`, players only from `www.youtube-nocookie.com` and `player.vimeo.com`, no
   plugins (`object-src 'none'`), `base-uri 'self'`, `form-action 'self'`, `frame-ancestors 'self'`. It has no
   report address: collecting reports would be a new processing of visitors' data. Instead
-  `tests/test_csp_browser.mjs` runs every page with it enforced on each pull request. To enforce it: after two
-  weeks live with no problems reported, rename the header to `Content-Security-Policy` in
-  `server/apache/htaccess`, run the tests, deploy.
+  `tests/test_csp_browser.mjs` runs every page with it enforced on each pull request. Confirm the header and video playback on the rehearsal host.
 - **HSTS** (`Strict-Transport-Security`), only on HTTPS answers: `max-age=86400` (a day) at the switch. After
   two weeks without certificate or HTTPS problems raise it to `max-age=31536000`. Add `includeSubDomains`
   only once every subdomain of lead-dbs.org is known to answer on HTTPS, and never `preload` without the lab's
@@ -114,8 +112,9 @@ every answer, and two headers that are rolled out in steps:
 5. **Server setup.** Confirm that Apache is 2.4 (the `.htaccess` uses `<If>`), that the web root's
    `.htaccess` is honoured in full (`AllowOverride All`), and that `mod_rewrite`, `mod_headers`, `mod_mime`
    and `mod_deflate` are on. Every block for an optional module is wrapped in `<IfModule>`, so a missing
-   module loses its rules silently: the acceptance checks below are what proves them. Find out which file
-   holds the release downloads' log, so the switch-day checks can confirm it is refused.
+   module loses its rules silently: the acceptance checks below are what proves them. Keep the release folder's independent log restrictions intact through deployment and rollback.
+   The release service writes logs outside the web root and performs no external IP lookup. Check both hostnames
+   with `bash tools/check_release.sh` before and after each change. Keep raw logs, copies and any incident evidence private.
 6. **HTTPS and www.** The shipped rules use Apache's actual TLS state; client-supplied
    `X-Forwarded-Proto` never disables the redirect or enables HSTS. Record whether Hetzner uses direct TLS
    or a proxy, the tested configuration, test date and responsible operator before launch. If Hetzner's
@@ -167,13 +166,13 @@ every answer, and two headers that are rolled out in steps:
 - **Acceptance of the server's answers** (Andreas, on the rehearsal host; `HOST` is its address). Each line must
   print what its comment says:
 
-      curl -s -D - -o /dev/null --compressed https://HOST/ | grep -iE '^(content-encoding|vary|cache-control|strict-transport|content-security-policy-report-only):'
+      curl -s -D - -o /dev/null --compressed https://HOST/ | grep -iE '^(content-encoding|vary|cache-control|strict-transport|content-security-policy):'
       # content-encoding: gzip, vary: Accept-Encoding, cache-control: no-cache, strict-transport-security: max-age=86400, the policy
       curl -sI https://HOST/css/$(ls site/css | head -1) | grep -i '^cache-control'       # public, max-age=31536000, immutable
       curl -sI https://HOST/sitemap.xml | grep -i '^content-type'                           # application/xml; charset=utf-8
       curl -s -o /dev/null -w '%{http_code}\n' -r 0-99 https://HOST/$(cd site && find . -name '*.mp4' | head -1)   # 206
       curl -s -o /dev/null -w '%{http_code}\n' https://HOST/.htaccess                       # 403
-      curl -s -o /dev/null -w '%{http_code}\n' https://HOST/<the release log's path>        # 403
+      bash tools/check_release.sh  # both public hostnames, headers only
       curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' https://HOST/forums/topic/x/   # 301 …/helpsupport/forum/
       curl -s -o /dev/null -w '%{http_code}\n' https://HOST/.well-known/acme-challenge/x    # 404, not 403
 
@@ -182,7 +181,8 @@ every answer, and two headers that are rolled out in steps:
   site, and the workshop, Lead-DBS 3.3 and FOCUS are in. Look again shortly before the switch at what changed on
   WordPress and copy it over by hand; don't rerun the importer, which overwrites edits. Other things to check:
   - The release data (`data/release.yaml`: 3.3) should still be current on the day.
-  - The workshop's registration form (`data/events.yaml`) should open without a Google account.
+  - The workshop form currently requires Google sign-in. Verify the form and the contact option. If
+    registration becomes public, remove the sign-in notice from both event templates.
 - **Automatic deploys** (Philip, Andreas). Browser edits (docs/editors.md) reach the previews within minutes, but the live site only
   changes with a deploy. The workflow for that is ready and switched off: see [Automatic deploys](#automatic-deploys).
   Switch it on after the switch day; until then deploy again after every merge and at least weekly, or the next event and
@@ -200,7 +200,8 @@ every answer, and two headers that are rolled out in steps:
 - **Newsletter sign-up on the new site.** The subscribers stay in WordPress, and the new form signs people up
   there: `newsletter = "wordpress"` in `hugo.toml`, after the checks in docs/community.md. Until then the
   page points to News and RSS.
-- **Forum and Slack.** Also one line each in `hugo.toml` (docs/community.md).
+- **Forum and Slack.** Keep Slack available at the site switch. The [forum runbook](../server/forum/README.md)
+  covers activation, staffing, authentication, backup and independent rollback. Changing links cannot close the PHP service.
 - **The analytics collector** (`server/analytics/`) is a separate project and not needed for the switch.
 
 ## Who does what
@@ -238,7 +239,7 @@ investigate afterwards.**
    `/?s=atlas`, `/?p=1`, `/forums/topic/anything/` (301 to the forum page).
 6. `/no-such-page/` shows the site's 404 page, with status 404.
 7. Search, the manual, the gallery and a video (click to load) work. The page source has no `noindex`.
-8. The release log is refused: its address answers 403.
+8. Run `bash tools/check_release.sh` to confirm both hostnames deny the logs. Repeat after any rollback.
 
 ## Rollback
 
@@ -265,14 +266,19 @@ To turn it on, after the switch day (someone with admin rights on the repository
 
 1. The first deploy's state folder must be called `state` and stand in a folder outside the web root, for example
    `<home>/lead-site/state`. Python 3 must be on the server.
-2. Under Settings → Secrets and variables → Actions → Variables set `LIVE_WEBROOT` (the web root), `LIVE_HOME` (here
-   `<home>/lead-site`) and, last, `LIVE_DEPLOY` = `on`. The `HETZNER_*` secrets of the preview are used as they are.
-3. Run "Preview on GitHub Pages" by hand. "Live site" follows it, and at its end compares four live pages with what it
-   deployed.
+2. Protect main. Require reviews for server code, deployment tools and workflows, plus successful browser and
+   backend checks. Move the literature bot and any direct browser edits to reviewed changes before requiring pull requests.
+3. Create a protected GitHub environment named `production` with main-only deployments and required reviewers.
+   Put `LIVE_HETZNER_HOST`, `LIVE_HETZNER_PORT`, `LIVE_HETZNER_USER`, `LIVE_HETZNER_SSH_KEY` and
+   `LIVE_HETZNER_KNOWN_HOSTS` there. Verify the host key independently and restrict the new account and key to the release target.
+   Remove preview access to the production web root at the host. Separate secret names alone do not isolate file permissions.
+4. Set `LIVE_WEBROOT` and `LIVE_HOME` in Actions variables. Set `LIVE_DEPLOY` to `on` last. Run the Pages workflow.
+   With this switch on, Pages includes browser and content checks even for scheduled or editorial builds. The live
+   workflow requires a successful backend run for the same revision, rejects a stale checkout and checks the
+   release service before and after uploading. It finally compares four live responses with the package.
 
 If a bad version went online: set `LIVE_DEPLOY` to `off`, then deploy an earlier package again
-([Rollback](#rollback)); the last three are in `LIVE_HOME/releases/`. A broken link in an edit does not hold a deploy back; it is
-reported in the issue "Website: an edit needs a hand".
+([Rollback](#rollback)); the last three are in `LIVE_HOME/releases/`. A broken internal link stops live packaging.
 
 ## By hand (no SSH)
 

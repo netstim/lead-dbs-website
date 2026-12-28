@@ -45,9 +45,9 @@ running until unsubscribe links in old emails no longer matter.
 
 ## Forum
 
-**The site's own forum** (`forum = "own"`, since 27 December 2026): pages of this site under `/forum/`, in its design, with a code by email
-instead of a password. Built and tested, not on the server yet; what it does and how it goes online is in
-[server/forum/README.md](../server/forum/README.md). To see it: `tools/forum_preview.sh`.
+The site's own forum runs on the password-protected preview. Public activation requires an approved notice,
+moderator enrollment and a separate server switch. The [runbook](../server/forum/README.md) covers installation,
+backup and shutdown. To try it locally, run `tools/forum_preview.sh`.
 
 The two other ways stay prepared. A forum hosted by Discourse (`forum = "discourse"`) needs no care of ours, but its free plan has neither a
 design nor an address of our own:

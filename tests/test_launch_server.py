@@ -78,6 +78,9 @@ PRIVATE = {
     'vendor/demo.txt': 'SECRET vendor',
     'wp-config.php.bak': 'SECRET wp-config backup',
     'error_log': 'SECRET php error log',
+    'release/access.log': 'SECRET access log',
+    'release/download.log': 'SECRET download log',
+    'release/access.log.1.gz': 'SECRET rotated log',
     'release/logs/private-test.log': 'SECRET release log',
     'release/.git/config': 'SECRET nested dotfile',
     'release/db.sqlite': 'SECRET database',
@@ -984,9 +987,9 @@ DirectoryIndex index.html index.php
     def test_security_headers(self):
         status, r, body = self.request('/')
         self.assertEqual(status, 200)
-        policy = r.getheader('Content-Security-Policy-Report-Only')
+        policy = r.getheader('Content-Security-Policy')
         self.assertIsNotNone(policy)
-        self.assertIsNone(r.getheader('Content-Security-Policy'), 'enforced before its time')
+        self.assertIsNone(r.getheader('Content-Security-Policy-Report-Only'))
         for directive in ("object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'", "form-action 'self'",
                           "frame-src https://www.youtube-nocookie.com https://player.vimeo.com"):
             self.assertIn(directive, policy)
@@ -1001,7 +1004,7 @@ DirectoryIndex index.html index.php
         # WordPress and the PHP folders answer with their own policies
         for path in ('/?na=s', '/wp-admin/', '/release/download.php'):
             with self.subTest(path=path):
-                self.assertIsNone(self.request(path)[1].getheader('Content-Security-Policy-Report-Only'))
+                self.assertIsNone(self.request(path)[1].getheader('Content-Security-Policy'))
         # no HSTS over plain HTTP: the redirect to HTTPS comes first
         status, r, _ = self.request('/about/', https=False)
         self.assertEqual(status, 301)
