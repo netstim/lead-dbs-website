@@ -1087,22 +1087,47 @@ await journey('without motion the globe shows its end, and a country can be aske
   }
   if (!/\S \d[\d,]* requests? by /.test(told)) fail(`no country answers the mouse: “${told}”`);
 });
-await journey('the numbers answer: a month of a country, and whom a country published with', desktop, async (page, fail) => {
+await journey('the numbers answer: a month of a country, whom a country published with, and their studies', desktop, async (page, fail) => {
   await page.goto(url('about/numbers/'), { waitUntil: 'load' });
-  const rows = page.locator('[data-plot="rows"] svg'), tip = page.locator('.numbers-tip'), china = page.locator('.ring__country[aria-label^="China"]'), title = page.locator('[data-ring-title]');
+  const rows = page.locator('[data-plot="rows"] svg'), tip = page.locator('.spread .numbers-tip'), china = page.locator('.ring__country[aria-label^="China"]'), title = page.locator('[data-ring-title]');
   await rows.scrollIntoViewIfNeeded();
   const box = await rows.boundingBox();
-  if (!(await until(page, () => { const plot = document.querySelector('[data-plot="rows"] svg'), at = plot.getBoundingClientRect(); plot.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: at.left + at.width / 2, clientY: at.top + 2 })); return document.querySelector('.numbers-tip')?.hidden === false; }))) fail(`no month answers (${Math.round(box.width)}px wide)`);
+  if (!(await until(page, () => { const plot = document.querySelector('[data-plot="rows"] svg'), at = plot.getBoundingClientRect(); plot.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: at.left + at.width / 2, clientY: at.top + 2 })); return document.querySelector('.spread .numbers-tip')?.hidden === false; }))) fail(`no month answers (${Math.round(box.width)}px wide)`);
   else if (!/^\S.* \d[\d,]* requests? in \w+ 20\d\d$/.test(await tip.textContent())) fail(`it says “${await tip.textContent()}”`);
   const before = await title.textContent();
+  if (await page.locator('[data-ring-list] button').count() !== 10) fail('the pairs with the most studies cannot be pressed');
+  // Australia is 036: a number the minifier shortens in a drawing
+  const pair = page.locator('[data-ring-list] button', { hasText: 'Australia' }), together = (await pair.locator('.num').textContent()).trim();
+  await pair.click();
+  if (!await until(page, (n) => document.querySelectorAll('[data-ring-list] a[href^="https://doi.org/"]').length === Number(n), together)) fail(`not the ${together} studies of Australia and the United States but ${await page.locator('[data-ring-list] a').count()}`);
+  await page.keyboard.press('Escape');
+  if (await title.textContent() !== before) fail('Escape does not lead back to the pairs');
   await china.locator('.ring__touch').click();
   if (!/^China\d+ studies$/.test(await title.textContent())) fail(`the ring says “${await title.textContent()}”`);
   const lit = await page.locator('.ring__line.is-on').count(), named = await page.locator('[data-ring-list] li').count();
-  if (!lit || named !== Math.min(10, lit)) fail(`${lit} lines are lit, ${named} countries are named`);
+  if (!lit || named !== lit) fail(`${lit} lines are lit, ${named} countries are named`);
+  // a partner leads to the studies of the two, and back
+  const partner = page.locator('[data-ring-list] button').nth(1), many = (await partner.locator('.num').textContent()).trim();
+  await partner.focus();
+  await page.keyboard.press('Enter');
+  if (!await until(page, (many) => document.querySelectorAll('[data-ring-list] a[href^="https://doi.org/"]').length === Number(many), many)) fail(`not the ${many} studies of two countries but ${await page.locator('[data-ring-list] a').count()}`);
+  if (await page.locator('.ring__line.is-on').count() !== 1) fail('the studies of two countries light more than their line');
+  await page.keyboard.press('Enter');   // the focus is on the arrow
+  if (await page.locator('[data-ring-list] button').count() !== lit || !await partner.evaluate((el) => el === document.activeElement)) fail('the arrow does not lead back to the partner');
   await page.mouse.move(2, 2);
   await china.locator('.ring__touch').click();
   await page.mouse.move(2, 2);
   if (await title.textContent() !== before) fail('a second click does not let go');
+  // a press on a line itself; a country with one partner shows the study at once
+  const spot = await page.locator('.ring__line[data-n="1"]').first().evaluate((line) => { const { x, y } = line.getPointAtLength(line.getTotalLength() * .04).matrixTransform(line.getScreenCTM()); return [x, y]; });
+  await page.mouse.click(...spot);
+  if (!await until(page, () => /^\S.* – \S.*\d (study|studies)$/.test(document.querySelector('[data-ring-title]').textContent) && document.querySelector('[data-ring-list] a'))) fail(`a line shows “${await title.textContent()}”`);
+  await page.keyboard.press('Escape');
+  await page.mouse.move(2, 2);
+  if (await title.textContent() !== before) fail('Escape does not let go of a line');
+  await page.locator('.ring__country[aria-label^="Peru"] .ring__touch').hover();
+  if (!await until(page, () => document.querySelectorAll('[data-ring-list] a').length === 1) || !/1 study$/.test(await title.textContent())) fail(`Peru shows “${await title.textContent()}”`);
+  await page.mouse.move(2, 2);
   await page.locator('.ring__country').first().focus();
   await page.keyboard.press('ArrowRight');
   if (await page.locator('.ring__country').nth(1).evaluate((el) => el !== document.activeElement)) fail('the arrow keys do not go round the ring');
