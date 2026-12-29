@@ -215,7 +215,9 @@ aggregates, not individual people or precise locations.
 
 The button beside the globe leads to `/about/numbers/` (`content/about/numbers/index.md`, `layouts/_shortcodes/numbers.html`): every
 country's downloads month by month as a raster under the line of all of them (`numbers-spread.html`), the countries that published together as a
-ring (`numbers-ring.html`), a table; all drawn and counted when the site is built, `main/numbers.js` only answers the mouse. A first version with
+ring (`numbers-ring.html`), a table; all drawn and counted when the site is built, `main/numbers.js` only answers the mouse. In the ring a press on a line, or on a row of the list beside it, shows the studies
+of those two countries with their links; a country with a single partner shows them at once. They come from
+`_partials/together-file.html`, a file of its own that is loaded once somebody points at the ring. A first version with
 plain columns and lists was sent back ("could look a little cooler"). The old `/usage/`
 leads there. `data/usage.json` still holds schema-2 **access request aggregates**, counting each address once per recorded clock hour; the
 site does not show them (the old page is in git history). These metrics are separate. Access data never contains individual event

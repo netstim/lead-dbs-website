@@ -1,0 +1,8 @@
+{{- /* The file the ring of /about/numbers/ reads once a reader points at it (assets/js/main/numbers.js): every study from more than one
+       country, newest first, as a list: title, address, first author, whether there are more, journal, year, countries (as in the ring, with a c)
+       (data/studies.json, data/study-countries.json). Returns the published resource. */ -}}
+{{- $of := index hugo.Data "study-countries" }}{{ $list := slice -}}
+{{- range hugo.Data.studies }}{{ $c := index $of (lower (strings.TrimPrefix "https://doi.org/" .url)) | default slice }}{{ if gt (len $c) 1 -}}
+  {{- $by := "" }}{{ with .authors }}{{ $by = index . 0 }}{{ end -}}
+  {{- $list = $list | append (dict "title" .title "url" .url "by" $by "more" (gt (len .authors) 1) "journal" (.journal | default "") "year" .year "countries" (apply $c "printf" "c%s" ".")) }}{{ end }}{{ end -}}
+{{- return ($list | jsonify | resources.FromString "data/together.json" | fingerprint) -}}
