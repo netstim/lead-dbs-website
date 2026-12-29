@@ -181,8 +181,9 @@ export async function journey(canvas, buffer) {
       }
       list.map(([body, look]) => [body, look, dot(sub(body.middle, view.eye), view.ahead)]).sort((a, b) => b[2] - a[2]).forEach(([body, look]) => (look.sketched ? pen.drawSketch : drawBody)(body, look));
       const spots = { ...Object.fromEntries(Object.entries(LABELS).map(([name, p]) => [name, land(p)])), STN: beside(land(forms['STN-lh'].middle), [-3.1, -2.6]), ...(named > 0 ? measures(view, named) : { contact: [-99, 0], gap: [-99, 0], wide: [-99, 0] }) };
-      // the brain, clear enough to see what stands in it; around the fibers it is no more than a hint
-      const hint = .3 * web, shown = Math.max(whole * ramp(born, 0, .6), hint);
+      // the brain, clear enough to see what stands in it; around the fibers it is no more than a hint, and only once the camera
+      // is out of it (about 2.48): seen from inside, its surface showed as a few large grey facets
+      const hint = .3 * web * soft(time, 2.48, 2.62), shown = Math.max(whole * ramp(born, 0, .6), hint);
       drawBody(forms.cortex, { tint: BRAIN, ink: [.78, .84, .92], ground: .3, light: .55, glass: 1, folds: .5, bend: 1.7, hatch: .5, gap: 4.6, clear: .35, far: 150, outline: .85, alpha: .86 * shown });
       return spots;
     },
