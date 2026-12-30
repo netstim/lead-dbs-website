@@ -2,6 +2,7 @@
 folder, never to a real address."""
 import concurrent.futures
 import contextlib
+from email import message_from_bytes, policy
 import html
 import http.client
 import http.cookiejar
@@ -70,9 +71,14 @@ class ForumTests(unittest.TestCase):
         config = self.tmp / 'config.json'
         config.write_text(json.dumps({'database': str(self.db), 'key': 'k' * 40, 'site': self.site + base, 'from': 'forum@example.org', 'team': ['Team@example.org'],
                                       'demo': True, 'review_all': False, 'delivery': 'outbox', 'outbox': str(self.tmp / 'outbox')}))
-        (self.tmp / 'router.php').write_text(f"<?php require $_SERVER['DOCUMENT_ROOT'] . '{base}/forum/index.php';")
+        # Even a test of the actual PHP mail() branch can only write to a local file.
+        mailer = self.tmp / 'sendmail'
+        mailer.write_text('#!/bin/sh\ncd "$(dirname "$0")" || exit 1\ncat > message.eml\nsleep 0.15\ntest ! -f reject\n')
+        mailer.chmod(0o700)
+        (self.tmp / 'router.php').write_text("<?php if (ini_get('sendmail_path') !== __DIR__ . '/sendmail') exit; "
+                                             f"require $_SERVER['DOCUMENT_ROOT'] . '{base}/forum/index.php';")
         log = (self.tmp / 'php.log').open('w')
-        server = subprocess.Popen(['php', '-S', f'127.0.0.1:{port}', '-t', str(web), str(self.tmp / 'router.php')], stdout=log, stderr=log,
+        server = subprocess.Popen(['php', '-d', f'sendmail_path={mailer}', '-S', f'127.0.0.1:{port}', '-t', str(web), str(self.tmp / 'router.php')], stdout=log, stderr=log,
                                   env=dict(os.environ, LEAD_FORUM_CONFIG=str(config)))
         self.addCleanup(log.close)
         self.addCleanup(server.wait)
@@ -385,9 +391,16 @@ class ForumTests(unittest.TestCase):
         v('/forum/sign-in/', email='anna@example.org')
         right = self.code('anna@example.org')
         wrong = '000000' if right != '000000' else '111111'
-        self.assertEqual(Visitor(self.site)('/forum/code/', code=right)[0], 410, 'the code works in another browser')
+        status, _, page, _ = Visitor(self.site)('/forum/code/', code=right)
+        self.assertEqual(status, 410, 'the code works in another browser')
+        self.assertIn('allow cookies', page)
+        self.assertNotIn('anna@example.org', page)
         for _ in range(6):
             self.assertEqual(v('/forum/code/', code=wrong)[0], 400)
+        page = v('/forum/code/')[2]
+        self.assertIn('Too many incorrect attempts', page)
+        self.assertIn('Send a new code', page)
+        self.assertNotIn('name="code"', page)
         self.assertEqual(v('/forum/code/', code=right)[0], 410, 'the code can be guessed on')
         self.assertNotIn(right.encode(), self.db.read_bytes())
         for _ in range(4):
@@ -522,10 +535,64 @@ class ForumTests(unittest.TestCase):
         first = self.code('anna@example.org')
         with sqlite3.connect(self.db) as db:
             db.execute('UPDATE codes SET created = created - 3600')
+        page = v('/forum/code/')[2]
+        self.assertIn('Your code expired', page)
+        self.assertIn('Send a new code', page)
+        self.assertNotIn('name="code"', page)
         self.assertEqual(v('/forum/code/', code=first)[0], 410)
         self.assertIn('We sent you a new code', v('/forum/code/', again='1')[2])
+        self.assertEqual(v('/forum/code/', code=first)[0], 400)
         self.assertEqual(v('/forum/code/', code=self.code('anna@example.org'))[1].split('#')[0], '/forum/1/')
         self.assertIn('Anna', v('/forum/1/')[2])
+
+    def test_failed_resend_preserves_original_code_attempts_and_question(self):
+        v = Visitor(self.site)
+        v('/forum/ask/', title='Why does the import stay empty?', body='No error at all.', name='Anna', email='anna@example.org')
+        first = self.code('anna@example.org')
+        self.assertEqual(v('/forum/code/', code='wrong')[0], 400)
+        (self.tmp / 'outbox').rename(self.tmp / 'full')
+        status, _, page, _ = v('/forum/code/', again='1')
+        self.assertEqual(status, 503)
+        self.assertIn('couldn’t send', page)
+        self.assertIn('name="code"', page)
+        (self.tmp / 'full').rename(self.tmp / 'outbox')
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute('SELECT tries FROM codes').fetchall(), [(1,)])
+        self.assertEqual(v('/forum/code/', code=first)[1], '/forum/1/')
+        self.assertEqual(v('/forum/code/', code=first)[0], 410)
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute('SELECT body FROM posts').fetchall(), [('No error at all.',)])
+
+    def test_slow_mail_handoff_and_rejected_resend(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        shell = self.tmp / 'web/dev/forum-shell/index.html'
+        shell.write_text(SHELL.replace('<main>', '<main class="preview-banner">'))
+        self.configure(delivery='mail', demo=False, review_all=True, envelope_sender=True)
+        headers = {'Origin': self.site, 'Content-Type': 'application/x-www-form-urlencoded'}
+        with contextlib.closing(http.client.HTTPConnection(urllib.parse.urlsplit(self.site).netloc, timeout=10)) as client:
+            client.request('POST', '/dev/forum/sign-in/', 'email=reader%40example.org', headers)
+            with client.getresponse() as r:
+                self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/code/'))
+                timing = r.getheader('Server-Timing')
+                self.assertRegex(timing, r'^mail;dur=\d+$')
+                self.assertGreaterEqual(int(timing.split('=')[1]), 140)
+                headers['Cookie'] = r.getheader('Set-Cookie').split(';', 1)[0]
+            mail = message_from_bytes((self.tmp / 'message.eml').read_bytes(), policy=policy.default)
+            self.assertEqual(mail['To'], 'reader@example.org')
+            code = re.search(r'Your code: (\d{6})', mail.get_content())[1]
+            stamp = re.search(r'Requested at \d\d:\d\d:\d\d UTC', mail.get_content())[0]
+            self.assertIn(code, mail['Subject'])
+            (self.tmp / 'reject').touch()
+            client.request('POST', '/dev/forum/code/', 'again=1', headers)
+            with client.getresponse() as r:
+                self.assertEqual(r.status, 503)
+                page = r.read().decode()
+                self.assertIn(stamp, page)
+                self.assertNotIn(code, page)
+            client.request('POST', '/dev/forum/code/', 'code=' + code, headers)
+            with client.getresponse() as r:
+                self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/account/'))
 
     def test_search_reaches_everything_and_short_names(self):
         old = self.tmp / 'old.json'

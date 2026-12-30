@@ -138,9 +138,9 @@ function ask_code(string $email, string $name, ?array $draft): never
     global $forum, $config;
     may_send();
     $forum->limit('code', 'e' . $email, 5, 3600);
-    ['id' => $id, 'code' => $code] = $forum->code($email, $name, $draft, carried());
+    ['id' => $id, 'code' => $code, 'created' => $created] = $forum->code($email, $name, $draft, carried());
     try {
-        send_code($email, $code);
+        send_code($email, $code, $created);
     } catch (Problem $wrong) {
         $forum->drop($id);   // the code before, and the text it keeps, stay
         throw $wrong;
@@ -170,9 +170,21 @@ function may_send(): void
     $forum->limit('code', 'all', 200, 3600);   // whoever has many addresses at hand can't send a flood of emails through us
 }
 
-function send_code(string $email, string $code): void
+function code_time(int $created): string
 {
-    if (!mailto($email, "$code is your code for the Lead-DBS forum", "Your code: $code\n\nEnter it on the page you came from. It works for 20 minutes.\nIf you didn’t ask for it, you can ignore this email.")) throw new Problem('We couldn’t send the email. Try again later.', 503);
+    return gmdate('H:i:s', $created) . ' UTC';
+}
+
+function send_code(string $email, string $code, int $created): void
+{
+    $when = code_time($created);
+    $start = hrtime(true);
+    $sent = mailto($email, "$code is your code for the Lead-DBS forum", "Your code: $code\nRequested at $when\n\nEnter it in the browser where you requested it. It works for 20 minutes.\nIf you didn’t ask for it, you can ignore this email.");
+    // Time to local acceptance only. Never log the recipient, code or request URL.
+    $ms = (int) round((hrtime(true) - $start) / 1e6);
+    header("Server-Timing: mail;dur=$ms");
+    if ($ms >= 1000) error_log("Lead forum: slow sign-in mail handoff ($ms ms)");
+    if (!$sent) throw new Problem('We couldn’t send the email. Try again later.', 503);
 }
 
 /** what somebody wrote goes out, or waits for the team */
@@ -394,13 +406,24 @@ function page_sign_in(array $said = [], ?Problem $wrong = null): never
 function page_code(?Problem $wrong = null): never
 {
     global $config, $forum;
-    $to = $forum->pending(carried());
-    if ($to === '') show('Start again', head('This has run out', '<p class="page-lead">Please start again.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/ask/">Ask a question</a><a class="btn btn--secondary" href="/forum/sign-in/">Sign in</a></div>'), 410);
+    $pending = $forum->pending(carried());
+    if (!$pending) show('Start again', head('No active code in this browser', '<p class="page-lead">Enter the code in the browser where you requested it. If you’re already there, allow cookies for this site and sign in again.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/sign-in/">Sign in</a><a class="btn btn--secondary" href="/forum/">All questions</a></div>'), 410);
+    $to = $pending['email'];
+    $change = '<a class="forum-act" href="/forum/sign-in/">Use another email</a>';
+    if ($pending['expired'] || $pending['exhausted']) {
+        $title = $pending['expired'] ? 'Your code expired' : 'Too many incorrect attempts';
+        show($title, head($title, '<p class="page-lead">Request a new code for <b>' . Text::e($to) . '</b> to continue.</p>')
+            . '<div class="wrap forum forum--form">' . ($wrong && $wrong->status !== 410 && !$wrong->field ? alert($wrong) : '')
+            . '<form class="forum-again" method="post" action="/forum/code/"><button class="btn btn--primary" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
+    }
     $demo = $config['demo'] && preg_match('/^\d{6}$/', (string) ($_GET['demo'] ?? '')) ? '<p class="forum-state">Preview: no email is sent here. Your code is <b class="num">' . $_GET['demo'] . '</b>.</p>' : '';
     $second = $config['demo'] || !$config['team'] ? '' : '<details class="field--full"' . ($wrong?->field === 'otp' ? ' open' : '') . '><summary>Moderator sign-in</summary>'
         . field('otp', 'Authenticator app code', '', $wrong, 'inputmode="numeric" autocomplete="off" maxlength="6"', 'Enter the six digits from your app in addition to the email code.', must: false) . '</details>';
-    show('Check your email', head('Check your email', '<p class="page-lead">We sent a six-digit code to <b>' . Text::e($to) . '</b>. It works for 20 minutes.</p>') . "<div class=\"wrap forum forum--form\">$demo" . alert($wrong) . '<form class="form" method="post" action="/forum/code/">'
-        . field('code', 'Code', '', $wrong, 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" class="forum-code num"') . $second . '<div class="btn-row"><button class="btn btn--primary">Continue</button></div></form><form class="forum-again" method="post" action="/forum/code/"><p class="forum-hint">No email? Look in the spam folder.</p><button class="forum-act" name="again" value="1">Send a new code</button><a class="forum-act" href="/forum/sign-in/">Use another email</a></form></div>', $wrong?->status ?? 200);
+    $hint = 'Use the email marked “Requested at ' . code_time($pending['created']) . '”. The code lasts 20 minutes.';
+    show('Check your email', head('Check your email', '<p class="page-lead">We sent a six-digit code to <b>' . Text::e($to) . '</b>.</p>') . "<div class=\"wrap forum forum--form\">$demo" . alert($wrong) . '<form class="form" method="post" action="/forum/code/">'
+        . field('code', 'Code', '', $wrong, 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" class="forum-code num"', $hint)
+        . $second . '<div class="btn-row"><button class="btn btn--primary">Continue</button></div></form>'
+        . '<form class="forum-again" method="post" action="/forum/code/"><p class="forum-hint">Still waiting? Check your spam folder. A new code replaces the previous one.</p><button class="forum-act" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
 }
 
 function page_account(array $said = [], ?Problem $wrong = null): never
@@ -559,8 +582,7 @@ try {
                     exit(json_encode(array_slice($rows, 0, 5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 case $route === 'code' && ($said['again'] ?? '') === '1':
                     may_send();
-                    ['email' => $to, 'code' => $code] = $forum->again(carried());
-                    send_code($to, $code);
+                    $code = $forum->again(carried(), send_code(...));
                     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''), 'again');
                 case $route === 'code':
                     $forum->limit('enter', 'a' . ($_SERVER['REMOTE_ADDR'] ?? ''), 30, 3600);
