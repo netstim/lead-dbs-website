@@ -73,6 +73,8 @@ jobs:
           install -d "$RUNNER_TEMP/dev/forum"
           cp server/forum/{index.php,app.php,icons.php,Forum.php,Text.php,care.php,moderator.php,import.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
           cp -R server/forum/vendor "$RUNNER_TEMP/dev/forum/vendor"
+      - name: Verify signup against the packaged forum before upload
+        run: python3 tests/test_forum_preview.py "$RUNNER_TEMP/dev"
       - name: Check the preview
         continue-on-error: ${{ steps.scope.outputs.content == 'true' }}
         run: |

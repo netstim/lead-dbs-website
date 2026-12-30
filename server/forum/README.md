@@ -13,7 +13,9 @@ With PHP 8.2+, mbstring, pdo_sqlite, Composer, Hugo, Python and OpenSSL 3 instal
 
 The browser test uses the project's Playwright browsers and a disposable mailbox. The last command starts the local demo on port 1378. Use synthetic data only. It displays the code on the page and grants demo moderator access to `team@example.org`. Real mail and demo mode cannot be combined.
 
-The preview deploy runs the HTTP tests before every upload. They cover sign-in with and without `www`. To check the host routing after a deploy, open [the bare-domain sign-in link](https://lead-dbs.org/dev/forum/sign-in/) and confirm the address changes to `https://www.lead-dbs.org/dev/forum/sign-in/` before entering an email. Only the configured origin may submit forms.
+The preview deploy runs the HTTP tests and `python3 tests/test_forum_preview.py "$RUNNER_TEMP/dev"` before every upload. The latter runs the packaged PHP and Hugo shell on loopback. It checks both hostnames, requests a code in a temporary outbox, enters it and opens the new account. To check Apache routing after a deploy, open [the bare-domain sign-in link](https://lead-dbs.org/dev/forum/sign-in/) and confirm the address changes to `https://www.lead-dbs.org/dev/forum/sign-in/` before entering an email. Only the configured origin may submit forms.
+
+For a delayed code, compare the UTC request time in the email with the receiving server’s `Received` timestamps. The sign-in or resend POST reports the time spent handing off the email in the `Server-Timing` header. The PHP error log also records handoffs taking at least a second, in milliseconds, without the email address or code. A successful handoff says nothing about when the message reached the inbox. Share only timings when reporting delays. Keep codes, addresses and full headers private.
 
 ## Forum app
 

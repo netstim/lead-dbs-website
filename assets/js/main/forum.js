@@ -48,16 +48,34 @@ function preparePost(form) {
     field.addEventListener('input', debounce(check, 150));
     check();
   }
-  const button = form.querySelector('button');
-  form.addEventListener('submit', () => { button.setAttribute('aria-busy', 'true'); });
 }
 document.querySelectorAll('.page--forum form:has(#body)').forEach(preparePost);
 document.addEventListener('htmx:afterSwap', ({ detail: { target } }) => {
   if (target.id === 'app-panel') target.querySelectorAll('form:has(#body)').forEach(preparePost);
 });
-addEventListener('pageshow', () => {
-  for (const button of document.querySelectorAll('form:has(#body) button')) button.removeAttribute('aria-busy');
+// A verification and a resend are separate forms but act on the same code. Leave
+// the submitter enabled so native form submission includes its name and value.
+let release;
+document.addEventListener('submit', event => {
+  const form = event.target;
+  if (event.defaultPrevented || !form.closest('.page--forum') ||
+      !form.matches('.forum-account, :has(#email, #code, #body, button[name=again])')) return;
+  if (release) { event.preventDefault(); return; }
+  const button = event.submitter || form.querySelector('button');
+  const label = button.textContent;
+  form.setAttribute('aria-busy', 'true');
+  button.textContent = form.querySelector('#email, button[name=again]') ? 'Sending code…' :
+    form.querySelector('#code') ? 'Checking code…' : form.matches('.forum-account') ? 'Saving…' : 'Sending…';
+  // Stopping a navigation can leave this same page open without a pageshow.
+  release = () => {
+    clearTimeout(timer);
+    form.removeAttribute('aria-busy');
+    button.textContent = label;
+    release = null;
+  };
+  const timer = setTimeout(release, 30000);
 });
+addEventListener('pageshow', () => release?.());
 
 const title = document.querySelector('[data-similar]'), list = document.querySelector('[data-similar-list]');
 if (title && list) {
