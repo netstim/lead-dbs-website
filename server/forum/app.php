@@ -45,12 +45,17 @@ function app_rows(array $found, ?int $selected, string $which, int $page, bool $
             . ' data-question="' . $id . '" data-activity="' . $row['active'] . '-' . $count . '"' . ($id === $selected ? ' aria-current="page"' : '') . '>'
             . '<span class="forum-list__title">' . Text::e($row['title']) . '</span>'
             . '<span class="forum-list__meta"><span class="app-new">New</span>'
-            . ($row['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>' : '')
-            . '<span>' . ($row['state'] === 'held' ? 'Waiting for review' : ($count ? $count . ($count === 1 ? ' reply' : ' replies') : 'No replies yet')) . '</span>'
-            . '<span>' . Text::e($row['name'] ?? ($row['old'] ? 'Old forum' : 'Former member')) . '</span>' . ago($row['active']) . '</span></a></li>';
+            . '<span class="app-author">' . Text::e($row['name'] ?? ($row['old'] ? 'Old forum' : 'Former member')) . '</span>' . ago($row['active'])
+            . ($row['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>'
+                : '<span class="app-replies">' . ($row['state'] === 'held' ? 'In review' : ($count ? $count . ($count === 1 ? ' reply' : ' replies') : 'No replies')) . '</span>')
+            . '</span></a></li>';
     }
     $out .= '</ul>';
-    if (!$found['rows']) $out .= '<p class="app-empty">' . ($search ? 'No matching questions.' : 'No questions here yet.') . '</p>';
+    if (!$found['rows']) {
+        $out .= '<p class="app-empty">' . ($search ? 'No matching questions.' : 'No questions here yet.') . ' '
+            . ($search || $which !== 'all' || $page > 1 ? '<a href="/forum/app/">See all questions</a>'
+                : '<a href="/manual/common-questions/">Browse the manual</a>') . '</p>';
+    }
     if ($page > 1 || $found['more']) {
         $out .= '<nav class="forum-pages" aria-label="More questions">';
         foreach ([$page - 1 => 'Previous', $page + 1 => 'Next'] as $n => $label) {
@@ -76,12 +81,20 @@ function app_sidebar(string $rows, string $which, int $page, string $q): string
         . '<h2><a href="/forum/" title="Open the forum">Forum</a></h2>'
         . '<a class="btn btn--primary" href="/forum/app/ask/">Ask a question</a></header>'
         . '<form id="app-search" class="forum-search" role="search" method="post" action="' . $url . '" hx-post="' . $url . '" hx-trigger="submit, input delay:350ms" hx-target="#app-results" hx-sync="#app-results:replace">'
-        . '<button class="icon-button" aria-label="Search questions">' . tabler_icon('search') . '</button><input id="app-query" name="q" type="search" placeholder="Search the questions" aria-label="Search questions" maxlength="120" value="' . Text::e($q) . '"></form>'
+        . '<button class="icon-button" aria-label="Search questions">' . tabler_icon('search') . '</button><input id="app-query" name="q" type="search" placeholder="Search questions" aria-label="Search questions" maxlength="120" value="' . Text::e($q) . '"></form>'
         . '<nav class="forum-tabs" aria-label="Filter questions">' . $tabs . '</nav>'
         . '<div id="app-results" hx-get="' . $list . (str_contains($list, '?') ? '&amp;' : '?') . 'refresh=1" hx-trigger="forumRefresh" hx-sync="this:drop">' . $rows . '</div>'
-        . '<footer class="app-account"><a class="forum-me" href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/"><span>' . Text::e($me['name'] ?? 'Sign in') . '</span>' . tabler_icon('chevron-right') . '</a>'
+        . '<footer class="app-account"><a class="forum-me" href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/">' . ($me ? app_initials($me['name']) : '') . '<span>' . Text::e($me['name'] ?? 'Sign in') . '</span>' . tabler_icon('chevron-right') . '</a>'
         . (($me['team'] ?? false) ? '<a class="icon-button" href="/forum/?show=held" title="Moderation queue" aria-label="Moderation queue">' . tabler_icon('shield-check') . '</a>' : '')
         . '<button type="button" class="btn btn--secondary btn--sm" data-forum-install hidden>Install app</button></footer></aside>';
+}
+
+/** Use only the name chosen for public posts, never a private profile field. */
+function app_initials(string $name): string
+{
+    $words = preg_split('/\s+/u', trim($name));
+    $letters = mb_substr($words[0], 0, 1) . (count($words) > 1 ? mb_substr(end($words), 0, 1) : '');
+    return '<span class="app-initials" aria-hidden="true">' . Text::e(mb_strtoupper($letters)) . '</span>';
 }
 
 /** Never use the raw post table for updates. topic() has applied the same visibility rules as the full forum. */
@@ -101,10 +114,10 @@ function app_feed(array $t): string
         $acts = str_replace('="/forum/', '="/forum/app/', post_actions($t, $p));
         $solved = $p['id'] === $t['answer'];
         $out .= '<article class="forum-post app-message' . ($solved ? ' is-answer' : '') . ($p['state'] === 'hidden' ? ' is-hidden' : '') . '" id="p' . $p['id'] . '">'
-            . '<header class="forum-post__who"><b>' . Text::e($name) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '')
+            . '<header class="forum-post__who">' . app_initials($name) . '<b>' . Text::e($name) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '')
             . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . ($p['edited'] ? ' · edited' : '') . '</a>'
             . ($solved ? '<span class="forum-solved app-solution">' . TICK . 'Solution</span>' : '')
-            . (!$i && $t['answer'] ? '<a class="forum-solved" href="#p' . $t['answer'] . '">' . TICK . 'Solved</a>' : '')
+            . (!$i && $t['answer'] ? '<a class="forum-solved" href="#p' . $t['answer'] . '">' . TICK . 'View solution</a>' : '')
             . ($acts ? '<details><summary class="icon-button" aria-label="Post actions">' . tabler_icon('dots') . '</summary><div class="forum-acts">' . $acts . '</div></details>' : '') . '</header>';
         if ($p['reported'] && ($me['team'] ?? false)) $out .= '<p class="forum-wrong">Reported for review</p>';
         if ($p['state'] !== 'live') $out .= '<p class="forum-state">' . ($p['state'] === 'held' ? 'Waiting for team review. Only the author and team can see this post.' : 'Hidden from everyone but the team.') . '</p>';
@@ -135,8 +148,17 @@ function app_composer(array $t, array $said, ?Problem $wrong): string
 
 function app_panel(?array $t, string $list, array $said, ?Problem $wrong): string
 {
-    global $me;
-    if (!$t) return '<div class="app-empty"><h1>Discussions</h1><p>Choose a question or <a href="/forum/app/ask/">ask a new one</a>.</p></div>';
+    global $me, $root;
+    if (!$t) {
+        // Give the first visitor real answers, without seeding the forum with example posts.
+        $questions = json_decode((string) @file_get_contents($root . BASE . '/forum-shell/questions.json'), true) ?: [];
+        $links = '';
+        foreach (array_slice($questions, 0, 4) as $question) {
+            $links .= '<li><a href="' . Text::e($question['url']) . '">' . Text::e($question['title']) . tabler_icon('chevron-right') . '</a></li>';
+        }
+        return '<div class="app-scroll app-guide"><p class="label">From the manual</p><h1>Common questions</h1>'
+            . '<ul class="forum-list">' . $links . '</ul><a class="link" href="/manual/common-questions/">All common questions</a></div>';
+    }
     $id = $t['id'];
     $follow = '';
     if (app_can_reply($t)) {

@@ -3,47 +3,76 @@
 html:has(.forum-app) { overflow: hidden; scrollbar-gutter: auto; }
 body:has(.forum-app) > .footer { display: none; }
 .forum-app {
-  --column-gap: clamp(2rem, 4vw, 4rem);
-  display: grid; grid-template-columns: minmax(19rem, 29%) minmax(0, 1fr); gap: var(--column-gap);
+  --column-gap: clamp(2rem, 3.5vw, 3.5rem);
+  display: grid; grid-template-columns: minmax(20rem, 31%) minmax(0, 1fr); gap: var(--column-gap);
   height: calc(100vh - var(--nav)); height: calc(100dvh - var(--nav));
-  padding-top: var(--s-6); padding-bottom: max(var(--s-5), env(safe-area-inset-bottom));
+  padding-top: var(--s-5); padding-bottom: max(var(--s-5), env(safe-area-inset-bottom));
 }
 .app-sidebar, #app-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .app-heading, .app-account, .app-tools { display: flex; align-items: center; flex: none; }
-.app-heading, .app-account, .app-send { justify-content: space-between; gap: var(--s-2); }
-.app-sidebar { padding-right: calc(var(--column-gap) / 2); border-right: 1px solid var(--line); }
-.app-heading h2 { font-size: var(--t-manual-title); letter-spacing: var(--display-tracking-xl); }
-.app-sidebar .forum-search { flex: none; order: 0; width: 100%; max-width: none; margin-block: var(--s-5) var(--s-2); }
+.app-account, .app-send { justify-content: space-between; gap: var(--s-2); }
+.app-sidebar { padding-right: calc(var(--column-gap) * .65); border-right: 1px solid var(--line); }
+.app-heading {
+  position: relative; isolation: isolate; flex-direction: column; align-items: flex-start; gap: var(--s-4);
+  padding-block: var(--s-2);
+}
+.app-heading::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 0 34%;
+  background: url(../forum-assets/connectome.webp) right center / contain no-repeat;
+  mask-image: linear-gradient(to right, transparent, var(--ink) 35%);
+}
+.app-heading h2 { font-size: var(--t-h2); letter-spacing: var(--display-tracking-xl); line-height: var(--lh-h1); }
+.app-sidebar .forum-search { flex: none; order: 0; width: 100%; max-width: none; margin-block: var(--s-4) var(--s-2); }
 .app-sidebar .forum-search button { position: absolute; left: var(--s-1); border-radius: var(--r-pill); }
 .app-sidebar .forum-search input { padding-right: var(--s-4); }
+.app-sidebar .forum-search input::placeholder { color: var(--muted); opacity: 1; }
 .app-sidebar .forum-search input::-webkit-search-cancel-button { appearance: auto; }
-.app-sidebar .forum-tabs { padding-bottom: var(--s-1); border-bottom: 1px solid var(--line); }
+.app-sidebar .forum-tabs { border-bottom: 1px solid var(--line); }
+.app-sidebar .forum-tabs [aria-current] { box-shadow: inset 0 -2px var(--accent); }
 #app-results, .app-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-#app-results { margin-left: calc(-1 * var(--s-3)); padding: var(--s-2) 0 var(--s-2) var(--s-3); }
+#app-results { margin-left: calc(-1 * var(--s-4)); padding: var(--s-3) 0 var(--s-2) var(--s-4); }
 .app-questions > li { border: 0; }
-.app-questions a { padding: var(--s-4) var(--s-3); margin-left: calc(-1 * var(--s-3)); border-radius: var(--r-md); }
-.app-questions .forum-list__title { font-size: var(--t-doc); line-height: var(--lh-lead); }
-.app-questions .forum-list__meta { column-gap: var(--s-3); }
+.app-questions a { padding: var(--s-4); margin-left: calc(-1 * var(--s-4)); border-radius: var(--r-md); }
+.app-questions .forum-list__title { font: 500 var(--t-body)/1.4 var(--font-text); }
+.app-questions .forum-list__meta { gap: var(--s-2); }
+.app-author { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 42%; }
+.app-author + time::before { content: "·"; margin-right: var(--s-2); }
+.app-replies, .app-questions .forum-solved { margin-left: auto; }
 .app-questions a:not([data-unread]) .app-new { display: none; }
 .app-new, .app-empty a { color: var(--action); }
 .app-questions a:focus-visible, .app-scroll:focus-visible { outline-offset: -.15rem; }
 .app-account { border-top: 1px solid var(--line); padding-top: var(--s-4); }
 .app-account .forum-me { margin-right: auto; }
 .app-account .forum-me span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-initials {
+  flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+  font: 500 var(--t-xs)/1 var(--font-text); color: var(--ink); background: var(--surface);
+}
+.app-message .app-initials { color: var(--p-accent-text); background: color-mix(in srgb, currentColor 14%, var(--bg)); }
+.app-message .forum-post__who:has(.forum-team) .app-initials { color: var(--action); }
 .app-account .forum-me svg { width: 1rem; height: 1rem; flex: none; }
-.app-tools { color: var(--muted); margin-bottom: var(--s-2); }
+.app-tools { color: var(--muted); margin-bottom: var(--s-3); }
 .app-tools .breadcrumb, .app-back { margin: 0 auto 0 0; }
 .app-back { display: none; }
 .app-tools form:has([value="0"]), .app-message a.forum-solved { color: var(--action); }
 .app-scroll { padding-bottom: var(--s-4); }
 #app-feed .page-head { padding-top: 0; }
-#app-feed .page-head h1 { overflow-wrap: anywhere; }
-#app-feed .forum-count { margin-top: var(--s-5); }
-.app-message { scroll-margin-top: var(--s-2); }
-.app-message.is-answer { --well: var(--bg); margin-bottom: 0; padding-block: var(--s-4); }
-.app-message .forum-post__who { position: relative; padding-right: var(--s-7); }
-.app-message .forum-post__who a { text-decoration: var(--underline); }
-.app-message details { position: absolute; top: -.75rem; right: 0; }
+#app-feed .page-head h1 { overflow-wrap: anywhere; font-size: var(--t-manual-title); line-height: var(--lh-statement); }
+#app-feed .forum-count {
+  margin: 0 0 var(--s-4); display: flex; align-items: center; gap: var(--s-4);
+  color: var(--muted); font: 500 var(--t-small)/1.5 var(--font-text);
+}
+#app-feed .forum-count::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.app-message { scroll-margin-top: var(--s-2); border: 0; }
+.app-message + .app-message { border-top: 1px solid var(--line); }
+.app-message .prose { font-size: var(--t-doc); line-height: var(--lh-lead); }
+#app-feed .prose > p:first-child { font-size: inherit; line-height: inherit; }
+.app-message.is-answer { --well: var(--bg); margin-block: 0 var(--s-4); padding: var(--s-5); background: color-mix(in srgb, var(--action) 6%, var(--surface)); }
+.app-message .forum-post__who { position: relative; padding-right: var(--s-7); gap: var(--s-2) var(--s-3); }
+.app-message .forum-post__who b { font-size: var(--t-note); }
+.app-message .forum-post__who a:hover { text-decoration: underline; }
+.app-message .forum-solved { font-weight: 500; }
+.app-message details { position: absolute; top: -.375rem; right: 0; }
 .app-message summary { list-style: none; }
 .app-message summary::-webkit-details-marker { display: none; }
 .app-message .forum-acts {
@@ -54,10 +83,14 @@ body:has(.forum-app) > .footer { display: none; }
 #app-feed .prose > :is(p, pre, ol, ul):not(:last-child) { margin-bottom: var(--s-3); }
 .app-message .prose pre code { white-space: pre-wrap; overflow-wrap: anywhere; font-size: inherit; }
 .app-empty { padding-block: var(--s-5); color: var(--muted); overflow-wrap: anywhere; }
-.app-empty h1 { font-size: var(--t-h3); margin-bottom: var(--s-3); color: var(--ink); }
+.app-guide { padding-top: var(--s-5); }
+.app-guide h1 { font-size: var(--t-manual-title); margin-top: var(--s-2); }
+.app-guide .forum-list { margin-block: var(--s-5); }
+.app-guide .forum-list a { grid-template-columns: minmax(0, 1fr) auto; align-items: center; font-size: var(--t-lead); }
+.app-guide .forum-list svg { color: var(--muted); width: 1.25rem; }
 
 /* Keep the reply and the privacy reminder available while reading. */
-.app-compose { flex: none; max-height: 52dvh; overflow: auto; margin-top: var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-lg); padding: var(--s-4) var(--s-4) var(--s-3) var(--s-5); }
+.app-compose { flex: none; max-height: 52dvh; overflow: auto; margin-top: var(--s-3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-4) var(--s-4) var(--s-3) var(--s-5); }
 .app-compose:focus-within { border-color: var(--action); }
 .app-compose textarea {
   display: block; width: 100%; height: 2rem; min-height: 2rem; max-height: 30dvh; padding: 0; border: 0; background: none;
@@ -84,32 +117,67 @@ body:has(.forum-app) > .footer { display: none; }
 .forum-install p { margin-block: var(--s-4) var(--s-5); color: var(--muted); }
 .forum-install::backdrop { background: color-mix(in srgb, var(--render) 70%, transparent); }
 @media (hover: hover) {
+  .app-guide .forum-list a:hover { color: var(--action); }
+  .app-questions a:hover { background: color-mix(in srgb, var(--surface) 60%, var(--bg)); }
+  .app-questions a:hover .forum-list__title { text-decoration: none; }
   .app-tools .icon-button:hover, #app-safety:hover { color: var(--ink); }
   .app-message.is-answer summary:hover { background: var(--line); }
 }
 @media (min-width: 52em) {
-  .app-questions [aria-current] { background: var(--surface); }
+  .app-questions a[aria-current] { background: var(--surface); }
 }
 @media (min-width: 52em) and (max-width: 69.9375em) {
   .forum-app { --column-gap: var(--s-6); }
-  .app-heading h2 { font-size: var(--t-h3); }
-  #app-feed .page-head h1 { font-size: var(--t-manual-title); }
+  .app-heading h2 { font-size: var(--t-manual-title); }
+  .app-account .app-initials { display: none; }
 }
 @media (max-width: 51.9375em) {
-  .forum-app { grid-template-columns: minmax(0, 1fr); padding-block: var(--s-5) max(var(--s-3), env(safe-area-inset-bottom)); }
+  .forum-app { grid-template-columns: minmax(0, 1fr); padding-block: var(--s-3) max(var(--s-3), env(safe-area-inset-bottom)); }
   .app-sidebar { padding-right: 0; border: 0; }
   .app-sidebar .forum-search { margin-block: var(--s-4) var(--s-1); }
-  .app-heading h2 { font-size: var(--t-title); }
-  .app-questions .forum-list__title { font-size: var(--t-card); line-height: var(--lh-statement); }
+  .app-heading h2 { font-size: var(--t-h2); }
+  .app-heading { gap: var(--s-3); }
+  .app-questions .forum-list__title { font-size: var(--t-doc); }
   .app-questions a { padding-right: 0; }
   .app-questions > li { border-bottom: 1px solid var(--line); }
   .forum-app[data-open] .app-sidebar, .forum-app:not([data-open]) #app-panel, .app-tools .breadcrumb { display: none; }
   .app-back { display: inline-flex; color: var(--muted); font-size: var(--t-small); }
   .app-account { padding-top: var(--s-2); }
+  .app-message .prose { font-size: var(--t-body); }
+  .app-message .forum-post__who { column-gap: var(--s-2); padding-right: var(--s-6); }
+  .app-message .forum-post__who:has(.forum-team) { padding-left: 2.5rem; }
+  .app-message .forum-post__who:has(.forum-team) .app-initials { position: absolute; top: 0; left: 0; }
   .app-message.is-answer { padding: var(--s-4); }
   .app-compose { padding: var(--s-3) var(--s-4); margin-top: var(--s-2); }
   .app-compose textarea { font-size: var(--t-body); }
   #app-safety { font-size: var(--t-label); gap: var(--s-1); }
+}
+@media (max-height: 53em) {
+  .app-tools { margin-bottom: var(--s-1); }
+  .app-message { padding-block: var(--s-4); }
+  .app-message .forum-post__who { margin-bottom: var(--s-3); }
+  #app-feed .forum-count { margin-bottom: var(--s-3); }
+  .app-message.is-answer { padding: var(--s-4); }
+  .app-message .prose pre { padding-block: var(--s-3); }
+  #app-feed .prose > :is(p, pre, ol, ul):not(:last-child) { margin-bottom: var(--s-2); }
+}
+@media (min-width: 52em) and (max-height: 53em) {
+  .forum-app { padding-block: var(--s-3) var(--s-4); }
+  .app-heading { gap: var(--s-3); padding-block: var(--s-1); }
+  .app-heading h2, #app-feed .page-head h1 { font-size: var(--t-section); }
+  .app-questions a { padding-block: var(--s-3); }
+  .app-message .prose { font-size: var(--t-body); }
+}
+@media (max-width: 23em) {
+  .app-account .app-initials { display: none; }
+  .app-heading::before { inset-inline-start: 49%; }
+  .app-message .forum-post__who { padding-left: 2.5rem; }
+  .app-message .app-initials { position: absolute; top: 0; left: 0; }
+}
+@media (max-height: 40em) {
+  .app-heading { flex-direction: row; align-items: center; justify-content: space-between; padding: 0; }
+  .app-heading h2 { font-size: var(--t-h3); }
+  .app-heading::before { display: none; }
 }
 @media (max-height: 32em) {
   .forum-app { padding-block: var(--s-3) var(--s-1); }

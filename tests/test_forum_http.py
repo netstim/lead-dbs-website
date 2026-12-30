@@ -995,6 +995,16 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(status, 503)
         self.assertIn('These words took an hour.</textarea>', page)
 
+    def test_empty_app_has_real_manual_links_under_the_preview_prefix(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        status, _, page, _ = Visitor(self.site)('/dev/forum/app/')
+        self.assertEqual(status, 200)
+        self.assertIn('No questions here yet.', page)
+        self.assertIn('From the manual', page)
+        self.assertIn('href="/dev/manual/common-questions/#images"', page)
+        self.assertNotIn('data-question=', page)
+
     def test_app_filters_and_search_share_public_questions(self):
         team = self.signed_in('team@example.org', 'Team')
         team('/forum/ask/', title='Where are my electrodes?', body='The reconstruction is empty.')
