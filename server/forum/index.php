@@ -483,6 +483,8 @@ function page_edit(int $id, array $said = [], ?Problem $wrong = null): never
 
 // ---------------------------------------------------------------- the request
 
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$uri = $_SERVER['REQUEST_URI'] ?? '';
 try {
     $config = Forum::config(getenv('LEAD_FORUM_CONFIG') ?: null, $root);
     define('BASE', rtrim((string) parse_url($config['site'], PHP_URL_PATH), '/'));
@@ -496,6 +498,14 @@ try {
             throw new RuntimeException('production forum is closed until activated, approved and staffed');
         }
     }
+    // The preview also answers without www. Move to the host that accepts POSTs before displaying a form.
+    $origin = $config['origins'][0];
+    $host = explode('://', $origin, 2)[1];  // includes the port on a local preview
+    if (in_array($method, ['GET', 'HEAD'], true) && strcasecmp($_SERVER['HTTP_HOST'] ?? '', $host) !== 0) {
+        $target = str_starts_with($uri, BASE . '/forum/') ? $uri : BASE . '/forum/';
+        header('Location: ' . $origin . $target, true, 302);
+        exit;
+    }
     $forum = new Forum($config);
 } catch (Throwable $error) {
     error_log('Lead forum: unavailable at startup (' . get_class($error) . ')');
@@ -504,8 +514,7 @@ try {
     exit('The forum is not available right now. Please try again later.');
 }
 $me = null;
-$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$path = substr((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), strlen(BASE));
+$path = substr((string) parse_url($uri, PHP_URL_PATH), strlen(BASE));
 $parts = array_values(array_filter(explode('/', substr($path, strlen('/forum'))), 'strlen'));
 $route = $parts[0] ?? '';
 $said = array_map(static fn($v) => is_string($v) ? $v : '', $_POST);

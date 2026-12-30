@@ -13,6 +13,8 @@ With PHP 8.2+, mbstring, pdo_sqlite, Composer, Hugo, Python and OpenSSL 3 instal
 
 The browser test uses the project's Playwright browsers and a disposable mailbox. The last command starts the local demo on port 1378. Use synthetic data only. It displays the code on the page and grants demo moderator access to `team@example.org`. Real mail and demo mode cannot be combined.
 
+The preview deploy runs the HTTP tests before every upload. They cover sign-in with and without `www`. To check the host routing after a deploy, open [the bare-domain sign-in link](https://lead-dbs.org/dev/forum/sign-in/) and confirm the address changes to `https://www.lead-dbs.org/dev/forum/sign-in/` before entering an email. Only the configured origin may submit forms.
+
 ## Review and access
 
 Readers can see public posts and search engines can index them. A member submits a name and email and signs in with a six-digit code valid for 20 minutes. The account page controls display name, profile, subscriptions, sign-out on all devices and deletion with or without posts. Member sessions expire after 7 days idle or 30 days total.

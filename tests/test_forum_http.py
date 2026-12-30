@@ -3,6 +3,7 @@ folder, never to a real address."""
 import concurrent.futures
 import contextlib
 import html
+import http.client
 import http.cookiejar
 import json
 import os
@@ -925,6 +926,40 @@ class ForumTests(unittest.TestCase):
             status, _, page, _ = ben('/forum/ask/', title='A question at a bad moment', body='These words took an hour.')
         self.assertEqual(status, 503)
         self.assertIn('These words took an hour.</textarea>', page)
+
+    def test_preview_uses_the_configured_host_before_showing_forms(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        origin = 'https://www.lead-dbs.org'
+        self.configure(site=origin + '/dev/', demo=False)
+        # Both preview hostnames reach the same PHP server. Inspect redirects without leaving loopback.
+        with contextlib.closing(http.client.HTTPConnection(urllib.parse.urlsplit(self.site).netloc, timeout=10)) as client:
+            path = '/dev/forum/sign-in/'
+            for method, url in [('GET', path), ('HEAD', '/dev/forum/ask/?title=How%20to%20import%3F')]:
+                client.request(method, url, headers={'Host': 'lead-dbs.org'})
+                with client.getresponse() as r:
+                    self.assertEqual((r.status, r.getheader('Location')), (302, origin + url))
+            client.request('GET', path, headers={'Host': 'www.lead-dbs.org'})
+            with client.getresponse() as r:
+                self.assertEqual(r.status, 200)
+                self.assertIn('action="/dev/forum/sign-in/"', r.read().decode())
+            # Never forward a submitted form or accept the other origin, even on the canonical host.
+            headers = {'Host': 'www.lead-dbs.org', 'Origin': origin, 'Content-Type': 'application/x-www-form-urlencoded'}
+            for host in ('lead-dbs.org', 'www.lead-dbs.org'):
+                wrong = {**headers, 'Host': host, 'Origin': 'https://lead-dbs.org'}
+                client.request('POST', path, 'email=anna%40example.org', wrong)
+                with client.getresponse() as r:
+                    self.assertEqual(r.status, 403)
+            self.assertEqual(self.mails(), [])
+
+            client.request('POST', path, 'email=anna%40example.org', headers)
+            with client.getresponse() as r:
+                self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/code/'))
+                headers['Cookie'] = r.getheader('Set-Cookie').split(';', 1)[0]
+            self.assertEqual(len(self.mails('anna@example.org')), 1)
+            client.request('POST', '/dev/forum/code/', 'code=' + self.code('anna@example.org'), headers)
+            with client.getresponse() as r:
+                self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/account/'))
 
     def test_in_a_folder_of_the_site(self):
         self.doCleanups()
