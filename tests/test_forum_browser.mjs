@@ -83,8 +83,22 @@ async function exercise(browser, name, width) {
   const app = base + '/forum/app/';
   const discussion = topic.replace('/forum/', '/forum/app/');
   await user.goto(base + '/forum/');
+  const appearance = selector => user.locator(selector).first().evaluate(element => {
+    const { backgroundColor, color, borderRadius, fontFamily } = getComputedStyle(element);
+    return { backgroundColor, color, borderRadius, fontFamily };
+  });
+  const ask = await appearance('main a[href="/forum/ask/"]');
   await user.getByRole('link', { name: 'Open app' }).click();
   await user.locator('[data-forum-install]').waitFor();
+  // Both entry points keep the site's navigation and primary action.
+  assert(await user.locator('.site-header .site-logo').isVisible());
+  assert.deepEqual(await appearance('.app-heading a[href="/forum/app/ask/"]'), ask);
+  if (width < 832) {
+    await user.locator('[data-menu-open]').click();
+    await user.locator('#phone-menu[open]').waitFor();
+    await user.locator('#phone-menu [aria-label="Close menu"]').click();
+    await user.locator('#phone-menu').waitFor({ state: 'hidden' });
+  }
   assert.equal(await user.locator('link[rel=manifest]').count(), 1);
   const manifest = await (await user.request.get(await user.locator('link[rel=manifest]').evaluate(el => el.href))).json();
   assert.equal(new URL(manifest.start_url, base + '/forum-assets/forum.webmanifest').href, app);
@@ -107,7 +121,10 @@ async function exercise(browser, name, width) {
   await backToList();
   await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().click();
   await user.waitForURL(discussion);
-  await user.locator('.app-solution').waitFor();
+  await user.locator('.forum-post.is-answer .app-solution').waitFor();
+  for (const selector of ['.app-scroll', '#app-results']) {
+    assert(await user.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector + ' scrolls sideways');
+  }
   assert.equal(await user.inputValue('#body'), '');
   assert.equal(await user.locator('[data-original]').evaluate(el => el.href), topic);
   await user.locator('.app-tools form button').click();

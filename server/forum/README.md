@@ -21,7 +21,7 @@ Choose **Open app** at the top of the forum, or **Open in app** on a question. T
 
 **Install app** uses the browser prompt where available or shows instructions. The app needs a connection. It does not cache private pages for offline use. The manifest opens the discussion list and stays within the forum. The copy button shares the original question URL. A private question is still visible only to its author and team.
 
-With JavaScript, the visible list and thread check for updates every 20 seconds. The thread refresh leaves the composer alone. Background requests do not extend a session. A dot marks changed discussions in this tab, using only question numbers and activity markers in session storage. Search uses POST so terms stay out of URLs. Without JavaScript, links, search and submission still use full pages.
+With JavaScript, the visible list and thread check for updates every 20 seconds. The thread refresh leaves the composer alone. Background requests do not extend a session. A **New** label marks discussions that have changed in this tab. The app keeps only question numbers and activity markers for this feature in session storage. Search uses POST so terms stay out of URLs. Without JavaScript, links, search and submission still use full pages.
 
 The two-pane layout uses the site's own CSS and Tabler icons. Hugo publishes the app manifest, pinned htmx script and license notices from `static/forum-assets/`. Keep the script filename and integrity hash in `app.php` in sync when upgrading. The forum assets and forms use the configured site prefix. Test both a root install and the preview path.
 

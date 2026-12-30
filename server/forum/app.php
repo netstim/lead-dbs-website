@@ -14,7 +14,7 @@ function app_head(): string
     $settings = ['allowEval' => false, 'allowScriptTags' => false, 'includeIndicatorStyles' => false,
         'historyCacheSize' => 0, 'refreshOnHistoryMiss' => true, 'selfRequestsOnly' => true, 'timeout' => 15000];
     return '<link rel="manifest" crossorigin="use-credentials" href="' . BASE . '/forum-assets/forum.webmanifest">'
-        . '<meta name="theme-color" content="#101113"><meta name="htmx-config" content="' . Text::e(json_encode($settings)) . '">'
+        . '<meta name="htmx-config" content="' . Text::e(json_encode($settings)) . '">'
         . '<script defer src="' . BASE . '/forum-assets/htmx-2.0.11.min.js" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"></script>';
 }
 
@@ -28,13 +28,6 @@ function app_fragment(string $html): never
     exit;
 }
 
-function app_avatar(string $name): string
-{
-    $parts = preg_split('/\s+/u', trim($name));
-    $letters = mb_substr($parts[0], 0, 1) . (count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '');
-    return '<span class="app-avatar" data-tone="' . (crc32($name) % 5) . '" aria-hidden="true">' . Text::e(mb_strtoupper($letters)) . '</span>';
-}
-
 function app_url(?int $id, string $which, int $page): string
 {
     $params = http_build_query(array_filter(['show' => $which === 'all' ? null : $which, 'page' => $page > 1 ? $page : null]));
@@ -43,27 +36,26 @@ function app_url(?int $id, string $which, int $page): string
 
 function app_rows(array $found, ?int $selected, string $which, int $page, bool $search): string
 {
-    $out = '<ul class="app-questions">';
+    $out = '<ul class="forum-list app-questions">';
     foreach ($found['rows'] as $row) {
         $id = $row['id'];
         $url = app_url($id, $which, $search ? 1 : $page);
-        $label = $row['answer'] ? 'Solved' : ($row['state'] === 'held' ? 'Waiting for review' : 'Question');
         $count = $row['answers'];
         $out .= '<li><a href="' . $url . '" hx-get="' . $url . '" hx-target="#app-panel" hx-push-url="true" hx-sync="#app-panel:replace"'
             . ' data-question="' . $id . '" data-activity="' . $row['active'] . '-' . $count . '"' . ($id === $selected ? ' aria-current="page"' : '') . '>'
-            . '<span class="app-marker" data-state="' . $label . '"><span class="sr-only">' . $label . '</span>'
-            . tabler_icon($row['answer'] ? 'circle-check' : 'message-circle') . '</span>'
-            . '<span class="app-subject">' . Text::e($row['title']) . '</span>'
-            . '<span class="app-meta">' . ago($row['active']) . '<span>' . Text::e($row['name'] ?? ($row['old'] ? 'Old forum' : 'Former member')) . '</span>'
-            . '<span>' . ($row['state'] === 'held' ? 'Waiting for review' : $count . ($count === 1 ? ' reply' : ' replies')) . '</span></span></a></li>';
+            . '<span class="forum-list__title">' . Text::e($row['title']) . '</span>'
+            . '<span class="forum-list__meta"><span class="app-new">New</span>'
+            . ($row['answer'] ? '<span class="forum-solved">' . TICK . 'Solved</span>' : '')
+            . '<span>' . ($row['state'] === 'held' ? 'Waiting for review' : ($count ? $count . ($count === 1 ? ' reply' : ' replies') : 'No replies yet')) . '</span>'
+            . '<span>' . Text::e($row['name'] ?? ($row['old'] ? 'Old forum' : 'Former member')) . '</span>' . ago($row['active']) . '</span></a></li>';
     }
     $out .= '</ul>';
     if (!$found['rows']) $out .= '<p class="app-empty">' . ($search ? 'No matching questions.' : 'No questions here yet.') . '</p>';
     if ($page > 1 || $found['more']) {
-        $out .= '<nav class="app-pages" aria-label="More questions">';
+        $out .= '<nav class="forum-pages" aria-label="More questions">';
         foreach ([$page - 1 => 'Previous', $page + 1 => 'Next'] as $n => $label) {
             if (!$n || ($n > $page && !$found['more'])) continue;
-            $out .= $search ? '<button form="app-search" name="page" value="' . $n . '">' . $label . '</button>'
+            $out .= $search ? '<button class="forum-act" form="app-search" name="page" value="' . $n . '">' . $label . '</button>'
                 : '<a href="' . app_url(null, $which, $n) . '">' . $label . '</a>';
         }
         $out .= '</nav>';
@@ -80,17 +72,16 @@ function app_sidebar(string $rows, string $which, int $page, string $q): string
     }
     $url = app_url(null, $which, 1);
     $list = app_url(null, $which, $page);
-    $account = $me ? app_avatar($me['name']) . '<span>' . Text::e($me['name']) . '</span>' : tabler_icon('user') . 'Sign in';
-    return '<aside class="app-sidebar" aria-label="Questions"><header class="app-brand"><a href="/forum/" title="Back to the forum">'
-        . '<img width="40" height="40" alt="" src="' . BASE . '/images/favicon-192x192.png">Lead-DBS Forum</a>'
-        . (($me['team'] ?? false) ? '<a class="app-icon" href="/forum/?show=held" title="Moderation queue" aria-label="Moderation queue">' . tabler_icon('shield-check') . '</a>' : '')
-        . '<a class="app-icon" href="/forum/app/ask/" aria-label="Ask a question" title="Ask a question">' . tabler_icon('plus') . '</a></header>'
-        . '<form id="app-search" role="search" method="post" action="' . $url . '" hx-post="' . $url . '" hx-trigger="submit, input delay:350ms" hx-target="#app-results" hx-sync="#app-results:replace">'
-        . '<button aria-label="Search questions">' . tabler_icon('search') . '</button><input id="app-query" name="q" type="search" placeholder="Search questions" aria-label="Search questions" maxlength="120" value="' . Text::e($q) . '"></form>'
-        . '<nav class="app-tabs" aria-label="Filter questions">' . $tabs . '</nav>'
+    return '<aside class="app-sidebar" aria-label="Questions"><header class="app-heading">'
+        . '<h2><a href="/forum/" title="Open the forum">Forum</a></h2>'
+        . '<a class="btn btn--primary" href="/forum/app/ask/">Ask a question</a></header>'
+        . '<form id="app-search" class="forum-search" role="search" method="post" action="' . $url . '" hx-post="' . $url . '" hx-trigger="submit, input delay:350ms" hx-target="#app-results" hx-sync="#app-results:replace">'
+        . '<button class="icon-button" aria-label="Search questions">' . tabler_icon('search') . '</button><input id="app-query" name="q" type="search" placeholder="Search the questions" aria-label="Search questions" maxlength="120" value="' . Text::e($q) . '"></form>'
+        . '<nav class="forum-tabs" aria-label="Filter questions">' . $tabs . '</nav>'
         . '<div id="app-results" hx-get="' . $list . (str_contains($list, '?') ? '&amp;' : '?') . 'refresh=1" hx-trigger="forumRefresh" hx-sync="this:drop">' . $rows . '</div>'
-        . '<footer class="app-account"><a href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/">' . $account . tabler_icon('chevron-right') . '</a>'
-        . '<button type="button" data-forum-install hidden aria-label="Install app" title="Install app">' . tabler_icon('download') . '<span>Install app</span></button></footer></aside>';
+        . '<footer class="app-account"><a class="forum-me" href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/"><span>' . Text::e($me['name'] ?? 'Sign in') . '</span>' . tabler_icon('chevron-right') . '</a>'
+        . (($me['team'] ?? false) ? '<a class="icon-button" href="/forum/?show=held" title="Moderation queue" aria-label="Moderation queue">' . tabler_icon('shield-check') . '</a>' : '')
+        . '<button type="button" class="btn btn--secondary btn--sm" data-forum-install hidden>Install app</button></footer></aside>';
 }
 
 /** Never use the raw post table for updates. topic() has applied the same visibility rules as the full forum. */
@@ -99,25 +90,25 @@ function app_feed(array $t): string
     global $me;
     $published = count(array_filter($t['posts'], static fn($p) => $p['state'] === 'live'));
     $activity = $t['active'] . '-' . max(0, $published - 1);
-    $out = '<h1 id="app-title" data-activity="' . $activity . '" data-can-reply="' . (int) app_can_reply($t) . '">' . Text::e($t['title']) . '</h1>';
-    if ($t['answer']) $out .= '<a class="app-solved" href="#p' . $t['answer'] . '">' . tabler_icon('circle-check') . 'Solved</a>';
+    $out = '<header class="page-head page-head--topic"><h1 id="app-title" data-activity="' . $activity . '" data-can-reply="' . (int) app_can_reply($t) . '">' . Text::e($t['title']) . '</h1></header>';
     if ($t['old']) $out .= '<p class="forum-hint">From the old forum. Menus and versions may have changed.</p>';
     foreach ($t['posts'] as $i => $p) {
         if ($i === 1) {
             $count = count($t['posts']) - 1;
-            $out .= '<h2 class="app-divider">' . $count . ($count === 1 ? ' reply' : ' replies') . '</h2>';
+            $out .= '<h2 class="forum-count">' . $count . ($count === 1 ? ' reply' : ' replies') . '</h2>';
         }
         $name = $p['name'] ?? ($t['old'] ? ($p['team'] ? 'Team' : 'Forum member') : 'Former member');
         $acts = str_replace('="/forum/', '="/forum/app/', post_actions($t, $p));
-        $out .= '<article class="app-message" id="p' . $p['id'] . '">' . app_avatar($name)
-            . '<div class="app-text"><header><b>' . Text::e($name) . '</b>' . ($p['team'] ? '<span>Lead-DBS team</span>' : '')
+        $solved = $p['id'] === $t['answer'];
+        $out .= '<article class="forum-post app-message' . ($solved ? ' is-answer' : '') . ($p['state'] === 'hidden' ? ' is-hidden' : '') . '" id="p' . $p['id'] . '">'
+            . '<header class="forum-post__who"><b>' . Text::e($name) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '')
             . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . ($p['edited'] ? ' · edited' : '') . '</a>'
-            . ($acts ? '<details><summary aria-label="Post actions">' . tabler_icon('dots') . '</summary><div class="forum-acts">' . $acts . '</div></details>' : '') . '</header>';
+            . ($solved ? '<span class="forum-solved app-solution">' . TICK . 'Solution</span>' : '')
+            . (!$i && $t['answer'] ? '<a class="forum-solved" href="#p' . $t['answer'] . '">' . TICK . 'Solved</a>' : '')
+            . ($acts ? '<details><summary class="icon-button" aria-label="Post actions">' . tabler_icon('dots') . '</summary><div class="forum-acts">' . $acts . '</div></details>' : '') . '</header>';
         if ($p['reported'] && ($me['team'] ?? false)) $out .= '<p class="forum-wrong">Reported for review</p>';
         if ($p['state'] !== 'live') $out .= '<p class="forum-state">' . ($p['state'] === 'held' ? 'Waiting for team review. Only the author and team can see this post.' : 'Hidden from everyone but the team.') . '</p>';
-        $out .= '<div class="prose">' . Text::html($p['body']) . '</div>'
-            . ($p['id'] === $t['answer'] ? '<span class="app-solution">' . tabler_icon('check') . 'Solution</span>' : '')
-            . '</div></article>';
+        $out .= '<div class="prose">' . Text::html($p['body']) . '</div></article>';
     }
     return $out;
 }
@@ -139,7 +130,7 @@ function app_composer(array $t, array $said, ?Problem $wrong): string
         . '<textarea id="body" name="body" rows="2" placeholder="Write a reply…" aria-label="Write a reply" aria-describedby="app-safety" required maxlength="' . Forum::BODY . '">' . Text::e($said['body'] ?? '') . '</textarea>'
         . (($fields = who($said, $wrong)) ? '<div class="app-fields">' . str_replace('="/forum/', '="/forum/app/', member()) . $fields . '</div>' : '')
         . '<div class="app-send"><a id="app-safety" href="/privacy-policy/#forum-privacy" title="Remove names, dates, IDs and file paths. Published posts are public.">' . tabler_icon('shield-check') . 'No patient data</a>'
-        . '<button type="submit">' . ($me ? 'Send' : 'Continue') . tabler_icon('send') . '</button></div></form>';
+        . '<button type="submit" class="btn btn--primary">' . ($me ? 'Send' : 'Continue') . '</button></div></form>';
 }
 
 function app_panel(?array $t, string $list, array $said, ?Problem $wrong): string
@@ -152,16 +143,16 @@ function app_panel(?array $t, string $list, array $said, ?Problem $wrong): strin
         if ($me && $me['mail']) {
             $label = $t['follows'] ? 'Stop email updates' : 'Email me new replies';
             $follow = '<form method="post" action="/forum/app/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? '0' : '1') . '">'
-                . '<button class="app-icon" title="' . $label . '" aria-label="' . $label . '">' . tabler_icon($t['follows'] ? 'bell-ringing' : 'bell') . '</button></form>';
+                . '<button class="icon-button" title="' . $label . '" aria-label="' . $label . '">' . tabler_icon($t['follows'] ? 'bell-ringing' : 'bell') . '</button></form>';
         } else {
             $label = $me ? 'Enable email in your account' : 'Sign in for email updates';
-            $follow = '<a class="app-icon" href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/" title="' . $label . '" aria-label="' . $label . '">' . tabler_icon($me ? 'bell-off' : 'bell') . '</a>';
+            $follow = '<a class="icon-button" href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/" title="' . $label . '" aria-label="' . $label . '">' . tabler_icon($me ? 'bell-off' : 'bell') . '</a>';
         }
     }
-    return '<header class="app-tools"><a href="' . $list . '" class="app-back" aria-label="All questions">' . tabler_icon('arrow-left') . '</a>'
-        . '<span>' . tabler_icon('message-circle') . 'Discussion</span>'
-        . '<button type="button" class="app-icon needs-js" data-copy-link title="Copy discussion link" aria-label="Copy discussion link">' . tabler_icon('copy') . '</button>'
-        . '<a class="app-icon" data-original href="' . at($id) . '" title="Open in forum" aria-label="Open in forum">' . tabler_icon('external-link') . '</a>' . $follow . '</header>'
+    return '<header class="app-tools"><a href="' . $list . '" class="app-back link link--back">All questions</a>'
+        . '<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/community/">Community</a></li><li><a href="/forum/">Forum</a></li></ol></nav>'
+        . '<button type="button" class="icon-button needs-js" data-copy-link title="Copy discussion link" aria-label="Copy discussion link">' . tabler_icon('copy') . '</button>'
+        . '<a class="icon-button" data-original href="' . at($id) . '" title="Open in forum" aria-label="Open in forum">' . tabler_icon('external-link') . '</a>' . $follow . '</header>'
         . '<div class="app-scroll" tabindex="0" aria-labelledby="app-title"><div id="app-feed" data-topic="' . $id . '" hx-get="/forum/app/' . $id . '/?refresh=1" hx-trigger="forumRefresh" hx-sync="this:drop">' . app_feed($t) . '</div></div>'
         . app_composer($t, $said, $wrong);
 }
@@ -187,7 +178,7 @@ function app_page(?int $id, array $input = [], array $said = [], ?Problem $wrong
     $rows = app_rows($found, $selected, $which, $page, $q !== '');
     if ($refresh || $target === 'app-results') app_fragment($rows);
     $t = $selected !== null ? $forum->topic($selected, $me) : null;
-    $html = '<div class="forum-app" hx-history="false" data-viewer="' . ($me['id'] ?? 0) . '"' . ($id !== null ? ' data-open' : '') . '>'
+    $html = '<div class="forum-app wrap" hx-history="false" data-viewer="' . ($me['id'] ?? 0) . '"' . ($id !== null ? ' data-open' : '') . '>'
         . app_sidebar($rows, $which, $page, $q) . '<section id="app-panel" aria-label="Discussion">' . app_panel($t, $list, $said, $wrong) . '</section>'
         . '<div id="app-status" role="status" hidden></div></div>';
     show('Forum app', $html, $wrong?->status ?? 200, workspace: true);

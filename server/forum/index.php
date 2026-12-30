@@ -53,7 +53,6 @@ function show(string $title, string $html, int $status = 200, string $about = ''
     if (APP_VIEW && !$workspace) {
         // The account, sign-in, moderation and other forms are the same in both views.
         $html = preg_replace('~ (href|(?:form)?action)="/forum/~', ' $1="/forum/app/', $html);
-        $html = '<div class="app-sheet"><a class="app-return" href="/forum/app/">' . tabler_icon('arrow-left') . ' Discussions</a>' . $html . '</div>';
     }
     $html = forum_markup($html);
     $hole = '<div data-forum></div>';
@@ -76,7 +75,7 @@ function show(string $title, string $html, int $status = 200, string $about = ''
     [$top, $rest] = explode('</head>', $shell, 2);
     $top = preg_replace(['~<title>.*?</title>~s', '~<meta [^>]*name="?(?:description|robots)"?[^>]*>~', '~<link [^>]*rel="?canonical"?[^>]*>~', '~<meta [^>]*property="?og:[^>]*>~', '~<script [^>]*type="?application/ld\+json"?[^>]*>.*?</script>~s'], '', $top);
     if (APP_VIEW) {
-        $top = preg_replace('~<link [^>]*rel="?manifest"?[^>]*>|<meta [^>]*name="?theme-color"?[^>]*>~', '', $top);
+        $top = preg_replace('~<link [^>]*rel="?manifest"?[^>]*>~', '', $top);
         $head .= app_head();
     }
     $page = $top . $head . '</head>' . $rest;

@@ -30,8 +30,6 @@ if (app) {
       if (!read[question]) read[question] = newest && Number(question) > newest ? 'new' : activity;
       const unread = current !== question && read[question] !== activity;
       row.toggleAttribute('data-unread', unread);
-      const marker = row.querySelector('.app-marker');
-      marker.querySelector('.sr-only').textContent = (unread ? 'New activity. ' : '') + marker.dataset.state;
     }
     try { sessionStorage.setItem(key, JSON.stringify(read)); } catch { /* private window */ }
   }
