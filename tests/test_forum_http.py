@@ -25,6 +25,7 @@ from prerequisites import needs
 
 ROOT = Path(__file__).resolve().parents[1]
 SHELL = ('<!doctype html><html><head><title>Forum</title><meta name=robots content="noindex"><meta property="og:title" content="x">'
+         '<link rel=manifest href=/site.webmanifest>'
          '<script>var a = 1</script></head><body><main><div data-forum></div></main></body></html>')
 
 
@@ -56,7 +57,7 @@ class ForumTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         web, here = self.tmp / 'web', self.tmp / ('web' + base)
         (here / 'forum-shell').mkdir(parents=True)
-        (here / 'forum-shell/index.html').write_text(SHELL)
+        (here / 'forum-shell/index.html').write_text(SHELL.replace('/site.webmanifest', base + '/site.webmanifest'))
         (here / 'forum-shell/questions.json').write_text(json.dumps([
             {'title': 'Why do my images not import?', 'url': '/manual/common-questions/#images', 'text': 'Remove spaces from folder names.'},
             {'title': 'Where is the VTA saved?', 'url': '/manual/common-questions/#vta', 'text': 'In the stimulations folder.'}]))
@@ -926,6 +927,87 @@ class ForumTests(unittest.TestCase):
             status, _, page, _ = ben('/forum/ask/', title='A question at a bad moment', body='These words took an hour.')
         self.assertEqual(status, 503)
         self.assertIn('These words took an hour.</textarea>', page)
+
+    def test_app_filters_and_search_share_public_questions(self):
+        team = self.signed_in('team@example.org', 'Team')
+        team('/forum/ask/', title='Where are my electrodes?', body='The reconstruction is empty.')
+        team('/forum/1/answer/', body='Check the reconstruction folder.')
+        self.do(team, 'solve', '/forum/1/')
+        team('/forum/ask/', title='How do I import images?', body='My DICOM folder is empty.')
+        guest = Visitor(self.site)
+        self.assertIn('href="/forum/app/"', guest('/forum/')[2])
+        self.assertIn('href="/forum/app/1/"', guest('/forum/1/')[2])
+        self.assertNotIn('Moderation queue', guest('/forum/app/')[2])
+        self.assertIn('Moderation queue', team('/forum/app/')[2])
+        self.assertIn('My DICOM folder is empty.', guest('/forum/app/')[2])
+        for show, present, absent in [('open', 'import images', 'my electrodes'), ('solved', 'my electrodes', 'import images')]:
+            page = guest('/forum/app/?show=' + show)[2]
+            self.assertIn(present, page)
+            self.assertNotIn(absent, page)
+        status, at, page, _ = guest('/forum/app/', q='reconstruction')
+        self.assertEqual((status, at), (200, '/forum/app/'))
+        self.assertIn('my electrodes', page)
+        self.assertNotIn('import images', page)
+        self.assertNotIn('?q=reconstruction', page)
+        self.assertNotIn('my electrodes', guest('/forum/app/?show=open', q='reconstruction')[2])
+        self.assertNotIn('import images', guest('/forum/app/?show=solved', q='DICOM')[2])
+
+    def test_app_shares_sessions_and_respects_review_on_refresh(self):
+        self.configure(review_all=True)
+        anna, team = self.signed_in('anna@example.org', 'Anna'), self.signed_in('team@example.org', 'Team')
+        guest = Visitor(self.site)
+        path = '/forum/app/1/'
+        status, at, page, _ = anna('/forum/app/ask/', title='Which atlas should I use?', body='An unpublished question.')
+        self.assertEqual((status, at), (200, path))
+        self.assertIn('An unpublished question.', page)
+        self.assertEqual(guest(path)[0], 404)
+        self.assertNotIn('Which atlas', guest('/forum/app/')[2])
+        self.do(team, 'approve', '/forum/1/')
+        self.assertEqual(anna(path + 'follow/', on='0')[1], path)
+        self.assertIn('name="on" value="1"', anna('/forum/1/')[2])
+        status, at, page, _ = anna(path + 'answer/', body='A reply awaiting review.')
+        self.assertEqual((status, at.split('#')[0]), (200, path))
+        self.assertIn('A reply awaiting review.', page)
+        self.assertNotIn('A reply awaiting review.', guest(path)[2])
+
+        def refresh(visitor):
+            request = urllib.request.Request(self.site + path + '?refresh=1', headers={'HX-Request': 'true'})
+            with visitor.open(request, timeout=20) as response:
+                self.assertIn('no-store', response.headers['Cache-Control'])
+                return response.read().decode()
+
+        self.assertNotIn('A reply awaiting review.', refresh(guest))
+        self.assertIn('A reply awaiting review.', refresh(anna))
+        seen = int(time.time()) - 90
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.execute('UPDATE sessions SET seen=?', (seen,))
+        self.assertIn('A reply awaiting review.', refresh(team))
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            self.assertEqual(db.execute('SELECT max(seen) FROM sessions').fetchone()[0], seen, 'polling must not extend a session')
+        self.do(team, 'approve', '/forum/1/')
+        feed = refresh(guest)
+        self.assertIn('A reply awaiting review.', feed)
+        self.assertNotIn('<textarea', feed)
+        self.assertNotIn('anna@example.org', feed)
+
+    def test_app_preview_sign_in_and_assets(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        v = Visitor(self.site)
+        app = '/dev/forum/app/'
+        page = v(app)[2]
+        self.assertIn('noindex', page)
+        self.assertIn('/dev/forum-assets/forum.webmanifest', page)
+        self.assertNotIn('site.webmanifest', page)
+        self.assertIn('/dev/forum-assets/htmx-2.0.11.min.js', page)
+        self.assertIn('action="/dev/forum/app/sign-in/"', v(app + 'sign-in/')[2])
+        other = Visitor(self.site, 'https://other.example')
+        self.assertEqual(other(app + 'sign-in/', email='anna@example.org')[0], 403)
+        self.assertFalse(self.mails())
+        self.assertEqual(v(app + 'sign-in/', email='anna@example.org')[1].split('?')[0], app + 'code/')
+        self.assertEqual(v(app + 'code/', code=self.code('anna@example.org'))[1], app + 'account/')
+        self.assertEqual(v('/dev/forum/account/')[1], '/dev/forum/account/')
+        self.assertEqual({cookie.path for cookie in v.jar}, {'/dev/forum/'})
 
     def test_preview_uses_the_configured_host_before_showing_forms(self):
         self.doCleanups()

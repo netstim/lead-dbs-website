@@ -1,6 +1,6 @@
 #!/bin/bash
 # The site with its own forum, on this computer: tools/forum_preview.sh [port] [address]
-#   builds the site with forum = "own", puts server/forum/ in, fills a new forum with three examples and serves it with PHP.
+#   builds the site with forum = "own", puts server/forum/ in, fills a new forum with examples and serves it with PHP.
 # No email goes out: the page shows the code, and messages land in <folder>/outbox. address: how the browser reaches it, if not
 # http://127.0.0.1:<port>.
 set -e

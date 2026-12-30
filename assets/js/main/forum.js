@@ -21,7 +21,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) anew
 addEventListener('pageshow', (e) => { if (e.persisted) anew(); });
 if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true; }, 8000);
 
-for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
+function preparePost(form) {
   if (form.dataset.draft) {
     const key = `forum:${form.dataset.draft}`, who = form.elements.who?.value ?? '', fields = [...form.querySelectorAll('#title, #body')], kept = store.get(key);
     const old = kept && (kept.at ?? 0) <= Math.max(left(), Date.now() - 86400000);
@@ -35,7 +35,8 @@ for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
       if (seen) seen.value = kept.seen;
       keep();   // from now on it belongs to who is signed in
     }
-    form.addEventListener('input', debounce(keep, 300));
+    // A discussion can be switched instantly, before a pending save would run.
+    form.addEventListener('input', form.closest('.forum-app') ? keep : debounce(keep, 300));
   }
   // a folder of a person's computer often carries the patient's name or number
   for (const field of form.querySelectorAll('#title, #body')) {
@@ -49,8 +50,14 @@ for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
   }
   const button = form.querySelector('button');
   form.addEventListener('submit', () => { button.setAttribute('aria-busy', 'true'); });
-  addEventListener('pageshow', () => { button.removeAttribute('aria-busy'); });
 }
+document.querySelectorAll('.page--forum form:has(#body)').forEach(preparePost);
+document.addEventListener('htmx:afterSwap', ({ detail: { target } }) => {
+  if (target.id === 'app-panel') target.querySelectorAll('form:has(#body)').forEach(preparePost);
+});
+addEventListener('pageshow', () => {
+  for (const button of document.querySelectorAll('form:has(#body) button')) button.removeAttribute('aria-busy');
+});
 
 const title = document.querySelector('[data-similar]'), list = document.querySelector('[data-similar-list]');
 if (title && list) {

@@ -15,6 +15,16 @@ The browser test uses the project's Playwright browsers and a disposable mailbox
 
 The preview deploy runs the HTTP tests before every upload. They cover sign-in with and without `www`. To check the host routing after a deploy, open [the bare-domain sign-in link](https://lead-dbs.org/dev/forum/sign-in/) and confirm the address changes to `https://www.lead-dbs.org/dev/forum/sign-in/` before entering an email. Only the configured origin may submit forms.
 
+## Forum app
+
+Choose **Open app** at the top of the forum, or **Open in app** on a question. The app lives at `/forum/app/` (under `/dev/` on the preview). On wide screens the list and the selected question sit side by side. On phones the back arrow returns to the list. The bell controls the same email subscription as the question page. The shield in the sidebar opens the team’s existing review queue. The menu on a post offers the actions permitted for that person. The app uses the same accounts, approval rules, database and sign-out as the ordinary forum.
+
+**Install app** uses the browser prompt where available or shows instructions. The app needs a connection. It does not cache private pages for offline use. The manifest opens the discussion list and stays within the forum. The copy button shares the original question URL. A private question is still visible only to its author and team.
+
+With JavaScript, the visible list and thread check for updates every 20 seconds. The thread refresh leaves the composer alone. Background requests do not extend a session. A dot marks changed discussions in this tab, using only question numbers and activity markers in session storage. Search uses POST so terms stay out of URLs. Without JavaScript, links, search and submission still use full pages.
+
+The two-pane layout uses the site's own CSS and Tabler icons. Hugo publishes the app manifest, pinned htmx script and license notices from `static/forum-assets/`. Keep the script filename and integrity hash in `app.php` in sync when upgrading. The forum assets and forms use the configured site prefix. Test both a root install and the preview path.
+
 ## Review and access
 
 Readers can see public posts and search engines can index them. A member submits a name and email and signs in with a six-digit code valid for 20 minutes. The account page controls display name, profile, subscriptions, sign-out on all devices and deletion with or without posts. Member sessions expire after 7 days idle or 30 days total.
@@ -28,7 +38,7 @@ The **Waiting** tab contains all member submissions, edits and open reports. Che
 
 ## Installing a release
 
-1. Restrict HTTP access to operators while staging. Record the site and PHP revision. Use the same revision for the Hugo shell and the forum. The ordinary site deployer leaves `forum/` untouched. Install only `index.php`, `Forum.php`, `Text.php`, `care.php`, `import.php`, `moderator.php`, `.htaccess` and the locked Composer `vendor/` tree. Only the front controller serves requests. Test that private scripts, dependencies and settings cannot be fetched.
+1. Restrict HTTP access to operators while staging. Record the site and PHP revision. Use the same revision for the Hugo shell and the forum. The ordinary site deployer leaves `forum/` untouched. Install only `index.php`, `app.php`, `icons.php`, `Forum.php`, `Text.php`, `care.php`, `import.php`, `moderator.php`, `.htaccess` and the locked Composer `vendor/` tree. Only the front controller serves requests. Test that private scripts, dependencies and settings cannot be fetched.
 2. Make a separate private folder outside every web root, mode 0700. Put `config.json` there with mode 0600, following `config.example.json`. Use a fresh key for each environment from `php -r 'echo bin2hex(random_bytes(32));'`. Set the exact HTTPS site and origin. Point `LEAD_FORUM_CONFIG` or the server-only `forum/where.php` at that file. Keep `enabled` false and `review_all` true. Use an existing verified domain sender.
 3. Before upgrading, make a private recovery copy with the existing release and verify it. Run `php care.php` from the installed release to initialize or migrate the database and make a fresh copy. Schema 9 upgrades versions 5–8, preserving posts and signing everybody out. Review imported content. Pair moderators separately in each environment.
 4. Schedule daily `php /path/to/forum/care.php` and hourly `php /path/to/forum/care.php check`. Route nonzero exits to the on-call operator. The check covers missing/stale copies and journals, disk space, a queue older than 48 hours, alert coverage and recent mail handoff failures. A successful handoff does not establish inbox delivery. With consenting testers, verify sign-in, alerts, replies and unsubscribe in Gmail and a hospital mailbox. Check spam placement and SPF/DKIM results.

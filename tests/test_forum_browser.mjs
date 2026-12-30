@@ -79,13 +79,73 @@ async function exercise(browser, name, width) {
   await team.locator('main a').filter({ hasText: 'Where is the atlas on ' + name }).first().click();
   await team.locator('button[value="dismiss"]').click();
   await team.locator('[data-done="dismiss"]').waitFor();
+  // One discussion and account in both views. Switch using htmx, with the composer outside refreshes.
+  const app = base + '/forum/app/';
+  const discussion = topic.replace('/forum/', '/forum/app/');
+  await user.goto(base + '/forum/');
+  await user.getByRole('link', { name: 'Open app' }).click();
+  await user.locator('[data-forum-install]').waitFor();
+  assert.equal(await user.locator('link[rel=manifest]').count(), 1);
+  const manifest = await (await user.request.get(await user.locator('link[rel=manifest]').evaluate(el => el.href))).json();
+  assert.equal(new URL(manifest.start_url, base + '/forum-assets/forum.webmanifest').href, app);
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(await user.evaluate(() => window.htmx?.version), '2.0.11');
+  const search = user.locator('#app-query');
+  const rows = user.locator('.app-questions a');
+  await search.fill('DICOM');
+  await user.locator('.app-questions li:only-child').filter({ hasText: 'DICOM' }).waitFor();
+  assert.equal(user.url(), app);
+  await rows.first().click();
+  await user.locator('#app-feed h1').filter({ hasText: 'DICOM' }).waitFor();
+  await user.fill('#body', '/Users/example/draft');
+  await user.locator('#answer .forum-wrong:visible').waitFor();
+  const backToList = async () => {
+    if (width < 832) await user.locator('.app-back').click();
+    await search.fill('');
+    await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().waitFor();
+  };
+  await backToList();
+  await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().click();
+  await user.waitForURL(discussion);
+  await user.locator('.app-solution').waitFor();
+  assert.equal(await user.inputValue('#body'), '');
+  assert.equal(await user.locator('[data-original]').evaluate(el => el.href), topic);
+  await user.locator('.app-tools form button').click();
+  await user.locator('[aria-label="Email me new replies"]').waitFor();
+  await user.fill('#body', 'A draft for this question');
+  await guest.goto(app);
+  if (width >= 832) {
+    await guest.locator('.app-questions a').filter({ hasText: 'DICOM' }).click();
+    await guest.locator('#app-feed h1').filter({ hasText: 'DICOM' }).waitFor();
+  }
+  await team.goto(discussion);
+  await team.fill('#body', 'Another answer from the app.');
+  await team.locator('.app-send button').click();
+  await team.locator('.app-message').nth(2).waitFor();
+  assert.equal(await team.inputValue('#body'), '');
+  await guest.locator('#app-results').dispatchEvent('forumRefresh');
+  await guest.locator('[data-unread]').filter({ hasText: 'Where is the atlas on ' + name }).waitFor();
+  await user.locator('#app-feed').dispatchEvent('forumRefresh');
+  await user.locator('.app-message').filter({ hasText: 'Another answer from the app.' }).waitFor();
+  assert.match(await user.locator('#app-status').textContent(), /New reply/);
+  assert.equal(await user.inputValue('#body'), 'A draft for this question');
+  assert.equal(await user.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await backToList();
+  await rows.filter({ hasText: 'DICOM' }).first().click();
+  await user.locator('#app-feed h1').filter({ hasText: 'DICOM' }).waitFor();
+  assert.equal(await user.inputValue('#body'), '/Users/example/draft');
+  assert.equal(await user.locator('#answer .forum-wrong').count(), 1);
+  await guest.goto(topic);
+  assert.match(await guest.locator('.forum-post').last().textContent(), /Another answer from the app/);
+
   await user.goto(base + '/forum/account/');
   await user.locator('button[name="everywhere"]').click();
   await user.waitForURL(base + '/forum/');
+  assert.equal(await user.evaluate(() => Object.keys(sessionStorage).some(k => k.startsWith('forum:'))), false);
   await user.goto(base + '/forum/account/');
   assert(user.url().endsWith('/forum/sign-in/'));
   assert.deepEqual(errors, []);
-  console.log(name, 'sign-in, review, reply, solution, report and sign-out passed');
+  console.log(name, 'sign-in, review, reply, solution, report, app navigation, refresh, draft and sign-out passed');
 }
 
 try {

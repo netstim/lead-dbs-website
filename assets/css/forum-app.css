@@ -1,0 +1,157 @@
+/* A dedicated workspace in the forum shell. The ordinary forum keeps the site navigation. */
+:root {
+  --app-bg: #101113; --app-rail: #161719; --app-well: #1c1e21; --app-line: #2b2e31; --app-edge: #393d41;
+  --app-ink: #f3f4f6; --app-muted: #a4a9b1; --app-copy: #e1e3e7; --app-accent: #84e5cc; --app-active: #1b302e;
+  --app-lilac: #cec1f6; --app-blue: #afccf0; --app-rose: #edb7c9; --app-gold: #efcf9b;
+}
+body:has(.forum-app, .app-sheet) > :is(.site-header, .footer) { display: none; }
+main.page:has(.forum-app, .app-sheet) { padding-top: 0; }
+html:has(.forum-app) { overflow: hidden; scrollbar-gutter: auto; }
+.app-return { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-4) var(--gut); border-bottom: 1px solid var(--line); }
+.forum-app, .forum-install {
+  color-scheme: dark; --bg: var(--app-bg); --ink: var(--app-ink); --muted: var(--app-muted); --line: var(--app-line);
+  --line-strong: var(--app-edge); --action: var(--app-accent); --surface: var(--app-well); --well: var(--surface);
+  color: var(--ink); background: var(--bg);
+}
+.forum-app {
+  display: grid; grid-template-columns: clamp(21rem, 28vw, 27rem) minmax(0, 1fr);
+  height: 100vh; height: 100dvh; --inset: clamp(1.5rem, 3.1vw, 3.5rem); --rail-pad: clamp(1rem, 1.65vw, 1.5rem);
+  --toolbar: 4.5rem; overflow-wrap: anywhere;
+}
+.forum-app :is(button:not(.forum-act), summary) { background: none; color: inherit; border: 0; padding: 0; cursor: pointer; }
+.forum-app svg { flex: none; width: 1.375rem; height: 1.375rem; }
+.forum-app :is(a, button, summary):focus-visible, .app-scroll:focus-visible { outline-offset: -.15rem; }
+.app-sidebar, #app-panel { min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.app-sidebar { background: var(--app-rail); border-right: 1px solid var(--line); }
+.app-brand, .app-tools, .app-account, .app-send, .app-text > header { display: flex; align-items: center; gap: var(--s-2); }
+.app-brand, .app-tools { flex: none; height: var(--toolbar); }
+.app-brand, .app-account { padding-inline: var(--rail-pad); justify-content: space-between; }
+.app-brand a:first-child, .app-tools > span, .app-account > *, .app-send > *, .app-solved, .app-solution {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+}
+.app-brand a:first-child { font-size: var(--t-logo); font-weight: 600; letter-spacing: var(--display-tracking); gap: var(--s-3); }
+.app-brand a:first-child { margin-right: auto; }
+.app-brand img { width: 2.25rem; }
+.app-icon, .app-back, .app-text summary, #app-search button { display: grid; place-items: center; width: 2.625rem; height: 2.625rem; border-radius: var(--r-sm); }
+.app-brand .app-icon { border: 1px solid var(--line-strong); width: 2.375rem; height: 2.375rem; }
+#app-search, .app-compose { background: var(--surface); border-radius: var(--r-md); border: 1px solid var(--line-strong); }
+#app-search { margin: var(--s-2) var(--rail-pad) 0; display: flex; align-items: center; color: var(--muted); }
+#app-search button { flex: none; height: 2.875rem; width: 3rem; }
+#app-query, .app-compose textarea { border: none; background: none; min-width: 0; width: 100%; color: var(--ink); font: inherit; }
+#app-query { height: 100%; padding: 0 var(--s-3) 0 0; }
+.forum-app ::placeholder { color: var(--muted); opacity: 1; }
+#app-search:focus-within, .app-compose:focus-within { border-color: var(--action); }
+#app-query:focus, .app-compose textarea:focus { outline: none; }
+.app-tabs { display: flex; align-items: stretch; padding: 0 var(--rail-pad); gap: var(--s-6); border-bottom: 1px solid var(--line); }
+.app-tabs a { min-width: 2.5rem; display: grid; place-items: center; height: 3.625rem; border-bottom: 2px solid transparent; font-size: var(--t-note); font-weight: 500; color: var(--muted); }
+.app-tabs [aria-current] { color: var(--ink); border-color: var(--action); }
+#app-results, .app-scroll { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.app-questions a {
+  display: grid; position: relative; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3);
+  padding: var(--s-4) var(--rail-pad); border-bottom: 1px solid var(--line);
+}
+.app-questions [aria-current] { background: var(--app-active); box-shadow: inset 3px 0 var(--action); }
+.app-marker { color: var(--muted); grid-row: span 2; padding-top: .0625rem; }
+.app-marker[data-state=Solved], .app-solved, .app-solution, .app-text > header span, .app-tools form:has([value="0"]) { color: var(--action); }
+.app-subject { font: 600 var(--t-doc)/1.4 var(--font-text); }
+.app-meta { color: var(--muted); display: flex; white-space: nowrap; font-size: var(--t-small); }
+.app-meta span:first-of-type, .app-account a > span + span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.app-meta > :last-child { flex: none; }
+.app-meta span::before { content: '·'; margin-inline: .42em; }
+.app-questions [data-unread]::after { content: ''; position: absolute; width: .5rem; height: .5rem; left: .35rem; top: 1.75rem; background: var(--action); border-radius: 50%; }
+.app-pages { display: flex; justify-content: space-around; padding: var(--s-4); color: var(--action); }
+.app-account { border-top: 1px solid var(--line); padding-block: var(--s-4) max(var(--s-4), env(safe-area-inset-bottom)); font-size: var(--t-small); font-weight: 500; }
+.app-account a { min-width: 0; min-height: 2.5rem; }
+.app-account a svg:last-child { color: var(--muted); width: 1rem; }
+.app-account button[data-forum-install] { flex: none; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); border: 1px solid var(--line-strong); }
+.app-account button svg, .app-send svg, .app-solution svg { width: 1.125rem; height: 1.125rem; }
+
+/* The header and composer stay in place while the conversation scrolls. */
+.app-tools { border-bottom: 1px solid var(--line); padding-inline: var(--inset) calc(var(--inset) - .625rem); color: var(--app-copy); }
+.app-tools > span { margin-right: auto; color: var(--ink); font-weight: 600; font-size: var(--t-lead); gap: var(--s-3); }
+.app-back { display: none; }
+.app-scroll { padding: var(--s-6) var(--inset); }
+#app-feed, .app-compose { max-width: 66rem; margin-inline: auto; }
+.forum-app h1, .forum-install h2 { font: 600 var(--t-h3)/1.25 var(--font-display); text-wrap: pretty; overflow-wrap: anywhere; }
+.app-solved, .app-solution { font-size: var(--t-body); font-weight: 600; gap: var(--s-1); margin-top: var(--s-3); }
+.app-message { display: flex; gap: var(--s-4); padding-top: var(--s-6); }
+.app-message + .app-message { border-top: 1px solid var(--line); margin-top: var(--s-5); }
+.app-avatar { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--app-lilac); color: var(--bg); font-size: var(--t-body); font-weight: 600; }
+.app-avatar[data-tone="1"] { background: var(--app-blue); }
+.app-avatar[data-tone="2"] { background: var(--app-rose); }
+.app-avatar[data-tone="3"] { background: var(--app-gold); }
+.app-avatar[data-tone="4"] { background: var(--action); }
+.app-account .app-avatar { width: 2.25rem; height: 2.25rem; font-size: var(--t-small); }
+.app-text { flex: 1; min-width: 0; }
+.app-text > header { flex-wrap: wrap; gap: var(--s-1) var(--s-3); margin-bottom: var(--s-2); font-size: var(--t-small); color: var(--muted); }
+.app-text > header b { color: var(--ink); font-weight: 600; font-size: var(--t-doc); }
+.app-text > header span { background: var(--app-active); padding: .0625rem var(--s-2); border-radius: var(--r-xs); font-size: var(--t-label); font-weight: 500; }
+.app-text details { position: relative; margin-left: auto; }
+.app-text summary { list-style: none; margin-block: -.375rem; margin-right: -.625rem; }
+.app-text summary::-webkit-details-marker { display: none; }
+.app-text .forum-acts {
+  position: absolute; right: 0; z-index: 1; margin: var(--s-2) 0 0; width: 13rem; padding: var(--s-2);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--shadow-3);
+}
+.app-text .forum-act { padding-inline: var(--s-3); width: 100%; color: var(--ink); border-radius: var(--r-sm); font-size: var(--t-small); }
+.app-text .forum-act--main { background: var(--action); color: var(--bg); }
+.app-text .prose { font: 400 var(--t-doc)/1.6 var(--font-text); color: var(--app-copy); overflow-wrap: anywhere; max-width: none; }
+.app-text .prose > * { margin-block: var(--s-3) 0; }
+.app-text .prose > :first-child { margin-top: 0; }
+.app-text .prose > p:first-child:not([class]) { font-size: inherit; max-width: none; margin-bottom: 0; }
+.app-text .prose pre code { font-size: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+.app-text .prose pre { max-height: 19rem; overflow: auto; border: 1px solid var(--line); border-radius: var(--r-sm); padding: var(--s-3) var(--s-4); background: var(--surface); font-size: var(--t-note); }
+.app-divider { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-6); color: var(--muted); font: 500 var(--t-note)/1.4 var(--font-text); letter-spacing: inherit; }
+.app-divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.app-empty { margin: var(--s-5); text-align: center; color: var(--muted); }
+.app-empty a, .app-fields a { color: var(--action); }
+.app-compose {
+  flex: none; width: calc(100% - 2 * var(--inset)); padding: var(--s-4) 1.25rem var(--s-3); overflow: auto;
+  margin-block: var(--s-2) max(var(--s-5), env(safe-area-inset-bottom)); max-height: 52dvh;
+}
+.app-compose textarea { display: block; padding: 0; resize: vertical; font-size: var(--t-doc); min-height: 3.75rem; max-height: 30dvh; }
+.app-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--s-3); margin-block: var(--s-3); }
+.app-fields > .forum-hint { grid-column: 1 / -1; }
+.app-compose:has(:placeholder-shown#body):not(:focus-within, :has([aria-invalid], [role=alert])) .app-fields { display: none; }
+.app-send { justify-content: space-between; border-top: 1px solid var(--line); padding-top: var(--s-3); font-size: var(--t-small); color: var(--muted); }
+.app-send button[type=submit] { justify-content: center; background: var(--action); border-radius: var(--r-sm); color: var(--bg); padding: var(--s-2) var(--s-4); font-size: var(--t-body); font-weight: 600; }
+#app-status { position: fixed; z-index: 2; top: var(--s-4); left: 50%; translate: -50%; border-radius: var(--r-md); padding: var(--s-3) var(--s-4); color: var(--bg); background: var(--ink); font-size: var(--t-small); }
+.forum-install { max-width: min(28rem, 90vw); padding: var(--s-6); border: 1px solid var(--line-strong); border-radius: var(--r-lg); }
+.forum-install p { margin-block: var(--s-4) var(--s-5); color: var(--app-copy); }
+.forum-install::backdrop { background: color-mix(in srgb, var(--render) 70%, transparent); }
+@media (hover: hover) {
+  :is(.app-icon, .app-account button, .app-text summary, .app-text .forum-act, .app-questions a):hover { background: var(--line); color: var(--ink); }
+  .app-tabs a:hover, .app-send a:hover, .app-account a:hover { color: var(--action); }
+  .app-send button[type=submit]:hover { background: color-mix(in srgb, var(--action) 80%, var(--ink)); }
+}
+@media (max-width: 51.9375em) {
+  .forum-app { grid-template-columns: minmax(0, 1fr); --inset: var(--s-4); --toolbar: 3.75rem; }
+  .forum-app[data-open] .app-sidebar, .forum-app:not([data-open]) #app-panel { display: none; }
+  .app-sidebar { border: 0; }
+  .forum-app:not([data-open]) .app-questions [aria-current] { background: none; box-shadow: none; }
+  .app-brand a:first-child { font-size: var(--t-lead); gap: var(--s-2); }
+  .app-tools { padding-inline: var(--s-1); gap: 0; }
+  .app-tools > span { font-size: var(--t-body); }
+  .app-tools > span svg { display: none; }
+  .app-back { display: grid; }
+  .app-scroll { padding-block: var(--s-5); }
+  .forum-app h1 { font-size: var(--t-logo); }
+  .app-message { gap: var(--s-3); padding-top: var(--s-5); }
+  .app-message .app-avatar { width: 2rem; height: 2rem; font-size: var(--t-label); }
+  .app-text > header { min-height: 2rem; padding-right: 2rem; position: relative; gap: var(--s-1) var(--s-2); }
+  .app-text details { position: absolute; right: 0; top: 0; }
+  .app-text .prose { font-size: var(--t-body); margin-left: -2.75rem; }
+  .app-text .prose pre { font-size: var(--t-label); }
+  .app-solution { margin-left: -2.75rem; }
+  .app-compose { margin-bottom: max(var(--s-3), env(safe-area-inset-bottom)); padding: var(--s-3); }
+  .app-compose textarea { min-height: 2.5rem; height: 2.5rem; font-size: var(--t-body); }
+  .app-compose textarea:focus, .app-compose textarea:not(:placeholder-shown) { height: min(5rem, 20dvh); }
+  .app-send { font-size: var(--t-label); padding-top: var(--s-2); }
+  .app-send button[type=submit] { padding-inline: var(--s-3); font-size: var(--t-note); }
+}
+@media (max-height: 28em) {
+  .forum-app { --toolbar: 3rem; }
+  .app-tabs a { height: 2.75rem; }
+  .app-account { padding-block: var(--s-1); }
+  .app-compose { margin-bottom: var(--s-1); }
+}

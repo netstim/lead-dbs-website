@@ -357,7 +357,7 @@ final class Forum
         return $person;
     }
 
-    public function person(string $session): ?array
+    public function person(string $session, bool $touch = true): ?array
     {
         if (!preg_match('/^[0-9a-f]{64}$/', $session)) return null;
         $id = hash('sha256', $session);
@@ -367,7 +367,7 @@ final class Forum
         if ($row['started'] <= time() - ($staff ? self::TEAM_MAX : self::MEMBER_MAX)
             || $row['seen'] <= time() - ($staff ? self::TEAM_IDLE : self::MEMBER_IDLE)) return null;
         try {
-            if ($row['seen'] < time() - ($staff ? 30 : 3600)) $this->run('UPDATE sessions SET seen = ? WHERE id = ?', [time(), $id]);
+            if ($touch && $row['seen'] < time() - ($staff ? 30 : 3600)) $this->run('UPDATE sessions SET seen = ? WHERE id = ?', [time(), $id]);
         } catch (Problem) {
             // busy: tomorrow will do
         }
@@ -539,6 +539,7 @@ final class Forum
     public function topics(string $which, int $page, int $size = 20): array
     {
         $where = match ($which) {
+            'solved' => 'q.state = \'live\' AND t.answer IS NOT NULL',
             'open' => 'q.state = \'live\' AND t.answer IS NULL AND NOT t.closed',
             'hidden' => 'EXISTS (SELECT 1 FROM posts h WHERE h.topic = t.id AND h.state = \'hidden\')',
             'held' => 'EXISTS (SELECT 1 FROM posts h LEFT JOIN reports r ON r.post = h.id WHERE h.topic = t.id AND (h.state = \'held\' OR r.post IS NOT NULL))',
@@ -609,16 +610,21 @@ final class Forum
      * the questions that share the most words with a text: a word in the title counts three times, a rare one more; then the newest
      * @return array{rows: array, more: bool}
      */
-    public function search(string $text, int $page = 1, int $size = 20): array
+    public function search(string $text, int $page = 1, int $size = 20, string $which = 'all'): array
     {
         $words = self::words($text);
+        $filter = match ($which) {
+            'open' => ' AND t.answer IS NULL AND NOT t.closed',
+            'solved' => ' AND t.answer IS NOT NULL',
+            default => '',
+        };
         $found = $shared = $active = [];
         foreach ($words as $word => $pattern) {
             $like = '%' . addcslashes((string) $word, '%_\\') . '%';
             $hits = [];
             // LIKE knows no case beyond A to Z and no edges of words: it narrows down, the pattern decides
             $rows = $this->run('SELECT t.id, t.title, t.active, q.body FROM topics t JOIN posts q ON q.topic = t.id AND q.state = \'live\'
-                WHERE (SELECT state FROM posts WHERE topic = t.id ORDER BY id LIMIT 1) = \'live\' AND (:all OR t.title LIKE :like ESCAPE \'\\\' OR q.body LIKE :like ESCAPE \'\\\')', [':all' => (int) !preg_match('/^[\x20-\x7e]+$/', (string) $word), ':like' => $like]);
+                WHERE (SELECT state FROM posts WHERE topic = t.id ORDER BY id LIMIT 1) = \'live\' ' . $filter . ' AND (:all OR t.title LIKE :like ESCAPE \'\\\' OR q.body LIKE :like ESCAPE \'\\\')', [':all' => (int) !preg_match('/^[\x20-\x7e]+$/', (string) $word), ':like' => $like]);
             foreach ($rows as $r) {
                 $head = preg_match($pattern, $r['title']);
                 if ($head || preg_match($pattern, $r['body'])) [$hits[$r['id']], $active[$r['id']]] = [$head, $r['active']];
