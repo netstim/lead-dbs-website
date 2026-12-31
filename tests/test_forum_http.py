@@ -1185,6 +1185,63 @@ class ForumTests(unittest.TestCase):
         self.assertIn('href="/dev/manual/common-questions/#images"', page)
         self.assertNotIn('data-question=', page)
 
+    def test_guest_follow_survives_resume_and_resend_without_auto_following(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        app = '/dev/forum/app/'
+        team, guest = Visitor(self.site), Visitor(self.site)
+        team(app + 'ask/', title='Where are my electrodes?', body='The reconstruction is empty.', name='Anna', email='team@example.org')
+        team(app + 'code/', code=self.code('team@example.org'))
+        topic, sign_in = app + '1/', app + 'sign-in/?next=follow-1'
+        self.assertIn(f'href="{sign_in}" title="Sign in to follow"', guest(topic)[2])
+        self.assertIn(f'action="{sign_in}"', guest(sign_in, email='invalid')[2])
+        email = 'reader@example.org'
+        self.assertIn(f'href="{sign_in}">Use another email', guest(sign_in, email=email)[2])
+        self.assertIn(f'href="{app}code/"', guest(app + 'sign-in/')[2])
+        self.assertEqual(guest(app + 'code/', again='1')[0], 200)
+        status, at, page, _ = guest(app + 'code/', code=self.code(email))
+        self.assertEqual((status, at), (200, topic))
+        self.assertIn('class="app-follow" aria-pressed="false"', page)
+        self.assertIn('Choose Follow', page)
+        self.assertIn('class="app-follow" aria-pressed="true"', guest(topic + 'follow/', on='1')[2])
+
+    def test_signing_in_to_report_returns_to_the_reply_without_reporting_it(self):
+        team, at, _ = self.asked('team@example.org')
+        team(at + 'answer/', body='Another reply.')
+        for root, email in [('/forum/', 'a@example.org'), ('/forum/app/', 'b@example.org')]:
+            guest = Visitor(self.site)
+            sign_in = root + 'sign-in/?next=report-1-2'
+            self.assertIn(f'href="{sign_in}">Sign in to report', guest(root + '1/')[2])
+            self.assertIn(f'action="{sign_in}"', guest(sign_in)[2])
+            guest(sign_in, email=email)
+            status, url, page, _ = guest(root + 'code/', code=self.code(email))
+            self.assertEqual((status, url), (200, root + '1/#p2'))
+            self.assertIn('Report for review', page.split('id="p2"')[1])
+        self.assertNotIn('Reported for review', team(at)[2])
+
+    def test_personal_list_destination_belongs_to_the_current_sign_in(self):
+        guest, app = Visitor(self.site), '/forum/app/'
+        for view in ('mine', 'following'):
+            sign_in = app + 'sign-in/?next=' + view
+            self.assertIn(f'href="{sign_in}" data-view="{view}"', guest(app)[2])
+            self.assertEqual(guest(app + '?view=' + view)[1], sign_in)
+        old = self.code_challenge(guest(app + 'sign-in/?next=mine', email='first@example.org')[2])
+        guest(app + 'sign-in/?next=following', email='second@example.org')
+        self.assertEqual(guest(app + 'code/', challenge=old, code=self.code('first@example.org'))[0], 409)
+        self.assertEqual(guest(app + 'code/', code=self.code('second@example.org'))[1], app + '?view=following')
+        self.assertEqual(guest(app + 'sign-in/?next=mine')[1], app + '?view=mine')
+        for target in ('//example.org', 'follow-1/extra', 'report-1-2%0A', 'admin'):
+            self.assertEqual(guest(app + 'sign-in/?next=' + target)[1], app + 'account/')
+
+    def test_app_guest_destination_never_displaces_a_kept_draft(self):
+        guest, app = Visitor(self.site), '/forum/app/'
+        guest(app + 'ask/', title='Where are my electrodes?', body='An unsent question.', name='Anna', email='first@example.org')
+        guest(app + 'sign-in/?next=mine', email='another@example.org')
+        status, at, page, _ = guest(app + 'code/', code=self.code('another@example.org'))
+        self.assertEqual((status, at), (200, app + 'draft/'))
+        self.assertIn('An unsent question.</textarea>', page)
+        self.assertIn('has not been sent yet', page)
+
     def test_app_filters_and_search_share_public_questions(self):
         team = self.signed_in('team@example.org', 'Team')
         team('/forum/ask/', title='Where are my electrodes?', body='The reconstruction is empty.')

@@ -28,6 +28,8 @@ header('Cache-Control: private, no-store');
 const SESSION = 'lead_forum', CODE = 'lead_forum_code', NOTE = 'lead_forum_note';
 /** what the next page says after something was done (go) */
 const NOTES = ['access' => 'Staff settings updated.', 'backup' => 'Private backup completed.',
+    'in-follow' => 'You are signed in. Choose Follow to get updates.',
+    'in-report' => 'You are signed in. Choose Report for review on the post to notify the team.',
     'following' => 'Added to Following.', 'unfollowed' => 'Removed from Following.', 'report' => 'The team will review this post.', 'dismiss' => 'Report closed.', 'review' => 'Saved for review before publication.', 'asked' => 'Question posted.', 'asked-held' => 'Thank you. The team will review your post before publication.', 'answered' => 'Answer posted.', 'answered-held' => 'Thank you. The team will review your post before publication.',
     'expired-draft' => 'You are signed in. Your draft expired after 24 hours and was not posted.',
     'in' => 'You are signed in.', 'out' => 'You are signed out.', 'forgotten' => 'Your account is deleted.', 'saved' => 'Saved.', 'again' => 'We sent you a new code.', 'changed' => 'This was changed in the meantime. Here is how it stands now.',
@@ -155,7 +157,7 @@ function tell(array $post, bool $team = true): void
 }
 
 /** sends a code and leads to the page that asks for it */
-function ask_code(string $email, string $name, ?array $draft): never
+function ask_code(string $email, string $name, ?array $draft, string $next = ''): never
 {
     global $forum, $config;
     $forum->reserveCode($email, $_SERVER['REMOTE_ADDR'] ?? '');
@@ -167,14 +169,25 @@ function ask_code(string $email, string $name, ?array $draft): never
         throw $wrong;
     }
     $forum->drop(carried());
-    cookie(CODE, $id, 86400);
+    keep_code($id, $next);
     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''));
+}
+
+/** The optional destination travels with this request, including resends. Old cookies contain just the ID. */
+function keep_code(string $id, string $next): void
+{
+    cookie(CODE, $id . ($next === '' ? '' : '.' . $next), 86400);
+}
+
+function code_cookie(): string
+{
+    return is_string($_COOKIE[CODE] ?? null) ? $_COOKIE[CODE] : '';
 }
 
 /** the code this browser waits for, or whose text it keeps */
 function carried(): string
 {
-    return is_string($_COOKIE[CODE] ?? null) ? $_COOKIE[CODE] : '';
+    return explode('.', code_cookie(), 2)[0];
 }
 
 function forget_draft(): void
@@ -404,7 +417,7 @@ function post_actions(array $t, array $p, ?string $queue = null): string
     $acts = '';
     if ($forum->may('dismiss', $full, $me)) $acts .= button('dismiss', $full, 'Dismiss report');
     if ($p['state'] === 'live' && $first['state'] === 'live' && !($me['team'] ?? false)) {
-        $acts .= $me ? button('report', $full, 'Report for review') : '<a class="forum-act" href="/forum/sign-in/">Sign in to report</a>';
+        $acts .= $me ? button('report', $full, 'Report for review') : '<a class="forum-act" href="/forum/sign-in/?next=report-' . $t['id'] . '-' . $p['id'] . '">Sign in to report</a>';
     }
     if ($forum->may('approve', $full, $me)) $acts .= button('approve', $full, 'Publish', 'forum-act forum-act--main');
     if (!$solved && $forum->may('solve', $full, $me)) $acts .= button('solve', $full, 'This solved it');
@@ -453,11 +466,34 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
     show($t['title'], $html . '</div>', $wrong?->status ?? 200, Text::plain($first['body']), $first['state'] === 'live' ? $right : null);
 }
 
+/** Accept only a known list or numeric discussion and post IDs. Never redirect to a supplied URL or submit an action. */
+function sign_in_goal(mixed $value): string
+{
+    return is_string($value) && preg_match('/^(?:mine|following|follow-[1-9][0-9]{0,10}|report-[1-9][0-9]{0,10}-[1-9][0-9]{0,17})$/D', $value) ? $value : '';
+}
+
+function pending_goal(): string
+{
+    return sign_in_goal(explode('.', code_cookie(), 2)[1] ?? '');
+}
+
+function resume_sign_in(string $goal): void
+{
+    if ($goal === '') return;
+    $app = APP_VIEW ? '/forum/' : '/forum/app/';  // go() adds the app prefix when already in the app.
+    if ($goal === 'mine' || $goal === 'following') go($app . '?view=' . $goal, 'in');
+    $parts = explode('-', $goal);
+    if ($parts[0] === 'follow') go($app . $parts[1] . '/', 'in-follow');
+    go(at((int) $parts[1]) . '#p' . $parts[2], 'in-report');
+}
+
 function page_sign_in(array $said = [], ?Problem $wrong = null): never
 {
     global $forum;
+    $goal = sign_in_goal($_GET['next'] ?? '');
+    $action = '/forum/sign-in/' . ($goal === '' ? '' : '?next=' . $goal);
     $resume = $forum->pending(carried()) ? '<p class="forum-hint"><a class="link" href="/forum/code/">Continue with the code you requested</a></p>' : '';
-    show('Sign in', head('Sign in') . '<div class="wrap forum forum--form">' . $resume . alert($wrong) . '<form class="form" method="post" action="/forum/sign-in/">'
+    show('Sign in', head('Sign in') . '<div class="wrap forum forum--form">' . $resume . alert($wrong) . '<form class="form" method="post" action="' . $action . '">'
         . field('email', 'Email', $said['email'] ?? '', $wrong, 'autocomplete="email" maxlength="254"', 'We send you a code. No password. If you are new here, this makes your account.', 'email')
         . '<p class="forum-hint field--full"><a href="/privacy-policy/#forum-privacy">How the forum uses your data</a></p><p class="forum-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p><div class="btn-row"><button class="btn btn--primary">Send the code</button></div></form></div>', $wrong?->status ?? 200);
 }
@@ -469,7 +505,8 @@ function page_code(?Problem $wrong = null, bool $resending = false): never
     if (!$pending) show('Start again', head('No active code in this browser', '<p class="page-lead">Enter the code in the browser where you requested it. If you’re already there, allow cookies for this site and sign in again.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/sign-in/">Sign in</a><a class="btn btn--secondary" href="/forum/">All questions</a></div>'), 410);
     $to = $pending['email'];
     $challenge = '<input type="hidden" name="challenge" value="' . $pending['challenge'] . '">';
-    $change = '<a class="forum-act" href="/forum/sign-in/">Use another email</a>';
+    $goal = pending_goal();
+    $change = '<a class="forum-act" href="/forum/sign-in/' . ($goal === '' ? '' : '?next=' . $goal) . '">Use another email</a>';
     if ($pending['expired'] || $pending['exhausted']) {
         $title = $pending['expired'] ? 'Your code expired' : 'Too many incorrect attempts';
         show($title, head($title, '<p class="page-lead">Request a new code for <b>' . Text::e($to) . '</b> to continue.</p>')
@@ -654,7 +691,7 @@ try {
                     if (!$forum->quiet((int) ($said['p'] ?? 0), (int) ($said['q'] ?? 0), $said['k'] ?? '')) throw new Problem('This link doesn’t work. Sign in to choose which emails you get.', 404);
                     show('Emails', head('You get no more emails about this question'));
                 case $route === 'sign-in':
-                    ask_code(Forum::email($said['email'] ?? ''), '', null);
+                    ask_code(Forum::email($said['email'] ?? ''), '', null, sign_in_goal($_GET['next'] ?? ''));
                 case $route === 'similar':
                     // by POST, so that words that nobody sent off are not in the server's log
                     header('Content-Type: application/json; charset=UTF-8');
@@ -665,7 +702,7 @@ try {
                     exit(json_encode(array_slice($rows, 0, 5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 case $route === 'code' && ($said['again'] ?? '') === '1':
                     $code = $forum->again(carried(), send_code(...), $said['challenge'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '');
-                    cookie(CODE, carried(), 86400);
+                    keep_code(carried(), pending_goal());
                     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''), 'again');
                 case $route === 'code':
                     ['person' => $me, 'session' => $session, 'draft' => $draft] = $forum->enter(carried(), $said['code'] ?? '', $said['otp'] ?? '',
@@ -680,6 +717,7 @@ try {
                         // the code is used up, and the question they answered may be gone
                         page_kept($wrong, $draft);
                     }
+                    resume_sign_in(pending_goal());
                     go($me['name'] === 'New member' ? '/forum/account/' : '/forum/', 'in');
             }
             // the session has ended, or they signed out in another tab
@@ -786,7 +824,11 @@ try {
     if ($route === '') page_list($_GET);  // older search bookmarks still work
     if (ctype_digit($route) && strlen($route) < 12) page_topic((int) $route, $path);
     if ($route === 'ask') page_ask();
-    if ($route === 'sign-in') $me ? go('/forum/account/') : page_sign_in();
+    if ($route === 'sign-in') {
+        if (!$me) page_sign_in();
+        resume_sign_in(sign_in_goal($_GET['next'] ?? ''));
+        go('/forum/account/');
+    }
     if ($route === 'code') page_code();
     if ($route === 'account') page_account();
     if ($route === 'draft' && $me) page_draft();

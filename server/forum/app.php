@@ -70,7 +70,7 @@ function app_frame(string $view, string $content, bool $open = false): string
         $html = '';
         foreach ($items as $key => $title) {
             $count = $key === 'held' ? '<span class="app-waiting">' . $forum->waiting() . '</span>' : '';
-            $href = !$me && in_array($key, ['mine', 'following'], true) ? '/forum/app/sign-in/' : app_url($key);
+            $href = !$me && in_array($key, ['mine', 'following'], true) ? '/forum/app/sign-in/?next=' . $key : app_url($key);
             $html .= '<a href="' . $href . '" data-view="' . $key . '"' . ($key === $view ? ' aria-current="page"' : '') . '>'
                 . tabler_icon($icons[$key] ?? 'hash') . $title . $count . '</a>';
         }
@@ -286,7 +286,7 @@ function app_panel(array $t, string $view, string $list, array $said, ?Problem $
                 . '<button class="app-follow" aria-pressed="' . ($t['follows'] ? 'true' : 'false') . '" title="' . $help . '">'
                 . tabler_icon($t['follows'] ? 'check' : 'bell') . ($t['follows'] ? 'Following' : 'Follow') . '</button></form>';
         } else {
-            $follow = '<a class="app-follow" href="/forum/app/sign-in/" title="Sign in to follow">' . tabler_icon('bell') . 'Follow</a>';
+            $follow = '<a class="app-follow" href="/forum/app/sign-in/?next=follow-' . $id . '" title="Sign in to follow">' . tabler_icon('bell') . 'Follow</a>';
         }
     }
     return '<header class="app-tools"><a href="' . $list . '" class="app-back">' . tabler_icon('arrow-left') . '<span>' . $label . '</span></a>'
@@ -308,7 +308,7 @@ function app_page(?int $id, array $input = [], array $said = [], ?Problem $wrong
     if ($staff && !($me['team'] ?? false)) throw new Problem('Only moderators can open this list.', 403);
     if (!$me && in_array($view, ['mine', 'following'], true)) {
         if ($hx) throw new Problem('Sign in to open this list.', 403);
-        go('/forum/sign-in/');
+        go('/forum/sign-in/?next=' . $view);
     }
     $filter = !$staff && is_string($_GET['show'] ?? null) && isset(APP_FILTERS[$_GET['show']]) ? $_GET['show'] : 'all';
     $page = max(1, min(5000, (int) ($input['page'] ?? $_GET['page'] ?? 1)));
