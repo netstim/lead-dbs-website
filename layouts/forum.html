@@ -11,6 +11,12 @@
 {{- (resources.FromString "forum-shell/questions.json" (jsonify $all)).Publish -}}
 {{- /* what the account's field "Institution" suggests (tools/institutions.py) */ -}}
 {{- (resources.FromString "forum-shell/institutions.json" (jsonify hugo.Data.institutions)).Publish -}}
+{{- /* Fixed public renders, never user-supplied paths or patient images. */ -}}
+{{- ((resources.Get "logo/logo.png").Resize "x64 png" | resources.Copy "forum-assets/lead.png").Publish -}}
+{{- range slice "front" "top" -}}
+  {{- $source := resources.Get (printf "images/renders/cohort-%s.jpg" .) -}}
+  {{- ($source.Resize "900x webp q86" | resources.Copy (printf "forum-assets/cohort-%s.webp" .)).Publish -}}
+{{- end -}}
 {{- /* The frame of the forum (content/forum-shell/): the site's header, footer and styles around one empty element, which
        server/forum/index.php replaces by a page of the forum. Its text must stay exactly as it is. */ -}}
 <main id="top" class="page page--forum"{{ if eq site.Params.forum "own" }} data-forum-active="yes"{{ end }}>

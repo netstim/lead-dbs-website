@@ -19,7 +19,6 @@
     <a class="site-logo" href="{{ site.Home.RelPermalink }}" aria-label="Lead-DBS, home">
       {{ partial "logo.html" (dict "h" 34) }}<span class="site-logo__name">Lead-DBS</span>
     </a>
-    {{ if and (eq .Layout "forum") (eq site.Params.forum "own") }}<a class="app-section" href="{{ "forum/" | relURL }}">Forum</a>{{ end }}
     {{ if $manual }}
     {{ with site.GetPage "/manual" }}<a class="site-section" href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>Manual</a>{{ end }}
     {{ else }}

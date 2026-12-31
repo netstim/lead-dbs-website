@@ -197,6 +197,13 @@ class ForumTests(unittest.TestCase):
         self.assertIn('New private title', team('/forum/?show=held')[2])
         with sqlite3.connect(self.db) as db:
             self.assertEqual(list(db.execute('SELECT action FROM audit ORDER BY rowid')), [('sign-in',), ('approve',), ('dismiss',)])
+        events = json.loads(self.care('audit'))
+        self.assertEqual([e['action'] for e in events], ['dismiss', 'approve', 'sign-in'])
+        for event in events:
+            self.assertEqual(set(event), {'utc', 'actor', 'action', 'target'})
+            self.assertRegex(event['utc'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+            self.assertIsInstance(event['actor'], int)
+            self.assertIsInstance(event['target'], int)
 
     def test_fresh_sign_in_idle_limit_and_absolute_lifetime(self):
         anna, at, _ = self.asked()
@@ -317,7 +324,20 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(anna('/forum/account/')[1], '/forum/sign-in/')
         self.assertIn('Why does', self.signed_in('anna@example.org', 'Anna')(at)[2])
         with sqlite3.connect(self.db) as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 9)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 10)
+
+    def test_version_9_upgrade_preserves_signed_in_members_and_their_questions(self):
+        anna, at, _ = self.asked()
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            db.executescript('ALTER TABLE topics DROP COLUMN category; ALTER TABLE topics DROP COLUMN illustrations; PRAGMA user_version=9;')
+        self.assertEqual(anna('/forum/account/')[1], '/forum/account/')
+        self.assertIn('No error at all.', anna(at)[2])
+        mine = anna('/forum/app/?view=mine')[2]
+        self.assertIn('data-question="1"', mine)
+        self.assertNotIn('app-pictures', mine)
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 10)
+            self.assertEqual(db.execute('SELECT category, illustrations FROM topics WHERE id=1').fetchone(), ('', 0))
 
     def test_from_a_question_to_its_solution(self):
         anna, at, page = self.asked()
@@ -1021,7 +1041,7 @@ class ForumTests(unittest.TestCase):
         self.assertIn('href="/forum/app/1/"', guest('/forum/1/')[2])
         self.assertNotIn('Moderation queue', guest('/forum/app/')[2])
         self.assertIn('Moderation queue', team('/forum/app/')[2])
-        self.assertIn('My DICOM folder is empty.', guest('/forum/app/')[2])
+        self.assertIn('My DICOM folder is empty.', guest('/forum/app/2/')[2])
         for show, present, absent in [('open', 'import images', 'my electrodes'), ('solved', 'my electrodes', 'import images')]:
             page = guest('/forum/app/?show=' + show)[2]
             self.assertIn(present, page)
@@ -1033,6 +1053,118 @@ class ForumTests(unittest.TestCase):
         self.assertNotIn('?q=reconstruction', page)
         self.assertNotIn('my electrodes', guest('/forum/app/?show=open', q='reconstruction')[2])
         self.assertNotIn('import images', guest('/forum/app/?show=solved', q='DICOM')[2])
+
+    def test_app_categories_scope_rows_search_and_status_filters(self):
+        team, guest = self.signed_in('team@example.org', 'Team'), Visitor(self.site)
+        app = '/forum/app/'
+        categories = ('imaging', 'visualization', 'start', 'group', 'stimulation', 'reconstruction')
+        for category in categories:
+            self.assertEqual(team(app + 'ask/', category=category, title='How do I check ' + category + '?', body='Template alignment.')[0], 200)
+        for number, category in enumerate(categories, 1):
+            view = app + '?view=' + category
+            for form in ({}, {'q': 'alignment'}):
+                with self.subTest(category=category, search=bool(form)):
+                    status, url, page, _ = guest(view, **form)
+                    self.assertEqual((status, url), (200, view))
+                    self.assertEqual(re.findall(r'data-question="(\d+)"', page), [str(number)])
+                    self.assertIn(f'href="{app}{number}/?view={category}"', page)
+                    self.assertIn('hx-target="#app-panel"', page)
+                    self.assertNotIn('id="app-feed"', page)
+                    self.assertNotIn('app-pictures', page)
+
+        view = app + '?view=imaging&show='
+        self.assertIn('data-question="1"', guest(view + 'unanswered')[2])
+        team('/forum/1/answer/', body='Check the alignment first.')
+        self.assertNotIn('data-question=', guest(view + 'unanswered', q='alignment')[2])
+        self.assertIn('data-question="1"', guest(view + 'open')[2])
+        self.do(team, 'solve', '/forum/1/')
+        self.assertNotIn('data-question=', guest(view + 'open')[2])
+        self.assertIn('data-question="1"', guest(view + 'solved', q='alignment')[2])
+        thread = guest(app + '1/?view=imaging&show=solved')[2]
+        self.assertIn('id="app-feed"', thread)
+        self.assertIn('id="app-title"', thread)
+
+    def test_app_illustrations_and_category_survive_sign_in_and_review(self):
+        app = '/forum/app/'
+        anna, guest = Visitor(self.site), Visitor(self.site)
+        ask = anna(app + 'ask/')[2]
+        self.assertIn('name="category"', ask)
+        self.assertIn('name="illustrations"', ask)
+        self.assertNotIn('type="file"', ask)
+        form = dict(name='Anna', email='anna@example.org', title='Where is the template?', body='Which atlas?', illustrations='1')
+        self.assertEqual(anna(app + 'ask/', category='unknown', **form)[0], 400)
+        self.assertFalse(self.mails())
+        self.assertEqual(anna(app + 'ask/', category='imaging', **form)[1].split('?')[0], app + 'code/')
+        self.assertEqual(anna(app + 'code/', code=self.code(form['email']))[1], app + '1/')
+        self.assertNotIn('data-question=', guest(app + '?view=imaging')[2])
+        self.do(self.signed_in('team@example.org', 'Team'), 'approve', '/forum/1/')
+        page = guest(app + '?view=imaging')[2]
+        self.assertIn('data-question="1"', page)
+        pictures = re.search(r'<(\w+)\b[^>]*class="[^"]*\bapp-pictures\b[^"]*"[^>]*>(.*?)</\1>', page, re.S)
+        self.assertIsNotNone(pictures)
+        images = re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', pictures[2])
+        self.assertEqual(len(images), 2)
+        self.assertNotEqual(images[0], images[1])
+        self.assertTrue(all(src.startswith('/') and not src.startswith('//') for src in images))
+
+    def test_app_personal_lists_and_staff_queues_are_scoped_to_the_viewer(self):
+        anna, at, _ = self.asked(title='Where is the private draft?')
+        ben, team = self.signed_in('ben@example.org', 'Ben'), self.signed_in('team@example.org', 'Team')
+        guest, app = Visitor(self.site), '/forum/app/'
+        team('/forum/ask/', title='Where is the public atlas?', body='Question to follow.')
+        for view in ('mine', 'following'):
+            self.assertEqual(guest(app + '?view=' + view)[1].split('?')[0], app + 'sign-in/')
+            self.assertNotIn('data-question=', ben(app + '?view=' + view)[2])
+        self.assertIn('data-question="1"', anna(app + '?view=mine')[2])
+        ben(app + '2/follow/', on='1')
+        self.assertIn('data-question="2"', ben(app + '?view=following', q='atlas')[2])
+        self.assertNotIn('data-question="2"', ben(app + '?view=mine')[2])
+        ben(app + '2/follow/', on='0')
+        self.assertNotIn('data-question="2"', ben(app + '?view=following')[2])
+        for view in ('held', 'reports', 'hidden'):
+            if view == 'reports':
+                self.do(team, 'approve', at)
+                self.do(anna, 'report', at)
+            if view == 'hidden':
+                self.do(team, 'hide', at)
+            queue = '?view=' + view
+            self.assertIn('data-question="1"', team(app + queue)[2])
+            self.assertIn('private draft', team(app + '1/' + queue)[2])
+            for reader in (guest, ben):
+                if view != 'reports':
+                    self.assertNotIn('data-question="1"', reader(app, q='private')[2])
+                    self.assertEqual(reader(app + '1/')[0], 404)
+                else:
+                    self.assertNotIn('Reported for review', reader(app + '1/')[2])
+                for path, form in ((app + queue, {}), (app + queue, {'q': 'private'}), (app + '1/' + queue, {})):
+                    status, _, page, _ = reader(path, **form)
+                    self.assertEqual(status, 403, path)
+                    self.assertNotIn('private draft', page)
+
+    def test_app_block_confirmation_and_moderated_return_to_public_view(self):
+        anna, at, _ = self.asked()
+        team = self.signed_in('team@example.org', 'Team')
+        guest, app = Visitor(self.site), '/forum/app/'
+        question = app + '1/?view=held'
+        block = dict(post='1', what='block', queue='held', seen=self.seen(team, question, '1'))
+        confirm = team(app + 'do/', **block)[2]
+        self.assertIn('Block Anna?', confirm)
+        self.assertIn('name="queue" value="held"', confirm)
+        self.assertIn('name="sure" value="1"', confirm)
+        self.assertEqual(anna(at)[0], 200)
+        self.assertEqual(team(app + 'do/', **block, sure='1')[1], app + '?view=held')
+        self.assertEqual(anna(at)[0], 404)
+        hidden = team(app + '?view=hidden')[2]
+        self.assertIn('Blocked members', hidden)
+        self.assertNotIn('anna@example.org', hidden)
+        person = re.search(r'name="person" value="(\d+)"', hidden)[1]
+        self.assertEqual(team(app + 'unblock/', person=person)[1], app + '?view=hidden')
+        self.assertEqual(guest(at)[0], 404)
+        seen = self.seen(team, app + '1/?view=hidden', '1')
+        status, url, page, _ = team(app + 'do/', what='approve', post='1', seen=seen, queue='hidden')
+        self.assertEqual((status, url), (200, app + '?view=hidden'))
+        self.assertNotIn('data-review="1"', page)
+        self.assertEqual(guest(at)[0], 200)
 
     def test_app_shares_sessions_and_respects_review_on_refresh(self):
         self.configure(review_all=True)
@@ -1047,19 +1179,25 @@ class ForumTests(unittest.TestCase):
         self.do(team, 'approve', '/forum/1/')
         self.assertEqual(anna(path + 'follow/', on='0')[1], path)
         self.assertIn('name="on" value="1"', anna('/forum/1/')[2])
-        status, at, page, _ = anna(path + 'answer/', body='A reply awaiting review.')
+        ben = self.signed_in('ben@example.org', 'Benedict')
+        status, at, page, _ = ben(path + 'answer/', body='A reply awaiting review.')
         self.assertEqual((status, at.split('#')[0]), (200, path))
         self.assertIn('A reply awaiting review.', page)
-        self.assertNotIn('A reply awaiting review.', guest(path)[2])
+        for reader in (guest, anna):
+            self.assertNotIn('A reply awaiting review.', reader(path)[2])
+            self.assertNotIn('Benedict', reader('/forum/app/')[2])
+            self.assertNotIn('data-question=', reader('/forum/app/', q='awaiting')[2])
 
         def refresh(visitor):
             request = urllib.request.Request(self.site + path + '?refresh=1', headers={'HX-Request': 'true'})
             with visitor.open(request, timeout=20) as response:
                 self.assertIn('no-store', response.headers['Cache-Control'])
+                self.assertEqual(response.headers.get('X-Forum-Waiting'), '1' if visitor is team else None)
                 return response.read().decode()
 
         self.assertNotIn('A reply awaiting review.', refresh(guest))
-        self.assertIn('A reply awaiting review.', refresh(anna))
+        self.assertNotIn('A reply awaiting review.', refresh(anna))
+        self.assertIn('A reply awaiting review.', refresh(ben))
         seen = int(time.time()) - 90
         with contextlib.closing(sqlite3.connect(self.db)) as db, db:
             db.execute('UPDATE sessions SET seen=?', (seen,))
@@ -1067,10 +1205,14 @@ class ForumTests(unittest.TestCase):
         with contextlib.closing(sqlite3.connect(self.db)) as db, db:
             self.assertEqual(db.execute('SELECT max(seen) FROM sessions').fetchone()[0], seen, 'polling must not extend a session')
         self.do(team, 'approve', '/forum/1/')
+        self.assertIn('Benedict', guest('/forum/app/')[2])
         feed = refresh(guest)
         self.assertIn('A reply awaiting review.', feed)
         self.assertNotIn('<textarea', feed)
         self.assertNotIn('anna@example.org', feed)
+        self.do(team, 'hide', '/forum/1/')
+        self.assertNotIn('Benedict', guest('/forum/app/')[2])
+        self.assertNotIn('A reply awaiting review.', refresh(anna))
 
     def test_app_preview_sign_in_and_assets(self):
         self.doCleanups()

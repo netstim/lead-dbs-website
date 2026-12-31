@@ -19,11 +19,13 @@ final class Problem extends RuntimeException
 final class Forum
 {
     public const TITLE = 140, BODY = 20000, NAME = 60, INSTITUTION = 120;
+    public const CATEGORIES = ['start' => 'Getting started', 'imaging' => 'Imaging', 'reconstruction' => 'Reconstruction',
+        'stimulation' => 'Stimulation', 'visualization' => 'Visualization', 'group' => 'Lead Group'];
     /** what somebody can choose in their account; everything is optional but a name */
     public const TITLES = ['Dr.', 'PD Dr.', 'Prof.', 'Prof. Dr.'], DEGREES = ['BSc', 'MSc', 'MD', 'MBBS', 'DO', 'PhD', 'MD, PhD', 'MBBS, PhD'],
         POSITIONS = ['Student', 'PhD student', 'Postdoc', 'Research scientist', 'Group leader', 'Assistant professor', 'Associate professor', 'Professor', 'Resident physician', 'Clinical fellow', 'Neurologist', 'Neurosurgeon', 'Psychiatrist', 'Neuroradiologist', 'Neuropsychologist', 'Medical physicist', 'Engineer', 'Nurse'],
         SHOWN = ['full', 'title', 'initial', 'first', 'own'], PROFILE = ['first' => '', 'last' => '', 'shown' => 'full', 'title' => '', 'degree' => '', 'position' => '', 'institution' => ''];
-    private const DESIGN = 9, CODE_MINUTES = 20, CODE_TRIES = 6;
+    private const DESIGN = 10, CODE_MINUTES = 20, CODE_TRIES = 6;
     public const MEMBER_MAX = 2592000, TEAM_MAX = 28800;  // 30 days and 8 hours
     private const MEMBER_IDLE = 604800, TEAM_IDLE = 1800;
     private const SESSION_SCHEMA = "CREATE TABLE IF NOT EXISTS sessions (
@@ -46,12 +48,19 @@ final class Forum
             $made = (int) $this->value('PRAGMA user_version');
             if ($made === 0) $this->build();
             // a change of the tables needs its own step here
-            elseif (in_array($made, [5, 6, 7, 8], true)) $this->together(function () {
-                if ((int) $this->value('PRAGMA user_version') === self::DESIGN) return;   // somebody else was faster
-                if (!in_array('profile', array_column($this->run('PRAGMA table_info(people)')->fetchAll(), 'name'), true)) $this->db->exec('ALTER TABLE people ADD COLUMN profile TEXT NOT NULL DEFAULT \'{}\'');
-                // Older sessions have neither a start time nor a verified moderator factor.
-                $this->db->exec('DROP TABLE IF EXISTS sessions; ' . self::SESSION_SCHEMA);
-                $this->db->exec('DROP TABLE IF EXISTS drafts; PRAGMA user_version=' . self::DESIGN);
+            elseif ($made >= 5 && $made < self::DESIGN) $this->together(function () {
+                $version = (int) $this->value('PRAGMA user_version');
+                if ($version === self::DESIGN) return;   // somebody else was faster
+                if ($version < 5 || $version > self::DESIGN) throw new RuntimeException('the database is of another version');
+                if ($version < 9) {
+                    if (!in_array('profile', array_column($this->run('PRAGMA table_info(people)')->fetchAll(), 'name'), true)) $this->db->exec('ALTER TABLE people ADD COLUMN profile TEXT NOT NULL DEFAULT \'{}\'');
+                    // Older sessions have neither a start time nor a verified moderator factor.
+                    $this->db->exec('DROP TABLE IF EXISTS sessions; ' . self::SESSION_SCHEMA . ' DROP TABLE IF EXISTS drafts');
+                }
+                $columns = array_column($this->run('PRAGMA table_info(topics)')->fetchAll(), 'name');
+                if (!in_array('category', $columns, true)) $this->db->exec("ALTER TABLE topics ADD COLUMN category TEXT NOT NULL DEFAULT ''");
+                if (!in_array('illustrations', $columns, true)) $this->db->exec('ALTER TABLE topics ADD COLUMN illustrations INTEGER NOT NULL DEFAULT 0');
+                $this->db->exec('PRAGMA user_version=' . self::DESIGN);
             });
             elseif ($made !== self::DESIGN) throw new RuntimeException('the database is of another version');
         } finally {
@@ -112,7 +121,7 @@ final class Forum
             CREATE TABLE IF NOT EXISTS people (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE, name TEXT NOT NULL, created INTEGER NOT NULL, blocked INTEGER NOT NULL DEFAULT 0, mail INTEGER NOT NULL DEFAULT 1, profile TEXT NOT NULL DEFAULT \'{}\');
             CREATE TABLE IF NOT EXISTS codes (id TEXT PRIMARY KEY, email TEXT NOT NULL, name TEXT NOT NULL, code TEXT NOT NULL, tries INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, draft TEXT);
 
-            CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE);
+            CREATE TABLE IF NOT EXISTS topics (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, person INTEGER REFERENCES people(id) ON DELETE SET NULL, created INTEGER NOT NULL, active INTEGER NOT NULL, answer INTEGER, closed INTEGER NOT NULL DEFAULT 0, old INTEGER UNIQUE, category TEXT NOT NULL DEFAULT \'\', illustrations INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY AUTOINCREMENT, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, person INTEGER REFERENCES people(id) ON DELETE SET NULL, body TEXT NOT NULL, created INTEGER NOT NULL, edited INTEGER, state TEXT NOT NULL DEFAULT \'live\' CHECK (state IN (\'live\', \'held\', \'hidden\')), team INTEGER NOT NULL DEFAULT 0, rev INTEGER NOT NULL DEFAULT 1);
             CREATE TABLE IF NOT EXISTS follows (person INTEGER NOT NULL REFERENCES people(id) ON DELETE CASCADE, topic INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE, mail INTEGER NOT NULL DEFAULT 1, PRIMARY KEY (person, topic));
             CREATE TABLE IF NOT EXISTS imported (old INTEGER PRIMARY KEY);
@@ -214,6 +223,12 @@ final class Forum
         if (!in_array($p['shown'], self::SHOWN, true)) $p['shown'] = 'full';
         if (preg_match('~@|://|www\.|lead[\s_-]*dbs[\s_-]*team~i', $p['institution'])) throw new Problem('Enter the name of your institution only.', field: 'institution');
         return [$p['shown'] === 'own' ? self::name($said['own'] ?? '', 'own') : self::name(self::shown($p['shown'], $p), 'first'), $p];
+    }
+
+    public static function category(string $key): string
+    {
+        if ($key !== '' && !isset(self::CATEGORIES[$key])) throw new Problem('Choose a category from the list.', field: 'category');
+        return $key;
     }
 
     public static function title(string $text): string
@@ -480,13 +495,13 @@ final class Forum
     }
 
     /** @return array the new post, with its topic; or the one that is there already (again) */
-    public function ask(array $me, string $title, string $body): array
+    public function ask(array $me, string $title, string $body, string $category = '', bool $illustrations = false): array
     {
-        [$title, $body] = [self::title($title), self::body($body)];
+        [$title, $body, $category] = [self::title($title), self::body($body), self::category($category)];
         $this->limit('post', 'p' . $me['id'], 10, 3600);
-        return $this->together(function () use ($me, $title, $body) {
+        return $this->together(function () use ($me, $title, $body, $category, $illustrations) {
             if ($there = $this->sent($me, $body, 't.title = ? AND q.id = (SELECT MIN(id) FROM posts WHERE topic = t.id)', [$title])) return $there;
-            $this->run('INSERT INTO topics (title, person, created, active) VALUES (?, ?, ?, ?)', [$title, $me['id'], time(), time()]);
+            $this->run('INSERT INTO topics (title, person, created, active, category, illustrations) VALUES (?, ?, ?, ?, ?, ?)', [$title, $me['id'], time(), time(), $category, (int) $illustrations]);
             return $this->add($me, (int) $this->db->lastInsertId(), $body);
         });
     }
@@ -516,7 +531,7 @@ final class Forum
 
     public function post(int $id): array
     {
-        $row = $this->run('SELECT q.*, EXISTS(SELECT 1 FROM reports WHERE post=q.id) AS reported, t.title, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) || \'.\' || SUM(rev) FROM posts WHERE topic = q.topic) AS last, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
+        $row = $this->run('SELECT q.*, EXISTS(SELECT 1 FROM reports WHERE post=q.id) AS reported, t.title, t.category, t.illustrations, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) || \'.\' || SUM(rev) FROM posts WHERE topic = q.topic) AS last, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
         if (!$row) throw new Problem('There is no such post.', 404);
         return $row + ['question' => $row['first'] === $row['id']];
     }
@@ -546,10 +561,28 @@ final class Forum
         return $t;
     }
 
-    private const ROW = 'SELECT t.id, t.title, t.created, t.active, t.answer, t.old, q.body, q.state, p.name,
-        (SELECT COUNT(*) FROM posts r WHERE r.topic = t.id AND r.state = \'live\' AND r.id <> q.id) AS answers,
-        (SELECT COUNT(*) FROM posts w WHERE w.topic = t.id AND w.state = \'held\' AND w.id <> q.id) AS waiting
-        FROM topics t JOIN posts q ON q.id = (SELECT MIN(id) FROM posts WHERE topic = t.id) LEFT JOIN people p ON p.id = t.person';
+    private const QUESTIONS = ' FROM topics t JOIN posts q ON q.id = (SELECT MIN(id) FROM posts WHERE topic = t.id)';
+    private const COLUMNS = 'SELECT t.id, t.title, t.created, t.active, t.answer, t.old, t.category, t.illustrations, q.body, q.state, p.name,
+        (SELECT COUNT(*) FROM posts r WHERE r.topic = t.id AND r.state = \'live\' AND r.id <> q.id) AS answers, ';
+    private const ROW = self::COLUMNS . '(SELECT COUNT(*) FROM posts w WHERE w.topic = t.id AND w.state = \'held\' AND w.id <> q.id) AS waiting'
+        . self::QUESTIONS . ' LEFT JOIN people p ON p.id = t.person';
+
+    // The discussion list never shows another member's pending activity, even for a moderator.
+    private const DISCUSSION = self::COLUMNS . '
+        (SELECT COUNT(*) FROM posts w WHERE w.topic = t.id AND w.state = \'held\' AND w.id <> q.id AND w.person = :viewer) AS waiting,
+        EXISTS(SELECT 1 FROM follows f WHERE f.topic = t.id AND f.person = :viewer AND f.mail) AS following,
+        (SELECT json_group_array(name) FROM (
+            SELECT a.name FROM posts r JOIN people a ON a.id = r.person
+            WHERE r.topic = t.id AND r.id <> q.id AND r.state = \'live\'
+            GROUP BY a.name ORDER BY MAX(r.id) DESC LIMIT 3
+        )) AS participants' . self::QUESTIONS . ' LEFT JOIN people p ON p.id = t.person';
+
+    /** @return array{rows: array, more: bool} */
+    private function page(string $sql, array $with, int $page, int $size = 20): array
+    {
+        $rows = $this->run($sql . ' LIMIT :limit OFFSET :offset', $with + [':limit' => $size + 1, ':offset' => $size * max(0, $page - 1)])->fetchAll();
+        return ['rows' => array_slice($rows, 0, $size), 'more' => count($rows) > $size];
+    }
 
     /** @return array{rows: array, more: bool} */
     public function topics(string $which, int $page, int $size = 20): array
@@ -561,8 +594,60 @@ final class Forum
             'held' => 'EXISTS (SELECT 1 FROM posts h LEFT JOIN reports r ON r.post = h.id WHERE h.topic = t.id AND (h.state = \'held\' OR r.post IS NOT NULL))',
             default => 'q.state = \'live\'',
         };
-        $rows = $this->run(self::ROW . " WHERE $where ORDER BY t.active DESC, t.id DESC LIMIT ? OFFSET ?", [$size + 1, $size * max(0, $page - 1)])->fetchAll();
-        return ['rows' => array_slice($rows, 0, $size), 'more' => count($rows) > $size];
+        return $this->page(self::ROW . " WHERE $where ORDER BY t.active DESC, t.id DESC", [], $page, $size);
+    }
+
+    /** @return array{rows: array, more: bool} */
+    public function discussions(string $view, string $filter, string $q, int $page, ?array $me): array
+    {
+        $with = [':viewer' => $me['id'] ?? null];
+        $where = "(q.state = 'live' OR (q.state = 'held' AND q.person = :viewer))";
+        if (isset(self::CATEGORIES[$view])) {
+            $where .= ' AND t.category = :category';
+            $with[':category'] = $view;
+        } else {
+            $where .= match ($view) {
+                'all' => '',
+                'mine' => ' AND t.person = :viewer',
+                'following' => ' AND EXISTS(SELECT 1 FROM follows f WHERE f.topic = t.id AND f.person = :viewer AND f.mail)',
+                default => throw new Problem('There is no such discussion list.', 404),
+            };
+        }
+        $where .= match ($filter) {
+            'all' => '',
+            'open' => ' AND t.answer IS NULL AND NOT t.closed',
+            'solved' => ' AND t.answer IS NOT NULL',
+            'unanswered' => " AND NOT t.closed AND NOT EXISTS(SELECT 1 FROM posts a WHERE a.topic = t.id AND a.id <> q.id AND a.state = 'live')",
+            default => throw new Problem('There is no such filter.', 404),
+        };
+        $result = trim($q) === ''
+            ? $this->page(self::DISCUSSION . " WHERE $where ORDER BY t.active DESC, t.id DESC", $with, $page)
+            : $this->rankedSearch($q, max(1, $page), 20, $where, $with, self::DISCUSSION);
+        foreach ($result['rows'] as &$row) {
+            $row['participants'] = json_decode($row['participants'], true, 4, JSON_THROW_ON_ERROR);
+            $row['following'] = (bool) $row['following'];
+        }
+        return $result;
+    }
+
+    /** One row per post, sorted by how long the submission or report has waited. @return array{rows: array, more: bool} */
+    public function reviewQueue(string $view, int $page, array $me): array
+    {
+        if (empty($me['team'])) throw new Problem('You can’t do that here.', 403);
+        $where = match ($view) {
+            'held' => "q.state = 'held' OR r.post IS NOT NULL",
+            'reports' => 'r.post IS NOT NULL',
+            'hidden' => "q.state = 'hidden'",
+            default => throw new Problem('There is no such review list.', 404),
+        };
+        $order = $view === 'hidden' ? 'q.created DESC, q.id DESC' : 'submitted, q.id';
+        $result = $this->page("SELECT t.id, q.id AS post, t.title, p.name, COALESCE(r.at, q.edited, q.created) AS submitted,
+            q.body, q.state, r.post IS NOT NULL AS reported,
+            (SELECT MIN(id) FROM posts WHERE topic = t.id) AS first
+            FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person LEFT JOIN reports r ON r.post = q.id
+            WHERE $where ORDER BY $order", [], $page);
+        foreach ($result['rows'] as &$row) $row['reported'] = (bool) $row['reported'];
+        return $result;
     }
 
     /** every public question, for search engines (a sitemap holds 50,000) */
@@ -628,19 +713,27 @@ final class Forum
      */
     public function search(string $text, int $page = 1, int $size = 20, string $which = 'all'): array
     {
-        $words = self::words($text);
         $filter = match ($which) {
             'open' => ' AND t.answer IS NULL AND NOT t.closed',
             'solved' => ' AND t.answer IS NOT NULL',
             default => '',
         };
+        return $this->rankedSearch($text, $page, $size, "q.state = 'live'" . $filter, [], self::ROW);
+    }
+
+    /** Scope the question before ranking. Only the question itself and public replies can match. */
+    private function rankedSearch(string $text, int $page, int $size, string $where, array $with, string $select): array
+    {
+        $words = self::words($text);
         $found = $shared = $active = [];
         foreach ($words as $word => $pattern) {
             $like = '%' . addcslashes((string) $word, '%_\\') . '%';
             $hits = [];
             // LIKE knows no case beyond A to Z and no edges of words: it narrows down, the pattern decides
-            $rows = $this->run('SELECT t.id, t.title, t.active, q.body FROM topics t JOIN posts q ON q.topic = t.id AND q.state = \'live\'
-                WHERE (SELECT state FROM posts WHERE topic = t.id ORDER BY id LIMIT 1) = \'live\' ' . $filter . ' AND (:all OR t.title LIKE :like ESCAPE \'\\\' OR q.body LIKE :like ESCAPE \'\\\')', [':all' => (int) !preg_match('/^[\x20-\x7e]+$/', (string) $word), ':like' => $like]);
+            $rows = $this->run('SELECT t.id, t.title, t.active, r.body' . self::QUESTIONS . "
+                JOIN posts r ON r.topic = t.id AND (r.id = q.id OR r.state = 'live')
+                WHERE $where AND (:all OR t.title LIKE :like ESCAPE '\\' OR r.body LIKE :like ESCAPE '\\')",
+                $with + [':all' => (int) !preg_match('/^[\x20-\x7e]+$/', (string) $word), ':like' => $like]);
             foreach ($rows as $r) {
                 $head = preg_match($pattern, $r['title']);
                 if ($head || preg_match($pattern, $r['body'])) [$hits[$r['id']], $active[$r['id']]] = [$head, $r['active']];
@@ -656,8 +749,10 @@ final class Forum
         $more = count($ids) > $page * $size;
         $ids = array_slice($ids, ($page - 1) * $size, $size);
         if (!$ids) return ['rows' => [], 'more' => false];
-        $rows = array_column($this->run(self::ROW . ' WHERE t.id IN (' . implode(',', array_map('intval', $ids)) . ')')->fetchAll(), null, 'id');
-        return ['rows' => array_map(static fn($id) => $rows[$id], $ids), 'more' => $more];
+        $rows = array_column($this->run($select . " WHERE $where AND t.id IN (" . implode(',', array_map('intval', $ids)) . ')', $with)->fetchAll(), null, 'id');
+        $ranked = [];
+        foreach ($ids as $id) if (isset($rows[$id])) $ranked[] = $rows[$id];
+        return ['rows' => $ranked, 'more' => $more];
     }
 
     // ---------------------------------------------------------------- what the author and the team may do
@@ -691,7 +786,8 @@ final class Forum
             if ($what === 'edit' ? (int) $seen !== $post['rev'] : in_array($what, ['approve', 'delete', 'solve', 'dismiss', 'hide', 'block'], true) && $seen !== self::seen($post)) throw new Problem('This was changed in the meantime. Read it again first.', 409);
             match ($what) {
                 'edit' => [$this->run('UPDATE posts SET body = ?, edited = ?, rev = rev + 1 WHERE id = ?', [self::body($with['body'] ?? ''), time(), $id]),
-                    $post['question'] && $this->run('UPDATE topics SET title = ? WHERE id = ?', [self::title($with['title'] ?? ''), $post['topic']])],
+                    $post['question'] && $this->run('UPDATE topics SET title = ?, category = ?, illustrations = ? WHERE id = ?',
+                        [self::title($with['title'] ?? ''), self::category($with['category'] ?? $post['category']), (int) (bool) ($with['illustrations'] ?? $post['illustrations']), $post['topic']])],
                 'dismiss' => $this->run('DELETE FROM reports WHERE post = ?', [$id]),
                 'solve' => $this->run('UPDATE topics SET answer = ? WHERE id = ?', [$id, $post['topic']]),
                 'unsolve' => $this->run('UPDATE topics SET answer = NULL WHERE id = ?', [$post['topic']]),

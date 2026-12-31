@@ -100,9 +100,18 @@ async function exercise(browser, name, width) {
   await team.locator('form:has(#email) button').click();
   await enterCode(team);
   await team.waitForURL(base + '/forum/');
+  const app = base + '/forum/app/';
+  const moderate = async (view, action) => {
+    await team.goto(app + '?view=' + view);
+    await team.locator('.app-link').filter({ hasText: 'Where is the atlas on ' + name }).first().click();
+    const flagged = team.locator('.app-message:target');
+    assert.match(await flagged.textContent(), view === 'held' ? /Synthetic question/ : /See the installation page/);
+    await flagged.locator('.app-review-actions button[value="' + action + '"]').click();
+    await team.locator('[data-done="' + action + '"]').waitFor();
+    assert.equal(new URL(team.url()).search, '?view=' + view);
+  };
+  await moderate('held', 'approve');
   await team.goto(topic);
-  await team.locator('button[value="approve"]').click();
-  await team.locator('button[value="hide"]').first().waitFor();
   await guest.goto(base + '/forum/');
   await guest.fill('.forum-search input[type=search]', 'atlas');
   await Promise.all([guest.waitForNavigation(), guest.press('.forum-search input[type=search]', 'Enter')]);
@@ -116,53 +125,64 @@ async function exercise(browser, name, width) {
   await user.reload();
   await user.locator('button[value="solve"]').click();
   await user.locator('.forum-post.is-answer').waitFor();
+  await team.goto(app);
+  const waiting = Number(await team.locator('.app-waiting').textContent());
   await user.locator('button[value="report"]').last().click();
-  await team.goto(base + '/forum/?show=held');
-  await team.locator('main a').filter({ hasText: 'Where is the atlas on ' + name }).first().click();
-  await team.locator('button[value="dismiss"]').click();
-  await team.locator('[data-done="dismiss"]').waitFor();
+  await user.locator('[data-done="report"]').waitFor();
+  await team.locator('#app-results').dispatchEvent('forumRefresh');
+  await team.waitForFunction(count => Number(document.querySelector('.app-waiting').textContent) === count, waiting + 1);
+  await moderate('reports', 'dismiss');
+  assert.equal(Number(await team.locator('.app-waiting').textContent()), waiting);
   // One discussion and account in both views. Switch using htmx, with the composer outside refreshes.
-  const app = base + '/forum/app/';
+  const showNav = async page => {
+    if (width < 625) await page.locator('[aria-label="Open navigation"]').click();
+    await page.locator('.app-brand').waitFor();
+    assert.equal(await page.locator('a[data-view="held"]').count(), 0);
+  };
   const discussion = topic.replace('/forum/', '/forum/app/');
   await guest.goto(app);
   for (const [link, field] of [['.app-create', '#title'], ['.app-account .forum-me', '#email']]) {
+    if (field === '#email') await showNav(guest);
     await guest.locator(link).click();
     await guest.locator('.app-page ' + field).waitFor();
     assert.equal(await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    await guest.getByRole('link', { name: 'Discussions', exact: true }).click();
+    await guest.locator('.app-return').click();
     await guest.waitForURL(app);
   }
   await user.goto(base + '/forum/');
-  const appearance = selector => user.locator(selector).first().evaluate(element => {
-    const { backgroundColor, color, fontFamily } = getComputedStyle(element);
-    return { backgroundColor, color, fontFamily };
-  });
-  const ask = await appearance('main a[href="/forum/ask/"]');
   await user.getByRole('link', { name: 'Open app' }).click();
-  await user.locator('[data-forum-install]').waitFor();
-  // The compact workspace keeps the site's brand, typography and action colors.
-  assert(await user.locator('.site-header .site-logo').isVisible());
-  assert.deepEqual(await appearance('.app-heading a[href="/forum/app/ask/"]'), ask);
-  assert((await user.locator('.header-inner').boundingBox()).height <= 64);
-  if (width < 832) {
-    await user.locator('[data-menu-open]').click();
-    await user.locator('#phone-menu[open]').waitFor();
-    await user.locator('#phone-menu [aria-label="Close menu"]').click();
-    await user.locator('#phone-menu').waitFor({ state: 'hidden' });
-  } else {
-    await user.locator('.app-toggle').click();
-    assert(await user.locator('.app-sidebar').isHidden());
-    await user.keyboard.press('/');
-    assert(await user.locator('#app-query').evaluate(el => el === document.activeElement));
-    assert.equal(await user.locator('.app-toggle').getAttribute('aria-expanded'), 'true');
+  await user.locator('.app-heading h1').filter({ hasText: 'Discussions' }).waitFor();
+  assert.equal(await user.locator('#app-feed').count(), 0);
+  assert(await user.locator('.app-create').isVisible());
+  assert.equal(await user.locator('[data-forum-install]').count(), 1);
+  assert(await user.locator('#app-results').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  for (const view of ['mine', 'following', 'visualization']) {
+    await showNav(user);
+    await user.locator('a[data-view="' + view + '"]').click();
+    await user.waitForURL(app + '?view=' + view);
+    const title = view === 'visualization' ? 'camera angle' : 'Where is the atlas on ' + name;
+    await user.locator('.app-link').filter({ hasText: title }).waitFor();
   }
+  await user.locator('.app-pictures a').first().click();
+  await user.locator('.app-lightbox[open]').waitFor();
+  await user.locator('[aria-label="Close image"]').click();
+  await user.locator('.app-create').click();
+  assert.equal(await user.locator('#category').inputValue(), 'visualization');
+  await user.goto(app);
+  if (width < 625) {
+    await showNav(user);
+    await user.locator('[data-search-discussions]').click();
+  } else {
+    await user.keyboard.press('/');
+  }
+  assert(await user.locator('#app-query').evaluate(el => el === document.activeElement));
   assert.equal(await user.locator('link[rel=manifest]').count(), 1);
   const manifest = await (await user.request.get(await user.locator('link[rel=manifest]').evaluate(el => el.href))).json();
   assert.equal(new URL(manifest.start_url, base + '/forum-assets/forum.webmanifest').href, app);
   assert.equal(manifest.display, 'standalone');
   assert.equal(await user.evaluate(() => window.htmx?.version), '2.0.11');
   const search = user.locator('#app-query');
-  const rows = user.locator('.app-questions a');
+  const rows = user.locator('.app-questions .app-link');
   await search.fill('DICOM');
   await user.locator('.app-questions li:only-child').filter({ hasText: 'DICOM' }).waitFor();
   assert.equal(user.url(), app);
@@ -184,43 +204,37 @@ async function exercise(browser, name, width) {
   await user.fill('#body', '/Users/example/draft');
   await user.locator('#answer .forum-wrong:visible').waitFor();
   const backToList = async (checkSearch = false) => {
-    if (width < 832) await user.locator('.app-back').click();
+    await user.locator('.app-back').click();
+    await user.waitForURL(app);
+    await rows.first().waitFor();
     if (checkSearch) {
-      if (width < 832) {
-        await user.waitForURL(app);
-        await rows.first().waitFor();
-        assert(await rows.first().evaluate(row => document.activeElement === row));
-      }
+      assert(await rows.first().evaluate(row => document.activeElement === row));
       assert.equal(await search.inputValue(), 'DICOM');
       assert.equal(await rows.count(), 1);
+      await user.locator('.app-filter summary').click();
       await user.locator('.forum-tabs a[href$="?show=solved"]').click();
       await user.locator('#app-results .app-empty').waitFor();
       assert.equal(await search.inputValue(), 'DICOM');
       assert.equal(new URL(user.url()).search, '?show=solved');
+      await user.locator('.app-filter summary').click();
       await user.locator('.forum-tabs a[href="/forum/app/"]').click();
       await user.locator('.app-questions li:only-child').filter({ hasText: 'DICOM' }).waitFor();
       assert.equal(new URL(user.url()).search, '');
     }
-    await search.fill('');
+    if (await search.isVisible()) await search.fill('');
     await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().waitFor();
   };
   await backToList(true);
   await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().click();
   await user.waitForURL(discussion);
   await user.locator('.forum-post.is-answer .app-solution').waitFor();
-  for (const selector of ['.app-scroll', '#app-results']) {
-    assert(await user.locator(selector).evaluate(el => el.scrollWidth <= el.clientWidth + 1), selector + ' scrolls sideways');
-  }
+  assert(await user.locator('.app-scroll').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
   assert.equal(await user.inputValue('#body'), '');
   assert.equal(await user.locator('[data-original]').evaluate(el => el.href), topic);
-  await user.locator('.app-tools form button').click();
-  await user.locator('[aria-label="Email me new replies"]').waitFor();
+  await user.locator('.app-follow[aria-pressed="true"]').click();
+  await user.locator('.app-follow[aria-pressed="false"]').waitFor();
   await user.fill('#body', 'A draft for this question');
   await guest.goto(app);
-  if (width >= 832) {
-    await guest.locator('.app-questions a').filter({ hasText: 'DICOM' }).click();
-    await guest.locator('#app-feed h1').filter({ hasText: 'DICOM' }).waitFor();
-  }
   await team.goto(discussion);
   await team.fill('#body', 'Another answer from the app.');
   if (width >= 832) await team.locator('#body').press('Control+Enter');

@@ -35,7 +35,7 @@ def seal(folder, certificate, output):
             copy.resolve().as_uri() + '?mode=ro&immutable=1', uri=True)) as db:
         if not os.path.samestat(os.fstat(snapshot.fileno()), copy.stat()):
             raise ValueError('Backup changed during export. Retry after care.php finishes')
-        if db.execute('PRAGMA user_version').fetchone()[0] != 9 or db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
+        if db.execute('PRAGMA user_version').fetchone()[0] not in (9, 10) or db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
             raise ValueError('Incompatible or damaged backup')
         taken, = db.execute('SELECT taken FROM copy').fetchone()
         if not 0 <= time.time() - taken < 36 * 3600:

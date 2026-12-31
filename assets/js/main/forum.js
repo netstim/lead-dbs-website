@@ -27,12 +27,14 @@ function preparePost(form) {
     const old = kept && (kept.at ?? 0) <= Math.max(left(), Date.now() - 86400000);
     // an edit comes back only by "Back" or a reload, and with the version it was made from: a newer one then shows, as it does without
     const seen = form.elements.seen, back = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
-    const keep = () => store.set(key, { who, at: Date.now(), seen: seen?.value, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
+    const keep = () => store.set(key, { who, at: Date.now(), seen: seen?.value, category: form.elements.category?.value, illustrations: form.elements.illustrations?.checked, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
     // all of it or nothing, and only for who wrote it: another account may have signed in, or nobody, in another tab
     if (old || (kept?.who && kept.who !== who)) store.set(key);
     else if (kept && (seen ? back && !form.previousElementSibling : fields.every((f) => !f.value))) {
       for (const f of fields) f.value = kept[f.name] ?? '';
       if (seen) seen.value = kept.seen;
+      if (form.elements.category && kept.category !== undefined) form.elements.category.value = kept.category;
+      if (form.elements.illustrations && kept.illustrations !== undefined) form.elements.illustrations.checked = kept.illustrations;
       keep();   // from now on it belongs to who is signed in
     }
     // A discussion can be switched instantly, before a pending save would run.
