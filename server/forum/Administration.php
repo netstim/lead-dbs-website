@@ -47,9 +47,14 @@ trait Administration
         if (empty($me['admin']) || !in_array($me['email'], $this->config['admins'], true)) {
             throw new Problem('Only administrators can open this page.', 403);
         }
-        if ($write && $me['started'] <= time() - 600) {
+        if ($write && !$this->adminWriteReady($me)) {
             throw new Problem('Sign out and sign in again before making administrative changes.', 403);
         }
+    }
+
+    public function adminWriteReady(array $me): bool
+    {
+        return !empty($me['admin']) && $me['started'] > time() - 600;
     }
 
     public function staffRoster(array $me): array
@@ -131,11 +136,26 @@ trait Administration
     }
 
     /** Do not expose addresses, private posts or sign-in data in the activity stream. */
-    public function adminEvents(array $me, int $limit = 50): array
+    public function adminEvents(array $me, string $filter): array
     {
         $this->requireAdmin($me);
-        return $this->run('SELECT a.at, a.actor, a.action, a.target, p.name FROM audit a LEFT JOIN people p ON p.id=a.actor
-            ORDER BY a.at DESC, a.rowid DESC LIMIT ?', [$limit])->fetchAll();
+        $where = match ($filter) {
+            'all' => '',
+            'access' => " AND a.action IN ('pause', 'resume', 'signout', 'mute', 'notify', 'sign-in')",
+            'moderation' => " AND a.action IN ('approve', 'revise', 'reject', 'hide', 'dismiss', 'block', 'unblock', 'delete', 'edit', 'solve', 'unsolve')",
+            'backups' => " AND a.action = 'backup'",
+            default => throw new Problem('There is no such activity filter.', 400),
+        };
+        return $this->run("SELECT a.at, a.actor, a.action, a.target, p.name, q.topic
+            FROM audit a LEFT JOIN people p ON p.id=a.actor
+            LEFT JOIN posts q ON q.id=a.target AND a.action IN ('approve','revise','reject','hide','dismiss','block','edit','solve','unsolve')
+            WHERE a.at >= ? $where ORDER BY a.at DESC, a.rowid DESC LIMIT 50", [time() - 30 * 86400])->fetchAll();
+    }
+
+    public function openReports(array $me): int
+    {
+        $this->requireAdmin($me);
+        return (int) $this->value('SELECT COUNT(*) FROM reports');
     }
 
     public function backupHistory(array $me): array

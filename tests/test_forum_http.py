@@ -1518,6 +1518,50 @@ class ForumTests(unittest.TestCase):
                 for form in ({}, dict(what='backup', sure='1')):
                     self.assertEqual(reader(root + section, **form)[0], 403, section)
 
+    def test_admin_queue_prioritizes_pending_work_and_links_to_review(self):
+        admin, team = self.staff_accounts()
+        root = '/forum/app/admin/'
+        empty = admin(root)[2]
+        self.assertIn('Review queue is clear', empty)
+        self.assertIn('Delivery unverified', empty)
+        self.assertNotIn('Checks passed', empty)
+        self.asked()
+        page = admin(root)[2]
+        self.assertIn('1 post needs review', page)
+        self.assertIn('Oldest item added', page)
+        self.assertIn('href="/forum/app/?view=held">Review posts', page)
+        self.assertNotIn('anna@example.org', page)
+        self.assertNotIn('Why does the import stay empty?', page)
+        self.assertIn('No verified restore', admin(root + 'backups/')[2])
+        self.care()
+        self.assertIn('Restore verified', admin(root + 'backups/')[2])
+        self.assertNotIn('Restore verified', team(root + 'backups/')[2])
+        health = json.loads(self.care('check'))
+        self.assertEqual((health['admins'], health['on_alerts'], health['awaiting_pairing']), (1, 2, 0))
+        self.assertNotIn('example.org', json.dumps(health))
+
+    def test_admin_events_keep_sign_in_times_and_filter_before_the_limit(self):
+        admin, team = self.staff_accounts()
+        root = '/forum/app/admin/audit/'
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            actor = db.execute("SELECT id FROM people WHERE email='team@example.org'").fetchone()[0]
+            db.execute('DELETE FROM audit')
+            db.execute("INSERT INTO audit VALUES (unixepoch(), ?, 'backup', 0)", (actor,))
+            db.execute("INSERT INTO audit VALUES (unixepoch(), ?, 'approve', 17)", (actor,))
+            db.executemany("INSERT INTO audit VALUES (unixepoch(), ?, 'sign-in', ?)", [(actor, actor)] * 5)
+        page = admin(root)[2]
+        self.assertIn('Signed in 5 times', page)
+        self.assertEqual(page.split('class="admin-times">')[1].split('</div>')[0].count('<time '), 5)
+        self.assertNotIn('team@example.org', page)
+        self.assertNotIn('Signed in', admin(root + '?filter=moderation')[2])
+        self.assertIn('Published post #17', admin(root + '?filter=moderation')[2])
+        self.assertNotIn('Published post', admin(root + '?filter=access')[2])
+        self.assertEqual(admin(root + '?filter[]=backups')[0], 400)
+        self.assertEqual(team(root + '?filter=access')[0], 403)
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.executemany("INSERT INTO audit VALUES (unixepoch(), ?, 'sign-in', ?)", [(actor, actor)] * 50)
+        self.assertIn('Created a backup', admin(root + '?filter=backups')[2])
+
     def test_admin_pause_and_resume_require_confirmation_and_revoke_sessions(self):
         admin, team = self.staff_accounts()
         second = self.signed_in('team@example.org', 'Sam')
@@ -1583,9 +1627,13 @@ class ForumTests(unittest.TestCase):
         for copy in self.tmp.glob('backup-*.sqlite'):
             copy.unlink()  # discard the automatic startup copy in this fixture
         with contextlib.closing(sqlite3.connect(self.db)) as db, db:
-            db.execute('UPDATE sessions SET started=started-601')
             person = db.execute("SELECT id FROM people WHERE email='team@example.org'").fetchone()[0]
         pause = self.access_form(admin, person, 'pause')
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.execute('UPDATE sessions SET started=started-601')
+        self.assertIn('Read only', admin(backups)[2])
+        self.assertNotIn('Create backup', admin(backups)[2])
+        self.assertNotIn('value="pause"', admin('/forum/app/admin/access/')[2])
         self.assertEqual(admin('/forum/app/admin/access/', **pause, sure='1')[0], 403)
         self.assertEqual(team('/forum/app/?view=held')[0], 200)
         self.assertEqual(admin(backups, what='backup', sure='1')[0], 403)
