@@ -21,6 +21,8 @@ final class Storage
     public const DEFAULT_MIN_FREE_BYTES = 536870912; // 512 MiB
     public const MAINTENANCE_BUSY_TIMEOUT_MS = 3000;
 
+    private const SQLITE_BUSY = 5;
+
     /** Days of state kept, by table; boundaries are UTC dates. */
     private const RETENTION_DAYS = ['events' => 31, 'buckets' => 2, 'metrics' => 90];
 
@@ -54,27 +56,48 @@ final class Storage
         $previousMask = umask(0077);
         try {
             $this->db = new PDO('sqlite:' . $database, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-            $this->db->exec('PRAGMA busy_timeout=' . $busyTimeoutMs);
-            $this->db->exec('PRAGMA secure_delete=ON');
-            // Lets retain() give freed pages back to the filesystem. Only a new, empty database can
-            // switch mode, and setting it on an existing one would wait for the write lock.
-            if ((int) $this->db->query('PRAGMA page_count')->fetchColumn() === 0) {
-                $this->db->exec('PRAGMA auto_vacuum=INCREMENTAL');
+            // Concurrent first opens can return SQLITE_BUSY even before SQLite invokes its busy
+            // handler. Retry only the idempotent setup, with one lock budget for the entire schema.
+            $this->db->exec('PRAGMA busy_timeout=0');
+            $started = hrtime(true);
+            while (true) {
+                try {
+                    $this->initializeSchema();
+                    break;
+                } catch (PDOException $error) {
+                    $remainingUs = $busyTimeoutMs * 1000 - intdiv(hrtime(true) - $started, 1000);
+                    $primaryCode = ($error->errorInfo[1] ?? 0) & 0xff;
+                    if ($primaryCode !== self::SQLITE_BUSY || $remainingUs <= 0) {
+                        throw $error;
+                    }
+                    usleep(min(5000, $remainingUs));
+                }
             }
-            $this->db->exec('CREATE TABLE IF NOT EXISTS events (
-                event_id TEXT PRIMARY KEY, day TEXT NOT NULL, hour INTEGER NOT NULL,
-                subject TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL,
-                app_version TEXT NOT NULL, runtime_version TEXT NOT NULL,
-                country TEXT NOT NULL, outcome TEXT NOT NULL, traffic TEXT NOT NULL,
-                product TEXT NOT NULL, os TEXT NOT NULL, error_type TEXT NOT NULL
-            );
-            CREATE INDEX IF NOT EXISTS events_day ON events(day);
-            CREATE TABLE IF NOT EXISTS buckets (bucket TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL);
-            CREATE TABLE IF NOT EXISTS metrics (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, name));
-            CREATE TABLE IF NOT EXISTS state (name TEXT PRIMARY KEY, value TEXT NOT NULL);');
+            $this->db->exec('PRAGMA busy_timeout=' . $busyTimeoutMs);
         } finally {
             umask($previousMask);
         }
+    }
+
+    private function initializeSchema(): void
+    {
+        $this->db->exec('PRAGMA secure_delete=ON');
+        // Lets retain() give freed pages back to the filesystem. Only a new, empty database can
+        // switch mode, and setting it on an existing one would wait for the write lock.
+        if ((int) $this->db->query('PRAGMA page_count')->fetchColumn() === 0) {
+            $this->db->exec('PRAGMA auto_vacuum=INCREMENTAL');
+        }
+        $this->db->exec('CREATE TABLE IF NOT EXISTS events (
+            event_id TEXT PRIMARY KEY, day TEXT NOT NULL, hour INTEGER NOT NULL,
+            subject TEXT NOT NULL, kind TEXT NOT NULL, item TEXT NOT NULL,
+            app_version TEXT NOT NULL, runtime_version TEXT NOT NULL,
+            country TEXT NOT NULL, outcome TEXT NOT NULL, traffic TEXT NOT NULL,
+            product TEXT NOT NULL, os TEXT NOT NULL, error_type TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS events_day ON events(day);
+        CREATE TABLE IF NOT EXISTS buckets (bucket TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS metrics (day TEXT NOT NULL, name TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(day, name));
+        CREATE TABLE IF NOT EXISTS state (name TEXT PRIMARY KEY, value TEXT NOT NULL);');
     }
 
     public static function utc(?DateTimeImmutable $time = null): DateTimeImmutable
