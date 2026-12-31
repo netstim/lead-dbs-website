@@ -57,8 +57,18 @@ async function slowSignIn(page, email) {
     assert.deepEqual(posts[count].getAll(name), [value], name);
   }
   await submit('email', email);
+  const second = await page.context().newPage();
+  await second.goto(base + '/forum/sign-in/');
+  await second.locator('a[href="/forum/code/"]').click();
+  const previous = await second.locator('form:has(#code) [name=challenge]').inputValue();
   await submit('again', '1');
   await page.locator('[data-done="again"]').waitFor();
+  const current = await page.locator('form:has(#code) [name=challenge]').inputValue();
+  assert.notEqual(current, previous);
+  const [stale] = await Promise.all([second.waitForNavigation(), second.locator('button[name=again]').click()]);
+  assert.equal(stale.status(), 409);
+  assert.equal(await second.locator('form:has(#code) [name=challenge]').inputValue(), current);
+  await second.close();
   await submit('code', await page.locator('.forum-state b').textContent());
   assert.equal(page.url(), base + '/forum/account/');
   await page.locator('.forum-account').waitFor();

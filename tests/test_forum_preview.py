@@ -61,7 +61,10 @@ def signup(port, outbox):
     match = re.search(r'Your code: (\d{6})\b', message)
     if not match or not message.startswith(f'To: {EMAIL}\n'):
         raise AssertionError('Missing verification email for the new member')
-    visit(code, 303, account, code=match[1])
+    tokens = re.findall(r'name="challenge" value="([^"]+)"', page)
+    if len(tokens) != 2 or tokens[0] != tokens[1]:
+        raise AssertionError('Verification and resend must refer to the same email')
+    visit(code, 303, account, code=match[1], challenge=tokens[0])
     page = visit(account)
     if EMAIL not in page or f'action="{account}"' not in page or 'name="first"' not in page:
         raise AssertionError('The signed-in member could not open their account')
