@@ -1141,6 +1141,149 @@ class ForumTests(unittest.TestCase):
                     self.assertEqual(status, 403, path)
                     self.assertNotIn('private draft', page)
 
+    def staff_accounts(self):
+        self.configure(team=['admin@example.org', 'team@example.org'], admins=['admin@example.org'])
+        return self.signed_in('admin@example.org', 'Ruth'), self.signed_in('team@example.org', 'Sam')
+
+    def access_form(self, admin, person, what):
+        forms = re.findall(r'<form\b.*?</form>', admin('/forum/app/admin/access/')[2], re.S)
+        target, = [form for form in forms if f'name="person" value="{person}"' in form and f'value="{what}"' in form]
+        version = re.search(r'name="version" value="([^"]+)"', target)[1]
+        return dict(what=what, person=person, version=html.unescape(version))
+
+    def test_app_administration_requires_an_enrolled_admin(self):
+        admin, team = self.staff_accounts()
+        self.configure(admins=['admin@example.org', 'anna@example.org'])
+        anna = self.signed_in('anna@example.org', 'Anna')  # designated but not on the team
+        app, root = '/forum/app/', '/forum/app/admin/'
+        self.assertIn('Administration', admin(app)[2])
+        self.assertIn('view=held', team(app)[2])
+        self.assertEqual(anna(app + '?view=held')[0], 403)
+        for section in ('', 'access/', 'audit/', 'backups/'):
+            self.assertEqual(admin(root + section)[0], 200, section)
+        for reader in (Visitor(self.site), anna, team):
+            page = reader(app)[2]
+            self.assertNotIn('Administration', page)
+            self.assertNotIn(root, page)
+            for section in ('', 'access/', 'audit/', 'backups/'):
+                for form in ({}, dict(what='backup', sure='1')):
+                    self.assertEqual(reader(root + section, **form)[0], 403, section)
+
+    def test_admin_pause_and_resume_require_confirmation_and_revoke_sessions(self):
+        admin, team = self.staff_accounts()
+        second = self.signed_in('team@example.org', 'Sam')
+        access, queue = '/forum/app/admin/access/', '/forum/app/?view=held'
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            people = dict(db.execute('SELECT email, id FROM people'))
+        actor, person = people['admin@example.org'], people['team@example.org']
+        pause = self.access_form(admin, person, 'pause')
+        self.assertEqual(team(access, **pause, sure='1')[0], 403)
+        self.assertIn('name="sure" value="1"', admin(access, **pause)[2])
+        self.assertEqual(team(queue)[0], 200)
+        self.assertEqual(admin(access, **pause, sure='1')[0], 200)
+        for session in (team, second):
+            self.assertEqual(session('/forum/account/')[1], '/forum/sign-in/')
+        events = json.loads(self.care('audit'))
+        self.assertEqual([(e['actor'], e['target']) for e in events if e['action'] == 'pause'], [(actor, person)])
+        member = self.signed_in('team@example.org', 'Sam')
+        self.assertEqual(member('/forum/account/')[1], '/forum/account/')
+        self.assertEqual(member(queue)[0], 403)
+        resume = self.access_form(admin, person, 'resume')
+        self.assertIn('name="sure" value="1"', admin(access, **resume)[2])
+        self.assertEqual(member(queue)[0], 403)
+        self.assertEqual(admin(access, **resume, sure='1')[0], 200)
+        self.assertEqual(member('/forum/account/')[1], '/forum/sign-in/')
+        restored = self.signed_in('team@example.org', 'Sam')
+        self.assertIn(admin(access, **pause, sure='1')[0], (400, 403, 409), 'a stale form paused the moderator again')
+        self.assertEqual(restored(queue)[0], 200)
+
+    def test_admin_role_changes_end_sessions_and_protect_other_admins(self):
+        admin, team = self.staff_accounts()
+        root = '/forum/app/admin/'
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            people = dict(db.execute('SELECT email, id FROM people'))
+        self.configure(admins=['admin@example.org', 'team@example.org'])
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        promoted = self.signed_in('team@example.org', 'Sam')
+        for person in people.values():
+            # Use the current version for that person. A stale token would mask a missing role check.
+            form = self.access_form(admin, person, 'mute')
+            form['what'] = 'pause'
+            self.assertIn(admin(root + 'access/', **form, sure='1')[0], (400, 403, 409))
+        self.assertEqual(admin(root)[0], 200)
+        self.assertEqual(promoted(root)[0], 200)
+        self.configure(admins=['admin@example.org'])
+        self.assertEqual(promoted('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(promoted(root)[0], 403)
+
+    def test_moderators_cannot_block_admins_from_either_forum_view(self):
+        admin, team = self.staff_accounts()
+        admin('/forum/ask/', title='Where are the examples?', body='Looking for a tutorial.')
+        for base in ('/forum/', '/forum/app/'):
+            at = base + '1/'
+            page = team(at)[2]
+            self.assertNotIn('value="block"', page)
+            post = self.post_id(page)
+            self.assertEqual(team(base + 'do/', what='block', post=post, seen=self.seen(team, at, post), sure='1')[0], 403)
+        self.assertEqual(admin('/forum/app/admin/')[0], 200)
+        self.assertEqual(Visitor(self.site)('/forum/1/')[0], 200)
+
+    def test_admin_backup_requires_recent_sign_in_and_stays_private(self):
+        admin, team = self.staff_accounts()
+        backups = '/forum/app/admin/backups/'
+        for copy in self.tmp.glob('backup-*.sqlite'):
+            copy.unlink()  # discard the automatic startup copy in this fixture
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.execute('UPDATE sessions SET started=started-601')
+            person = db.execute("SELECT id FROM people WHERE email='team@example.org'").fetchone()[0]
+        pause = self.access_form(admin, person, 'pause')
+        self.assertEqual(admin('/forum/app/admin/access/', **pause, sure='1')[0], 403)
+        self.assertEqual(team('/forum/app/?view=held')[0], 200)
+        self.assertEqual(admin(backups, what='backup', sure='1')[0], 403)
+        self.assertEqual(list(self.tmp.glob('backup-*.sqlite')), [])
+        fresh = self.signed_in('admin@example.org', 'Ruth')
+        status, _, page, _ = fresh(backups, what='backup', sure='1')
+        self.assertEqual(status, 200)
+        copy, = self.tmp.glob('backup-*.sqlite')
+        with contextlib.closing(sqlite3.connect(copy)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM people').fetchone()[0], 2)
+            self.assertEqual(db.execute('SELECT count(*) FROM sessions').fetchone()[0], 0)
+        self.assertNotIn(str(self.tmp), page)
+        self.assertNotRegex(page, r'href="[^"]*\.sqlite')
+        for reader in (Visitor(self.site), team, fresh):
+            self.assertIn(reader(backups + copy.name)[0], (403, 404))
+
+    def test_admin_preserves_alert_coverage_and_can_end_staff_sessions(self):
+        admin, team = self.staff_accounts()
+        access = '/forum/app/admin/access/'
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            people = dict(db.execute('SELECT email, id FROM people'))
+        actor, person = people['admin@example.org'], people['team@example.org']
+        pause = self.access_form(admin, person, 'pause')
+        mute = self.access_form(admin, actor, 'mute')
+        self.assertEqual(admin(access, **mute, sure='1')[0], 200)
+        self.assertEqual(admin(access, **pause, sure='1')[0], 403)
+        self.assertNotIn('value="mute"', admin(access)[2])
+        on = self.access_form(admin, actor, 'notify')
+        self.assertEqual(admin(access, **on, sure='1')[0], 200)
+        out = self.access_form(admin, person, 'signout')
+        self.assertEqual(admin(access, **out, sure='1')[0], 200)
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(admin(access, **out, sure='1')[0], 409)
+
+    def test_admin_sign_in_handoff_totals_are_private_and_best_effort(self):
+        admin, _ = self.staff_accounts()
+        stats = self.tmp / 'mail-stats.json'
+        self.assertEqual(stats.stat().st_mode & 0o077, 0)
+        rows = json.loads(stats.read_text()).values()
+        self.assertEqual(sum(r['sent'] for r in rows), 2)
+        for row in rows:
+            self.assertEqual(set(row), {'sent', 'failed', 'slow', 'max_ms', 'last'})
+        stats.unlink()
+        stats.mkdir()  # a failed metric write must not break sign-in
+        self.assertEqual(self.signed_in('reader@example.org', 'Reader')('/forum/account/')[0], 200)
+        self.assertEqual(admin('/forum/app/admin/')[0], 200)
+
     def test_app_block_confirmation_and_moderated_return_to_public_view(self):
         anna, at, _ = self.asked()
         team = self.signed_in('team@example.org', 'Team')

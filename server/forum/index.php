@@ -13,6 +13,7 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 require_once __DIR__ . '/Text.php';
 require_once __DIR__ . '/Forum.php';
+require_once __DIR__ . '/MailStats.php';
 
 use LeadForum\Forum;
 use LeadForum\Problem;
@@ -26,7 +27,8 @@ header('Referrer-Policy: strict-origin');
 header('Cache-Control: private, no-store');
 const SESSION = 'lead_forum', CODE = 'lead_forum_code', NOTE = 'lead_forum_note';
 /** what the next page says after something was done (go) */
-const NOTES = ['following' => 'Added to Following.', 'unfollowed' => 'Removed from Following.', 'report' => 'The team will review this post.', 'dismiss' => 'Report closed.', 'review' => 'Saved for review before publication.', 'asked' => 'Question posted.', 'asked-held' => 'Thank you. The team will review your post before publication.', 'answered' => 'Answer posted.', 'answered-held' => 'Thank you. The team will review your post before publication.',
+const NOTES = ['access' => 'Staff settings updated.', 'backup' => 'Private backup completed.',
+    'following' => 'Added to Following.', 'unfollowed' => 'Removed from Following.', 'report' => 'The team will review this post.', 'dismiss' => 'Report closed.', 'review' => 'Saved for review before publication.', 'asked' => 'Question posted.', 'asked-held' => 'Thank you. The team will review your post before publication.', 'answered' => 'Answer posted.', 'answered-held' => 'Thank you. The team will review your post before publication.',
     'in' => 'You are signed in.', 'out' => 'You are signed out.', 'forgotten' => 'Your account is deleted.', 'saved' => 'Saved.', 'again' => 'We sent you a new code.', 'changed' => 'This was changed in the meantime. Here is how it stands now.',
     'follow' => 'We email you about new answers.', 'unfollow' => 'No more emails about this question.', 'approve' => 'Published.', 'hide' => 'Hidden. Only the team can see it.', 'delete' => 'Deleted.', 'solve' => 'Marked as the solution.', 'unsolve' => 'No longer the solution.', 'block' => 'Blocked. Everything they wrote is hidden.', 'unblock' => 'Unblocked. What they wrote stays hidden until you publish it.'];
 
@@ -196,11 +198,13 @@ function code_time(int $created): string
 
 function send_code(string $email, string $code, int $created): void
 {
+    global $config;
     $when = code_time($created);
     $start = hrtime(true);
     $sent = mailto($email, "$code is your code for the Lead-DBS forum", "Your code: $code\nRequested at $when\n\nEnter it in the browser where you requested it. It works for 20 minutes.\nIf you didn’t ask for it, you can ignore this email.");
     // Time to local acceptance only. Never log the recipient, code or request URL.
     $ms = (int) round((hrtime(true) - $start) / 1e6);
+    LeadForum\MailStats::record($config['database'], $sent, $ms);
     header("Server-Timing: mail;dur=$ms");
     if ($ms >= 1000) error_log("Lead forum: slow sign-in mail handoff ($ms ms)");
     if (!$sent) throw new Problem('We couldn’t send the email. Try again later.', 503);
@@ -477,7 +481,7 @@ function page_code(?Problem $wrong = null): never
             . '<form class="forum-again" method="post" action="/forum/code/"><button class="btn btn--primary" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
     }
     $demo = $config['demo'] && preg_match('/^\d{6}$/', (string) ($_GET['demo'] ?? '')) ? '<p class="forum-state">Preview: no email is sent here. Your code is <b class="num">' . $_GET['demo'] . '</b>.</p>' : '';
-    $second = $config['demo'] || !$config['team'] ? '' : '<details class="field--full"' . ($wrong?->field === 'otp' ? ' open' : '') . '><summary>Moderator sign-in</summary>'
+    $second = $config['demo'] || !$config['team'] ? '' : '<details class="field--full"' . ($wrong?->field === 'otp' ? ' open' : '') . '><summary>Moderator or administrator sign-in</summary>'
         . field('otp', 'Authenticator app code', '', $wrong, 'inputmode="numeric" autocomplete="off" maxlength="6"', 'Enter the six digits from your app in addition to the email code.', must: false) . '</details>';
     $hint = 'Use the email marked “Requested at ' . code_time($pending['created']) . '”. The code lasts 20 minutes.';
     show('Check your email', head('Check your email', '<p class="page-lead">We sent a six-digit code to <b>' . Text::e($to) . '</b>.</p>') . "<div class=\"wrap forum forum--form\">$demo" . alert($wrong) . '<form class="form" method="post" action="/forum/code/">'
@@ -614,6 +618,11 @@ try {
     try { if (!$refresh) $forum->care(); } catch (Throwable $error) { error_log('Lead forum: no backup, ' . $error->getMessage()); }
     $me = $forum->person(is_string($_COOKIE[SESSION] ?? null) ? $_COOKIE[SESSION] : '', !$refresh);
     if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) { header('Allow: GET, HEAD, POST'); throw new Problem('This doesn’t work here.', 405); }
+    if (APP_VIEW && $route === 'admin') {
+        $forum->requireAdmin($me);
+        require_once __DIR__ . '/admin.php';
+        if (count($parts) > 2 || !isset(ADMIN_PAGES[$parts[1] ?? ''])) throw new Problem('There is no such page.', 404);
+    }
     if ($method === 'POST') {
         // a form of another site must not act for somebody who is signed in here; a browser always names where a form comes from
         if (!in_array($_SERVER['HTTP_ORIGIN'] ?? '', $config['origins'], true)) throw new Problem('This form was not sent from the forum. Open the page again.', 403);
@@ -623,6 +632,8 @@ try {
         try {
             if ($other) throw new Problem("You are signed in as {$me['name']} now. Check this, then send it again.", 409);
             switch (true) {
+                case APP_VIEW && $route === 'admin':
+                    admin_action($parts[1] ?? '', $said);
                 case $route === '' && isset($said['q']):
                     if (APP_VIEW) app_page(null, $said);
                     page_list($said);
@@ -766,6 +777,7 @@ try {
         }
     }
 
+    if (APP_VIEW && $route === 'admin') admin_page($parts[1] ?? '');
     if (APP_VIEW && ($route === '' || (ctype_digit($route) && strlen($route) < 12 && count($parts) === 1))) {
         app_page($route === '' ? null : (int) $route);
     }

@@ -262,8 +262,47 @@ async function exercise(browser, name, width) {
   assert.equal(await user.evaluate(() => Object.keys(sessionStorage).some(k => k.startsWith('forum:'))), false);
   await user.goto(base + '/forum/account/');
   assert(user.url().endsWith('/forum/sign-in/'));
+
+  // Only administrators can change staff access. Restore the demo moderator for the next browser.
+  assert.equal(await team.locator('#app-sidebar a[href="/forum/app/admin/"]').count(), 0);
+  await team.context().close();
+  const admin = await visit('/forum/sign-in/');
+  await admin.fill('#email', 'admin@example.org');
+  await admin.locator('form:has(#email) button').click();
+  await enterCode(admin);
+  await admin.waitForURL(base + '/forum/');
+  await admin.goto(app);
+  if (width < 625) await admin.locator('[aria-label="Open navigation"]').click();
+  await admin.getByRole('link', { name: 'Administration', exact: true }).click();
+  await admin.waitForURL(app + 'admin/');
+  const metrics = admin.locator('.admin-metrics');
+  await metrics.waitFor();
+  assert.deepEqual(await metrics.locator('dt').allTextContents(), ['Accepted', 'Failed', '1 s or longer', 'Longest handoff']);
+  assert(Number(await metrics.locator('dd').first().innerText()) > 0);
+  assert(await admin.locator('.admin .app-scroll').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+
+  const tab = label => admin.locator('.admin-tabs').getByRole('link', { name: label, exact: true }).click();
+  await tab('Access');
+  const moderator = admin.locator('.admin-person').filter({ hasText: 'team@example.org' });
+  assert.equal(await moderator.locator('b').innerText(), 'Jamie Doe');
+  const member = await moderator.locator('small').innerText();
+  for (const [action, role] of [['Pause access', 'Access paused'], ['Restore access', 'Moderator']]) {
+    await moderator.getByRole('button', { name: action }).click();
+    await admin.getByRole('heading', { name: action + '?' }).waitFor();
+    await admin.getByText('team@example.org', { exact: true }).waitFor();
+    await admin.getByRole('button', { name: action }).click();
+    assert((await moderator.locator('.admin-line').innerText()).includes(role));
+  }
+  await tab('Activity');
+  const events = admin.locator('.admin-event div span');
+  assert.equal(await events.nth(0).innerText(), 'Restored access for member ' + member);
+  assert.equal(await events.nth(1).innerText(), 'Paused access for member ' + member);
+  await tab('Backups');
+  await admin.getByRole('heading', { name: /Private backups/ }).waitFor();
+  assert(await admin.getByRole('button', { name: 'Create backup' }).isVisible());
+  await admin.context().close();
   assert.deepEqual(errors, []);
-  console.log(name, 'sign-in, review, reply, solution, report, app navigation, refresh, draft and sign-out passed');
+  console.log(name, 'sign-in, review, reply, solution, report, app navigation, refresh, draft, sign-out and administration passed');
 }
 
 try {

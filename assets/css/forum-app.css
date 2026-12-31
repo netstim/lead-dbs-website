@@ -309,3 +309,45 @@ main.page:has(.forum-app) { padding-top: var(--banner); }
 @media (max-height: 32em) {
   .app-compose { margin-block: 0 var(--s-1); padding-block: var(--s-1); }
 }
+
+/* Administration uses the same rail and reading width as discussions. */
+.admin :is(.admin-tabs, h2, h2 a, .admin-line, .admin-actions) { display: flex; align-items: center; gap: var(--s-3); }
+.admin .admin-tabs {
+  gap: clamp(.875rem, 3.5vw, 2rem); color: var(--quiet); font-weight: 500; border-bottom: 1px solid var(--edge);
+}
+.admin-tabs a { padding-block: 1.125rem .875rem; border-bottom: 2px solid transparent; }
+.admin-tabs a[aria-current] { border-color: var(--highlight); color: var(--ink); }
+.admin h2 { justify-content: space-between; margin-block: 1.875rem .625rem; font: 600 var(--t-body)/1.4 var(--font-text); letter-spacing: var(--display-tracking); }
+.admin h2 :is(span, a), .admin time, .admin small { color: var(--quiet); font: 400 var(--t-xs)/1.5 var(--font-text); letter-spacing: var(--label-tracking); }
+.admin h2 a { color: var(--highlight); gap: .125rem; }
+.admin h2 .app-solved { color: var(--solved); }
+.admin p { color: var(--quiet); margin-block: .625rem var(--s-4); overflow-wrap: anywhere; }
+.admin .admin-issue, .admin button[value="pause"] { color: var(--p-accent-text); }
+.admin-line { padding-block: .75rem; min-height: 3rem; overflow-wrap: anywhere; }
+.admin-line + .admin-line, .admin-person + .admin-person { border-top: 1px solid var(--edge); }
+.admin-line > svg { color: var(--quiet); }
+.admin-line > span:not(.app-avatar), .admin-event > time { margin-left: auto; color: var(--quiet); }
+.admin .admin-metrics { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: var(--s-4); }
+.admin-metrics dt { color: var(--quiet); font-size: var(--t-xs); }
+.admin-metrics dd { margin: .25rem 0 0; font: 500 var(--t-lead)/1.35 var(--font-text); letter-spacing: var(--display-tracking); }
+.admin-event .app-avatar { width: 1.375rem; height: 1.375rem; }
+.admin-event div span { color: var(--body); margin-left: .375rem; }
+.admin-event time { flex: none; }
+.admin .admin-person { padding-bottom: var(--s-4); }
+.admin-person .admin-line > div:last-child { margin-left: auto; flex: none; text-align: right; }
+.admin-person div span:not(.app-avatar) { display: block; color: var(--quiet); font-size: var(--t-xs); }
+.admin .admin-actions { gap: .5rem; flex-wrap: wrap; }
+.admin .admin-person .admin-actions { padding-left: 2.6875rem; }
+.admin button[value="backup"], .admin-actions:has([name="sure"]) button { background: var(--app-action); color: var(--on-render); }
+.admin .admin-tabs a:hover, .admin a.admin-line:hover, .admin .admin-actions a:hover { color: var(--highlight); }
+.admin button:hover { box-shadow: inset 0 0 0 1px var(--highlight); }
+@media (max-width: 46em) {
+  .admin .admin-metrics { grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .admin .admin-person .admin-actions { padding-left: 0; }
+  .admin .admin-actions button, .admin h2 button { min-height: 2.5rem; }
+  .admin .admin-event { align-items: flex-start; }
+  .admin-event div span { display: block; margin-left: 0; }
+  .admin-event time { max-width: 6rem; text-align: right; }
+  .admin .admin-tabs { justify-content: space-between; font-size: var(--t-xs); gap: .375rem; }
+  .admin .admin-line { gap: .5rem; }
+}

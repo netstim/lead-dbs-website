@@ -11,7 +11,7 @@ With PHP 8.2+, mbstring, pdo_sqlite, Composer, Hugo, Python and OpenSSL 3 instal
     node tests/test_forum_browser.mjs
     tools/forum_preview.sh
 
-The browser test uses the project's Playwright browsers and a disposable mailbox. The last command starts the local demo on port 1378. Use synthetic data only. It displays the code on the page. In a fresh demo, sign in as `asker@example.org` to see a member’s followed discussions or `team@example.org` to try moderation. Real mail and demo mode cannot be combined.
+The browser test uses the project's Playwright browsers and a disposable mailbox. The last command starts the local demo on port 1378. Use synthetic data only. The demo displays the code on the page and sends no real mail. Try `asker@example.org` for followed discussions, `team@example.org` for moderation or `admin@example.org` for administration.
 
 The preview deploy runs the HTTP tests and `python3 tests/test_forum_preview.py "$RUNNER_TEMP/dev"` before every upload. The latter runs the packaged PHP and Hugo shell on loopback. It checks both hostnames, requests a code in a temporary outbox, enters it and opens the new account. To check Apache routing after a deploy, open [the bare-domain sign-in link](https://lead-dbs.org/dev/forum/sign-in/) and confirm the address changes to `https://www.lead-dbs.org/dev/forum/sign-in/` before entering an email. Only the configured origin may submit forms.
 
@@ -38,32 +38,46 @@ The app uses the site's CSS and Tabler icons. Hugo publishes the manifest, logo 
 
 ## Team moderation
 
-After an operator pairs your device, request an email code. On the code page expand **Moderator sign-in** and enter both the email code and a fresh authenticator code. Each app code works once. Moderator sessions end after 30 minutes idle or 8 hours total. Blocking, unblocking or deleting requires sign-in within the last 10 minutes.
+After an operator pairs your device, request an email code. On the code page expand **Moderator or administrator sign-in** and enter both the email code and a fresh authenticator code. Each app code works once. Staff sessions end after 30 minutes idle or 8 hours total. Blocking, unblocking or deleting requires sign-in within the last 10 minutes.
 
 - Under **Moderation**, open **Review queue** for pending posts, edits and open reports, oldest first. **Reports** narrows the list to reported posts. The ordinary forum groups these items by discussion under **Waiting**. Email alerts omit post text and author details.
 - Open an entry to jump to the exact question or reply. Review actions appear beneath the post. Check the title, text, errors and paths for identifiers. **Edit** if needed, then **Publish**. Publish a question before publishing replies to it. Team posts go live immediately.
 - A report leaves the post visible. Use **Hide** promptly for sensitive material, restrict access to evidence and involve the lab's privacy contact. Hiding clears the report. Review the post under **Hidden** before editing, republishing or deleting it. **Delete** on a question also removes its replies. Use **Dismiss report** only after reviewing a post that can stay public.
 - **Block author** ends that member’s sessions and hides all their posts. To restore access, open the first page of **Hidden** and choose **Unblock** under **Blocked members**. Review and republish appropriate posts individually.
 
-## Operator responsibilities
+## Administration
 
-Use a private terminal in the installed forum directory for enrollment, revocation, audit, import, maintenance and recovery. These commands are CLI-only. Moderator access in the browser does not grant operator access.
+Administrators can moderate and open **Administration** in the app sidebar (`/forum/app/admin/`). Changes require confirmation and a sign-in within the last 10 minutes.
 
-1. Agree who covers the queue and absences. Verify each person's identity, intended mailbox and acceptance privately. Set `team` to those candidates and `alerts` to the subset on duty. If omitted, `alerts` defaults to the enrolled team. An empty list turns off moderator alerts and prevents public operation.
+- **Overview** shows health checks, the review queue, staff coverage, latest backup and recent activity. Sign-in email statistics cover the current UTC hour and the preceding 23 hours. They show how many handoffs succeeded, failed or took at least one second, plus the longest duration. Timing ends at the local mail server or preview outbox. Counts can be incomplete when storage is busy or unavailable.
+- **Access** shows staff names, email addresses, roles, pairing and alert status. Pause or restore a moderator’s access, or sign them out everywhere. All three actions end sessions and cancel outstanding codes. A paused moderator can still sign in as a member. Administrators are exempt from these controls. Mute or enable alerts for eligible staff while keeping at least one recipient active.
+- **Activity** shows up to 50 recent staff events with names, IDs and UTC times. Daily cleanup removes entries older than 30 days.
+- **Backups** lists private server copies by date and size. When enabled, **Create backup** replaces today’s UTC copy after the new copy is complete. Earlier days are unaffected. The forum allows three manual attempts per hour across administrators. The app offers no download or restore controls.
+
+## Server operator responsibilities
+
+Only server operators can add staff, assign administrator roles, pair or revoke devices, import data, schedule maintenance, export backups or restore a database. Run these commands in a private terminal in the installed forum directory.
+
+1. Agree who covers the queue and absences. Verify each person's identity, intended mailbox and acceptance privately. In `config.json`, set `team` to those candidates and `admins` to the subset who need administration. The default `admins` list is empty. Only paired team members qualify. Role changes require a fresh sign-in. Set `alerts` to the eligible subset, defaulting to the enrolled team. Production requires at least one active alert recipient.
 2. Run `php moderator.php pair` interactively. Check the displayed site. Enter the confirmed email, add the setup key to that person's authenticator and verify the current six digits. Do not send the key in chat or log the terminal. Clear the scrollback. The file `authenticators.json` lives beside the database with mode 0600. A candidate has ordinary member access until paired.
 3. To remove access or replace a lost device, use `php moderator.php revoke` and remove the address from the private lists if appropriate. Moderator sessions stop working on the next request. Verify the person again before pairing a replacement. Account deletion and device removal are separate operations.
-4. Run `php care.php audit` to review the 50 most recent moderator events, including successful sign-ins. This read-only command returns JSON with the UTC timestamp, action, actor ID and target ID only. Daily cleanup removes entries older than 30 days.
+4. Run `php care.php audit` to review the 50 most recent staff events, including successful staff sign-ins. This read-only command returns JSON with the UTC timestamp, action, actor ID and target ID only.
 5. For a legacy import, prepare the anonymized file described in `Forum::import` and run `php import.php /private/old-forum.json`. Have the team review every imported thread before launch, including closed ones.
 
 ## Installing a release
 
-1. Restrict HTTP access to operators while staging. Record the site and PHP revision. Use the same revision for the Hugo shell and the forum. The ordinary site deployer leaves `forum/` untouched. Install only `index.php`, `app.php`, `icons.php`, `Forum.php`, `Text.php`, `care.php`, `import.php`, `moderator.php`, `.htaccess` and the locked Composer `vendor/` tree. Only the front controller serves requests. Test that private scripts, dependencies and settings cannot be fetched.
+1. Restrict HTTP access to operators while staging. Record the site and PHP revision. Use the same revision for the Hugo shell and the forum. The ordinary site deployer leaves `forum/` untouched. Install only `index.php`, `app.php`, `admin.php`, `icons.php`, `Forum.php`, `Administration.php`, `MailStats.php`, `Text.php`, `care.php`, `moderator.php`, `import.php`, `.htaccess` and the locked Composer `vendor/` tree. Only the front controller serves requests. Test that private scripts, dependencies and settings cannot be fetched.
 2. Make a separate private folder outside every web root, mode 0700. Put `config.json` there with mode 0600, following `config.example.json`. Use a fresh key for each environment from `php -r 'echo bin2hex(random_bytes(32));'`. Set the exact HTTPS site and origin. Point `LEAD_FORUM_CONFIG` or the server-only `forum/where.php` at that file. Keep `enabled` false and `review_all` true. Use an existing verified domain sender.
 3. Before upgrading, make a private recovery copy with the existing release and verify it. Run `php care.php` from the installed release to initialize or migrate the database and make a fresh copy. The upgrade from schema 9 to 10 preserves posts and active sign-ins. Existing questions default to **General** with no example renders. Upgrades from versions 5–8 also preserve posts but invalidate sessions. Pair moderators separately in each environment.
 4. Schedule daily `php /path/to/forum/care.php` and hourly `php /path/to/forum/care.php check`. Route nonzero exits to the on-call operator. The check covers missing/stale copies and journals, disk space, a queue older than 48 hours, alert coverage and recent mail handoff failures. A successful handoff does not establish inbox delivery. With consenting testers, verify sign-in, alerts, replies and unsubscribe in Gmail and a hospital mailbox. Check spam placement and SPF/DKIM results.
 5. Review the [privacy notice](../../layouts/_shortcodes/forum-privacy.html), legal basis, retention and deletion process with the lab. Only after approval, build with `forum = "own"` and `forumPrivacyApproved = true`. The launch check rejects a missing approval. Production also requires the matching shell and notice, a populated configuration with an enrolled alert recipient, installed dependencies, backups and an initialized database. After testing behind the access restriction, explicitly enable production and verify it before removing that restriction.
 
 ## Backups and recovery
+
+Keep two private files beside the database (mode 0600). Database copies and exports exclude both.
+
+- `staff.json` stores staff pauses, alert preferences and access revisions by email. Preserve it separately with the private configuration and verify access before reopening after recovery.
+- `mail-stats.json` stores only hourly counters and timings.
 
 The backup exporter accepts copies from schemas 9 and 10. Daily copies stay private for about a week. They omit sign-in codes, unconfirmed drafts, sessions and rate counters. Keep the current deletion journal and highest ID with every recovery copy. After care, seal the latest snapshot with the lab's **public** recovery certificate. Keep the matching private key offline on another machine.
 

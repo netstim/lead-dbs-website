@@ -11,7 +11,7 @@ HUGO_PARAMS_FORUM=own hugo --quiet --gc --minify --baseURL "$site/" -d "$folder/
 cp -R server/forum "$folder/web/forum"
 cat > "$folder/config.json" <<J
 {"database": "$folder/data/forum.sqlite", "key": "only-for-the-preview-0123456789abcdef", "site": "$site", "origins": ["$site"], "from": "forum@example.org",
- "team": ["team@example.org"], "approve_first": true, "delivery": "outbox", "outbox": "$folder/outbox", "demo": true}
+ "team": ["team@example.org", "admin@example.org"], "admins": ["admin@example.org"], "approve_first": true, "delivery": "outbox", "outbox": "$folder/outbox", "demo": true}
 J
 cat > "$folder/router.php" <<'P'
 <?php

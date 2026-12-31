@@ -6,6 +6,8 @@ use InvalidArgumentException;
 use PDO;
 use RuntimeException;
 
+require_once __DIR__ . '/Administration.php';
+
 /** What a person can put right; the message is shown to them. */
 final class Problem extends RuntimeException
 {
@@ -18,6 +20,8 @@ final class Problem extends RuntimeException
 /** The forum's memory: a SQLite file outside the web root. It knows people, codes, sessions, questions and answers, not HTML. */
 final class Forum
 {
+    use Administration;
+
     public const TITLE = 140, BODY = 20000, NAME = 60, INSTITUTION = 120;
     public const CATEGORIES = ['start' => 'Getting started', 'imaging' => 'Imaging', 'reconstruction' => 'Reconstruction',
         'stimulation' => 'Stimulation', 'visualization' => 'Visualization', 'group' => 'Lead Group'];
@@ -111,7 +115,8 @@ final class Forum
             $c['team'] = array_keys(array_intersect_key($c['factors'], array_flip($c['team'])));
         }
         $c['alerts'] = array_intersect($c['team'], array_map(self::email(...), $c['alerts']));
-        return $c;
+        $c['path'] = $path;
+        return self::staffSettings($c);
     }
 
     /** numbers are never given twice (AUTOINCREMENT): an old page or a bookmark must not reach something else */
@@ -364,7 +369,7 @@ final class Forum
             }
             if ($person['blocked']) throw new Problem('This account can’t post here. Write to us if you think this is a mistake.', 403);
             $session = bin2hex(random_bytes(32));
-            $this->run('INSERT INTO sessions VALUES (?, ?, ?, ?, ?)', [hash('sha256', $session), $person['id'], time(), time(), $factor]);
+            $this->run('INSERT INTO sessions VALUES (?, ?, ?, ?, ?)', [hash('sha256', $session), $person['id'], time(), time(), $this->sessionFactor($row['email'])]);
             if ($factor !== '') $this->audit($person['id'], 'sign-in', $person['id']);
             return ['person' => $this->known($person), 'session' => $session, 'draft' => $draft];
         });
@@ -385,6 +390,7 @@ final class Forum
     {
         $person['profile'] = self::profile($person['profile']);
         $person['team'] = in_array($person['email'], $this->config['team'], true);
+        $person['admin'] = in_array($person['email'], $this->config['admins'], true);
         return $person;
     }
 
@@ -393,7 +399,11 @@ final class Forum
         if (!preg_match('/^[0-9a-f]{64}$/', $session)) return null;
         $id = hash('sha256', $session);
         $row = $this->run('SELECT p.*, s.seen, s.started, s.factor FROM sessions s JOIN people p ON p.id = s.person WHERE s.id = ? AND NOT p.blocked', [$id])->fetch();
-        if (!$row || !hash_equals($this->factor($row['email']), $row['factor'])) return null;
+        if (!$row) return null;
+        if (!hash_equals($this->sessionFactor($row['email']), $row['factor'])) {
+            $this->leave($session);
+            return null;
+        }
         $staff = $row['factor'] !== '';
         if ($row['started'] <= time() - ($staff ? self::TEAM_MAX : self::MEMBER_MAX)
             || $row['seen'] <= time() - ($staff ? self::TEAM_IDLE : self::MEMBER_IDLE)) return null;
@@ -531,8 +541,10 @@ final class Forum
 
     public function post(int $id): array
     {
-        $row = $this->run('SELECT q.*, EXISTS(SELECT 1 FROM reports WHERE post=q.id) AS reported, t.title, t.category, t.illustrations, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) || \'.\' || SUM(rev) FROM posts WHERE topic = q.topic) AS last, p.name FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
+        $row = $this->run('SELECT q.*, EXISTS(SELECT 1 FROM reports WHERE post=q.id) AS reported, t.title, t.category, t.illustrations, t.person AS asker, t.answer, p.blocked, (SELECT state FROM posts WHERE topic = q.topic ORDER BY id LIMIT 1) AS about, (SELECT MIN(id) FROM posts WHERE topic = q.topic) AS first, (SELECT MAX(id) || \'.\' || SUM(rev) FROM posts WHERE topic = q.topic) AS last, p.name, p.email FROM posts q JOIN topics t ON t.id = q.topic LEFT JOIN people p ON p.id = q.person WHERE q.id = ?', [$id])->fetch();
         if (!$row) throw new Problem('There is no such post.', 404);
+        $row['protected'] = in_array($row['email'], $this->config['enrolled'], true);
+        unset($row['email']);
         return $row + ['question' => $row['first'] === $row['id']];
     }
 
@@ -552,6 +564,7 @@ final class Forum
         $t['posts'] = array_map(function (array $p): array {
             // a post of the old forum has no account; what stands there is whether the team wrote it
             $p['team'] = $p['email'] === null ? (bool) $p['team'] : in_array($p['email'], $this->config['team'], true);
+            $p['protected'] = in_array($p['email'], $this->config['enrolled'], true);
             unset($p['email']);
             $p['profile'] = self::profile($p['profile']);
             return $p;
@@ -768,7 +781,7 @@ final class Forum
             // an answer comes out under a question that is out
             'approve' => $me['team'] && $post['state'] !== 'live' && ($post['question'] || $post['about'] === 'live'),
             'hide' => $me['team'] && $post['state'] !== 'hidden',
-            'block' => $me['team'] && $post['person'] !== null && $post['person'] !== $me['id'] && !$post['blocked'],
+            'block' => $me['team'] && empty($post['protected']) && $post['person'] !== null && $post['person'] !== $me['id'] && !$post['blocked'],
             'delete' => $me['team'] || ($post['person'] === $me['id'] && $post['state'] !== 'hidden' && (!$post['question'] || !$this->value('SELECT 1 FROM posts WHERE topic = ? AND id <> ?', [$post['topic'], $post['id']]))),
             default => false,
         };
@@ -968,25 +981,37 @@ final class Forum
                 return @file_put_contents("$log.new", $text) === strlen($text) && @rename("$log.new", $log);
             });
             $this->given();
-            if ($this->config['backups']) {
-                $copy = $this->beside('backup-' . gmdate('Y-m-d') . '.sqlite');
-                $new = "$copy." . bin2hex(random_bytes(4));
-                $this->together(fn() => [$this->run('DELETE FROM copy'), $this->run('INSERT INTO copy VALUES (?)', [time()])]);
-                $this->run('VACUUM INTO ?', [$new]);
-                // Disposable login state and unconfirmed drafts have no place in a recovery copy.
-                $clean = new PDO('sqlite:' . $new, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-                $clean->exec('PRAGMA secure_delete=ON; DELETE FROM sessions; DELETE FROM codes; DELETE FROM rates; VACUUM');
-                $clean = null;
-                if (is_dir($copy) || !@rename($new, $copy)) throw new RuntimeException('the copy could not be put in its place');
-            }
+            if ($this->config['backups']) $this->writeBackup();
         } catch (\Throwable $e) {
             touch($mark, time() - $day + 3600);   // again in an hour
             throw $e;
         } finally {
             umask($before);
-            if (isset($new) && is_file($new)) unlink($new);
         }
         return true;
+    }
+
+    /** Daily care and the admin UI both publish only complete, scrubbed copies. */
+    private function writeBackup(): void
+    {
+        $before = umask(0077);
+        try {
+            $lock = fopen($this->beside('backup.lock'), 'c');
+            if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) throw new Problem('A backup is already in progress.', 409);
+            $copy = $this->beside('backup-' . gmdate('Y-m-d') . '.sqlite');
+            $new = "$copy." . bin2hex(random_bytes(4));
+            $this->together(fn() => [$this->run('DELETE FROM copy'), $this->run('INSERT INTO copy VALUES (?)', [time()])]);
+            $this->run('VACUUM INTO ?', [$new]);
+            // Disposable login state and unconfirmed drafts have no place in a recovery copy.
+            $clean = new PDO('sqlite:' . $new, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $clean->exec('PRAGMA secure_delete=ON; DELETE FROM sessions; DELETE FROM codes; DELETE FROM rates; VACUUM');
+            $clean = null;
+            if (is_dir($copy) || !@rename($new, $copy)) throw new RuntimeException('the copy could not be put in its place');
+        } finally {
+            if (isset($new) && is_file($new)) unlink($new);
+            if ($lock ?? false) fclose($lock);
+            umask($before);
+        }
     }
 
     /**

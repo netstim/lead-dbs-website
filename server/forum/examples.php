@@ -17,6 +17,7 @@ $person = static function (string $email, string $name) use ($forum): array {
     return $forum->enter($id, $code)['person'];
 };
 $team = $person('team@example.org', 'Jamie Doe');
+if (in_array('admin@example.org', $config['admins'], true)) $person('admin@example.org', 'Noah Ellis');
 $asker = $person('asker@example.org', 'Alex Lee');
 $publish = static fn(array $post) => $post['state'] === 'live' ? $post : $forum->act('approve', $post['id'], $team, Forum::seen($post));
 

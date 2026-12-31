@@ -78,6 +78,10 @@ function app_frame(string $view, string $content, bool $open = false): string
     };
     $staff = ($me['team'] ?? false) ? '<nav aria-label="Moderation queue"><h2>Moderation</h2>'
         . $links(APP_QUEUES, ['held' => 'inbox', 'reports' => 'flag', 'hidden' => 'eye-off']) . '</nav>' : '';
+    if ($me['admin'] ?? false) {
+        $staff .= '<nav aria-label="Administration"><a href="/forum/app/admin/"' . ($view === 'admin' ? ' aria-current="page"' : '') . '>'
+            . tabler_icon('settings-2') . 'Administration</a></nav>';
+    }
     $account = $me ? app_avatar($me['name']) . '<span>' . Text::e($me['name']) . '</span>' : tabler_icon('user') . 'Sign in';
     return '<div class="forum-app" id="app-home" hx-history="false" data-viewer="' . ($me['id'] ?? 0) . '" data-view="' . $view . '"' . ($open ? ' data-open' : '') . '>'
         . '<aside class="app-sidebar" id="app-sidebar" aria-label="Community navigation">'
