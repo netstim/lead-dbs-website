@@ -11,7 +11,7 @@ require_once __DIR__ . '/Administration.php';
 /** What a person can put right; the message is shown to them. */
 final class Problem extends RuntimeException
 {
-    public function __construct(string $message, public readonly int $status = 400, public readonly string $field = '')
+    public function __construct(string $message, public readonly int $status = 400, public readonly string $field = '', public readonly int $retryAfter = 0)
     {
         parent::__construct($message);
     }
@@ -255,13 +255,30 @@ final class Forum
     /** counts something and refuses it when it comes too often; who is kept as a keyed hash, for a day at most */
     public function limit(string $what, string $who, int $most, int $seconds): void
     {
-        $key = $what . ':' . $this->keyed(gmdate('Ymd') . $who);
-        $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
-        // Check and count in a single write, including when two tabs submit together.
+        $now = time();
+        $key = $what . ':' . $this->keyed(gmdate('Ymd', $now) . $who);
+        $previous = $what . ':' . $this->keyed(gmdate('Ymd', $now - $seconds) . $who);
+        $this->run('DELETE FROM rates WHERE at < ?', [$now - 86400]);
+        // Count across midnight without retaining long-lived identifiers.
         $added = $this->run('INSERT INTO rates SELECT ?, ? WHERE
-            (SELECT COUNT(*) FROM rates WHERE what = ? AND at > ?) < CAST(? AS INTEGER)',
-            [$key, time(), $key, time() - $seconds, $most]);
-        if (!$added->rowCount()) throw new Problem('Too many attempts. Try again a little later.', 429);
+            (SELECT COUNT(*) FROM rates WHERE what IN (?, ?) AND at > ?) < CAST(? AS INTEGER)',
+            [$key, $now, $key, $previous, $now - $seconds, $most]);
+        if ($added->rowCount()) return;
+        $first = $this->value('SELECT MIN(at) FROM rates WHERE what IN (?, ?) AND at > ?', [$key, $previous, $now - $seconds]);
+        $wait = max(1, (int) $first + $seconds - $now);
+        $minutes = (int) ceil($wait / 60);
+        $when = $minutes === 1 ? 'a minute' : "$minutes minutes";
+        throw new Problem("Too many attempts. Try again in $when.", 429, retryAfter: $wait);
+    }
+
+    /** One admission per email. Refusals must not exhaust the rest of a shared network's allowance. */
+    public function reserveCode(string $email, string $address): void
+    {
+        $this->together(function () use ($email, $address) {
+            $this->limit('code', 'e' . $email, 5, 3600);
+            $this->limit('code', 'a' . $address, 60, 3600);
+            $this->limit('code', 'all', 200, 3600);
+        });
     }
 
     // ---------------------------------------------------------------- people: a code by email, then a cookie
@@ -322,11 +339,10 @@ final class Forum
     }
 
     /** @param callable(string, string, int): void $send throws if the mail handoff fails */
-    public function again(string $id, callable $send, ?string $challenge = null, ?callable $maySend = null): string
+    public function again(string $id, callable $send, ?string $challenge = null, string $address = ''): string
     {
-        return $this->withCode($id, $challenge, function ($row) use ($id, $send, $maySend) {
-            if ($maySend) $maySend();
-            $this->limit('code', 'e' . $row['email'], 5, 3600);
+        return $this->withCode($id, $challenge, function ($row) use ($id, $send, $address) {
+            $this->reserveCode($row['email'], $address);
             do {
                 $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
                 $digest = $this->keyed("$id:$code");
@@ -373,7 +389,7 @@ final class Forum
             if ($row['created'] < time() - 60 * self::CODE_MINUTES) throw new Problem('This code has run out. Send a new one.', 410);
             $digits = str_replace(' ', '', $code);
             if (!preg_match('/^[0-9]{6}$/D', $digits)) throw new Problem('Enter all six digits from the email.', field: 'code');
-            if ($address !== null) $this->limit('enter', 'a' . $address, 30, 3600);
+            if ($address !== null) $this->limit('enter', 'a' . $address, 120, 3600);
             return $this->verifyCode($row, $id, $digits, $otp);
         });
     }

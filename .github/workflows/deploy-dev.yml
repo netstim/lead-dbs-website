@@ -82,6 +82,7 @@ jobs:
           python3 .github/scripts/check-site.py "$RUNNER_TEMP/dev" "$dev_url"
           python3 .github/scripts/check-css-used.py "$RUNNER_TEMP/dev"
       - name: Sync to the server (rsync over SSH)
+        id: sync
         env:
           HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
           HETZNER_USER: ${{ secrets.HETZNER_USER }}
@@ -124,3 +125,10 @@ jobs:
           # forum/where.php names the forum's private settings and is written on the server by hand
           rsync -az --delete --delay-updates --exclude /forum/where.php -e "ssh $ssh_opts" \
             "$RUNNER_TEMP/dev/" "$HETZNER_USER@$HETZNER_HOST:$remote_path/"
+          echo 'uploaded=true' >> "$GITHUB_OUTPUT"
+      - name: Check both forum sign-in hostnames through Apache after upload
+        if: steps.sync.outputs.uploaded == 'true'
+        env:
+          HETZNER_DEV_USERNAME: ${{ secrets.HETZNER_DEV_USERNAME }}
+          HETZNER_DEV_PASSWORD: ${{ secrets.HETZNER_DEV_PASSWORD }}
+        run: python3 tools/forum_deployed.py
