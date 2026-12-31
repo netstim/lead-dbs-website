@@ -3,6 +3,7 @@
 Never submit the code, read message bodies, change flags or log raw responses.
 """
 import imaplib
+import math
 import os
 import re
 import ssl
@@ -54,11 +55,24 @@ def wait_for_mail(box, first, recipient, sender, requested, start):
     return None
 
 
-def monitor(request_code):
+def monitor(request_code, output=None):
     env = os.environ
-    if env.get('FORUM_INBOX_ENABLED') != 'true' or not all(env.get(key) for key in SETTINGS):
+    if env.get('FORUM_INBOX_ENABLED') != 'true':
         print('Configure the dedicated forum test mailbox and enable the inbox check first.')
         return 1
+    elapsed = measure(request_code, env)
+    if output:
+        # Only this bounded number or the literal "failed" crosses into the SSH job.
+        with open(output, 'a', encoding='ascii') as result:
+            ms = math.ceil(elapsed * 1000) if elapsed is not None else 'failed'
+            print(f'inbox_ms={ms}', file=result)
+    return int(elapsed is None or elapsed > TARGET)
+
+
+def measure(request_code, env):
+    if not all(env.get(key) for key in SETTINGS):
+        print('Missing dedicated mailbox or preview settings.')
+        return None
     recipient = env['FORUM_INBOX_ADDRESS']
     stage = 'opening the test inbox'
     try:
@@ -76,14 +90,14 @@ def monitor(request_code):
     except Exception:
         # Neither the provider nor a network library may put secrets in job logs.
         print(f'Forum delivery check failed while {stage}.')
-        return 1
+        return None
     if elapsed is None:
         print(f'No matching sign-in email appeared in the inbox within {TIMEOUT} seconds.')
-        return 1
+        return None
     print(f'Observed the sign-in email in the inbox after {elapsed:.1f} seconds (target {TARGET} seconds).')
-    return int(elapsed > TARGET)
+    return elapsed
 
 
 if __name__ == '__main__':
     from forum_deployed import request_code
-    raise SystemExit(monitor(request_code))
+    raise SystemExit(monitor(request_code, os.getenv('GITHUB_OUTPUT')))

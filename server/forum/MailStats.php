@@ -2,10 +2,62 @@
 declare(strict_types=1);
 namespace LeadForum;
 
-/** Best-effort handoff counts for the current UTC hour and the preceding 23 hours. */
+/** Local mail handoffs and a separate optional observation from a dedicated inbox. */
 final class MailStats
 {
     private const ZERO = ['sent' => 0, 'failed' => 0, 'slow' => 0, 'max_ms' => 0, 'last' => 0];
+    private const DELIVERY = 'inbox-check.json';
+
+    /** @return array{status: string, at: int, ms: ?int} */
+    public static function delivery(string $database): array
+    {
+        $path = dirname($database) . '/' . self::DELIVERY;
+        $missing = ['status' => 'unconfigured', 'at' => 0, 'ms' => null];
+        $invalid = ['status' => 'failed', 'at' => 0, 'ms' => null];
+        if (is_link($path) || $path === $database) return $invalid;
+        if (!file_exists($path)) return $missing;
+        $stat = @stat($path);
+        if (!$stat || !is_file($path) || ($stat['mode'] & 0077) || $stat['nlink'] !== 1 || $stat['size'] > 128) return $invalid;
+        $row = json_decode((string) @file_get_contents($path, false, null, 0, 128), true, 3);
+        $now = time();
+        $at = $row['at'] ?? null;
+        if (!is_int($at) || $at < 1 || $at > $now || !array_key_exists('ms', $row) || count($row) !== 2) return $invalid;
+        $ms = $row['ms'];
+        if ($ms !== null && (!is_int($ms) || $ms < 0 || $ms > 999999)) return $invalid;
+        $status = match (true) {
+            $at < $now - 36 * 3600 => 'stale',
+            $ms === null => 'failed',
+            $ms > 60000 => 'slow',
+            default => 'ok',
+        };
+        return compact('status', 'at', 'ms');
+    }
+
+    /** CLI only. The preview's private configuration determines the destination. */
+    public static function recordDelivery(string $result): void
+    {
+        if (PHP_SAPI !== 'cli' || !is_file(__DIR__ . '/where.php') || !preg_match('/^(failed|[0-9]{1,6})$/D', $result)) throw new \RuntimeException();
+        require_once __DIR__ . '/Forum.php';
+        $config = Forum::config(null, dirname(__DIR__, 2));
+        if (rtrim($config['site'], '/') !== 'https://www.lead-dbs.org/dev' || $config['delivery'] !== 'mail'
+            || !is_file($config['database'])) throw new \RuntimeException();
+        $path = dirname($config['database']) . '/' . self::DELIVERY;
+        if (is_link($path) || (file_exists($path) && (realpath($path) === realpath($config['database'])
+            || realpath($path) === realpath($config['path'])))) throw new \RuntimeException();
+        $data = json_encode(['at' => time(), 'ms' => $result === 'failed' ? null : (int) $result], JSON_THROW_ON_ERROR);
+        $before = umask(0077);
+        try {
+            $tmp = $path . '.' . bin2hex(random_bytes(12));
+            $file = @fopen($tmp, 'xb');
+            if (!$file || fwrite($file, $data) !== strlen($data) || !fflush($file) || !rename($tmp, $path)) throw new \RuntimeException();
+        } finally {
+            if (!empty($file)) {
+                fclose($file);
+                if (is_file($tmp)) @unlink($tmp);
+            }
+            umask($before);
+        }
+    }
 
     public static function record(string $database, bool $sent, int $ms): void
     {
@@ -66,5 +118,19 @@ final class MailStats
             umask($before);
             if (!empty($file)) @fclose($file);
         }
+    }
+}
+
+if (PHP_SAPI === 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    // Keep filesystem paths and configuration details out of the workflow logs.
+    set_error_handler(static fn() => true);
+    try {
+        if (($argv[1] ?? '') !== 'delivery' || $argc !== 2) throw new \RuntimeException();
+        $input = stream_get_contents(STDIN, 9);
+        if (!preg_match('/^([^\r\n]{1,6})(?:\r?\n)?$/D', (string) $input, $match)) throw new \RuntimeException();
+        MailStats::recordDelivery($match[1]);
+    } catch (\Throwable) {
+        fwrite(STDERR, "Could not record the preview inbox result.\n");
+        exit(1);
     }
 }

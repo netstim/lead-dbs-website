@@ -54,7 +54,7 @@ def request_code(email):
     return headers.get('Server-Timing', '')
 
 
-def check():
+def check(*, require_auth=False):
     if os.getenv('DEV_URL', ORIGIN + '/dev/').rstrip('/') != ORIGIN + '/dev':
         raise RuntimeError('This check is restricted to the configured Lead-DBS preview.')
     for host in (BARE, HOST):
@@ -64,6 +64,8 @@ def check():
     print('Both preview sign-in URLs require a password.')
     auth = credentials()
     if not auth:
+        if require_auth:
+            raise RuntimeError('Preview login required to verify sign-in after deploy.')
         print('::warning::Authenticated sign-in check skipped. Set HETZNER_DEV_USERNAME and HETZNER_DEV_PASSWORD.')
         return
 
@@ -84,4 +86,7 @@ def check():
 
 
 if __name__ == '__main__':
-    check()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-auth', action='store_true', help='Fail if the authenticated form cannot be checked.')
+    check(require_auth=parser.parse_args().require_auth)

@@ -8,6 +8,7 @@ use RuntimeException;
 
 require_once __DIR__ . '/Administration.php';
 require_once __DIR__ . '/Updates.php';
+require_once __DIR__ . '/MailStats.php';
 
 /** What a person can put right; the message is shown to them. */
 final class Problem extends RuntimeException
@@ -924,16 +925,44 @@ final class Forum
     public function health(): array
     {
         $copies = glob($this->beside('backup-????-??-??.sqlite')) ?: [];
-        $last = $copies ? max(array_map('filemtime', $copies)) : 0;
+        $dates = array_map('filemtime', $copies);
+        $last = $dates ? max($dates) : 0;
+        $check = $this->beside('recovery.json');
+        $result = is_file($check) ? json_decode((string) @file_get_contents($check), true) : null;
+        $failed = is_file($check) && (!is_int($result['at'] ?? null) || $result['at'] <= 0 || $result['at'] > time()
+            || !is_string($result['file'] ?? null) || !is_int($result['inode'] ?? null)
+            || !is_int($result['size'] ?? null) || !is_int($result['backup'] ?? null));
+        $recovery = null;
+        foreach ($copies as $file) {
+            // A new manual backup can replace today's tested file even within the same second.
+            if ($result && !$failed && basename($file) === $result['file'] && !is_link($file)
+                && fileinode($file) === $result['inode'] && filesize($file) === $result['size']
+                && filemtime($file) === $result['backup']) {
+                $recovery = ['at' => $result['at'], 'backup' => $result['backup']];
+                break;
+            }
+        }
         $oldest = $this->value("SELECT MIN(at) FROM (SELECT COALESCE(edited, created) AS at FROM posts WHERE state = 'held' AND NOT EXISTS (SELECT 1 FROM feedback WHERE post = posts.id AND decision = 'revise') UNION ALL SELECT at FROM reports)");
         $free = disk_free_space(dirname($this->config['database']));
         $issues = [];
         if (!$this->config['demo'] && !$this->config['alerts']) $issues[] = 'no enrolled moderator receiving alerts';
         if ($last < time() - 36 * 3600 || !is_file($this->beside('gone.log')) || !is_file($this->beside('ids'))) $issues[] = 'missing or stale backup or journal';
+        // The first web visit may create a copy before daily CLI care has had its first chance to test it.
+        if ($failed) $issues[] = 'restore test failed';
+        elseif ($this->config['backups'] && $dates && ($result['at'] ?? min($dates)) < time() - 36 * 3600) $issues[] = 'no recent restore test';
         if ($oldest && $oldest < time() - 48 * 3600) $issues[] = 'review older than 48 hours';
         if ($free === false || $free < 256 * 1024 * 1024) $issues[] = 'disk space low or unknown';
         if (is_file($this->beside('mail-failed')) && filemtime($this->beside('mail-failed')) > time() - 86400) $issues[] = 'mail handoff failed in the last day';
-        return ['waiting' => $this->waiting(), 'enrolled' => count($this->config['team']), 'issues' => $issues];
+        if ($this->config['delivery'] === 'mail') {
+            $delivery = MailStats::delivery($this->config['database']);
+            if ($delivery['status'] === 'stale') $issues[] = 'inbox check overdue';
+            if ($delivery['status'] === 'failed') $issues[] = 'inbox check failed';
+            if ($delivery['status'] === 'slow') $issues[] = 'inbox delivery over 60 seconds';
+        }
+        return ['waiting' => $this->waiting(), 'oldest' => (int) $oldest, 'enrolled' => count($this->config['team']),
+            'admins' => count($this->config['admins']), 'on_alerts' => count($this->config['alerts']),
+            'awaiting_pairing' => count($this->config['candidates']) - count($this->config['enrolled']),
+            'recovery' => $recovery, 'recovery_failed' => $failed, 'issues' => $issues];
     }
 
     /** the people the team has blocked, who may have no post left */
@@ -1117,6 +1146,84 @@ final class Forum
         }
     }
 
+    /** CLI only. Run the operator's restore on a private scratch database, never on a visitor's request. */
+    public static function verifyBackup(array $config): array
+    {
+        if (PHP_SAPI !== 'cli' || !$config['backups']) throw new RuntimeException('restore tests are disabled');
+        $here = dirname($config['database']);
+        $before = umask(0077);
+        try {
+            $lock = fopen("$here/backup.lock", 'c');
+            if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) throw new RuntimeException('backup in progress');
+            $result = ['failed' => true];
+            try {
+                $copies = glob("$here/backup-????-??-??.sqlite") ?: [];
+                $copy = end($copies);
+                if (!$copy || is_link($copy) || !is_file($copy)) throw new RuntimeException('no recovery copy');
+                self::trialRestore($here, $copy);
+                $result = ['at' => time(), 'file' => basename($copy), 'inode' => fileinode($copy),
+                    'backup' => filemtime($copy), 'size' => filesize($copy)];
+            } finally {
+                // Only metadata survives the trial. A failed retry must not leave the old success in place.
+                $json = json_encode($result, JSON_THROW_ON_ERROR);
+                $tmp = "$here/recovery.json." . bin2hex(random_bytes(6));
+                if (file_put_contents($tmp, $json) !== strlen($json) || !rename($tmp, "$here/recovery.json")) {
+                    if (is_file($tmp)) unlink($tmp);
+                    if (is_file("$here/recovery.json")) unlink("$here/recovery.json");
+                    throw new RuntimeException('could not record restore test');
+                }
+            }
+            return ['at' => $result['at'], 'backup' => $result['backup']];
+        } finally {
+            if ($lock ?? false) fclose($lock);
+            umask($before);
+        }
+    }
+
+    private static function trialRestore(string $here, string $copy): void
+    {
+        // The isolated input, restored database and its SQLite journal must leave space for the live forum.
+        $free = disk_free_space($here);
+        if ($free === false || $free < 3 * filesize($copy) + 256 * 1024 * 1024) throw new RuntimeException('insufficient space for restore test');
+        $dir = "$here/verify-" . bin2hex(random_bytes(12));
+        if (!mkdir($dir, 0700)) throw new RuntimeException('cannot create restore test directory');
+        try {
+            if (!copy($copy, "$dir/input.sqlite")) throw new RuntimeException('cannot read backup');
+            // Hold the journal lock only while taking the two small copies, never during SQLite work.
+            foreach (['gone.lock', 'gone.log', 'ids'] as $name) {
+                if (!is_file("$here/$name") || is_link("$here/$name")) throw new RuntimeException('missing recovery journal');
+            }
+            $log = fopen("$here/gone.lock", 'r');
+            $ids = fopen("$here/ids", 'r');
+            if (!$log || !$ids || !flock($log, LOCK_SH) || !flock($ids, LOCK_SH)
+                || !copy("$here/gone.log", "$dir/gone.log") || !copy("$here/ids", "$dir/ids")) {
+                throw new RuntimeException('cannot read recovery journal');
+            }
+            fclose($ids);
+            fclose($log);
+            if (!ctype_digit((string) file_get_contents("$dir/ids"))) throw new RuntimeException('invalid recovery ID record');
+            $entries = file("$dir/gone.log");
+            if (!$entries || !preg_match('/^\d+ start 0 0\n$/D', array_shift($entries))) throw new RuntimeException('missing journal start');
+            foreach ($entries as $entry) {
+                if (!preg_match('/^\d+ (person|profile|topic|post|edit|hide|mute|unmute|hear|quiet|block) \d+ \d+\n$/D', $entry)) {
+                    throw new RuntimeException('invalid recovery journal');
+                }
+            }
+            $target = "$dir/restored.sqlite";
+            self::restoreCopy(['database' => $target], "$dir/input.sqlite", false, true);
+            $db = new PDO('sqlite:' . $target);
+            $taken = (int) $db->query('SELECT taken FROM copy')->fetchColumn();
+            if ($taken < time() - 36 * 3600 || $taken > time() || $db->query('PRAGMA integrity_check')->fetchColumn() !== 'ok'
+                || $db->query('PRAGMA foreign_key_check')->fetch() !== false) throw new RuntimeException('restored database is stale or inconsistent');
+            $db = null;
+        } finally {
+            foreach (new \FilesystemIterator($dir) as $file) {
+                if (!unlink($file->getPathname())) throw new RuntimeException('could not remove restore test file');
+            }
+            if (!rmdir($dir)) throw new RuntimeException('could not remove restore test directory');
+        }
+    }
+
     /**
      * Puts a copy back (care.php). It is made ready beside the database, which it replaces only at the end: everybody signs in again, and what
      * was deleted, hidden or blocked since the copy was made is so again. Who changed their name or profile since is asked for it again. What was edited since is hidden, because the copy holds the words from
@@ -1125,6 +1232,11 @@ final class Forum
      * @return int how many edited posts are hidden, for the team to read and publish
      */
     public static function restore(array $config, string $copy, bool $anyway = false): int
+    {
+        return self::restoreCopy($config, $copy, $anyway, false);
+    }
+
+    private static function restoreCopy(array $config, string $copy, bool $anyway, bool $isolated): int
     {
         $here = dirname($config['database']);
         if (!is_file($copy) || !is_readable($copy)) throw new RuntimeException('there is no such copy');
@@ -1143,7 +1255,7 @@ final class Forum
         if (!$gate) throw new RuntimeException('a restore is already running or needs review');
         fclose($gate);
         try {
-            sleep(5);   // requests that are under way end first
+            if (!$isolated) sleep(5);   // requests that are under way end first
             if (!copy($copy, $new)) throw new RuntimeException('the copy could not be read');
             $forum = new self(['database' => $new] + $config, true);
             try {

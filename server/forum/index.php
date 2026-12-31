@@ -13,7 +13,6 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 require_once __DIR__ . '/Text.php';
 require_once __DIR__ . '/Forum.php';
-require_once __DIR__ . '/MailStats.php';
 
 use LeadForum\Forum;
 use LeadForum\Problem;

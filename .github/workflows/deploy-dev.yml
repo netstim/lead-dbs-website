@@ -131,4 +131,4 @@ jobs:
         env:
           HETZNER_DEV_USERNAME: ${{ secrets.HETZNER_DEV_USERNAME }}
           HETZNER_DEV_PASSWORD: ${{ secrets.HETZNER_DEV_PASSWORD }}
-        run: python3 tools/forum_deployed.py
+        run: python3 tools/forum_deployed.py --require-auth

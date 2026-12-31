@@ -49,6 +49,13 @@ class DeployedForum(unittest.TestCase):
             else:
                 self.assertEqual((method, body), ('GET', None))
 
+    def test_deploy_requires_form_validation_even_when_the_gate_is_present(self):
+        os.environ.clear()
+        self.responses = [PROMPT, PROMPT]
+        with self.assertRaisesRegex(RuntimeError, 'Preview login required'):
+            probe.check(require_auth=True)
+        self.assertFalse(self.responses)
+
     def test_missing_credentials_still_checks_protection(self):
         os.environ.clear()
         self.responses = [PROMPT, PROMPT]

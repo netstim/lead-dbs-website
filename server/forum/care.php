@@ -26,12 +26,15 @@ if (($argv[1] ?? '') === 'check') {
     echo json_encode($health, JSON_THROW_ON_ERROR), "\n";
     exit($health['issues'] ? 1 : 0);
 }
-if (($argv[1] ?? '') === 'restore') {
+if (($argv[1] ?? '') === 'verify') {
+    echo json_encode(LeadForum\Forum::verifyBackup($config), JSON_THROW_ON_ERROR), "\n";
+} elseif (($argv[1] ?? '') === 'restore') {
     $edited = LeadForum\Forum::restore($config, $argv[2] ?? '', ($argv[3] ?? '') === 'anyway');
     echo "put back; the file it replaced is beside it as replaced-….sqlite: delete it when all is well\n";
     if ($edited) echo "$edited edited since the copy was made: hidden, with the words from before; read and publish them on the forum's page \"Hidden\"\n";
 } elseif (!isset($argv[1])) {
     (new LeadForum\Forum($config))->care(true);
+    if ($config['backups']) LeadForum\Forum::verifyBackup($config);
 } else {
-    throw new InvalidArgumentException('Usage: php care.php [check | audit | restore backup.sqlite]');
+    throw new InvalidArgumentException('Usage: php care.php [check | audit | verify | restore backup.sqlite]');
 }
