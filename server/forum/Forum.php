@@ -237,8 +237,11 @@ final class Forum
     {
         $key = $what . ':' . $this->keyed(gmdate('Ymd') . $who);
         $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
-        if ((int) $this->value('SELECT COUNT(*) FROM rates WHERE what = ? AND at > ?', [$key, time() - $seconds]) >= $most) throw new Problem('Too many attempts. Try again a little later.', 429);
-        $this->run('INSERT INTO rates VALUES (?, ?)', [$key, time()]);
+        // Check and count in a single write, including when two tabs submit together.
+        $added = $this->run('INSERT INTO rates SELECT ?, ? WHERE
+            (SELECT COUNT(*) FROM rates WHERE what = ? AND at > ?) < CAST(? AS INTEGER)',
+            [$key, time(), $key, time() - $seconds, $most]);
+        if (!$added->rowCount()) throw new Problem('Too many attempts. Try again a little later.', 429);
     }
 
     // ---------------------------------------------------------------- people: a code by email, then a cookie
@@ -246,30 +249,40 @@ final class Forum
     /**
      * @param ?array $draft what they wrote before we knew them: it goes out with the code
      * @param string $before the code this browser had before: what was written with it comes along, to be looked at and sent (kept)
-     * @return array{id: string, code: string}
+     * @return array{id: string, code: string, created: int}
      */
     public function code(string $email, string $name, ?array $draft, string $before = ''): array
     {
         $draft = $draft ? $draft + ['at' => time()] : $this->draft($before);
         $id = bin2hex(random_bytes(24));
         $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $created = time();
         $this->run('INSERT INTO codes (id, email, name, code, created, draft) VALUES (?, ?, ?, ?, ?, ?)',
-            [hash('sha256', $id), $email, $name, $this->keyed("$id:$code"), time(), $draft ? json_encode($draft, JSON_UNESCAPED_UNICODE) : null]);
-        return ['id' => $id, 'code' => $code];
+            [hash('sha256', $id), $email, $name, $this->keyed("$id:$code"), $created, $draft ? json_encode($draft, JSON_UNESCAPED_UNICODE) : null]);
+        return ['id' => $id, 'code' => $code, 'created' => $created];
     }
 
     /**
      * a new code for the same draft, also after the first one has run out
-     * @return array{email: string, code: string}
+     * @param callable(string, string, int): void $send throws if the mail handoff fails
      */
-    public function again(string $id): array
+    public function again(string $id, callable $send): string
     {
         $row = preg_match('/^[0-9a-f]{48}$/', $id) ? $this->run('SELECT * FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)])->fetch() : null;
         if (!$row) throw new Problem('Start again, please: we no longer have this.', 410);
         $this->limit('code', 'e' . $row['email'], 5, 3600);
-        $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-        $this->run('UPDATE codes SET code = ?, tries = 0, created = ? WHERE id = ?', [$this->keyed("$id:$code"), time(), $row['id']]);
-        return ['email' => $row['email'], 'code' => $code];
+        do {
+            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            $digest = $this->keyed("$id:$code");
+        } while ($digest === $row['code']);
+        // Keep the delivered code and its attempt count on failure. Never hold a write lock
+        // during mail, or replace a code another request has already used or changed.
+        $created = time();
+        $send($row['email'], $code, $created);
+        $changed = $this->run('UPDATE codes SET code = ?, tries = 0, created = ? WHERE id = ? AND code = ?',
+            [$digest, $created, $row['id'], $row['code']]);
+        if (!$changed->rowCount()) throw new Problem('The sign-in changed in another tab. Return to that tab or request a new code.', 409);
+        return $code;
     }
 
     public function drop(string $id): void
@@ -277,10 +290,13 @@ final class Forum
         $this->run('DELETE FROM codes WHERE id = ?', [hash('sha256', $id)]);
     }
 
-    /** the address whose code this browser still has to enter, or nothing */
-    public function pending(string $id): string
+    /** @return ?array{email: string, created: int, expired: bool, exhausted: bool} */
+    public function pending(string $id): ?array
     {
-        return preg_match('/^[0-9a-f]{48}$/', $id) ? (string) ($this->value('SELECT email FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)]) ?: '') : '';
+        if (!preg_match('/^[0-9a-f]{48}$/', $id)) return null;
+        $row = $this->run('SELECT email, created, tries FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)])->fetch();
+        return $row ? ['email' => $row['email'], 'created' => $row['created'], 'expired' => $row['created'] < time() - 60 * self::CODE_MINUTES,
+            'exhausted' => $row['tries'] >= self::CODE_TRIES] : null;
     }
 
     /**
@@ -301,7 +317,7 @@ final class Forum
         $row = $this->run('SELECT * FROM codes WHERE id = ? AND created >= ?', [hash('sha256', $id), time() - 60 * self::CODE_MINUTES])->fetch();
         if (!$row) throw new Problem('This code has run out. Send a new one.', 410);
         // counted before it is compared, so that many at once don't get more tries
-        $tried = $this->run('UPDATE codes SET tries = tries + 1 WHERE id = ? AND tries < ?', [$row['id'], self::CODE_TRIES])->rowCount();
+        $tried = $this->run('UPDATE codes SET tries = tries + 1 WHERE id = ? AND code = ? AND tries < ?', [$row['id'], $row['code'], self::CODE_TRIES])->rowCount();
         if (!$tried) throw new Problem('Too many wrong codes. Send a new one.', 410);
         if (!hash_equals($row['code'], $this->keyed($id . ':' . preg_replace('/\D/', '', $code)))) throw new Problem('That is not the code we sent. Check the newest email.', field: 'code');
         return $this->together(function () use ($row, $otp) {

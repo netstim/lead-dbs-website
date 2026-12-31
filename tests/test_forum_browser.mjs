@@ -1,5 +1,4 @@
-// Local demo, synthetic members and a disposable mailbox. In particular, real browsers must send
-// Origin on the forum's ordinary form posts. The HTTP tests supply that header explicitly.
+// Local demo, synthetic members and a disposable mailbox. Let the browser supply the Origin on form posts.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -15,6 +14,7 @@ await once(socket, 'listening');
 const { port } = socket.address();
 socket.close();
 const base = 'http://127.0.0.1:' + port;
+const alias = 'http://localhost:' + port;
 const dir = await mkdtemp(join(tmpdir(), 'forum-ui-'));
 const server = spawn('bash', ['tools/forum_preview.sh', String(port)], {
   env: { ...process.env, FORUM_PREVIEW: dir }, detached: true, stdio: 'ignore',
@@ -26,17 +26,60 @@ async function enterCode(page) {
   await page.locator('form:has(#code) button').click();
 }
 
+// Hold each POST before PHP sees it. A retry while the browser is waiting must
+// neither send another code nor consume the same code a second time.
+async function slowSignIn(page, email) {
+  const posts = [];
+  await page.route(base + '/forum/**', async route => {
+    if (route.request().method() === 'POST') {
+      posts.push(new URLSearchParams(route.request().postData()));
+      await pause(150);
+    }
+    await route.continue();
+  });
+  async function submit(name, value) {
+    const count = posts.length;
+    const selector = name === 'again' ? 'button[name="again"]' : '#' + name;
+    if (name !== 'again') await page.fill(selector, value);
+    // Collect the state in the submitting document before navigation commits.
+    const [state] = await Promise.all([page.evaluate(selector => {
+      const form = document.querySelector(selector).form;
+      const button = form.querySelector('button');
+      form.requestSubmit(button);
+      const busy = form.getAttribute('aria-busy');
+      let retry;
+      form.addEventListener('submit', event => { retry = event; }, { once: true });
+      form.requestSubmit(button);
+      return { busy, prevented: retry?.defaultPrevented };
+    }, selector), page.waitForNavigation()]);
+    assert.deepEqual(state, { busy: 'true', prevented: true }, name);
+    assert.equal(posts.length, count + 1, 'duplicate POST for ' + name);
+    assert.deepEqual(posts[count].getAll(name), [value], name);
+  }
+  await submit('email', email);
+  await submit('again', '1');
+  await page.locator('[data-done="again"]').waitFor();
+  await submit('code', await page.locator('.forum-state b').textContent());
+  assert.equal(page.url(), base + '/forum/account/');
+  await page.locator('.forum-account').waitFor();
+  assert.equal(await page.locator('.page-lead').textContent(), email);
+}
+
 async function exercise(browser, name, width) {
   const errors = [];
-  async function visit(path) {
+  async function visit(path, origin = base) {
     const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce' });
-    await context.route(url => url.origin !== base, route => route.abort());
+    await context.route(url => url.origin !== base && url.origin !== origin, route => route.abort());
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (/Content Security Policy/i.test(message.text())) errors.push('CSP'); });
-    await page.goto(base + path);
+    await page.goto(origin + path);
+    assert.equal(page.url(), base + path);
     return page;
   }
+  const newcomer = await visit('/forum/sign-in/');
+  await slowSignIn(newcomer, 'new-' + name + '@example.org');
+  await newcomer.context().close();
   const user = await visit('/community/');
   await user.locator('main a[href="/forum/"]').first().click();
   await user.locator('main a[href$="/forum/ask/"]').first().click();
@@ -51,7 +94,8 @@ async function exercise(browser, name, width) {
   const guest = await visit('/forum/');
   assert.equal((await guest.goto(topic)).status(), 404);
 
-  const team = await visit('/forum/sign-in/');
+  // Like lead-dbs.org and www.lead-dbs.org, two names serve the site but only one accepts forms.
+  const team = await visit('/forum/sign-in/', alias);
   await team.fill('#email', 'team@example.org');
   await team.locator('form:has(#email) button').click();
   await enterCode(team);
