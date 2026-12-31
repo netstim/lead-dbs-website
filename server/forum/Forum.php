@@ -262,41 +262,77 @@ final class Forum
         return ['id' => $id, 'code' => $code, 'created' => $created];
     }
 
-    /**
-     * a new code for the same draft, also after the first one has run out
-     * @param callable(string, string, int): void $send throws if the mail handoff fails
-     */
-    public function again(string $id, callable $send): string
+    /** Identify the particular email behind a form, even when two codes are sent in the same second. */
+    private function challenge(array $row): string
     {
-        $row = preg_match('/^[0-9a-f]{48}$/', $id) ? $this->run('SELECT * FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)])->fetch() : null;
-        if (!$row) throw new Problem('Start again, please: we no longer have this.', 410);
-        $this->limit('code', 'e' . $row['email'], 5, 3600);
-        do {
-            $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-            $digest = $this->keyed("$id:$code");
-        } while ($digest === $row['code']);
-        // Keep the delivered code and its attempt count on failure. Never hold a write lock
-        // during mail, or replace a code another request has already used or changed.
-        $created = time();
-        $send($row['email'], $code, $created);
-        $changed = $this->run('UPDATE codes SET code = ?, tries = 0, created = ? WHERE id = ? AND code = ?',
-            [$digest, $created, $row['id'], $row['code']]);
-        if (!$changed->rowCount()) throw new Problem('The sign-in changed in another tab. Return to that tab or request a new code.', 409);
-        return $code;
+        return $this->keyed('form:' . $row['id'] . ':' . $row['code']);
+    }
+
+    /**
+     * Serialize verify and resend for this browser's pending login, without locking the database
+     * during mail delivery. A second tab must never spend attempts on a different email.
+     */
+    private function withCode(string $id, ?string $challenge, callable $work): mixed
+    {
+        $key = hash('sha256', $id);
+        $missing = new Problem('There is no active code. Request a new one.', 410);
+        if (!preg_match('/^[0-9a-f]{48}$/D', $id) || !$this->value("SELECT 1 FROM codes WHERE id = ? AND code <> ''", [$key])) throw $missing;
+        $path = $this->beside("code-$key.lock");
+        $busy = new Problem('This sign-in is already in progress. Wait for the other tab to finish.', 409);
+        $before = umask(0077);
+        try {
+            $lock = @fopen($path, 'c');
+            if (!$lock) throw new Problem('Sign-in is busy. Please try again.', 503);
+            if (!flock($lock, LOCK_EX | LOCK_NB)) throw $busy;
+            // Another request may have removed the lock between opening it and taking it.
+            clearstatcache(true, $path);
+            if (@fileinode($path) !== fstat($lock)['ino']) throw $busy;
+            $owned = true;
+            $row = $this->run("SELECT * FROM codes WHERE id = ? AND code <> ''", [$key])->fetch();
+            if (!$row) throw $missing;
+            if ($challenge !== null && !hash_equals($this->challenge($row), $challenge)) {
+                throw new Problem('The sign-in changed in another tab. Check the email and request time shown here, then enter that code.', 409);
+            }
+            return $work($row);
+        } finally {
+            if (isset($owned)) @unlink($path);
+            if ($lock ?? false) fclose($lock);
+            umask($before);
+        }
+    }
+
+    /** @param callable(string, string, int): void $send throws if the mail handoff fails */
+    public function again(string $id, callable $send, ?string $challenge = null, ?callable $maySend = null): string
+    {
+        return $this->withCode($id, $challenge, function ($row) use ($id, $send, $maySend) {
+            if ($maySend) $maySend();
+            $this->limit('code', 'e' . $row['email'], 5, 3600);
+            do {
+                $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $digest = $this->keyed("$id:$code");
+            } while ($digest === $row['code']);
+            // Keep the previous code and attempt count until the new message is accepted.
+            $created = time();
+            $send($row['email'], $code, $created);
+            $changed = $this->run('UPDATE codes SET code = ?, tries = 0, created = ? WHERE id = ? AND code = ?',
+                [$digest, $created, $row['id'], $row['code']]);
+            if (!$changed->rowCount()) throw new Problem('The sign-in changed in another tab. Return to that tab or request a new code.', 409);
+            return $code;
+        });
     }
 
     public function drop(string $id): void
     {
-        $this->run('DELETE FROM codes WHERE id = ?', [hash('sha256', $id)]);
+        if ($id !== '') $this->run('DELETE FROM codes WHERE id = ?', [hash('sha256', $id)]);
     }
 
-    /** @return ?array{email: string, created: int, expired: bool, exhausted: bool} */
+    /** @return ?array{email: string, created: int, expired: bool, exhausted: bool, challenge: string} */
     public function pending(string $id): ?array
     {
         if (!preg_match('/^[0-9a-f]{48}$/', $id)) return null;
-        $row = $this->run('SELECT email, created, tries FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)])->fetch();
+        $row = $this->run('SELECT id, code, email, created, tries FROM codes WHERE id = ? AND code <> \'\'', [hash('sha256', $id)])->fetch();
         return $row ? ['email' => $row['email'], 'created' => $row['created'], 'expired' => $row['created'] < time() - 60 * self::CODE_MINUTES,
-            'exhausted' => $row['tries'] >= self::CODE_TRIES] : null;
+            'exhausted' => $row['tries'] >= self::CODE_TRIES, 'challenge' => $this->challenge($row)] : null;
     }
 
     /**
@@ -311,15 +347,23 @@ final class Forum
     }
 
     /** @return array{person: array, session: string, draft: ?array} */
-    public function enter(string $id, string $code, string $otp = ''): array
+    public function enter(string $id, string $code, string $otp = '', ?string $challenge = null, ?string $address = null): array
     {
-        $id = preg_match('/^[0-9a-f]{48}$/', $id) ? $id : '';
-        $row = $this->run('SELECT * FROM codes WHERE id = ? AND created >= ?', [hash('sha256', $id), time() - 60 * self::CODE_MINUTES])->fetch();
-        if (!$row) throw new Problem('This code has run out. Send a new one.', 410);
+        return $this->withCode($id, $challenge, function ($row) use ($id, $code, $otp, $address) {
+            if ($row['created'] < time() - 60 * self::CODE_MINUTES) throw new Problem('This code has run out. Send a new one.', 410);
+            $digits = str_replace(' ', '', $code);
+            if (!preg_match('/^[0-9]{6}$/D', $digits)) throw new Problem('Enter all six digits from the email.', field: 'code');
+            if ($address !== null) $this->limit('enter', 'a' . $address, 30, 3600);
+            return $this->verifyCode($row, $id, $digits, $otp);
+        });
+    }
+
+    private function verifyCode(array $row, string $id, string $code, string $otp): array
+    {
         // counted before it is compared, so that many at once don't get more tries
         $tried = $this->run('UPDATE codes SET tries = tries + 1 WHERE id = ? AND code = ? AND tries < ?', [$row['id'], $row['code'], self::CODE_TRIES])->rowCount();
         if (!$tried) throw new Problem('Too many wrong codes. Send a new one.', 410);
-        if (!hash_equals($row['code'], $this->keyed($id . ':' . preg_replace('/\D/', '', $code)))) throw new Problem('That is not the code we sent. Check the newest email.', field: 'code');
+        if (!hash_equals($row['code'], $this->keyed("$id:$code"))) throw new Problem('Check the six digits in the email with the request time shown here.', field: 'code');
         return $this->together(function () use ($row, $otp) {
             $factor = $this->factor($row['email']);
             if ($factor !== '' && !$this->config['demo']) {
@@ -336,6 +380,7 @@ final class Forum
                 if (!$valid) throw new Problem('Enter the email code again and the latest unused code from your authenticator app.', field: 'otp');
             }
             $draft = $row['draft'] ? json_decode($row['draft'], true) : null;
+            if ($draft && ($draft['at'] ?? 0) <= time() - 86400) $draft = ['expired' => true];
             // a kept text stays a day with the browser that wrote it (draft()); the code itself is used up
             if (!$this->run(($draft['kept'] ?? false) ? 'UPDATE codes SET code = \'\' WHERE id = ? AND code = ?' : 'DELETE FROM codes WHERE id = ? AND code = ?', [$row['id'], $row['code']])->rowCount()) throw new Problem('This code has been used.', 410);
             $person = $this->run('SELECT * FROM people WHERE email = ?', [$row['email']])->fetch();
@@ -853,7 +898,11 @@ final class Forum
         $before = umask(0077);
         touch($mark);   // at once, so that not every visitor of this moment sets it off
         try {
-            $this->run('DELETE FROM codes WHERE created < :day OR json_extract(draft, \'$.at\') < CAST(:day AS INTEGER)', [':day' => time() - 86400]);
+            $cutoff = time() - 86400;
+            $this->run("DELETE FROM codes WHERE created < ? OR (code = '' AND json_extract(draft, '$.at') <= CAST(? AS INTEGER))",
+                [$cutoff, $cutoff]);
+            // Erase the draft independently of the link to a recently resent code.
+            $this->run("UPDATE codes SET draft = ? WHERE json_extract(draft, '$.at') <= CAST(? AS INTEGER)", ['{"expired":true}', $cutoff]);
             $this->run('DELETE FROM rates WHERE at < ?', [time() - 86400]);
             $this->run("DELETE FROM sessions WHERE seen <= ? OR started <= ? OR (factor <> '' AND (seen <= ? OR started <= ?))",
                 [time() - self::MEMBER_IDLE, time() - self::MEMBER_MAX, time() - self::TEAM_IDLE, time() - self::TEAM_MAX]);
