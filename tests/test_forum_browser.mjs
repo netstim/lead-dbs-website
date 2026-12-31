@@ -342,8 +342,10 @@ async function exercise(browser, name, width) {
   assert.equal(await events.nth(1).innerText(), 'Paused access for member ' + member);
   const filter = admin.locator('.admin-filters');
   await filter.getByText('Moderation').click();
+  await admin.waitForURL(app + 'admin/audit/?filter=moderation');
   assert.equal(await events.filter({ hasText: 'access for member' }).count(), 0);
   await filter.getByText('Access').click();
+  await admin.waitForURL(app + 'admin/audit/?filter=access');
   assert.equal(await events.first().innerText(), 'Restored access for member ' + member);
   await tab('Backups');
   await admin.getByRole('heading', { name: /Private backups/ }).waitFor();
@@ -351,8 +353,15 @@ async function exercise(browser, name, width) {
   assert(await backup.isVisible());
   await backup.click();
   await admin.getByRole('heading', { name: 'Create backup?' }).waitFor();
-  await admin.getByRole('link', { name: 'Cancel' }).click();
-  assert(await admin.getByRole('heading', { name: 'Recovery' }).isVisible());
+  // The confirmation and list share a URL. Cancel must load the list without submitting the form.
+  const [cancel] = await Promise.all([
+    admin.waitForResponse(r => r.url() === app + 'admin/backups/' && r.request().isNavigationRequest()),
+    admin.getByRole('link', { name: 'Cancel', exact: true }).click(),
+  ]);
+  assert.equal(cancel.request().method(), 'GET');
+  assert.equal(cancel.status(), 200);
+  await admin.getByRole('heading', { name: 'Recovery', exact: true }).waitFor();
+  assert.equal(await admin.locator('[data-done="backup"]').count(), 0);
   await admin.context().close();
   assert.deepEqual(errors, []);
   console.log(name, 'sign-in, review, reply, solution, report, app navigation, refresh, draft, sign-out and administration passed');
