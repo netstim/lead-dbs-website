@@ -495,6 +495,32 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(json.loads(result), [409, 1, 'Draft'])
 
 
+    def test_shared_network_resends_and_retry_after(self):
+        for i in range(6):
+            v = Visitor(self.site)
+            address = f'lab{i}@example.org'
+            self.assertEqual(v('/forum/sign-in/', email=address)[0], 200)
+            self.assertEqual(v('/forum/code/', again='1')[0], 200)
+        for _ in range(3):
+            self.assertEqual(v('/forum/code/', again='1')[0], 200)
+        code = self.code(address)
+        status, _, page, headers = v('/forum/code/', again='1')
+        self.assertEqual(status, 429)
+        self.assertTrue(0 < int(headers['Retry-After']) <= 3600)
+        self.assertIn('Try again in', page)
+        self.assertIn('still enter the current code', page)
+        self.assertEqual(len(self.mails(address)), 5)
+        self.assertEqual(v('/forum/code/', code=code)[0], 200)
+        with sqlite3.connect(self.db) as db:
+            # One email, network and site counter per accepted request, none for the refusal.
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM rates WHERE what LIKE 'code:%'").fetchone()[0], 15 * 3)
+        for i in range(45):
+            self.assertEqual(Visitor(self.site)('/forum/sign-in/', email=f'other{i}@example.org')[0], 200)
+        self.assertEqual(Visitor(self.site)('/forum/sign-in/', email='next@example.org')[0], 429)
+        with sqlite3.connect(self.db) as db:
+            db.execute('UPDATE rates SET at = at - 3601')
+        self.assertEqual(Visitor(self.site)('/forum/sign-in/', email='next@example.org')[0], 200)
+
     def test_codes(self):
         v = Visitor(self.site)
         v('/forum/sign-in/', email='anna@example.org')
