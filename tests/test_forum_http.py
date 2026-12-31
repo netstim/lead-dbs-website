@@ -150,10 +150,11 @@ class ForumTests(unittest.TestCase):
     def test_pairing_is_required_for_privileges_and_codes_cannot_be_reused(self):
         if not (ROOT / 'server/forum/vendor/autoload.php').is_file() and os.environ.get('LEAD_REQUIRE_INTEGRATION') != '1':
             self.skipTest('composer install in server/forum')
-        self.configure(demo=False, review_all=True)
         email = 'team@example.org'
+        self.configure(demo=False, review_all=True, admins=[email])
         before = self.signed_in(email, 'Candidate')
         self.assertNotIn('?show=held', before('/forum/')[2])
+        self.assertEqual(before('/forum/app/admin/')[0], 403)
         self.asked()
         self.assertEqual(len(self.mails(email)), 1, 'candidate has received a moderation alert')
         seed, otp = json.loads(subprocess.check_output(['php', '-r',
@@ -169,13 +170,16 @@ class ForumTests(unittest.TestCase):
         team('/forum/sign-in/', email=email)
         code = self.code(email)
         self.assertEqual(team('/forum/code/', code=code)[0], 400)
+        self.assertEqual(team('/forum/app/admin/')[0], 403)
         self.assertIn('?show=held', team('/forum/code/', code=code, otp=otp)[2])
+        self.assertEqual(team('/forum/app/admin/')[0], 200)
         other = Visitor(self.site)
         other('/forum/sign-in/', email=email)
         self.assertEqual(other('/forum/code/', code=self.code(email), otp=otp)[0], 400)
         self.assertNotIn('?show=held', other('/forum/')[2])
         keyfile.unlink()
         self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(team('/forum/app/admin/')[0], 403)
 
     def test_reports_and_member_edits_go_to_review(self):
         self.configure(review_all=True)
