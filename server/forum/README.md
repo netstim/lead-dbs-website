@@ -2,6 +2,8 @@
 
 Launch this service with the public site and keep Slack open alongside it. The password-protected preview is under `/dev/forum/`. Its database, key, moderator devices and mail settings are separate from production. The preview still shares a browser origin and hosting account with WordPress. Before public activation, move the preview to a separate host and service account or retire the preview PHP and its deploy permissions.
 
+If you close the code page, reopen **Sign in** in the same browser and choose **Continue with the code you requested**. Each verification and resend form belongs to one email. An older tab prompts you to check the current request without sending another message or spending an attempt. A resend renews the code for 20 minutes. Unconfirmed drafts expire after 24 hours even if you request another code.
+
 ## Local checks
 
 With PHP 8.2+, mbstring, pdo_sqlite, Composer, Hugo, Python and OpenSSL 3 installed, run these from the project root.
