@@ -26,6 +26,7 @@ header('Cache-Control: private, no-store');
 const SESSION = 'lead_forum', CODE = 'lead_forum_code', NOTE = 'lead_forum_note';
 /** what the next page says after something was done (go) */
 const NOTES = ['report' => 'The team will review this post.', 'dismiss' => 'Report closed.', 'review' => 'Saved for review before publication.', 'asked' => 'Question posted.', 'asked-held' => 'Thank you. The team will review your post before publication.', 'answered' => 'Answer posted.', 'answered-held' => 'Thank you. The team will review your post before publication.',
+    'expired-draft' => 'You are signed in. Your draft expired after 24 hours and was not posted.',
     'in' => 'You are signed in.', 'out' => 'You are signed out.', 'forgotten' => 'Your account is deleted.', 'saved' => 'Saved.', 'again' => 'We sent you a new code.', 'changed' => 'This was changed in the meantime. Here is how it stands now.',
     'follow' => 'We email you about new answers.', 'unfollow' => 'No more emails about this question.', 'approve' => 'Published.', 'hide' => 'Hidden. Only the team can see it.', 'delete' => 'Deleted.', 'solve' => 'Marked as the solution.', 'unsolve' => 'No longer the solution.', 'block' => 'Blocked. Everything they wrote is hidden.', 'unblock' => 'Unblocked. What they wrote stays hidden until you publish it.'];
 
@@ -136,8 +137,7 @@ function tell(array $post, bool $team = true): void
 function ask_code(string $email, string $name, ?array $draft): never
 {
     global $forum, $config;
-    may_send();
-    $forum->limit('code', 'e' . $email, 5, 3600);
+    $forum->reserveCode($email, $_SERVER['REMOTE_ADDR'] ?? '');
     ['id' => $id, 'code' => $code, 'created' => $created] = $forum->code($email, $name, $draft, carried());
     try {
         send_code($email, $code, $created);
@@ -161,13 +161,6 @@ function forget_draft(): void
     global $forum;
     $forum->drop(carried());
     cookie(CODE, '', 0);
-}
-
-function may_send(): void
-{
-    global $forum;
-    $forum->limit('code', 'a' . ($_SERVER['REMOTE_ADDR'] ?? ''), 10, 3600);
-    $forum->limit('code', 'all', 200, 3600);   // whoever has many addresses at hand can't send a flood of emails through us
 }
 
 function code_time(int $created): string
@@ -398,32 +391,38 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
 
 function page_sign_in(array $said = [], ?Problem $wrong = null): never
 {
-    show('Sign in', head('Sign in') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/sign-in/">'
+    global $forum;
+    $resume = $forum->pending(carried()) ? '<p class="forum-hint"><a class="link" href="/forum/code/">Continue with the code you requested</a></p>' : '';
+    show('Sign in', head('Sign in') . '<div class="wrap forum forum--form">' . $resume . alert($wrong) . '<form class="form" method="post" action="/forum/sign-in/">'
         . field('email', 'Email', $said['email'] ?? '', $wrong, 'autocomplete="email" maxlength="254"', 'We send you a code. No password. If you are new here, this makes your account.', 'email')
         . '<p class="forum-hint field--full"><a href="/privacy-policy/#forum-privacy">How the forum uses your data</a></p><p class="forum-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p><div class="btn-row"><button class="btn btn--primary">Send the code</button></div></form></div>', $wrong?->status ?? 200);
 }
 
-function page_code(?Problem $wrong = null): never
+function page_code(?Problem $wrong = null, bool $resending = false): never
 {
     global $config, $forum;
     $pending = $forum->pending(carried());
     if (!$pending) show('Start again', head('No active code in this browser', '<p class="page-lead">Enter the code in the browser where you requested it. If you’re already there, allow cookies for this site and sign in again.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/sign-in/">Sign in</a><a class="btn btn--secondary" href="/forum/">All questions</a></div>'), 410);
     $to = $pending['email'];
+    $challenge = '<input type="hidden" name="challenge" value="' . $pending['challenge'] . '">';
     $change = '<a class="forum-act" href="/forum/sign-in/">Use another email</a>';
     if ($pending['expired'] || $pending['exhausted']) {
         $title = $pending['expired'] ? 'Your code expired' : 'Too many incorrect attempts';
         show($title, head($title, '<p class="page-lead">Request a new code for <b>' . Text::e($to) . '</b> to continue.</p>')
             . '<div class="wrap forum forum--form">' . ($wrong && $wrong->status !== 410 && !$wrong->field ? alert($wrong) : '')
-            . '<form class="forum-again" method="post" action="/forum/code/"><button class="btn btn--primary" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
+            . '<form class="forum-again" method="post" action="/forum/code/">' . $challenge . '<button class="btn btn--primary" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
     }
     $demo = $config['demo'] && preg_match('/^\d{6}$/', (string) ($_GET['demo'] ?? '')) ? '<p class="forum-state">Preview: no email is sent here. Your code is <b class="num">' . $_GET['demo'] . '</b>.</p>' : '';
     $second = $config['demo'] || !$config['team'] ? '' : '<details class="field--full"' . ($wrong?->field === 'otp' ? ' open' : '') . '><summary>Moderator sign-in</summary>'
         . field('otp', 'Authenticator app code', '', $wrong, 'inputmode="numeric" autocomplete="off" maxlength="6"', 'Enter the six digits from your app in addition to the email code.', must: false) . '</details>';
+    if ($wrong?->status === 429 && $resending) {
+        $wrong = new Problem($wrong->getMessage() . ' No new email was sent. You can still enter the current code before it expires.', 429);
+    }
     $hint = 'Use the email marked “Requested at ' . code_time($pending['created']) . '”. The code lasts 20 minutes.';
-    show('Check your email', head('Check your email', '<p class="page-lead">We sent a six-digit code to <b>' . Text::e($to) . '</b>.</p>') . "<div class=\"wrap forum forum--form\">$demo" . alert($wrong) . '<form class="form" method="post" action="/forum/code/">'
+    show('Check your email', head('Check your email', '<p class="page-lead">We sent a six-digit code to <b>' . Text::e($to) . '</b>.</p>') . "<div class=\"wrap forum forum--form\">$demo" . alert($wrong) . '<form class="form" method="post" action="/forum/code/">' . $challenge
         . field('code', 'Code', '', $wrong, 'inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,9}" maxlength="9" class="forum-code num"', $hint)
         . $second . '<div class="btn-row"><button class="btn btn--primary">Continue</button></div></form>'
-        . '<form class="forum-again" method="post" action="/forum/code/"><p class="forum-hint">Still waiting? Check your spam folder. A new code replaces the previous one.</p><button class="forum-act" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
+        . '<form class="forum-again" method="post" action="/forum/code/">' . $challenge . '<p class="forum-hint">Still waiting? Check your spam folder. A new code replaces the previous one.</p><button class="forum-act" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
 }
 
 function page_account(array $said = [], ?Problem $wrong = null): never
@@ -581,15 +580,16 @@ try {
                     foreach ($forum->search($q, 1, 4)['rows'] as $t) $rows[] = ['title' => $t['title'], 'url' => BASE . at($t['id']), 'state' => $t['answer'] ? 'Solved' : ($t['answers'] ? $t['answers'] . ((int) $t['answers'] === 1 ? ' answer' : ' answers') : 'No answer yet')];
                     exit(json_encode(array_slice($rows, 0, 5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 case $route === 'code' && ($said['again'] ?? '') === '1':
-                    may_send();
-                    $code = $forum->again(carried(), send_code(...));
+                    $code = $forum->again(carried(), send_code(...), $said['challenge'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '');
+                    cookie(CODE, carried(), 86400);
                     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''), 'again');
                 case $route === 'code':
-                    $forum->limit('enter', 'a' . ($_SERVER['REMOTE_ADDR'] ?? ''), 30, 3600);
-                    ['person' => $me, 'session' => $session, 'draft' => $draft] = $forum->enter(carried(), $said['code'] ?? '', $said['otp'] ?? '');
+                    ['person' => $me, 'session' => $session, 'draft' => $draft] = $forum->enter(carried(), $said['code'] ?? '', $said['otp'] ?? '',
+                        $said['challenge'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '');
                     cookie(SESSION, $session, $me['team'] ? Forum::TEAM_MAX : Forum::MEMBER_MAX);
                     if ($draft['kept'] ?? false) go('/forum/draft/', 'in');
                     cookie(CODE, '', 0);
+                    if ($draft['expired'] ?? false) go($me['name'] === 'New member' ? '/forum/account/' : '/forum/', 'expired-draft');
                     if ($draft) try {
                         publish($me, $draft);
                     } catch (Problem $wrong) {
@@ -665,10 +665,11 @@ try {
             }
             throw new Problem('There is no such page.', 404);
         } catch (Problem $wrong) {
+            if ($wrong->retryAfter) header('Retry-After: ' . $wrong->retryAfter);
             // back to the form, with what they had typed
             if ($route === 'ask') page_ask($said, $wrong);
             if ($route === 'sign-in') page_sign_in($said, $wrong);
-            if ($route === 'code') page_code($wrong);
+            if ($route === 'code') page_code($wrong, ($said['again'] ?? '') === '1');
             if ($route === 'account' && $other) page_kept($wrong, profile_words($said), '/forum/account/');
             if ($route === 'account' && $me) $me = $forum->person((string) $_COOKIE[SESSION]) ?? $me;   // as it stands now
             if ($route === 'account' && $me) page_account(Forum::merged($said, $me), $wrong);

@@ -40,6 +40,13 @@ class Visitor:
         if form and 'who' not in form:   # as a page opened just before has it
             page = self.open(self.site + path.split('/forum/')[0] + '/forum/account/', timeout=20).read().decode()
             form['who'] = re.search(r'name="who" value="(\d*)"', page)[1]
+        if form and path.endswith('/code/') and 'challenge' not in form:
+            try:
+                page = self.open(self.site + path, timeout=20).read().decode()
+            except urllib.error.HTTPError as error:
+                page = error.read().decode()
+            if token := re.search(r'name="challenge" value="([^"]+)"', page):
+                form['challenge'] = html.unescape(token[1])
         data = urllib.parse.urlencode(form).encode() if form else None
         request = urllib.request.Request(self.site + path, data, {'Origin': self.origin} if form else {})
         try:
@@ -386,6 +393,134 @@ class ForumTests(unittest.TestCase):
         anna.origin = self.site
         self.assertIn('No error at all', anna(at)[2])
 
+    def code_challenge(self, page):
+        # Both Verify and Resend must identify the same generation of this code.
+        verify, resend = re.findall(r'name="challenge" value="([^"]+)"', page)
+        self.assertEqual(verify, resend)
+        return html.unescape(verify)
+
+    def test_stale_code_and_resend_forms_leave_the_current_sign_in_alone(self):
+        for change in ('resend', 'switch address'):
+            with self.subTest(change=change):
+                v = Visitor(self.site)  # two tabs share these cookies but retain their own forms
+                email = 'anna@example.org'
+                old = self.code_challenge(v('/forum/sign-in/', email=email)[2])
+                first = self.code(email)
+                if change == 'resend':
+                    page = v('/forum/code/', again='1', challenge=old)[2]
+                else:
+                    email = 'ben@example.org'
+                    page = v('/forum/sign-in/', email=email)[2]
+                current = self.code_challenge(page)
+                self.assertNotEqual(old, current)
+                delivered = self.mails()
+                self.assertEqual(v('/forum/code/', code=first, challenge=old)[0], 409)
+                self.assertEqual(v('/forum/code/', again='1', challenge=old)[0], 409)
+                self.assertEqual(self.mails(), delivered)
+                with contextlib.closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute('SELECT tries FROM codes WHERE email=?', (email,)).fetchall(), [(0,)])
+                status, at, page, _ = v('/forum/code/', code=self.code(email), challenge=current)
+                self.assertEqual((status, at), (200, '/forum/account/'))
+                self.assertIn(email, page)
+
+    def test_incomplete_code_does_not_spend_attempts(self):
+        v, email = Visitor(self.site), 'anna@example.org'
+        challenge = self.code_challenge(v('/forum/sign-in/', email=email)[2])
+        for incomplete in ('123', '      ', '123  4'):
+            self.assertEqual(v('/forum/code/', code=incomplete, challenge=challenge)[0], 400)
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute('SELECT tries FROM codes').fetchall(), [(0,)])
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM rates WHERE what LIKE 'enter:%'").fetchone()[0], 0)
+        code = self.code(email)
+        self.assertEqual(v('/forum/code/', code=code[:3] + ' ' + code[3:], challenge=challenge)[1], '/forum/account/')
+
+    def test_sign_in_can_continue_a_pending_code_without_another_email(self):
+        v, email = Visitor(self.site), 'anna@example.org'
+        self.assertNotIn('href="/forum/code/"', v('/forum/sign-in/')[2])
+        original = self.code_challenge(v('/forum/sign-in/', email=email)[2])
+        self.assertIn('href="/forum/code/"', v('/forum/sign-in/')[2])
+        self.assertEqual(self.code_challenge(v('/forum/code/')[2]), original)
+        self.assertEqual(len(self.mails(email)), 1)
+        self.assertEqual(v('/forum/code/', code=self.code(email), challenge=original)[1], '/forum/account/')
+
+    def test_resend_renews_login_but_not_the_draft_lifetime(self):
+        for cleanup in (False, True):
+            with self.subTest(cleanup=cleanup):
+                v, email = Visitor(self.site), 'anna@example.org'
+                v('/forum/ask/', title='Where is my template?', body='Unsent text.', name='Anna', email=email)
+                with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+                    db.execute("UPDATE codes SET created=created-86340, draft=json_set(draft,'$.at',created-86340)")
+                cookie, = [c for c in v.jar if c.name == 'lead_forum_code']
+                cookie.expires = int(time.time()) + 60
+                expired = v('/forum/code/')[2]
+                token = re.search(r'name="challenge" value="([^"]+)"', expired)[1]
+                page = v('/forum/code/', again='1', challenge=html.unescape(token))[2]
+                current = self.code_challenge(page)
+                renewed, = [c for c in v.jar if c.name == cookie.name]
+                self.assertGreater(renewed.expires, time.time() + 19 * 60)
+                # Cross the draft's one-day deadline while the replacement code is still fresh.
+                with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+                    db.execute("UPDATE codes SET draft=json_set(draft,'$.at',json_extract(draft,'$.at')-120)")
+                if cleanup:
+                    self.care()
+                self.assertEqual(v('/forum/code/', code=self.code(email), challenge=current)[0], 200)
+                self.assertEqual(v('/forum/account/')[1], '/forum/account/')
+                self.assertEqual(v('/forum/draft/')[0], 404)
+                with contextlib.closing(sqlite3.connect(self.db)) as db:
+                    self.assertEqual(db.execute('SELECT COUNT(*) FROM posts').fetchone()[0], 0)
+
+    def test_overlapping_resends_make_one_mail_handoff(self):
+        # A second connection resends while the first is inside its sender, without a timing race.
+        probe = r'''
+            use LeadForum\Forum;
+            require 'Text.php';
+            require 'Forum.php';
+            $config = Forum::config($argv[1], '');
+            $a = new Forum($config);
+            $b = new Forum($config);
+            $id = $a->code('anna@example.org', 'Anna', ['title' => 'Where is my template?', 'body' => 'Draft'])['id'];
+            $sent = [];
+            $status = null;
+            $a->again($id, function ($email, $code) use ($b, $id, &$sent, &$status) {
+                $sent[] = $code;
+                try {
+                    $b->again($id, function ($email, $code) use (&$sent) { $sent[] = $code; });
+                } catch (LeadForum\Problem $e) {
+                    $status = $e->status;
+                }
+            });
+            echo json_encode([$status, count($sent), $b->enter($id, $sent[0])['draft']['body']]);
+        '''
+        result = subprocess.check_output(['php', '-r', probe, self.tmp / 'config.json'], cwd=ROOT / 'server/forum', timeout=10)
+        self.assertEqual(json.loads(result), [409, 1, 'Draft'])
+
+
+    def test_shared_network_resends_and_retry_after(self):
+        for i in range(6):
+            v = Visitor(self.site)
+            address = f'lab{i}@example.org'
+            self.assertEqual(v('/forum/sign-in/', email=address)[0], 200)
+            self.assertEqual(v('/forum/code/', again='1')[0], 200)
+        for _ in range(3):
+            self.assertEqual(v('/forum/code/', again='1')[0], 200)
+        code = self.code(address)
+        status, _, page, headers = v('/forum/code/', again='1')
+        self.assertEqual(status, 429)
+        self.assertTrue(0 < int(headers['Retry-After']) <= 3600)
+        self.assertIn('Try again in', page)
+        self.assertIn('still enter the current code', page)
+        self.assertEqual(len(self.mails(address)), 5)
+        self.assertEqual(v('/forum/code/', code=code)[0], 200)
+        with sqlite3.connect(self.db) as db:
+            # One email, network and site counter per accepted request, none for the refusal.
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM rates WHERE what LIKE 'code:%'").fetchone()[0], 15 * 3)
+        for i in range(45):
+            self.assertEqual(Visitor(self.site)('/forum/sign-in/', email=f'other{i}@example.org')[0], 200)
+        self.assertEqual(Visitor(self.site)('/forum/sign-in/', email='next@example.org')[0], 429)
+        with sqlite3.connect(self.db) as db:
+            db.execute('UPDATE rates SET at = at - 3601')
+        self.assertEqual(Visitor(self.site)('/forum/sign-in/', email='next@example.org')[0], 200)
+
     def test_codes(self):
         v = Visitor(self.site)
         v('/forum/sign-in/', email='anna@example.org')
@@ -549,7 +684,7 @@ class ForumTests(unittest.TestCase):
         v = Visitor(self.site)
         v('/forum/ask/', title='Why does the import stay empty?', body='No error at all.', name='Anna', email='anna@example.org')
         first = self.code('anna@example.org')
-        self.assertEqual(v('/forum/code/', code='wrong')[0], 400)
+        self.assertEqual(v('/forum/code/', code='000000' if first != '000000' else '111111')[0], 400)
         (self.tmp / 'outbox').rename(self.tmp / 'full')
         status, _, page, _ = v('/forum/code/', again='1')
         self.assertEqual(status, 503)
@@ -584,13 +719,16 @@ class ForumTests(unittest.TestCase):
             stamp = re.search(r'Requested at \d\d:\d\d:\d\d UTC', mail.get_content())[0]
             self.assertIn(code, mail['Subject'])
             (self.tmp / 'reject').touch()
-            client.request('POST', '/dev/forum/code/', 'again=1', headers)
+            client.request('GET', '/dev/forum/code/', headers=headers)
+            with client.getresponse() as r:
+                challenge = self.code_challenge(r.read().decode())
+            client.request('POST', '/dev/forum/code/', 'again=1&challenge=' + challenge, headers)
             with client.getresponse() as r:
                 self.assertEqual(r.status, 503)
                 page = r.read().decode()
                 self.assertIn(stamp, page)
                 self.assertNotIn(code, page)
-            client.request('POST', '/dev/forum/code/', 'code=' + code, headers)
+            client.request('POST', '/dev/forum/code/', 'code=' + code + '&challenge=' + challenge, headers)
             with client.getresponse() as r:
                 self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/account/'))
 
@@ -994,6 +1132,19 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(status, 503)
         self.assertIn('These words took an hour.</textarea>', page)
 
+    def test_sign_in_can_retry_the_same_code_after_a_busy_database(self):
+        visitor, email = Visitor(self.site), 'anna@example.org'
+        challenge = self.code_challenge(visitor('/forum/sign-in/', email=email)[2])
+        code = self.code(email)
+        with contextlib.closing(sqlite3.connect(self.db, isolation_level=None)) as db:
+            db.execute('BEGIN IMMEDIATE')
+            status, _, page, _ = visitor('/forum/code/', challenge=challenge, code=code)
+            self.assertEqual(status, 503)
+            self.assertEqual(self.code_challenge(page), challenge)
+            self.assertEqual(db.execute('SELECT tries FROM codes').fetchone()[0], 0)
+        self.assertEqual(visitor('/forum/code/', challenge=challenge, code=code)[1], '/forum/account/')
+        self.assertEqual(len(self.mails(email)), 1)
+
     def test_preview_uses_the_configured_host_before_showing_forms(self):
         self.doCleanups()
         self.setUp('/dev')
@@ -1024,7 +1175,10 @@ class ForumTests(unittest.TestCase):
                 self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/code/'))
                 headers['Cookie'] = r.getheader('Set-Cookie').split(';', 1)[0]
             self.assertEqual(len(self.mails('anna@example.org')), 1)
-            client.request('POST', '/dev/forum/code/', 'code=' + self.code('anna@example.org'), headers)
+            client.request('GET', '/dev/forum/code/', headers=headers)
+            with client.getresponse() as r:
+                challenge = self.code_challenge(r.read().decode())
+            client.request('POST', '/dev/forum/code/', 'code=' + self.code('anna@example.org') + '&challenge=' + challenge, headers)
             with client.getresponse() as r:
                 self.assertEqual((r.status, r.getheader('Location')), (303, '/dev/forum/account/'))
 

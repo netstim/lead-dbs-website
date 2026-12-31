@@ -2,6 +2,18 @@
 
 Launch this service with the public site and keep Slack open alongside it. The password-protected preview is under `/dev/forum/`. Its database, key, moderator devices and mail settings are separate from production. The preview still shares a browser origin and hosting account with WordPress. Before public activation, move the preview to a separate host and service account or retire the preview PHP and its deploy permissions.
 
+If you close the code page, reopen **Sign in** in the same browser and choose **Continue with the code you requested**. Each verification and resend form belongs to one email. An older tab prompts you to check the current request without sending another message or spending an attempt. A resend renews the code for 20 minutes. Unconfirmed drafts expire after 24 hours even if you request another code.
+
+## Signup capacity and delivery checks
+
+Each email address can request up to five codes an hour. Up to 60 requests and 120 code entries can share one public network address each hour. The site accepts up to 200 requests an hour, and each code still has six attempts. A refusal leaves the previous code in place and shows a retry time. Rejected requests do not spend the other allowances.
+
+After each successful preview sync, `tools/forum_deployed.py` checks that both sign-in URLs require a password. Set the Actions secrets `HETZNER_DEV_USERNAME` and `HETZNER_DEV_PASSWORD` for a dedicated preview user to also check Apache redirects, form rendering and email validation on both routes. Missing credentials produce an explicit warning. Partial credentials or a failed check fail the job. The deploy check submits an empty email and sends no mail.
+
+To measure inbox arrival, use a dedicated, consenting test mailbox with IMAP over TLS on port 993. Store its host, login and application password in `FORUM_IMAP_HOST`, `FORUM_IMAP_USER` and `FORUM_IMAP_PASSWORD`. Set `FORUM_INBOX_ADDRESS` to its recipient address and `FORUM_INBOX_SENDER` to the configured forum sender, both as Actions secrets. Set the Actions variable `FORUM_INBOX_ENABLED=true` to enable **Forum email delivery** on main. Run it manually to check setup. It also runs daily at 06:43 UTC. Disable the variable to stop it.
+
+Each run requests one sign-in code, checks only fresh inbox headers without marking messages read, and never submits a code. Logs report handoff and arrival timings without addresses or codes. The job fails above 60 seconds or after three minutes with no matching message. Check the mailbox’s spam folder and provider logs privately on failure. Use a short mailbox retention policy. Delivery to this inbox does not measure other providers.
+
 ## Local checks
 
 With PHP 8.2+, mbstring, pdo_sqlite, Composer, Hugo, Python and OpenSSL 3 installed, run these from the project root.

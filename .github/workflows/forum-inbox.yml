@@ -1,0 +1,33 @@
+name: Forum email delivery
+
+on:
+  schedule:
+    - cron: "43 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: forum-inbox
+
+jobs:
+  delivery:
+    if: github.ref == 'refs/heads/main' && vars.FORUM_INBOX_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Time one sign-in email to the dedicated test inbox
+        env:
+          FORUM_INBOX_ENABLED: ${{ vars.FORUM_INBOX_ENABLED }}
+          HETZNER_DEV_USERNAME: ${{ secrets.HETZNER_DEV_USERNAME }}
+          HETZNER_DEV_PASSWORD: ${{ secrets.HETZNER_DEV_PASSWORD }}
+          FORUM_IMAP_HOST: ${{ secrets.FORUM_IMAP_HOST }}
+          FORUM_IMAP_USER: ${{ secrets.FORUM_IMAP_USER }}
+          FORUM_IMAP_PASSWORD: ${{ secrets.FORUM_IMAP_PASSWORD }}
+          FORUM_INBOX_ADDRESS: ${{ secrets.FORUM_INBOX_ADDRESS }}
+          FORUM_INBOX_SENDER: ${{ secrets.FORUM_INBOX_SENDER }}
+        shell: bash
+        run: python3 tools/forum_inbox.py | tee -a "$GITHUB_STEP_SUMMARY"
