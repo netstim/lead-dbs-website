@@ -21,21 +21,24 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) anew
 addEventListener('pageshow', (e) => { if (e.persisted) anew(); });
 if (done) setTimeout(() => { document.querySelector('[data-done]').hidden = true; }, 8000);
 
-for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
+function preparePost(form) {
   if (form.dataset.draft) {
     const key = `forum:${form.dataset.draft}`, who = form.elements.who?.value ?? '', fields = [...form.querySelectorAll('#title, #body')], kept = store.get(key);
     const old = kept && (kept.at ?? 0) <= Math.max(left(), Date.now() - 86400000);
     // an edit comes back only by "Back" or a reload, and with the version it was made from: a newer one then shows, as it does without
     const seen = form.elements.seen, back = ['back_forward', 'reload'].includes(performance.getEntriesByType('navigation')[0]?.type);
-    const keep = () => store.set(key, { who, at: Date.now(), seen: seen?.value, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
+    const keep = () => store.set(key, { who, at: Date.now(), seen: seen?.value, category: form.elements.category?.value, illustrations: form.elements.illustrations?.checked, ...Object.fromEntries(fields.map((f) => [f.name, f.value])) });
     // all of it or nothing, and only for who wrote it: another account may have signed in, or nobody, in another tab
     if (old || (kept?.who && kept.who !== who)) store.set(key);
     else if (kept && (seen ? back && !form.previousElementSibling : fields.every((f) => !f.value))) {
       for (const f of fields) f.value = kept[f.name] ?? '';
       if (seen) seen.value = kept.seen;
+      if (form.elements.category && kept.category !== undefined) form.elements.category.value = kept.category;
+      if (form.elements.illustrations && kept.illustrations !== undefined) form.elements.illustrations.checked = kept.illustrations;
       keep();   // from now on it belongs to who is signed in
     }
-    form.addEventListener('input', debounce(keep, 300));
+    // A discussion can be switched instantly, before a pending save would run.
+    form.addEventListener('input', form.closest('.forum-app') ? keep : debounce(keep, 300));
   }
   // a folder of a person's computer often carries the patient's name or number
   for (const field of form.querySelectorAll('#title, #body')) {
@@ -48,7 +51,10 @@ for (const form of document.querySelectorAll('.page--forum form:has(#body)')) {
     check();
   }
 }
-
+document.querySelectorAll('.page--forum form:has(#body)').forEach(preparePost);
+document.addEventListener('htmx:afterSwap', ({ detail: { target } }) => {
+  if (target.id === 'app-panel') target.querySelectorAll('form:has(#body)').forEach(preparePost);
+});
 // A verification and a resend are separate forms but act on the same code. Leave
 // the submitter enabled so native form submission includes its name and value.
 let release;
@@ -57,8 +63,8 @@ document.addEventListener('submit', event => {
   if (event.defaultPrevented || !form.closest('.page--forum') ||
       !form.matches('.forum-account, :has(#email, #code, #body, button[name=again])')) return;
   if (release) { event.preventDefault(); return; }
-  const button = event.submitter || form.querySelector('button');
-  const label = button.textContent;
+  const button = event.submitter || form.querySelector('button[type="submit"], button:not([type])');
+  const label = [...button.childNodes];
   form.setAttribute('aria-busy', 'true');
   button.textContent = form.querySelector('#email, button[name=again]') ? 'Sending code…' :
     form.querySelector('#code') ? 'Checking code…' : form.matches('.forum-account') ? 'Saving…' : 'Sending…';
@@ -66,7 +72,7 @@ document.addEventListener('submit', event => {
   release = () => {
     clearTimeout(timer);
     form.removeAttribute('aria-busy');
-    button.textContent = label;
+    button.replaceChildren(...label);
     release = null;
   };
   const timer = setTimeout(release, 30000);
@@ -155,3 +161,31 @@ if (account) {
     else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); take(box.children[at]); }
   });
 }
+
+// Only acknowledge a discussion after the signed-in page or partial response is visible.
+// This POST does not renew the session. A stale tab can't acknowledge a later publication.
+let lastRead;
+async function markDiscussionRead() {
+  const form = document.querySelector('form[data-read]');
+  if (!form || document.hidden || !form.getClientRects().length) return;
+  const marker = [form.elements.who.value, form.dataset.read, form.elements.serial.value].join('-');
+  if (marker === lastRead) return;
+  lastRead = marker;
+  try {
+    const body = new FormData(form);
+    body.set('background', '1');
+    const response = await fetch(form.action, { method: 'POST', body, redirect: 'error' });
+    if (response.status !== 204) throw new Error();
+    if (lastRead === marker) document.dispatchEvent(new CustomEvent('forum:read', {
+      detail: { topic: form.dataset.read, following: response.headers.get('X-Forum-Following') === '1' },
+    }));
+  } catch {
+    // The next visit or refresh can retry without interrupting a reply.
+    if (lastRead === marker) lastRead = null;
+  }
+}
+function afterRender() { requestAnimationFrame(markDiscussionRead); }
+document.addEventListener('htmx:afterSwap', afterRender);
+document.addEventListener('visibilitychange', afterRender);
+addEventListener('pageshow', afterRender);
+afterRender();

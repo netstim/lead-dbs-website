@@ -1,6 +1,6 @@
 #!/bin/bash
 # The site with its own forum, on this computer: tools/forum_preview.sh [port] [address]
-#   builds the site with forum = "own", puts server/forum/ in, fills a new forum with three examples and serves it with PHP.
+#   builds the site with forum = "own", puts server/forum/ in, fills a new forum with examples and serves it with PHP.
 # No email goes out: the page shows the code, and messages land in <folder>/outbox. address: how the browser reaches it, if not
 # http://127.0.0.1:<port>.
 set -e
@@ -11,7 +11,7 @@ HUGO_PARAMS_FORUM=own hugo --quiet --gc --minify --baseURL "$site/" -d "$folder/
 cp -R server/forum "$folder/web/forum"
 cat > "$folder/config.json" <<J
 {"database": "$folder/data/forum.sqlite", "key": "only-for-the-preview-0123456789abcdef", "site": "$site", "origins": ["$site"], "from": "forum@example.org",
- "team": ["team@example.org"], "approve_first": true, "delivery": "outbox", "outbox": "$folder/outbox", "demo": true}
+ "team": ["team@example.org", "admin@example.org"], "admins": ["admin@example.org"], "approve_first": true, "delivery": "outbox", "outbox": "$folder/outbox", "demo": true}
 J
 cat > "$folder/router.php" <<'P'
 <?php

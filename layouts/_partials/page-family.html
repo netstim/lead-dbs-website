@@ -7,7 +7,7 @@
 {{- if .IsHome }}{{ $family = slice "home" -}}
 {{- else if eq .Layout "manual" }}{{ $family = slice "manual" -}}
 {{- else if and (eq .Section "gallery") (eq .Kind "section") }}{{ $family = slice "gallery" -}}
-{{- else if eq .Layout "forum" }}{{ $family = slice "content" "forum" -}}
+{{- else if eq .Layout "forum" }}{{ $family = slice "content" "forum" "forum-app" -}}
 {{- else -}}
   {{- $family = slice "content" -}}
   {{- if eq .Section "events" }}{{ $family = $family | append "events" }}{{ end -}}

@@ -15,11 +15,14 @@ jobs:
     if: github.ref == 'refs/heads/main' && vars.FORUM_INBOX_ENABLED == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 6
+    outputs:
+      inbox_ms: ${{ steps.measure.outputs.inbox_ms }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Time one sign-in email to the dedicated test inbox
+        id: measure
         env:
           FORUM_INBOX_ENABLED: ${{ vars.FORUM_INBOX_ENABLED }}
           HETZNER_DEV_USERNAME: ${{ secrets.HETZNER_DEV_USERNAME }}
@@ -31,3 +34,42 @@ jobs:
           FORUM_INBOX_SENDER: ${{ secrets.FORUM_INBOX_SENDER }}
         shell: bash
         run: python3 tools/forum_inbox.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # A separate runner keeps the SSH key away from the mailbox and HTTP clients.
+  # Publish failures too. A cancelled check must not overwrite the previous result.
+  publish:
+    needs: delivery
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && vars.FORUM_INBOX_ENABLED == 'true' &&
+      needs.delivery.outputs.inbox_ms != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Record only the delivery time or failure on the preview
+        env:
+          INBOX_MS: ${{ needs.delivery.outputs.inbox_ms }}
+          HETZNER_HOST: ${{ secrets.HETZNER_HOST }}
+          HETZNER_USER: ${{ secrets.HETZNER_USER }}
+          HETZNER_PORT: ${{ secrets.HETZNER_PORT }}
+          HETZNER_SSH_KEY: ${{ secrets.HETZNER_SSH_KEY }}
+          HETZNER_DEV_PATH: ${{ secrets.HETZNER_DEV_PATH }}
+          HETZNER_KNOWN_HOSTS: ${{ secrets.HETZNER_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          port="${HETZNER_PORT:-222}"
+          path="${HETZNER_DEV_PATH:-public_html/sites/leaddbs/dev}"
+          [[ "$INBOX_MS" =~ ^(failed|[0-9]{1,6})$ ]]
+          [[ "$HETZNER_HOST" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ && "$HETZNER_USER" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ ]]
+          [[ "$port" =~ ^[0-9]{1,5}$ && "$path" =~ ^[a-zA-Z0-9_/][a-zA-Z0-9._/-]*/dev$ && "$path" != *..* ]]
+          [[ -n "$HETZNER_KNOWN_HOSTS" && -n "$HETZNER_SSH_KEY" ]]
+          umask 077
+          auth=$(mktemp -d)
+          trap 'rm -f "$auth/key" "$auth/known_hosts"; rmdir "$auth"' EXIT
+          printf '%s\n' "$HETZNER_SSH_KEY" > "$auth/key"
+          printf '%s\n' "$HETZNER_KNOWN_HOSTS" > "$auth/known_hosts"
+          unset HETZNER_SSH_KEY HETZNER_KNOWN_HOSTS
+          ssh -F /dev/null -i "$auth/key" -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$auth/known_hosts" -o GlobalKnownHostsFile=/dev/null \
+            "$HETZNER_USER@$HETZNER_HOST" "cd '$path/forum' && php MailStats.php delivery" <<< "$INBOX_MS"

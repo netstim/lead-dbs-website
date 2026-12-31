@@ -1089,33 +1089,39 @@ await journey('without motion the globe shows its end, and a country can be aske
 });
 await journey('the numbers answer: a month of a country, whom a country published with, and their studies', desktop, async (page, fail) => {
   await page.goto(url('about/numbers/'), { waitUntil: 'load' });
-  const rows = page.locator('[data-plot="rows"] svg'), tip = page.locator('.spread .numbers-tip'), china = page.locator('.ring__country[aria-label^="China"]'), title = page.locator('[data-ring-title]');
+  const rows = page.locator('[data-plot="rows"] svg'), tip = page.locator('.spread .numbers-tip'), australia = page.locator('.ring__country[aria-label^="Australia:"]'), title = page.locator('[data-ring-title]');
   await rows.scrollIntoViewIfNeeded();
   const box = await rows.boundingBox();
   if (!(await until(page, () => { const plot = document.querySelector('[data-plot="rows"] svg'), at = plot.getBoundingClientRect(); plot.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: at.left + at.width / 2, clientY: at.top + 2 })); return document.querySelector('.spread .numbers-tip')?.hidden === false; }))) fail(`no month answers (${Math.round(box.width)}px wide)`);
   else if (!/^\S.* \d[\d,]* requests? in \w+ 20\d\d$/.test(await tip.textContent())) fail(`it says “${await tip.textContent()}”`);
   const before = await title.textContent();
-  if (await page.locator('[data-ring-list] button').count() !== 10) fail('the pairs with the most studies cannot be pressed');
-  // Australia is 036: a number the minifier shortens in a drawing
-  const pair = page.locator('[data-ring-list] button', { hasText: 'Australia' }), together = (await pair.locator('.num').textContent()).trim();
+  // The ranking changes with each literature update. Follow the first displayed pair.
+  const pairs = page.locator('[data-ring-list] button');
+  if (await pairs.count() !== 10) return fail('the pairs with the most studies cannot be pressed');
+  const pair = pairs.first(), label = await pair.locator('span').first().textContent();
+  const studyCount = async (button) => Number((await button.locator('.num').textContent()).replaceAll(',', ''));
+  const together = await studyCount(pair);
   await pair.click();
-  if (!await until(page, (n) => document.querySelectorAll('[data-ring-list] a[href^="https://doi.org/"]').length === Number(n), together)) fail(`not the ${together} studies of Australia and the United States but ${await page.locator('[data-ring-list] a').count()}`);
+  if (!await until(page, (n) => document.querySelectorAll('[data-ring-list] a[href^="https://doi.org/"]').length === n, together)) fail(`not the ${together} studies of ${label} but ${await page.locator('[data-ring-list] a').count()}`);
+  if (await title.locator('b').textContent() !== label) fail(`the selected pair is not ${label}`);
   await page.keyboard.press('Escape');
   if (await title.textContent() !== before) fail('Escape does not lead back to the pairs');
-  await china.locator('.ring__touch').click();
-  if (!/^China\d+ studies$/.test(await title.textContent())) fail(`the ring says “${await title.textContent()}”`);
+  // Exercise the leading zero through Australia's partners regardless of its position in the top ten.
+  if (await australia.getAttribute('data-id') !== 'c036') fail('Australia lost its leading zero in the drawing');
+  await australia.locator('.ring__touch').click();
+  if (!/^Australia\d+ studies$/.test(await title.textContent())) fail(`the ring says “${await title.textContent()}”`);
   const lit = await page.locator('.ring__line.is-on').count(), named = await page.locator('[data-ring-list] li').count();
-  if (!lit || named !== lit) fail(`${lit} lines are lit, ${named} countries are named`);
+  if (lit < 2 || named !== lit) return fail(`${lit} lines are lit, ${named} countries are named`);
   // a partner leads to the studies of the two, and back
-  const partner = page.locator('[data-ring-list] button').nth(1), many = (await partner.locator('.num').textContent()).trim();
+  const partner = pairs.nth(1), many = await studyCount(partner);
   await partner.focus();
   await page.keyboard.press('Enter');
-  if (!await until(page, (many) => document.querySelectorAll('[data-ring-list] a[href^="https://doi.org/"]').length === Number(many), many)) fail(`not the ${many} studies of two countries but ${await page.locator('[data-ring-list] a').count()}`);
+  if (!await until(page, (many) => document.querySelectorAll('[data-ring-list] a[href^="https://doi.org/"]').length === many, many)) fail(`not the ${many} studies of two countries but ${await page.locator('[data-ring-list] a').count()}`);
   if (await page.locator('.ring__line.is-on').count() !== 1) fail('the studies of two countries light more than their line');
   await page.keyboard.press('Enter');   // the focus is on the arrow
   if (await page.locator('[data-ring-list] button').count() !== lit || !await partner.evaluate((el) => el === document.activeElement)) fail('the arrow does not lead back to the partner');
   await page.mouse.move(2, 2);
-  await china.locator('.ring__touch').click();
+  await australia.locator('.ring__touch').click();
   await page.mouse.move(2, 2);
   if (await title.textContent() !== before) fail('a second click does not let go');
   // a press on a line itself; a country with one partner shows the study at once
@@ -1125,8 +1131,14 @@ await journey('the numbers answer: a month of a country, whom a country publishe
   await page.keyboard.press('Escape');
   await page.mouse.move(2, 2);
   if (await title.textContent() !== before) fail('Escape does not let go of a line');
-  await page.locator('.ring__country[aria-label^="Peru"] .ring__touch').hover();
-  if (!await until(page, () => document.querySelectorAll('[data-ring-list] a').length === 1) || !/1 study$/.test(await title.textContent())) fail(`Peru shows “${await title.textContent()}”`);
+  // A single paper can involve several countries. Pick a country with exactly one link.
+  const single = await page.locator('.ring__country[data-n="1"]').evaluateAll((countries) => {
+    const lines = [...document.querySelectorAll('.ring__line')].map((line) => line.dataset);
+    return countries.map((country) => country.dataset.id).find((id) => lines.filter(({ a, b }) => a === id || b === id).length === 1);
+  });
+  if (!single) return fail('no country with one study and one partner to test');
+  await page.locator(`.ring__country[data-id="${single}"] .ring__touch`).hover();
+  if (!await until(page, () => document.querySelectorAll('[data-ring-list] a').length === 1) || !/1 study$/.test(await title.textContent())) fail(`${single} shows “${await title.textContent()}”`);
   await page.mouse.move(2, 2);
   await page.locator('.ring__country').first().focus();
   await page.keyboard.press('ArrowRight');

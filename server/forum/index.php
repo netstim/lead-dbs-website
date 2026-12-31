@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Hugo site (/forum-shell/, layouts/forum.html), so that header, footer and styles are always the site's own. Without script
 // everything works with plain links and forms; assets/js/main/forum.js adds the similar questions while somebody types.
 //   /forum/ ?show=open|held ?q=…  ?page=2     the questions
+//   /forum/app/  /forum/app/12/               the same questions in the installable discussion view
 //   /forum/ask/                               a new one
 //   /forum/12/                                a question and its answers
 //   /forum/code/  /forum/account/             signing in, one's own account
@@ -25,7 +26,11 @@ header('Referrer-Policy: strict-origin');
 header('Cache-Control: private, no-store');
 const SESSION = 'lead_forum', CODE = 'lead_forum_code', NOTE = 'lead_forum_note';
 /** what the next page says after something was done (go) */
-const NOTES = ['report' => 'The team will review this post.', 'dismiss' => 'Report closed.', 'review' => 'Saved for review before publication.', 'asked' => 'Question posted.', 'asked-held' => 'Thank you. The team will review your post before publication.', 'answered' => 'Answer posted.', 'answered-held' => 'Thank you. The team will review your post before publication.',
+const NOTES = ['revise' => 'Changes requested. The author can now revise the post.', 'reject' => 'Submission declined.', 'opened' => 'Review updates marked as read.',
+    'access' => 'Staff settings updated.', 'backup' => 'Private backup completed.',
+    'in-follow' => 'You are signed in. Choose Follow to get updates.',
+    'in-report' => 'You are signed in. Choose Report for review on the post to notify the team.',
+    'following' => 'Added to Following.', 'unfollowed' => 'Removed from Following.', 'report' => 'The team will review this post.', 'dismiss' => 'Report closed.', 'review' => 'Saved for review before publication.', 'asked' => 'Question posted.', 'asked-held' => 'Thank you. The team will review your post before publication.', 'answered' => 'Answer posted.', 'answered-held' => 'Thank you. The team will review your post before publication.',
     'expired-draft' => 'You are signed in. Your draft expired after 24 hours and was not posted.',
     'in' => 'You are signed in.', 'out' => 'You are signed out.', 'forgotten' => 'Your account is deleted.', 'saved' => 'Saved.', 'again' => 'We sent you a new code.', 'changed' => 'This was changed in the meantime. Here is how it stands now.',
     'follow' => 'We email you about new answers.', 'unfollow' => 'No more emails about this question.', 'approve' => 'Published.', 'hide' => 'Hidden. Only the team can see it.', 'delete' => 'Deleted.', 'solve' => 'Marked as the solution.', 'unsolve' => 'No longer the solution.', 'block' => 'Blocked. Everything they wrote is hidden.', 'unblock' => 'Unblocked. What they wrote stays hidden until you publish it.'];
@@ -33,16 +38,29 @@ const NOTES = ['report' => 'The team will review this post.', 'dismiss' => 'Repo
 $root = $_SERVER['DOCUMENT_ROOT'] ?? '';
 $e = Text::e(...);
 
-/** the site's frame around a page of the forum; ends the request */
-function show(string $title, string $html, int $status = 200, string $about = '', ?string $path = null): never
+/** Add the account check and the site prefix to partial responses as well as full pages. */
+function forum_markup(string $html): string
 {
-    global $root, $e, $config, $me;
-    $shell = (string) @file_get_contents($root . BASE . '/forum-shell/index.html');
+    global $me;
     // every form says for whom it was made (the request, below): somebody else may sign in in another tab. autocomplete="off": "Back" must
     // not put old words into a form that was made anew, for somebody else or from a newer text; forum.js brings them back where they fit
     $html = preg_replace('~<form ([^>]*method="post"[^>]*)>~', '<form autocomplete="off" $1><input type="hidden" name="who" value="' . ($me['id'] ?? '') . '">', $html);
     // our own links, and those that people write to a page of this site (Text::line); their quotes are escaped
-    if (BASE !== '') $html = preg_replace('~ (href|(?:form)?action)="/(?!/)~', ' $1="' . BASE . '/', $html);
+    if (BASE !== '') $html = preg_replace('~ (href|(?:form)?action|hx-get|hx-post)="/(?!/)~', ' $1="' . BASE . '/', $html);
+    return $html;
+}
+
+/** the site's frame around a page of the forum; ends the request */
+function show(string $title, string $html, int $status = 200, string $about = '', ?string $path = null, bool $workspace = false): never
+{
+    global $root, $e, $config, $me;
+    $shell = (string) @file_get_contents($root . BASE . '/forum-shell/index.html');
+    if (APP_VIEW && !$workspace) {
+        // The account, sign-in, moderation and other forms are the same in both views.
+        $html = preg_replace('~ (href|(?:form)?action)="/forum/~', ' $1="/forum/app/', $html);
+        $html = app_frame('', '<section class="app-page">' . $html . '</section>');
+    }
+    $html = forum_markup($html);
     $hole = '<div data-forum></div>';
     if (substr_count($shell, $hole) !== 1) {
         http_response_code(503);
@@ -62,6 +80,10 @@ function show(string $title, string $html, int $status = 200, string $about = ''
     // the frame's own title, description, address and pictures for sharing make room for those of the question
     [$top, $rest] = explode('</head>', $shell, 2);
     $top = preg_replace(['~<title>.*?</title>~s', '~<meta [^>]*name="?(?:description|robots)"?[^>]*>~', '~<link [^>]*rel="?canonical"?[^>]*>~', '~<meta [^>]*property="?og:[^>]*>~', '~<script [^>]*type="?application/ld\+json"?[^>]*>.*?</script>~s'], '', $top);
+    if (APP_VIEW) {
+        $top = preg_replace('~<link [^>]*rel="?manifest"?[^>]*>~', '', $top);
+        $head .= app_head();
+    }
     $page = $top . $head . '</head>' . $rest;
     // the frame's inline scripts are the only ones that may run here
     preg_match_all('~<script(?![^>]*\ssrc=)[^>]*>(.*?)</script>~s', $page, $scripts);
@@ -77,6 +99,7 @@ function go(string $to, string $note = ''): never
     if ($note !== '') cookie(NOTE, $note, 60);
     http_response_code(303);
     header('Cache-Control: no-store');
+    if (APP_VIEW && str_starts_with($to, '/forum/')) $to = '/forum/app/' . substr($to, 7);
     header('Location: ' . BASE . $to);
     exit;
 }
@@ -134,7 +157,7 @@ function tell(array $post, bool $team = true): void
 }
 
 /** sends a code and leads to the page that asks for it */
-function ask_code(string $email, string $name, ?array $draft): never
+function ask_code(string $email, string $name, ?array $draft, string $next = ''): never
 {
     global $forum, $config;
     $forum->reserveCode($email, $_SERVER['REMOTE_ADDR'] ?? '');
@@ -146,14 +169,25 @@ function ask_code(string $email, string $name, ?array $draft): never
         throw $wrong;
     }
     $forum->drop(carried());
-    cookie(CODE, $id, 86400);
+    keep_code($id, $next);
     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''));
+}
+
+/** The optional destination travels with this request, including resends. Old cookies contain just the ID. */
+function keep_code(string $id, string $next): void
+{
+    cookie(CODE, $id . ($next === '' ? '' : '.' . $next), 86400);
+}
+
+function code_cookie(): string
+{
+    return is_string($_COOKIE[CODE] ?? null) ? $_COOKIE[CODE] : '';
 }
 
 /** the code this browser waits for, or whose text it keeps */
 function carried(): string
 {
-    return is_string($_COOKIE[CODE] ?? null) ? $_COOKIE[CODE] : '';
+    return explode('.', code_cookie(), 2)[0];
 }
 
 function forget_draft(): void
@@ -170,11 +204,13 @@ function code_time(int $created): string
 
 function send_code(string $email, string $code, int $created): void
 {
+    global $config;
     $when = code_time($created);
     $start = hrtime(true);
     $sent = mailto($email, "$code is your code for the Lead-DBS forum", "Your code: $code\nRequested at $when\n\nEnter it in the browser where you requested it. It works for 20 minutes.\nIf you didn’t ask for it, you can ignore this email.");
     // Time to local acceptance only. Never log the recipient, code or request URL.
     $ms = (int) round((hrtime(true) - $start) / 1e6);
+    LeadForum\MailStats::record($config['database'], $sent, $ms);
     header("Server-Timing: mail;dur=$ms");
     if ($ms >= 1000) error_log("Lead forum: slow sign-in mail handoff ($ms ms)");
     if (!$sent) throw new Problem('We couldn’t send the email. Try again later.', 503);
@@ -184,7 +220,8 @@ function send_code(string $email, string $code, int $created): void
 function publish(array $me, array $draft, bool $kept = false): never
 {
     global $forum;
-    $post = isset($draft['topic']) ? $forum->answer($me, (int) $draft['topic'], (string) $draft['body']) : $forum->ask($me, (string) $draft['title'], (string) $draft['body']);
+    $post = isset($draft['topic']) ? $forum->answer($me, (int) $draft['topic'], (string) $draft['body']) : $forum->ask($me, (string) $draft['title'], (string) $draft['body'],
+        $draft['category'] ?? '', (bool) ($draft['illustrations'] ?? false));
     if ($kept) forget_draft();   // page_draft
     if (!isset($post['again'])) tell($post);
     go(at($post['topic']) . ($post['question'] ? '' : '#p' . $post['id']), (isset($draft['topic']) ? 'answered' : 'asked') . ($post['state'] === 'held' ? '-held' : '') . '.' . $post['topic']);
@@ -202,6 +239,10 @@ function ago(int $time): string
 
 function head(string $title, string $more = '', bool $back = true): string
 {
+    if (APP_VIEW) {
+        return '<header class="page-head"><a class="app-return" href="/forum/">' . tabler_icon('arrow-left') . 'Discussions</a>'
+            . '<h1>' . Text::e($title) . '</h1>' . $more . '</header>';
+    }
     return '<header class="page-head"><div class="wrap page-head__words">' . ($back ? '<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/community/">Community</a></li><li class="breadcrumb__parent"><a href="/forum/">Forum</a></li></ol></nav>' : '')
         . '<h1>' . Text::e($title) . '</h1>' . $more . '</div></header>';
 }
@@ -270,7 +311,11 @@ function who(array $said, ?Problem $wrong): string
 
 function button(string $what, array $post, string $label, string $class = 'forum-act', bool $sure = false): string
 {
-    return "<form method=\"post\" action=\"/forum/do/\"><input type=\"hidden\" name=\"post\" value=\"{$post['id']}\"><input type=\"hidden\" name=\"seen\" value=\"" . Forum::seen($post) . '">' . ($sure ? '<input type="hidden" name="sure" value="1">' : '') . "<button class=\"$class\" name=\"what\" value=\"$what\">$label</button></form>";
+    $queue = isset($post['queue']) ? '<input type="hidden" name="queue" value="' . Text::e($post['queue']) . '">' : '';
+    return '<form method="post" action="/forum/do/">' . $queue
+        . '<input type="hidden" name="post" value="' . $post['id'] . '"><input type="hidden" name="seen" value="' . Forum::seen($post) . '">'
+        . ($sure ? '<input type="hidden" name="sure" value="1">' : '')
+        . '<button class="' . $class . '" name="what" value="' . $what . '">' . $label . '</button></form>';
 }
 
 const TICK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -308,12 +353,13 @@ function page_list(array $input): never
     $page = max(1, min(5000, (int) (is_string($input['page'] ?? null) ? $input['page'] : 1)));
     $found = $q !== '' ? $forum->search($q, $page) : $forum->topics($which, $page);
     $tab = static fn(string $key, string $to, string $label) => '<a href="' . $to . '"' . ($q === '' && $which === $key ? ' aria-current="page"' : '') . ">$label</a>";
-    $html = head('Forum', '<p class="page-lead">Check the <a href="/manual/common-questions/">common questions</a> first. For anything else, ask here.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/ask/">Ask a question</a></div>', false)
+    $html = head('Forum', '<p class="page-lead">Check the <a href="/manual/common-questions/">common questions</a> first. For anything else, ask here.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/ask/">Ask a question</a><a class="btn btn--secondary" href="/forum/app/">Open app</a></div>', false)
         . '<div class="wrap forum"><div class="forum-bar' . (($me['team'] ?? false) ? ' forum-bar--team' : '') . '"><nav class="forum-tabs" aria-label="Questions">' . $tab('all', '/forum/', 'All') . $tab('open', '/forum/?show=open', 'Unsolved')
         . (($me['team'] ?? false) ? $tab('held', '/forum/?show=held', 'Waiting <span class="num">' . $forum->waiting() . '</span>') . $tab('hidden', '/forum/?show=hidden', 'Hidden') : '') . '</nav>'
         . '<form id="forum-search" class="forum-search" role="search" method="post" action="/forum/"><button type="submit" hidden>Search</button><label class="sr-only" for="q">Search the questions</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg><input id="q" type="search" name="q" placeholder="Search the questions" value="' . $e($q) . '" maxlength="120">'
         . ($q === '' ? '' : '<a href="/forum/" aria-label="Clear the search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></a>') . '</form>'
         . ($me ? '<a class="forum-me" href="/forum/account/">' . $e($me['name']) . '</a>' : '<a class="forum-me" href="/forum/sign-in/">Sign in</a>') . '</div>';
+    if ($me && ($updates = $forum->feedbackCount($me))) $html .= '<p class="forum-state"><a class="link" href="/forum/updates/">Review updates (' . $updates . ')</a></p>';
     $common = $q === '' || $page > 1 ? '' : common($q, 4);
     if ($common !== '') $html .= $common . '<h2 class="forum-count">Forum</h2>';
     if ($me && !$me['team'] && $which === 'all' && $q === '' && $page === 1 && $mine = $forum->mine($me)) $html .= '<h2 class="forum-count">Yours, waiting for the team</h2>' . rows($mine, true) . '<h2 class="forum-count">All questions</h2>';
@@ -329,52 +375,88 @@ function page_list(array $input): never
     show('Forum', $html . '</div>', 200, 'Questions and answers about Lead-DBS: installation, errors and analyses.', $q === '' && $which === 'all' && $page === 1 ? '/forum/' : null);
 }
 
+/** The two bundled public examples are the only images a post can reference. */
+function example_pictures(): string
+{
+    $out = '<div class="app-pictures">';
+    foreach (['front', 'top'] as $angle) {
+        $path = '/forum-assets/cohort-' . $angle . '.webp';
+        $out .= '<a href="' . $path . '"><img src="' . BASE . $path . '" alt="Example electrodes, ' . $angle . ' view" width="158" height="96" loading="lazy"></a>';
+    }
+    return $out . '</div>';
+}
+
+function question_options(array $said, ?Problem $wrong): string
+{
+    $topic = $said['category'] ?? (is_string($_GET['category'] ?? null) ? $_GET['category'] : '');
+    $checked = !empty($said['illustrations']) ? ' checked' : '';
+    return '<div class="field--full">' . choice('category', 'Topic', ['' => 'General'] + Forum::CATEGORIES, $topic)
+        . ($wrong?->field === 'category' ? '<p class="forum-wrong" role="alert">' . Text::e($wrong->getMessage()) . '</p>' : '') . '</div>'
+        . '<div class="field--full app-examples"><div class="field field--check"><input type="checkbox" id="illustrations" name="illustrations" value="1"' . $checked . '>'
+        . '<label for="illustrations">Include the two example views from Lead-DBS</label></div>' . example_pictures() . '</div>';
+}
+
 function page_ask(array $said = [], ?Problem $wrong = null): never
 {
     global $me;
     $said += ['title' => is_string($_GET['title'] ?? null) ? mb_substr(mb_scrub($_GET['title']), 0, Forum::TITLE) : ''];
     show('Ask a question', head('Ask a question') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/ask/" data-draft="ask">' . kept($said) . PATIENT . member()
+        . (APP_VIEW ? question_options($said, $wrong) : '')
         . field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '" autocomplete="off" placeholder="Why is the VTA not calculated?" aria-description="As you type, the forum searches for similar questions." data-similar="' . BASE . '/forum/similar"')
         . '<div class="forum-similar" data-similar-list hidden aria-live="polite"></div>'
         . field('body', 'What happened?', $said['body'] ?? '', $wrong, 'maxlength="' . Forum::BODY . '"', 'Include the step, the shortest relevant error excerpt, your Lead-DBS and MATLAB versions and operating system. ' . MARKS, 'textarea')
         . who($said, $wrong) . '<div class="btn-row"><button class="btn btn--primary">' . ($me ? 'Ask' : 'Continue') . '</button></div></form></div>', $wrong?->status ?? 200);
 }
 
+function post_actions(array $t, array $p, ?string $queue = null): string
+{
+    global $forum, $me;
+    $first = $t['posts'][0];
+    $question = $p['id'] === $first['id'];
+    $full = ['queue' => $queue, 'question' => $question, 'asker' => $t['person'], 'answer' => $t['answer'], 'about' => $first['state'], 'last' => $t['last']] + $p;
+    $solved = $t['answer'] === $p['id'];
+    $acts = '';
+    if ($forum->may('dismiss', $full, $me)) $acts .= button('dismiss', $full, 'Dismiss report');
+    if ($p['state'] === 'live' && $first['state'] === 'live' && !($me['team'] ?? false)) {
+        $acts .= $me ? button('report', $full, 'Report for review') : '<a class="forum-act" href="/forum/sign-in/?next=report-' . $t['id'] . '-' . $p['id'] . '">Sign in to report</a>';
+    }
+    if ($forum->may('revise', $full, $me)) {
+        $acts .= button('revise', $full, 'Request changes') . button('reject', $full, 'Decline');
+    }
+    if ($forum->may('approve', $full, $me)) $acts .= button('approve', $full, 'Publish', 'forum-act forum-act--main');
+    if (!$solved && $forum->may('solve', $full, $me)) $acts .= button('solve', $full, 'This solved it');
+    if ($forum->may('unsolve', $full, $me)) $acts .= button('unsolve', $full, 'Not the solution');
+    if ($forum->may('edit', $full, $me)) $acts .= '<a class="forum-act" href="/forum/edit/?post=' . $p['id'] . '">Edit</a>';
+    if ($forum->may('hide', $full, $me)) $acts .= button('hide', $full, 'Hide');
+    if ($forum->may('delete', $full, $me)) $acts .= button('delete', $full, 'Delete');
+    if ($forum->may('block', $full, $me)) $acts .= button('block', $full, 'Block author');
+    return $acts;
+}
+
 function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = null): never
 {
-    global $forum, $me, $e, $config;
+    global $me, $e, $forum;
     $t = $forum->topic($id, $me);
     $right = at($id);
     if ($path !== $right && $path !== '' && $_SERVER['REQUEST_METHOD'] !== 'POST') go($right);
     $first = $t['posts'][0];
-    $post = static function (array $p) use ($t, $first, $forum, $me, $e): string {
+    $post = static function (array $p) use ($t, $first, $me, $e): string {
         $question = $p['id'] === $first['id'];
-        $full = ['question' => $question, 'asker' => $t['person'], 'answer' => $t['answer'], 'about' => $first['state'], 'last' => $t['last']] + $p;
         $solved = $t['answer'] === $p['id'];
-        $acts = '';
-        if ($forum->may('dismiss', $full, $me)) $acts .= button('dismiss', $full, 'Dismiss report');
-        if ($p['state'] === 'live' && $first['state'] === 'live' && !($me['team'] ?? false)) {
-            $acts .= $me ? button('report', $full, 'Report for review') : '<a class="forum-act" href="/forum/sign-in/">Sign in to report</a>';
-        }
-        if ($forum->may('approve', $full, $me)) $acts .= button('approve', $full, 'Publish', 'forum-act forum-act--main');
-        if (!$solved && $forum->may('solve', $full, $me)) $acts .= button('solve', $full, 'This solved it');
-        if ($forum->may('unsolve', $full, $me)) $acts .= button('unsolve', $full, 'Not the solution');
-        if ($forum->may('edit', $full, $me)) $acts .= '<a class="forum-act" href="/forum/edit/?post=' . $p['id'] . '">Edit</a>';
-        if ($forum->may('hide', $full, $me)) $acts .= button('hide', $full, 'Hide');
-        if ($forum->may('delete', $full, $me)) $acts .= button('delete', $full, 'Delete');
-        if ($forum->may('block', $full, $me)) $acts .= button('block', $full, 'Block author');
+        $acts = post_actions($t, $p);
         return '<article class="forum-post' . ($solved ? ' is-answer' : '') . ($p['state'] === 'hidden' ? ' is-hidden' : '') . '" id="p' . $p['id'] . '">'
             . '<p class="forum-post__who"><b>' . $e($p['name'] ?? ($t['old'] ? ($question ? 'Question' : ($p['team'] ? 'Answer' : 'Reply')) : 'Former member')) . '</b>' . ($p['team'] ? '<span class="forum-team">Lead-DBS team</span>' : '') . '<a href="#p' . $p['id'] . '">' . ago($p['created']) . '</a>' . ($p['edited'] ? '<span>edited</span>' : '') . ($solved ? '<span class="forum-solved">' . TICK . 'Solution</span>' : '') . (($about = implode(', ', array_filter([$p['profile']['degree'], $p['profile']['position'], $p['profile']['institution']]))) !== '' ? '<span class="forum-post__about">' . $e($about) . '</span>' : '') . '</p>'
             . (($me['team'] ?? false) && $p['reported'] ? '<p class="forum-wrong">Reported for review</p>' : '')
             . ($t['old'] && $question ? '<p class="forum-state">From the old forum. Menus and versions may have changed.</p>' : '')
-            . ($p['state'] === 'held' ? '<p class="forum-state">' . ($me['team'] ? 'Check for identifying details before publishing.' : 'Only you and the team can see this until the team approves it.') . '</p>' : '') . ($p['state'] === 'hidden' ? '<p class="forum-state">Hidden from everyone but the team.</p>' : '')
-            . '<div class="prose">' . Text::html($p['body']) . '</div>' . ($acts ? "<div class=\"forum-acts\">$acts</div>" : '') . '</article>';
+            . ($p['decision'] === 'revise' ? '<p class="forum-state">' . ($me['id'] === $p['person'] ? 'Changes requested. <a class="link" href="/forum/updates/">See review updates</a>' : 'Waiting for the author to revise.') . '</p>' : '')
+            . ($p['state'] === 'held' && $p['decision'] !== 'revise' ? '<p class="forum-state">' . ($me['team'] ? 'Check for identifying details before publishing.' : 'Only you and the team can see this until the team approves it.') . '</p>' : '') . ($p['state'] === 'hidden' ? '<p class="forum-state">Hidden from everyone but the team.</p>' : '')
+            . '<div class="prose">' . Text::html($p['body']) . '</div>' . ($question && $t['illustrations'] ? example_pictures() : '') . ($acts ? "<div class=\"forum-acts\">$acts</div>" : '') . '</article>';
     };
     $n = count($t['posts']) - 1;
     $answers = array_slice($t['posts'], 1);
     // the solution stands first; the old forum's threads were conversations and keep their order
     if (!$t['old']) usort($answers, static fn($a, $b) => [$b['id'] === $t['answer'], $a['id']] <=> [$a['id'] === $t['answer'], $b['id']]);
-    $html = str_replace('class="page-head"', 'class="page-head page-head--topic"', head($t['title'])) . '<div class="wrap forum forum--topic">' . $post($first)
+    $html = str_replace('class="page-head"', 'class="page-head page-head--topic"', head($t['title'], '<a class="link" href="/forum/app/' . $id . '/">Open in app</a>')) . '<div class="wrap forum forum--topic">' . $post($first)
         . ($n ? '<h2 class="forum-count">' . $n . ($n === 1 ? ' answer' : ' answers') . '</h2>' . implode('', array_map($post, $answers)) : '');
     if ($t['old']) $html .= '<p class="forum-none">Didn’t help? <a href="/forum/ask/">Ask a new question</a>.</p>';
     elseif ($first['state'] !== 'live') $html .= ($me['team'] ?? false) ? '<p class="forum-none">Nobody can answer until the question is published.</p>' : '';
@@ -384,16 +466,40 @@ function page_topic(int $id, string $path, array $said = [], ?Problem $wrong = n
         . who($said, $wrong) . '<div class="btn-row"><button class="btn btn--primary">' . ($me ? 'Answer' : 'Continue') . '</button></div></form>';
     // beside a text that is not sent yet there is no other button that leaves the page; who answers follows anyway
     if (isset($said['body'])) null;
-    elseif ($me && !$t['closed'] && !$me['mail']) $html .= '<p class="forum-hint">You get no emails from the forum. <a href="/forum/account/">Turn them on</a> to hear about new answers.</p>';
+    elseif ($me && !$t['closed'] && !$me['mail']) $html .= '<p class="forum-hint">Reply emails are off. <a href="/forum/account/">Turn them on</a> to hear about new answers.</p>';
     elseif ($me && !$t['closed']) $html .= '<form class="forum-again" method="post" action="/forum/' . $id . '/follow/"><input type="hidden" name="on" value="' . ($t['follows'] ? 0 : 1) . '">' . ($t['follows'] ? '<p class="forum-hint">You get an email about new answers.</p><button class="forum-act">Stop the emails</button>' : '<button class="forum-act">Email me about new answers</button>') . '</form>';
-    show($t['title'], $html . '</div>', $wrong?->status ?? 200, Text::plain($first['body']), $first['state'] === 'live' ? $right : null);
+    show($t['title'], $html . read_form($t) . '</div>', $wrong?->status ?? 200, Text::plain($first['body']), $first['state'] === 'live' ? $right : null);
+}
+
+/** Accept only a known list or numeric discussion and post IDs. Never redirect to a supplied URL or submit an action. */
+function sign_in_goal(mixed $value): string
+{
+    return is_string($value) && preg_match('/^(?:mine|following|updates|follow-[1-9][0-9]{0,10}|report-[1-9][0-9]{0,10}-[1-9][0-9]{0,17})$/D', $value) ? $value : '';
+}
+
+function pending_goal(): string
+{
+    return sign_in_goal(explode('.', code_cookie(), 2)[1] ?? '');
+}
+
+function resume_sign_in(string $goal): void
+{
+    if ($goal === '') return;
+    $app = APP_VIEW ? '/forum/' : '/forum/app/';  // go() adds the app prefix when already in the app.
+    if ($goal === 'updates') go('/forum/updates/', 'in');
+    if ($goal === 'mine' || $goal === 'following') go($app . '?view=' . $goal, 'in');
+    $parts = explode('-', $goal);
+    if ($parts[0] === 'follow') go($app . $parts[1] . '/', 'in-follow');
+    go(at((int) $parts[1]) . '#p' . $parts[2], 'in-report');
 }
 
 function page_sign_in(array $said = [], ?Problem $wrong = null): never
 {
     global $forum;
+    $goal = sign_in_goal($_GET['next'] ?? '');
+    $action = '/forum/sign-in/' . ($goal === '' ? '' : '?next=' . $goal);
     $resume = $forum->pending(carried()) ? '<p class="forum-hint"><a class="link" href="/forum/code/">Continue with the code you requested</a></p>' : '';
-    show('Sign in', head('Sign in') . '<div class="wrap forum forum--form">' . $resume . alert($wrong) . '<form class="form" method="post" action="/forum/sign-in/">'
+    show('Sign in', head('Sign in') . '<div class="wrap forum forum--form">' . $resume . alert($wrong) . '<form class="form" method="post" action="' . $action . '">'
         . field('email', 'Email', $said['email'] ?? '', $wrong, 'autocomplete="email" maxlength="254"', 'We send you a code. No password. If you are new here, this makes your account.', 'email')
         . '<p class="forum-hint field--full"><a href="/privacy-policy/#forum-privacy">How the forum uses your data</a></p><p class="forum-trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></p><div class="btn-row"><button class="btn btn--primary">Send the code</button></div></form></div>', $wrong?->status ?? 200);
 }
@@ -405,7 +511,8 @@ function page_code(?Problem $wrong = null, bool $resending = false): never
     if (!$pending) show('Start again', head('No active code in this browser', '<p class="page-lead">Enter the code in the browser where you requested it. If you’re already there, allow cookies for this site and sign in again.</p><div class="btn-row"><a class="btn btn--primary" href="/forum/sign-in/">Sign in</a><a class="btn btn--secondary" href="/forum/">All questions</a></div>'), 410);
     $to = $pending['email'];
     $challenge = '<input type="hidden" name="challenge" value="' . $pending['challenge'] . '">';
-    $change = '<a class="forum-act" href="/forum/sign-in/">Use another email</a>';
+    $goal = pending_goal();
+    $change = '<a class="forum-act" href="/forum/sign-in/' . ($goal === '' ? '' : '?next=' . $goal) . '">Use another email</a>';
     if ($pending['expired'] || $pending['exhausted']) {
         $title = $pending['expired'] ? 'Your code expired' : 'Too many incorrect attempts';
         show($title, head($title, '<p class="page-lead">Request a new code for <b>' . Text::e($to) . '</b> to continue.</p>')
@@ -413,7 +520,7 @@ function page_code(?Problem $wrong = null, bool $resending = false): never
             . '<form class="forum-again" method="post" action="/forum/code/">' . $challenge . '<button class="btn btn--primary" name="again" value="1">Send a new code</button>' . $change . '</form></div>', $wrong?->status ?? 200);
     }
     $demo = $config['demo'] && preg_match('/^\d{6}$/', (string) ($_GET['demo'] ?? '')) ? '<p class="forum-state">Preview: no email is sent here. Your code is <b class="num">' . $_GET['demo'] . '</b>.</p>' : '';
-    $second = $config['demo'] || !$config['team'] ? '' : '<details class="field--full"' . ($wrong?->field === 'otp' ? ' open' : '') . '><summary>Moderator sign-in</summary>'
+    $second = $config['demo'] || !$config['team'] ? '' : '<details class="field--full"' . ($wrong?->field === 'otp' ? ' open' : '') . '><summary>Moderator or administrator sign-in</summary>'
         . field('otp', 'Authenticator app code', '', $wrong, 'inputmode="numeric" autocomplete="off" maxlength="6"', 'Enter the six digits from your app in addition to the email code.', must: false) . '</details>';
     if ($wrong?->status === 429 && $resending) {
         $wrong = new Problem($wrong->getMessage() . ' No new email was sent. You can still enter the current code before it expires.', 429);
@@ -427,8 +534,10 @@ function page_code(?Problem $wrong = null, bool $resending = false): never
 
 function page_account(array $said = [], ?Problem $wrong = null): never
 {
-    global $me, $e, $root;
+    global $me, $e, $root, $forum;
     if (!$me) go('/forum/sign-in/');
+    $subscribed = $forum->wantsReviewMail($me['id']);
+    $notify = isset($said['was_review_mail']) ? ($said['review_mail'] ?? '') === '1' : $subscribed;
     $now = Forum::stored($me);
     // what stood here before: only what somebody changes is changed (another tab may have saved something else)
     $was = implode('', array_map(static fn($k) => "<input type=\"hidden\" name=\"was_$k\" value=\"" . $e($now[$k]) . '">', array_keys($now)));
@@ -448,6 +557,8 @@ function page_account(array $said = [], ?Problem $wrong = null): never
         . choice('shown', 'Name on your posts', $ways, $said['shown']) . '<div class="forum-own">' . field('own', 'Another name', $said['own'], $wrong, 'autocomplete="off" maxlength="60"', wide: false, must: false) . '</div>'
         . '<p class="forum-hint">Your chosen name, degree, position and institution are public on your posts. Your email stays private.</p>'
         . '<div class="field field--check field--full"><input type="checkbox" id="mail" name="mail" value="1"' . ($said['mail'] === '1' ? ' checked' : '') . '><label for="mail">Email me when somebody answers a question I follow</label></div>'
+        . '<div class="field field--check field--full"><input type="hidden" name="was_review_mail" value="' . (int) $subscribed . '"><input type="checkbox" id="review_mail" name="review_mail" value="1"' . ($notify ? ' checked' : '') . '><label for="review_mail">Email me when the team reviews my posts</label></div>'
+        . '<p class="forum-hint field--full"><a class="link" href="/forum/updates/">Review updates</a></p>'
         . '<div class="btn-row"><button class="btn btn--primary">Save</button></div></form><form class="forum-out" method="post" action="/forum/sign-out/"><button class="btn btn--secondary">Sign out</button> <button class="btn btn--secondary" name="everywhere" value="1">Sign out everywhere</button></form>'
         . '<details class="fold"><summary>Delete the account</summary><form class="form" method="post" action="/forum/forget/"><div class="field field--check field--full"><input type="checkbox" id="posts" name="posts" value="1"><label for="posts">Delete what I wrote as well. Otherwise it stays, without my name.</label></div><div class="btn-row"><button class="btn btn--secondary">Delete my account</button></div></form></details></div>', $wrong?->status ?? 200);
 }
@@ -466,6 +577,7 @@ function profile_words(array $said): array
     $lines = array_map(static fn($k, $label) => ($said[$k] ?? '') === '' ? '' : "$label: $said[$k]", array_keys($names), $names);
     $lines[] = 'Name on your posts: ' . (['title' => 'with title', 'initial' => 'first name and initial', 'first' => 'first name only', 'own' => 'another name'][$said['shown'] ?? ''] ?? 'first and last name');
     $lines[] = 'Emails about answers: ' . (($said['mail'] ?? '') === '1' ? 'yes' : 'no');
+    if (isset($said['was_review_mail'])) $lines[] = 'Emails about reviews: ' . (($said['review_mail'] ?? '') === '1' ? 'yes' : 'no');
     return ['body' => implode("\n", array_filter($lines))];
 }
 
@@ -479,6 +591,7 @@ function page_draft(): never
     try {
         $t = $forum->topic((int) $said['topic'], $me);
         if ($t['closed'] || $t['posts'][0]['state'] !== 'live') throw new Problem('Nobody can answer this question any more.', 409);
+        if (APP_VIEW) app_page((int) $said['topic'], [], $said, $hint);
         page_topic((int) $said['topic'], '', $said, $hint);
     } catch (Problem $wrong) {
         page_kept($wrong, $said);
@@ -491,6 +604,65 @@ function page_sure(string $title, string $about, string $form, string $back): ne
     show($title, head($title, '<p class="page-lead">' . Text::e($about) . '</p>') . '<div class="wrap forum forum--form"><div class="btn-row">' . $form . '<a class="btn btn--secondary" href="' . $back . '">Cancel</a></div></div>');
 }
 
+/** Reviewers choose from fixed reasons so an explanation cannot repeat identifying material. */
+function review_reason(string $what, array $post, string $back): never
+{
+    $title = $what === 'revise' ? 'Request changes' : 'Decline submission';
+    $hint = $what === 'revise' ? 'The author can edit and resubmit. The post stays private.' : 'The post will be hidden. The author will see the reason in Review updates.';
+    $queue = $post['queue'] ? '<input type="hidden" name="queue" value="' . Text::e($post['queue']) . '">' : '';
+    show($title, head($title, '<p class="page-lead">' . $hint . '</p>') . '<div class="wrap forum forum--form">'
+        . '<form class="form" method="post" action="/forum/do/">' . $queue
+        . '<input type="hidden" name="post" value="' . $post['id'] . '"><input type="hidden" name="seen" value="' . Forum::seen($post) . '">'
+        . '<fieldset class="forum-reasons field--full"><legend>Reason for the author</legend>'
+        . implode('', array_map(static fn($why, $label) => '<label><input type="radio" name="reason" value="' . $why . '" required> ' . Text::e($label) . '</label>',
+            array_keys(Forum::REASONS[$what]), Forum::REASONS[$what]))
+        . '</fieldset><div class="btn-row"><button class="btn btn--primary" name="what" value="' . $what . '">' . $title . '</button>'
+        . '<a class="btn btn--secondary" href="' . $back . '">Cancel</a></div></form></div>');
+}
+
+function page_updates(): never
+{
+    global $me, $forum;
+    if (!$me) go('/forum/sign-in/?next=updates');
+    $page = max(1, min(5000, (int) ($_GET['page'] ?? 1)));
+    $found = $forum->feedback($me, $page);
+    $html = head('Review updates') . '<div class="wrap forum forum--form forum-updates"><div class="forum-update-bar"><span>Only visible to you</span>';
+    if ($page === 1 && $found['rows'] && $forum->feedbackCount($me)) {
+        $html .= '<form method="post" action="/forum/updates/"><button class="forum-act" name="through" value="' . $found['rows'][0]['id'] . '">Mark all as read</button></form>';
+    }
+    $html .= '</div>';
+    if (!$found['rows']) $html .= '<p class="forum-none">No review updates yet.</p>';
+    foreach ($found['rows'] as $item) {
+        $decision = $item['decision'];
+        $label = ['revise' => 'Changes requested', 'approve' => 'Published', 'reject' => 'Declined'][$decision];
+        $name = ($item['question'] ? 'Question' : 'Reply') . ' #' . $item['post'];
+        $html .= '<article class="forum-post"><p class="forum-post__who">' . (!$item['opened'] ? '<span class="forum-dot"><span class="sr-only">New</span></span>' : '')
+            . '<b>' . $label . '</b><span>' . $name . '</span>' . ago($item['at']) . '</p>';
+        if ($item['title'] !== null) {
+            $html .= '<h2><a href="' . at($item['topic']) . '#p' . $item['post'] . '">' . Text::e($item['title']) . '</a></h2>';
+        } else {
+            $html .= '<p>Submitted ' . gmdate('j M Y, H:i', $item['created']) . ' UTC</p>';
+        }
+        if ($item['reason'] !== '') $html .= '<p class="forum-hint">' . Text::e(Forum::REASONS[$decision][$item['reason']]) . '</p>';
+        if ($decision === 'revise' && $item['title'] !== null) {
+            $html .= '<a class="link" href="/forum/edit/?post=' . $item['post'] . '">Edit and resubmit</a>';
+        }
+        $html .= '</article>';
+    }
+    if ($page > 1) $html .= '<a class="link link--back" href="/forum/updates/?page=' . ($page - 1) . '">Newer</a> ';
+    if ($found['more']) $html .= '<a class="link" href="/forum/updates/?page=' . ($page + 1) . '">Older</a>';
+    show('Review updates', $html . '</div>');
+}
+
+/** Readers acknowledge only a displayed revision, using the same account and origin checks as other writes. */
+function read_form(array $t): string
+{
+    if (!$t['serial']) return '';
+    $base = APP_VIEW ? '/forum/app/' : '/forum/';
+    return '<form method="post" data-read="' . $t['id'] . '" action="' . $base . $t['id'] . '/read/">'
+        . '<input type="hidden" name="serial" value="' . $t['serial'] . '"><noscript><button class="forum-act">Mark as read</button></noscript></form>';
+}
+
 function page_edit(int $id, array $said = [], ?Problem $wrong = null): never
 {
     global $forum, $me;
@@ -499,8 +671,11 @@ function page_edit(int $id, array $said = [], ?Problem $wrong = null): never
     $said += $post;
     // somebody changed it in the meantime: their text stands below, and saving again is a decision
     $theirs = $wrong?->status === 409 ? '<h2 class="forum-count">The text now</h2><div class="prose">' . ($post['question'] ? '<p><strong>' . Text::e($post['title']) . '</strong></p>' : '') . Text::html($post['body']) . '</div>' : '';
-    show('Edit', head('Edit') . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/edit/?post=' . $id . '" data-draft="edit-' . $id . '"><input type="hidden" name="seen" value="' . $post['rev'] . '">' . PATIENT . ($post['question'] ? field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '"') : '')
-        . field('body', 'Text', $said['body'], $wrong, 'maxlength="' . Forum::BODY . '"', MARKS, 'textarea') . '<div class="btn-row"><button class="btn btn--primary">Save</button><a class="btn btn--secondary" href="' . at($post['topic']) . '">Cancel</a></div></form>' . $theirs . '</div>', $wrong?->status ?? 200);
+    $resubmit = $post['decision'] === 'revise' && $post['person'] === $me['id'];
+    $hint = $resubmit ? '<p class="forum-state">' . Text::e(Forum::REASONS['revise'][$post['reason']]) . '</p>' : '';
+    show('Edit', head('Edit') . $hint . '<div class="wrap forum forum--form">' . alert($wrong) . '<form class="form" method="post" action="/forum/edit/?post=' . $id . '" data-draft="edit-' . $id . '"><input type="hidden" name="seen" value="' . $post['rev'] . '">' . PATIENT . ($post['question'] ? field('title', 'Your question in one sentence', $said['title'], $wrong, 'maxlength="' . Forum::TITLE . '"') : '')
+        . ($post['question'] && APP_VIEW ? question_options($said, $wrong) : '')
+        . field('body', 'Text', $said['body'], $wrong, 'maxlength="' . Forum::BODY . '"', MARKS, 'textarea') . '<div class="btn-row"><button class="btn btn--primary">' . ($resubmit ? 'Resubmit for review' : 'Save') . '</button><a class="btn btn--secondary" href="' . at($post['topic']) . '">Cancel</a></div></form>' . $theirs . '</div>', $wrong?->status ?? 200);
 }
 
 // ---------------------------------------------------------------- the request
@@ -538,13 +713,25 @@ try {
 $me = null;
 $path = substr((string) parse_url($uri, PHP_URL_PATH), strlen(BASE));
 $parts = array_values(array_filter(explode('/', substr($path, strlen('/forum'))), 'strlen'));
+define('APP_VIEW', ($parts[0] ?? '') === 'app');
+if (APP_VIEW) {
+    array_shift($parts);
+    require_once __DIR__ . '/app.php';
+}
 $route = $parts[0] ?? '';
+$refresh = APP_VIEW && $method === 'GET' && ($_GET['refresh'] ?? '') === '1' && ($_SERVER['HTTP_HX_REQUEST'] ?? '') === 'true';
 $said = array_map(static fn($v) => is_string($v) ? $v : '', $_POST);
 
 try {
-    try { $forum->care(); } catch (Throwable $error) { error_log('Lead forum: no backup, ' . $error->getMessage()); }
-    $me = $forum->person(is_string($_COOKIE[SESSION] ?? null) ? $_COOKIE[SESSION] : '');
+    $reading = $method === 'POST' && ctype_digit($route) && ($parts[1] ?? '') === 'read';
+    try { if (!$refresh && !$reading) $forum->care(); } catch (Throwable $error) { error_log('Lead forum: no backup, ' . $error->getMessage()); }
+    $me = $forum->person(is_string($_COOKIE[SESSION] ?? null) ? $_COOKIE[SESSION] : '', !$refresh && !$reading);
     if (!in_array($method, ['GET', 'HEAD', 'POST'], true)) { header('Allow: GET, HEAD, POST'); throw new Problem('This doesn’t work here.', 405); }
+    if (APP_VIEW && $route === 'admin') {
+        $forum->requireAdmin($me);
+        require_once __DIR__ . '/admin.php';
+        if (count($parts) > 2 || !isset(ADMIN_PAGES[$parts[1] ?? ''])) throw new Problem('There is no such page.', 404);
+    }
     if ($method === 'POST') {
         // a form of another site must not act for somebody who is signed in here; a browser always names where a form comes from
         if (!in_array($_SERVER['HTTP_ORIGIN'] ?? '', $config['origins'], true)) throw new Problem('This form was not sent from the forum. Open the page again.', 403);
@@ -552,14 +739,31 @@ try {
         if (($said['website'] ?? '') !== '') go('/forum/');
         $other = $me && !in_array($route, ['similar', 'quiet', 'sign-in', 'code', 'sign-out'], true) && ($said['who'] ?? '') !== (string) $me['id'];
         try {
+            if ($reading) {
+                if (!$me || $other) throw new Problem('Sign in again to mark this discussion as read.', 403);
+                $forum->markRead($me, (int) $route, (int) ($said['serial'] ?? 0));
+                if (isset($said['background'])) {
+                    header('X-Forum-Following: ' . (int) $forum->unreadFollowing($me));
+                    http_response_code(204);
+                    exit;
+                }
+                go(at((int) $route));
+            }
             if ($other) throw new Problem("You are signed in as {$me['name']} now. Check this, then send it again.", 409);
             switch (true) {
+                case APP_VIEW && $route === 'admin':
+                    admin_action($parts[1] ?? '', $said);
                 case $route === '' && isset($said['q']):
+                    if (APP_VIEW) app_page(null, $said);
                     page_list($said);
                 case $route === 'ask' && ($said['prefill'] ?? '') === '1':
                     page_ask(['title' => mb_substr(mb_scrub($said['q'] ?? ''), 0, Forum::TITLE)]);
                 case $route === 'ask':
                     $draft = ['title' => Forum::title($said['title'] ?? ''), 'body' => Forum::body($said['body'] ?? '')];
+                    if (APP_VIEW) {
+                        $draft['category'] = Forum::category($said['category'] ?? '');
+                        $draft['illustrations'] = ($said['illustrations'] ?? '') === '1';
+                    }
                     if ($me) publish(named($me, $said), $draft, isset($said['kept']));
                     ask_code(Forum::email($said['email'] ?? ''), Forum::name($said['name'] ?? ''), $draft);
                 case ctype_digit($route) && ($parts[1] ?? '') === 'answer':
@@ -570,7 +774,7 @@ try {
                     if (!$forum->quiet((int) ($said['p'] ?? 0), (int) ($said['q'] ?? 0), $said['k'] ?? '')) throw new Problem('This link doesn’t work. Sign in to choose which emails you get.', 404);
                     show('Emails', head('You get no more emails about this question'));
                 case $route === 'sign-in':
-                    ask_code(Forum::email($said['email'] ?? ''), '', null);
+                    ask_code(Forum::email($said['email'] ?? ''), '', null, sign_in_goal($_GET['next'] ?? ''));
                 case $route === 'similar':
                     // by POST, so that words that nobody sent off are not in the server's log
                     header('Content-Type: application/json; charset=UTF-8');
@@ -581,7 +785,7 @@ try {
                     exit(json_encode(array_slice($rows, 0, 5), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
                 case $route === 'code' && ($said['again'] ?? '') === '1':
                     $code = $forum->again(carried(), send_code(...), $said['challenge'] ?? '', $_SERVER['REMOTE_ADDR'] ?? '');
-                    cookie(CODE, carried(), 86400);
+                    keep_code(carried(), pending_goal());
                     go('/forum/code/' . ($config['demo'] ? "?demo=$code" : ''), 'again');
                 case $route === 'code':
                     ['person' => $me, 'session' => $session, 'draft' => $draft] = $forum->enter(carried(), $said['code'] ?? '', $said['otp'] ?? '',
@@ -596,6 +800,7 @@ try {
                         // the code is used up, and the question they answered may be gone
                         page_kept($wrong, $draft);
                     }
+                    resume_sign_in(pending_goal());
                     go($me['name'] === 'New member' ? '/forum/account/' : '/forum/', 'in');
             }
             // the session has ended, or they signed out in another tab
@@ -606,6 +811,9 @@ try {
                 page_sure('Please sign in again', 'This action needs a sign-in within the last ten minutes. Sign out, sign in again and repeat the action.', '<form method="post" action="/forum/sign-out/"><button class="btn btn--primary">Sign out</button></form>', '/forum/');
             }
             switch (true) {
+                case $route === 'updates':
+                    $forum->acknowledge($me, (int) ($said['through'] ?? 0));
+                    go('/forum/updates/', 'opened');
                 case $route === 'do':
                     [$id, $seen, $what] = [(int) ($said['post'] ?? 0), $said['seen'] ?? '', $said['what'] ?? ''];
                     if ($what === 'report') {
@@ -615,37 +823,49 @@ try {
                         go(at($forum->post($id)['topic']) . "#p$id", 'report');
                     }
                     $post = $forum->post($id);
-                    $here = at($post['topic']);
+                    $queue = APP_VIEW && $me['team'] && isset(APP_QUEUES[$said['queue'] ?? '']) ? $said['queue'] : null;
+                    $post['queue'] = $queue; // preserve the return path through block and delete confirmations
+                    $here = at($post['topic']) . ($queue ? '?view=' . $queue : '');
+                    if (isset(Forum::REASONS[$what]) && !isset($said['reason']) && $seen === Forum::seen($post) && $forum->may($what, $post, $me)) {
+                        review_reason($what, $post, "$here#p$id");
+                    }
                     if (in_array($what, ['delete', 'block'], true) && ($what !== 'delete' || $seen === Forum::seen($post)) && ($said['sure'] ?? '') !== '1' && $forum->may($what, $post, $me)) {
                         if ($what === 'block') page_sure('Block ' . $post['name'] . '?', 'They can no longer post, and everything they wrote is hidden.', button('block', $post, 'Block', 'btn btn--primary', true), "$here#p$id");
                         page_sure($post['question'] ? 'Delete this question with all its answers?' : 'Delete this answer?', $post['question'] ? $post['title'] : Text::plain($post['body'], 200), button('delete', $post, 'Delete', 'btn btn--primary', true), "$here#p$id");
                     }
                     try {
-                        $post = $forum->act($what, $id, $me, $seen);
+                        $post = $forum->act($what, $id, $me, $seen, ['reason' => $said['reason'] ?? '']);
                     } catch (Problem $wrong) {
                         if ($wrong->status === 409) go("$here#p$id", 'changed');
                         throw $wrong;
                     }
                     // what was hidden and comes back is not new to anybody
                     if ($what === 'approve' && $post['state'] === 'held') tell($forum->post($id), false);
+                    if (in_array($what, ['approve', 'reject', 'revise'], true) && ($to = $forum->feedbackRecipient($id))) {
+                        $site = rtrim($config['site'], '/');
+                        mailto($to, 'Your Lead-DBS forum review', "The team reviewed your submission. Sign in to see the result.\n\n$site/forum/updates/\n\nManage review emails in your account.\n$site/forum/account/");
+                    }
+                    if ($queue) go('/forum/?view=' . $queue, $what);
                     go($what === 'delete' && $post['question'] ? '/forum/' : $here . ($what === 'delete' ? '' : "#p$id"), $what);
                 case $route === 'edit':
                     $id = (int) ($_GET['post'] ?? 0);
+                    if (APP_VIEW && isset($said['category'])) $said['illustrations'] ??= '0';
                     $before = $forum->act('edit', $id, $me, $said['seen'] ?? '', $said);
                     $post = $forum->post($id);
-                    if ($before['state'] === 'live' && $post['state'] === 'held') tell($post);
+                    if (($before['state'] === 'live' || ($before['decision'] === 'revise' && !$post['decision'])) && $post['state'] === 'held') tell($post);
                     go(at($post['topic']) . "#p$id", ($post['state'] === 'held' ? 'review.' : 'saved.') . $id);
                 case ctype_digit($route) && ($parts[1] ?? '') === 'follow':
                     $forum->follow($me, (int) $route, ($said['on'] ?? '') === '1');
                     // a kept answer stands in the form beside this button: back to it
-                    go(at((int) $route), ($said['on'] ?? '') === '1' ? 'follow' : 'unfollow');
+                    $on = ($said['on'] ?? '') === '1';
+                    go(at((int) $route), APP_VIEW ? ($on ? 'following' : 'unfollowed') : ($on ? 'follow' : 'unfollow'));
                 case $route === 'account':
                     $forum->change($me, $said);
                     go('/forum/', 'saved');
                 case $route === 'unblock':
                     if (!$me['team']) throw new Problem('You can’t do that here.', 403);
                     $forum->unblock($me, (int) ($said['person'] ?? 0));
-                    go('/forum/?show=hidden', 'unblock');
+                    go(APP_VIEW ? '/forum/?view=hidden' : '/forum/?show=hidden', 'unblock');
                 case $route === 'sign-out':
                     if (($said['everywhere'] ?? '') === '1') {
                         if (($said['who'] ?? '') !== (string) $me['id']) throw new Problem('Check the signed-in account and try again.', 409);
@@ -681,6 +901,7 @@ try {
             if (ctype_digit($route) && ($parts[1] ?? '') === 'answer') {
                 try { $t = $forum->topic((int) $route, $me); } catch (Problem) { $t = null; }
                 if (!$t || $t['closed'] || $t['posts'][0]['state'] !== 'live') page_kept($wrong, $said, $t ? "/forum/$route/" : '/forum/');
+                if (APP_VIEW) app_page((int) $route, [], $said, $wrong);
                 page_topic((int) $route, $path, $said, $wrong);
             }
             if ($route === 'edit' && $me && isset($said['body'])) page_kept($wrong, $said);
@@ -688,11 +909,21 @@ try {
         }
     }
 
+    if (APP_VIEW && $route === 'admin') admin_page($parts[1] ?? '');
+    if (APP_VIEW && ($route === '' || (ctype_digit($route) && strlen($route) < 12 && count($parts) === 1))) {
+        app_page($route === '' ? null : (int) $route);
+    }
+    if (APP_VIEW && (ctype_digit($route) || $route === 'sitemap.xml')) throw new Problem('There is no such page.', 404);
     if ($route === '') page_list($_GET);  // older search bookmarks still work
     if (ctype_digit($route) && strlen($route) < 12) page_topic((int) $route, $path);
     if ($route === 'ask') page_ask();
-    if ($route === 'sign-in') $me ? go('/forum/account/') : page_sign_in();
+    if ($route === 'sign-in') {
+        if (!$me) page_sign_in();
+        resume_sign_in(sign_in_goal($_GET['next'] ?? ''));
+        go('/forum/account/');
+    }
     if ($route === 'code') page_code();
+    if ($route === 'updates') page_updates();
     if ($route === 'account') page_account();
     if ($route === 'draft' && $me) page_draft();
     if ($route === 'edit' && $me) page_edit((int) ($_GET['post'] ?? 0));

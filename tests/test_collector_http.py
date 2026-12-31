@@ -5,6 +5,7 @@ import http.client
 import json
 import os
 from pathlib import Path
+import select
 import shutil
 import socket
 import sqlite3
@@ -66,13 +67,15 @@ class CollectorHTTPTests(unittest.TestCase):
         cls.proc = subprocess.Popen(['php', '-S', f'127.0.0.1:{cls.port}', '-t', str(cls.web)],
                                     env={**os.environ, 'LEAD_ANALYTICS_CONFIG': str(cls.config)},
                                     stdout=cls.log, stderr=cls.log)
-        for _ in range(50):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline and cls.proc.poll() is None:
             try:
                 with socket.create_connection(('127.0.0.1', cls.port), timeout=.1):
                     break
             except OSError:
                 time.sleep(.02)
         else:
+            cls.tearDownClass()
             raise RuntimeError('Local PHP fixture did not start')
 
     @classmethod
@@ -162,6 +165,20 @@ class CollectorHTTPTests(unittest.TestCase):
                 self.assertEqual(self.request(body)[0], 503)
                 self.assertIsNone(self.last_headers['Retry-After'])
 
+    def test_startup_lock_timeout_and_recovery(self):
+        database = self.root / 'locked.sqlite'
+        body = json.dumps(access_event())
+        with self.settings_changed(database=str(database), collect_busy_timeout_ms=100):
+            with closing(sqlite3.connect(database, isolation_level=None)) as db:
+                db.execute('BEGIN EXCLUSIVE')
+                started = time.monotonic()
+                self.assertEqual(self.request(body), (503, b''))
+                elapsed = time.monotonic() - started
+                self.assertGreaterEqual(elapsed, .08)
+                self.assertLess(elapsed, 1)
+            self.assertEqual(self.request(body)[0], 204)
+        self.assertEqual(count_events(database), 1)
+
     def test_concurrent_writers(self):
         """Several PHP processes record distinct events at the same moment through the real bootstrap."""
         database = self.root / 'concurrent.sqlite'
@@ -169,8 +186,9 @@ class CollectorHTTPTests(unittest.TestCase):
         config.write_text(json.dumps({**self.settings, 'database': str(database)}))
         script = r'''
             require $argv[1];
-            $worker = (int) $argv[3];
-            time_sleep_until((float) $argv[2]);
+            $worker = (int) $argv[2];
+            fwrite(STDOUT, "ready\n");
+            if (fgetc(STDIN) !== '!') exit(1);
             $collector = lead_analytics_collector('collect');
             $results = [];
             for ($i = 0; $i < 25; $i++) {
@@ -180,19 +198,41 @@ class CollectorHTTPTests(unittest.TestCase):
             }
             echo json_encode(array_count_values($results));
         '''
-        start = time.time() + 1
         env = {**os.environ, 'LEAD_ANALYTICS_CONFIG': str(config)}
-        workers = [subprocess.Popen(['php', '-r', script, str(self.web / 'bootstrap.php'), str(start), str(worker)],
-                                    env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-                   for worker in range(1, 9)]
-        for worker in workers:
-            out, err = worker.communicate(timeout=60)
-            self.assertEqual((worker.returncode, err), (0, ''))
-            self.assertEqual(json.loads(out), {'accepted': 25})
+        workers = []
+        try:
+            for worker_id in range(1, 9):
+                workers.append(subprocess.Popen(['php', '-r', script, str(self.web / 'bootstrap.php'), str(worker_id)],
+                                                env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                                stderr=subprocess.PIPE, text=True))
+            # Start together even when launching the PHP interpreters takes several seconds.
+            deadline = time.monotonic() + 15
+            for worker in workers:
+                ready, _, _ = select.select([worker.stdout], [], [], max(0, deadline - time.monotonic()))
+                self.assertTrue(ready, 'PHP worker did not reach the start barrier')
+                self.assertEqual(worker.stdout.readline(), 'ready\n')
+            # Briefly block even the initial page_count read, then let all workers initialize the empty DB.
+            with closing(sqlite3.connect(database, isolation_level=None)) as db:
+                db.execute('BEGIN EXCLUSIVE')
+                for worker in workers:
+                    worker.stdin.write('!')
+                    worker.stdin.flush()
+                time.sleep(.05)
+            for worker in workers:
+                out, err = worker.communicate(timeout=60)
+                self.assertEqual(worker.returncode, 0, err)
+                self.assertEqual(err, '')
+                self.assertEqual(json.loads(out), {'accepted': 25})
+        finally:
+            for worker in workers:
+                if worker.poll() is None:
+                    worker.kill()
+                worker.communicate()
         with closing(sqlite3.connect(database)) as db:
             self.assertEqual(db.execute('SELECT COUNT(DISTINCT event_id) FROM events').fetchone()[0], 200)
             self.assertEqual(db.execute('SELECT COUNT(DISTINCT subject) FROM events').fetchone()[0], 8)
             counters = dict(db.execute('SELECT name, SUM(n) FROM metrics GROUP BY name').fetchall())
+            self.assertEqual(db.execute('PRAGMA auto_vacuum').fetchone()[0], 2)
             self.assertEqual(db.execute('PRAGMA integrity_check').fetchone()[0], 'ok')
         self.assertEqual(counters, {'received': 200, 'accepted': 200})
 

@@ -71,7 +71,7 @@ jobs:
         run: |
           hugo --gc --minify --baseURL "${DEV_URL%/}/" --destination "$RUNNER_TEMP/dev"
           install -d "$RUNNER_TEMP/dev/forum"
-          cp server/forum/{index.php,Forum.php,Text.php,care.php,moderator.php,import.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
+          cp server/forum/{index.php,app.php,admin.php,icons.php,Forum.php,Administration.php,Updates.php,MailStats.php,Text.php,care.php,moderator.php,import.php,.htaccess} "$RUNNER_TEMP/dev/forum/"
           cp -R server/forum/vendor "$RUNNER_TEMP/dev/forum/vendor"
       - name: Verify signup against the packaged forum before upload
         run: python3 tests/test_forum_preview.py "$RUNNER_TEMP/dev"
@@ -131,4 +131,4 @@ jobs:
         env:
           HETZNER_DEV_USERNAME: ${{ secrets.HETZNER_DEV_USERNAME }}
           HETZNER_DEV_PASSWORD: ${{ secrets.HETZNER_DEV_PASSWORD }}
-        run: python3 tools/forum_deployed.py
+        run: python3 tools/forum_deployed.py --require-auth

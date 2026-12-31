@@ -26,6 +26,7 @@ from prerequisites import needs
 
 ROOT = Path(__file__).resolve().parents[1]
 SHELL = ('<!doctype html><html><head><title>Forum</title><meta name=robots content="noindex"><meta property="og:title" content="x">'
+         '<link rel=manifest href=/site.webmanifest>'
          '<script>var a = 1</script></head><body><main><div data-forum></div></main></body></html>')
 
 
@@ -64,7 +65,7 @@ class ForumTests(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
         web, here = self.tmp / 'web', self.tmp / ('web' + base)
         (here / 'forum-shell').mkdir(parents=True)
-        (here / 'forum-shell/index.html').write_text(SHELL)
+        (here / 'forum-shell/index.html').write_text(SHELL.replace('/site.webmanifest', base + '/site.webmanifest'))
         (here / 'forum-shell/questions.json').write_text(json.dumps([
             {'title': 'Why do my images not import?', 'url': '/manual/common-questions/#images', 'text': 'Remove spaces from folder names.'},
             {'title': 'Where is the VTA saved?', 'url': '/manual/common-questions/#vta', 'text': 'In the stimulations folder.'}]))
@@ -90,12 +91,17 @@ class ForumTests(unittest.TestCase):
         self.addCleanup(log.close)
         self.addCleanup(server.wait)
         self.addCleanup(server.terminate)
-        for _ in range(100):
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            if server.poll() is not None:
+                self.fail(f'PHP test server exited during startup (status {server.returncode})')
             try:
                 socket.create_connection(('127.0.0.1', port), 1).close()
                 break
             except OSError:
                 time.sleep(.05)
+        else:
+            self.fail('PHP test server did not start within 20 seconds')
 
     def mails(self, to=None):
         out = [p.read_text() for p in sorted((self.tmp / 'outbox').iterdir())]
@@ -144,10 +150,11 @@ class ForumTests(unittest.TestCase):
     def test_pairing_is_required_for_privileges_and_codes_cannot_be_reused(self):
         if not (ROOT / 'server/forum/vendor/autoload.php').is_file() and os.environ.get('LEAD_REQUIRE_INTEGRATION') != '1':
             self.skipTest('composer install in server/forum')
-        self.configure(demo=False, review_all=True)
         email = 'team@example.org'
+        self.configure(demo=False, review_all=True, admins=[email])
         before = self.signed_in(email, 'Candidate')
         self.assertNotIn('?show=held', before('/forum/')[2])
+        self.assertEqual(before('/forum/app/admin/')[0], 403)
         self.asked()
         self.assertEqual(len(self.mails(email)), 1, 'candidate has received a moderation alert')
         seed, otp = json.loads(subprocess.check_output(['php', '-r',
@@ -163,13 +170,16 @@ class ForumTests(unittest.TestCase):
         team('/forum/sign-in/', email=email)
         code = self.code(email)
         self.assertEqual(team('/forum/code/', code=code)[0], 400)
+        self.assertEqual(team('/forum/app/admin/')[0], 403)
         self.assertIn('?show=held', team('/forum/code/', code=code, otp=otp)[2])
+        self.assertEqual(team('/forum/app/admin/')[0], 200)
         other = Visitor(self.site)
         other('/forum/sign-in/', email=email)
         self.assertEqual(other('/forum/code/', code=self.code(email), otp=otp)[0], 400)
         self.assertNotIn('?show=held', other('/forum/')[2])
         keyfile.unlink()
         self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(team('/forum/app/admin/')[0], 403)
 
     def test_reports_and_member_edits_go_to_review(self):
         self.configure(review_all=True)
@@ -198,6 +208,13 @@ class ForumTests(unittest.TestCase):
         self.assertIn('New private title', team('/forum/?show=held')[2])
         with sqlite3.connect(self.db) as db:
             self.assertEqual(list(db.execute('SELECT action FROM audit ORDER BY rowid')), [('sign-in',), ('approve',), ('dismiss',)])
+        events = json.loads(self.care('audit'))
+        self.assertEqual([e['action'] for e in events], ['dismiss', 'approve', 'sign-in'])
+        for event in events:
+            self.assertEqual(set(event), {'utc', 'actor', 'action', 'target'})
+            self.assertRegex(event['utc'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$')
+            self.assertIsInstance(event['actor'], int)
+            self.assertIsInstance(event['target'], int)
 
     def test_fresh_sign_in_idle_limit_and_absolute_lifetime(self):
         anna, at, _ = self.asked()
@@ -318,7 +335,20 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(anna('/forum/account/')[1], '/forum/sign-in/')
         self.assertIn('Why does', self.signed_in('anna@example.org', 'Anna')(at)[2])
         with sqlite3.connect(self.db) as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 9)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 11)
+
+    def test_version_9_upgrade_preserves_signed_in_members_and_their_questions(self):
+        anna, at, _ = self.asked()
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            db.executescript('ALTER TABLE topics DROP COLUMN category; ALTER TABLE topics DROP COLUMN illustrations; PRAGMA user_version=9;')
+        self.assertEqual(anna('/forum/account/')[1], '/forum/account/')
+        self.assertIn('No error at all.', anna(at)[2])
+        mine = anna('/forum/app/?view=mine')[2]
+        self.assertIn('data-question="1"', mine)
+        self.assertNotIn('app-pictures', mine)
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 11)
+            self.assertEqual(db.execute('SELECT category, illustrations FROM topics WHERE id=1').fetchone(), ('', 0))
 
     def test_from_a_question_to_its_solution(self):
         anna, at, page = self.asked()
@@ -999,6 +1029,8 @@ class ForumTests(unittest.TestCase):
         gone = Visitor(self.site)('/forum/account/', first='Anna', institution='Charité')
         self.assertEqual(gone[0], 403)
         self.assertIn('First name: Anna\nInstitution: Charité\nName on your posts: first and last name\nEmails about answers: no</textarea>', gone[2])
+        opted_in = Visitor(self.site)('/forum/account/', first='Anna', was_review_mail='0', review_mail='1')
+        self.assertIn('Emails about reviews: yes</textarea>', opted_in[2])
         # a name typed in one field when asking is taken apart
         cleo = self.asked('cleo@example.org', 'Another question altogether')[0]
         self.assertIn('name="first" required autocomplete="off" maxlength="60" value="Anna"', cleo('/forum/account/')[2])
@@ -1144,6 +1176,602 @@ class ForumTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT tries FROM codes').fetchone()[0], 0)
         self.assertEqual(visitor('/forum/code/', challenge=challenge, code=code)[1], '/forum/account/')
         self.assertEqual(len(self.mails(email)), 1)
+
+    def test_signed_in_unread_is_shared_and_bound_to_the_visible_publication(self):
+        team, at, _ = self.asked('team@example.org')
+        account = 'reader@example.org'
+        first = self.signed_in(account, 'Reader')
+        second = self.signed_in(account, 'Reader')
+        other = self.signed_in('other@example.org', 'Other')
+        first('/forum/app/1/follow/', on='1')
+        app = '/forum/app/'
+        def unread(v):
+            return 'data-unread' in re.search(r'<li class="app-row" data-question="1"[^>]*>', v(app)[2])[0]
+        self.assertFalse(unread(first), 'no unread backlog on joining')
+        team(at + 'answer/', body='First public reply.')
+        self.assertTrue(unread(first))
+        self.assertTrue(unread(second))
+        self.assertTrue(unread(other))
+        self.assertFalse(unread(Visitor(self.site)))
+        self.assertIn('data-view="following" data-unread', second(app + '?view=mine')[2])
+        def marker(v):
+            return re.search(r'name="serial" value="(\d+)"', v(app + '1/')[2])[1]
+        serial = marker(first)
+        self.assertEqual(second(app + '1/read/', serial=serial, who='0', background='1')[0], 403)
+        self.assertTrue(unread(first))
+        self.assertEqual(first(app + '1/read/', serial=serial, background='1')[0], 204)
+        self.assertFalse(unread(second))
+        self.assertTrue(unread(other))
+        self.assertNotIn('data-view="following" data-unread', second(app)[2])
+        self.configure(review_all=True)
+        other(at + 'answer/', body='An older reply still awaiting review.')
+        self.assertFalse(unread(second))
+        team(at + 'answer/', body='Another public reply.')
+        latest = marker(second)
+        first(app + '1/read/', serial=serial, background='1')
+        self.assertTrue(unread(second))
+        first(at + 'read/', serial=latest, background='1')
+        self.assertFalse(unread(second))
+        self.do(team, 'approve', at, n=2)
+        self.assertTrue(unread(second), 'an earlier reply approved out of order must be marked new')
+        self.do(team, 'hide', at, n=2)
+        self.assertFalse(unread(first), 'a hidden reply must not keep an unread dot')
+        self.care()
+        with sqlite3.connect(next(self.tmp.glob('backup-*.sqlite'))) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM reads').fetchone()[0], 0)
+
+    def test_private_review_feedback_and_resubmission(self):
+        self.configure(review_all=True)
+        anna, at, page = self.asked()
+        team = self.signed_in('team@example.org', 'Team')
+        other = self.signed_in('other@example.org', 'Other')
+        post = self.post_id(page)
+        app = '/forum/app/'
+        updates = app + 'updates/'
+        form = dict(post=post, what='revise', seen=self.seen(team, at, post))
+        self.assertEqual(anna(app + 'do/', **form, reason='privacy')[0], 403)
+        self.assertIn('Reason for the author', team(app + 'do/', **form)[2])
+        self.assertEqual(team(app + 'do/', **form, reason='invented')[0], 400)
+        self.assertIn('Request changes', team(at)[2])
+        team(app + 'do/', **form, reason='privacy')
+        self.assertNotIn('data-review=', team(app + '?view=held')[2])
+        self.assertNotIn('value="approve"', team(at)[2])
+        self.assertEqual(len(self.mails('anna@example.org')), 1, 'review email is opt-in')
+        self.assertIn('Changes requested', anna(at)[2])
+        self.assertIn('Remove identifying details', anna(updates)[2])
+        self.assertIn('Edit and resubmit', anna(updates)[2])
+        self.assertNotIn('Remove identifying details', other(updates)[2])
+        self.assertIn('/sign-in/', Visitor(self.site)(updates)[1])
+        self.assertIn('app-updates">1', anna(app)[2])
+        other(updates, through='1')
+        self.assertIn('app-updates">1', anna(app)[2])
+        anna(updates, through='1')
+        self.assertNotIn('app-updates">1', anna(app)[2])
+        anna('/forum/account/', first='Anna', was_review_mail='0', review_mail='1')
+        edit = app + 'edit/?post=' + post
+        self.assertIn('Resubmit for review', anna(edit)[2])
+        self.assertIn('Remove identifying details', anna(edit)[2])
+        self.assertEqual(anna(edit, title='Updated public question', body='Revised wording.', seen='2')[0], 200)
+        self.assertNotIn('Changes requested', anna(updates)[2])
+        self.assertIn('data-review=', team(app + '?view=held')[2])
+        self.assertEqual(other(at)[0], 404)
+        self.do(team, 'approve', at)
+        self.assertIn('Published', anna(updates)[2])
+        self.assertEqual(other(at)[0], 200)
+        notice = self.mails('anna@example.org')[-1]
+        self.assertIn('/forum/updates/', notice)
+        self.assertNotIn('Updated public question', notice)
+        self.assertNotIn('Revised wording', notice)
+        anna('/forum/account/', first='Anna', was_review_mail='1')
+        anna(at + 'answer/', body='A reply for review.')
+        self.do(team, 'reject', at, reason='off-topic')
+        result = anna(updates)[2]
+        self.assertIn('Declined', result)
+        self.assertIn('outside the scope', result)
+        self.assertNotIn('A reply for review.', result)
+        self.assertNotIn('outside the scope', other(updates)[2])
+        self.assertNotIn('A reply for review.', anna(at)[2])
+        self.assertEqual(len(self.mails('anna@example.org')), 2)
+        self.assertIn('A reply for review.', team(app + '?view=hidden')[2])
+
+    def test_review_request_on_reply_leaves_queue_until_author_edits(self):
+        self.configure(review_all=True)
+        team, at, _ = self.asked('team@example.org')
+        reader = self.signed_in('reader@example.org', 'Reader')
+        page = reader(at + 'answer/', body='Need clarification.')[2]
+        post = self.post_id(page)
+        before = self.seen(team, at, post)
+        self.do(team, 'revise', at, reason='clarify')
+        self.assertIn('Changes requested on your reply', reader('/forum/app/')[2])
+        self.assertNotIn('Your reply is in review', reader('/forum/app/')[2])
+        self.assertNotIn('Yours, waiting for the team', reader('/forum/')[2])
+        self.assertNotIn('data-review=', team('/forum/app/?view=held')[2])
+        self.assertNotIn('Need clarification', Visitor(self.site)(at)[2])
+        self.assertNotIn('Clarify the question', Visitor(self.site)(at)[2])
+        self.assertEqual(reader('/forum/edit/?post=' + post, seen='1', body='From a stale tab.')[0], 409)
+        self.assertIn('Clarify the question', reader('/forum/updates/')[2])
+        self.assertEqual(reader('/forum/edit/?post=' + post, seen='2', body='More detail.')[0], 200)
+        self.assertIn('Your reply is in review', reader('/forum/app/')[2])
+        team('/forum/do/', post=post, what='approve', seen=before)
+        self.assertNotIn('More detail.', Visitor(self.site)(at)[2])
+        self.do(team, 'approve', at)
+        self.assertIn('More detail.', Visitor(self.site)(at)[2])
+        self.assertIn('Published', reader('/forum/updates/')[2])
+        self.do(team, 'hide', at, n=0)
+        self.assertNotIn('Why does the import', reader('/forum/updates/')[2])
+        self.leave(reader)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM feedback').fetchone()[0], 0)
+
+    def test_upgrade_from_10_keeps_sessions_and_adds_member_updates(self):
+        anna, at, _ = self.asked()
+        with sqlite3.connect(self.db) as db:
+            db.executescript('DROP TABLE publications; DROP TABLE feedback; DROP TABLE reads; DROP TABLE review_mail; PRAGMA user_version=10;')
+        self.assertEqual(anna('/forum/app/updates/')[1], '/forum/app/updates/')
+        self.assertEqual(anna(at)[0], 200)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 11)
+
+    def test_empty_app_has_real_manual_links_under_the_preview_prefix(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        status, _, page, _ = Visitor(self.site)('/dev/forum/app/')
+        self.assertEqual(status, 200)
+        self.assertIn('No questions here yet.', page)
+        self.assertIn('From the manual', page)
+        self.assertIn('href="/dev/manual/common-questions/#images"', page)
+        self.assertNotIn('data-question=', page)
+
+    def test_guest_follow_survives_resume_and_resend_without_auto_following(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        app = '/dev/forum/app/'
+        team, guest = Visitor(self.site), Visitor(self.site)
+        team(app + 'ask/', title='Where are my electrodes?', body='The reconstruction is empty.', name='Anna', email='team@example.org')
+        team(app + 'code/', code=self.code('team@example.org'))
+        topic, sign_in = app + '1/', app + 'sign-in/?next=follow-1'
+        self.assertIn(f'href="{sign_in}" title="Sign in to follow"', guest(topic)[2])
+        self.assertIn(f'action="{sign_in}"', guest(sign_in, email='invalid')[2])
+        email = 'reader@example.org'
+        self.assertIn(f'href="{sign_in}">Use another email', guest(sign_in, email=email)[2])
+        self.assertIn(f'href="{app}code/"', guest(app + 'sign-in/')[2])
+        self.assertEqual(guest(app + 'code/', again='1')[0], 200)
+        status, at, page, _ = guest(app + 'code/', code=self.code(email))
+        self.assertEqual((status, at), (200, topic))
+        self.assertIn('class="app-follow" aria-pressed="false"', page)
+        self.assertIn('Choose Follow', page)
+        self.assertIn('class="app-follow" aria-pressed="true"', guest(topic + 'follow/', on='1')[2])
+
+    def test_signing_in_to_report_returns_to_the_reply_without_reporting_it(self):
+        team, at, _ = self.asked('team@example.org')
+        team(at + 'answer/', body='Another reply.')
+        for root, email in [('/forum/', 'a@example.org'), ('/forum/app/', 'b@example.org')]:
+            guest = Visitor(self.site)
+            sign_in = root + 'sign-in/?next=report-1-2'
+            self.assertIn(f'href="{sign_in}">Sign in to report', guest(root + '1/')[2])
+            self.assertIn(f'action="{sign_in}"', guest(sign_in)[2])
+            guest(sign_in, email=email)
+            status, url, page, _ = guest(root + 'code/', code=self.code(email))
+            self.assertEqual((status, url), (200, root + '1/#p2'))
+            self.assertIn('Report for review', page.split('id="p2"')[1])
+        self.assertNotIn('Reported for review', team(at)[2])
+
+    def test_personal_list_destination_belongs_to_the_current_sign_in(self):
+        guest, app = Visitor(self.site), '/forum/app/'
+        for view in ('mine', 'following'):
+            sign_in = app + 'sign-in/?next=' + view
+            self.assertIn(f'href="{sign_in}" data-view="{view}"', guest(app)[2])
+            self.assertEqual(guest(app + '?view=' + view)[1], sign_in)
+        old = self.code_challenge(guest(app + 'sign-in/?next=mine', email='first@example.org')[2])
+        guest(app + 'sign-in/?next=following', email='second@example.org')
+        self.assertEqual(guest(app + 'code/', challenge=old, code=self.code('first@example.org'))[0], 409)
+        self.assertEqual(guest(app + 'code/', code=self.code('second@example.org'))[1], app + '?view=following')
+        self.assertEqual(guest(app + 'sign-in/?next=mine')[1], app + '?view=mine')
+        for target in ('//example.org', 'follow-1/extra', 'report-1-2%0A', 'admin'):
+            self.assertEqual(guest(app + 'sign-in/?next=' + target)[1], app + 'account/')
+
+    def test_app_guest_destination_never_displaces_a_kept_draft(self):
+        guest, app = Visitor(self.site), '/forum/app/'
+        guest(app + 'ask/', title='Where are my electrodes?', body='An unsent question.', name='Anna', email='first@example.org')
+        guest(app + 'sign-in/?next=mine', email='another@example.org')
+        status, at, page, _ = guest(app + 'code/', code=self.code('another@example.org'))
+        self.assertEqual((status, at), (200, app + 'draft/'))
+        self.assertIn('An unsent question.</textarea>', page)
+        self.assertIn('has not been sent yet', page)
+
+    def test_app_filters_and_search_share_public_questions(self):
+        team = self.signed_in('team@example.org', 'Team')
+        team('/forum/ask/', title='Where are my electrodes?', body='The reconstruction is empty.')
+        team('/forum/1/answer/', body='Check the reconstruction folder.')
+        self.do(team, 'solve', '/forum/1/')
+        team('/forum/ask/', title='How do I import images?', body='My DICOM folder is empty.')
+        guest = Visitor(self.site)
+        self.assertIn('href="/forum/app/"', guest('/forum/')[2])
+        self.assertIn('href="/forum/app/1/"', guest('/forum/1/')[2])
+        self.assertNotIn('Moderation queue', guest('/forum/app/')[2])
+        self.assertIn('Moderation queue', team('/forum/app/')[2])
+        self.assertIn('My DICOM folder is empty.', guest('/forum/app/2/')[2])
+        for show, present, absent in [('open', 'import images', 'my electrodes'), ('solved', 'my electrodes', 'import images')]:
+            page = guest('/forum/app/?show=' + show)[2]
+            self.assertIn(present, page)
+            self.assertNotIn(absent, page)
+        status, at, page, _ = guest('/forum/app/', q='reconstruction')
+        self.assertEqual((status, at), (200, '/forum/app/'))
+        self.assertIn('my electrodes', page)
+        self.assertNotIn('import images', page)
+        self.assertNotIn('?q=reconstruction', page)
+        self.assertNotIn('my electrodes', guest('/forum/app/?show=open', q='reconstruction')[2])
+        self.assertNotIn('import images', guest('/forum/app/?show=solved', q='DICOM')[2])
+
+    def test_app_categories_scope_rows_search_and_status_filters(self):
+        team, guest = self.signed_in('team@example.org', 'Team'), Visitor(self.site)
+        app = '/forum/app/'
+        categories = ('imaging', 'visualization', 'start', 'group', 'stimulation', 'reconstruction')
+        for category in categories:
+            self.assertEqual(team(app + 'ask/', category=category, title='How do I check ' + category + '?', body='Template alignment.')[0], 200)
+        for number, category in enumerate(categories, 1):
+            view = app + '?view=' + category
+            for form in ({}, {'q': 'alignment'}):
+                with self.subTest(category=category, search=bool(form)):
+                    status, url, page, _ = guest(view, **form)
+                    self.assertEqual((status, url), (200, view))
+                    self.assertEqual(re.findall(r'data-question="(\d+)"', page), [str(number)])
+                    self.assertIn(f'href="{app}{number}/?view={category}"', page)
+                    self.assertIn('hx-target="#app-panel"', page)
+                    self.assertNotIn('id="app-feed"', page)
+                    self.assertNotIn('app-pictures', page)
+
+        view = app + '?view=imaging&show='
+        self.assertIn('data-question="1"', guest(view + 'unanswered')[2])
+        team('/forum/1/answer/', body='Check the alignment first.')
+        self.assertNotIn('data-question=', guest(view + 'unanswered', q='alignment')[2])
+        self.assertIn('data-question="1"', guest(view + 'open')[2])
+        self.do(team, 'solve', '/forum/1/')
+        self.assertNotIn('data-question=', guest(view + 'open')[2])
+        self.assertIn('data-question="1"', guest(view + 'solved', q='alignment')[2])
+        thread = guest(app + '1/?view=imaging&show=solved')[2]
+        self.assertIn('id="app-feed"', thread)
+        self.assertIn('id="app-title"', thread)
+
+    def test_app_illustrations_and_category_survive_sign_in_and_review(self):
+        app = '/forum/app/'
+        anna, guest = Visitor(self.site), Visitor(self.site)
+        ask = anna(app + 'ask/')[2]
+        self.assertIn('name="category"', ask)
+        self.assertIn('name="illustrations"', ask)
+        self.assertNotIn('type="file"', ask)
+        form = dict(name='Anna', email='anna@example.org', title='Where is the template?', body='Which atlas?', illustrations='1')
+        self.assertEqual(anna(app + 'ask/', category='unknown', **form)[0], 400)
+        self.assertFalse(self.mails())
+        self.assertEqual(anna(app + 'ask/', category='imaging', **form)[1].split('?')[0], app + 'code/')
+        self.assertEqual(anna(app + 'code/', code=self.code(form['email']))[1], app + '1/')
+        self.assertNotIn('data-question=', guest(app + '?view=imaging')[2])
+        self.do(self.signed_in('team@example.org', 'Team'), 'approve', '/forum/1/')
+        page = guest(app + '?view=imaging')[2]
+        self.assertIn('data-question="1"', page)
+        pictures = re.search(r'<(\w+)\b[^>]*class="[^"]*\bapp-pictures\b[^"]*"[^>]*>(.*?)</\1>', page, re.S)
+        self.assertIsNotNone(pictures)
+        images = re.findall(r'<img\b[^>]*\bsrc="([^"]+)"', pictures[2])
+        self.assertEqual(len(images), 2)
+        self.assertNotEqual(images[0], images[1])
+        self.assertTrue(all(src.startswith('/') and not src.startswith('//') for src in images))
+
+    def test_app_personal_lists_and_staff_queues_are_scoped_to_the_viewer(self):
+        anna, at, _ = self.asked(title='Where is the private draft?')
+        ben, team = self.signed_in('ben@example.org', 'Ben'), self.signed_in('team@example.org', 'Team')
+        guest, app = Visitor(self.site), '/forum/app/'
+        team('/forum/ask/', title='Where is the public atlas?', body='Question to follow.')
+        for view in ('mine', 'following'):
+            self.assertEqual(guest(app + '?view=' + view)[1].split('?')[0], app + 'sign-in/')
+            self.assertNotIn('data-question=', ben(app + '?view=' + view)[2])
+        self.assertIn('data-question="1"', anna(app + '?view=mine')[2])
+        ben(app + '2/follow/', on='1')
+        self.assertIn('data-question="2"', ben(app + '?view=following', q='atlas')[2])
+        self.assertNotIn('data-question="2"', ben(app + '?view=mine')[2])
+        ben(app + '2/follow/', on='0')
+        self.assertNotIn('data-question="2"', ben(app + '?view=following')[2])
+        for view in ('held', 'reports', 'hidden'):
+            if view == 'reports':
+                self.do(team, 'approve', at)
+                self.do(anna, 'report', at)
+            if view == 'hidden':
+                self.do(team, 'hide', at)
+            queue = '?view=' + view
+            self.assertIn('data-question="1"', team(app + queue)[2])
+            self.assertIn('private draft', team(app + '1/' + queue)[2])
+            for reader in (guest, ben):
+                if view != 'reports':
+                    self.assertNotIn('data-question="1"', reader(app, q='private')[2])
+                    self.assertEqual(reader(app + '1/')[0], 404)
+                else:
+                    self.assertNotIn('Reported for review', reader(app + '1/')[2])
+                for path, form in ((app + queue, {}), (app + queue, {'q': 'private'}), (app + '1/' + queue, {})):
+                    status, _, page, _ = reader(path, **form)
+                    self.assertEqual(status, 403, path)
+                    self.assertNotIn('private draft', page)
+
+    def staff_accounts(self):
+        self.configure(team=['admin@example.org', 'team@example.org'], admins=['admin@example.org'])
+        return self.signed_in('admin@example.org', 'Ruth'), self.signed_in('team@example.org', 'Sam')
+
+    def access_form(self, admin, person, what):
+        forms = re.findall(r'<form\b.*?</form>', admin('/forum/app/admin/access/')[2], re.S)
+        target, = [form for form in forms if f'name="person" value="{person}"' in form and f'value="{what}"' in form]
+        version = re.search(r'name="version" value="([^"]+)"', target)[1]
+        return dict(what=what, person=person, version=html.unescape(version))
+
+    def test_app_administration_requires_an_enrolled_admin(self):
+        admin, team = self.staff_accounts()
+        self.configure(admins=['admin@example.org', 'anna@example.org'])
+        anna = self.signed_in('anna@example.org', 'Anna')  # designated but not on the team
+        app, root = '/forum/app/', '/forum/app/admin/'
+        self.assertIn('Administration', admin(app)[2])
+        self.assertIn('view=held', team(app)[2])
+        self.assertEqual(anna(app + '?view=held')[0], 403)
+        for section in ('', 'access/', 'audit/', 'backups/'):
+            self.assertEqual(admin(root + section)[0], 200, section)
+        for reader in (Visitor(self.site), anna, team):
+            page = reader(app)[2]
+            self.assertNotIn('Administration', page)
+            self.assertNotIn(root, page)
+            for section in ('', 'access/', 'audit/', 'backups/'):
+                for form in ({}, dict(what='backup', sure='1')):
+                    self.assertEqual(reader(root + section, **form)[0], 403, section)
+
+    def test_admin_queue_prioritizes_pending_work_and_links_to_review(self):
+        admin, team = self.staff_accounts()
+        root = '/forum/app/admin/'
+        empty = admin(root)[2]
+        self.assertIn('Review queue is clear', empty)
+        self.assertIn('Delivery unverified', empty)
+        self.assertNotIn('Checks passed', empty)
+        self.asked()
+        page = admin(root)[2]
+        self.assertIn('1 post needs review', page)
+        self.assertIn('Oldest item added', page)
+        self.assertIn('href="/forum/app/?view=held">Review posts', page)
+        self.assertNotIn('anna@example.org', page)
+        self.assertNotIn('Why does the import stay empty?', page)
+        self.assertIn('No verified restore', admin(root + 'backups/')[2])
+        self.care()
+        self.assertIn('Restore verified', admin(root + 'backups/')[2])
+        self.assertNotIn('Restore verified', team(root + 'backups/')[2])
+        health = json.loads(self.care('check'))
+        self.assertEqual((health['admins'], health['on_alerts'], health['awaiting_pairing']), (1, 2, 0))
+        self.assertNotIn('example.org', json.dumps(health))
+
+    def test_admin_events_keep_sign_in_times_and_filter_before_the_limit(self):
+        admin, team = self.staff_accounts()
+        root = '/forum/app/admin/audit/'
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            actor = db.execute("SELECT id FROM people WHERE email='team@example.org'").fetchone()[0]
+            db.execute('DELETE FROM audit')
+            db.execute("INSERT INTO audit VALUES (unixepoch(), ?, 'backup', 0)", (actor,))
+            db.execute("INSERT INTO audit VALUES (unixepoch(), ?, 'approve', 17)", (actor,))
+            db.executemany("INSERT INTO audit VALUES (unixepoch(), ?, 'sign-in', ?)", [(actor, actor)] * 5)
+        page = admin(root)[2]
+        self.assertIn('Signed in 5 times', page)
+        self.assertEqual(page.split('class="admin-times">')[1].split('</div>')[0].count('<time '), 5)
+        self.assertNotIn('team@example.org', page)
+        self.assertNotIn('Signed in', admin(root + '?filter=moderation')[2])
+        self.assertIn('Published post #17', admin(root + '?filter=moderation')[2])
+        self.assertNotIn('Published post', admin(root + '?filter=access')[2])
+        self.assertEqual(admin(root + '?filter[]=backups')[0], 400)
+        self.assertEqual(team(root + '?filter=access')[0], 403)
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.executemany("INSERT INTO audit VALUES (unixepoch(), ?, 'sign-in', ?)", [(actor, actor)] * 50)
+        self.assertIn('Created a backup', admin(root + '?filter=backups')[2])
+
+    def test_admin_pause_and_resume_require_confirmation_and_revoke_sessions(self):
+        admin, team = self.staff_accounts()
+        second = self.signed_in('team@example.org', 'Sam')
+        access, queue = '/forum/app/admin/access/', '/forum/app/?view=held'
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            people = dict(db.execute('SELECT email, id FROM people'))
+        actor, person = people['admin@example.org'], people['team@example.org']
+        pause = self.access_form(admin, person, 'pause')
+        self.assertEqual(team(access, **pause, sure='1')[0], 403)
+        self.assertIn('name="sure" value="1"', admin(access, **pause)[2])
+        self.assertEqual(team(queue)[0], 200)
+        self.assertEqual(admin(access, **pause, sure='1')[0], 200)
+        for session in (team, second):
+            self.assertEqual(session('/forum/account/')[1], '/forum/sign-in/')
+        events = json.loads(self.care('audit'))
+        self.assertEqual([(e['actor'], e['target']) for e in events if e['action'] == 'pause'], [(actor, person)])
+        member = self.signed_in('team@example.org', 'Sam')
+        self.assertEqual(member('/forum/account/')[1], '/forum/account/')
+        self.assertEqual(member(queue)[0], 403)
+        resume = self.access_form(admin, person, 'resume')
+        self.assertIn('name="sure" value="1"', admin(access, **resume)[2])
+        self.assertEqual(member(queue)[0], 403)
+        self.assertEqual(admin(access, **resume, sure='1')[0], 200)
+        self.assertEqual(member('/forum/account/')[1], '/forum/sign-in/')
+        restored = self.signed_in('team@example.org', 'Sam')
+        self.assertIn(admin(access, **pause, sure='1')[0], (400, 403, 409), 'a stale form paused the moderator again')
+        self.assertEqual(restored(queue)[0], 200)
+
+    def test_admin_role_changes_end_sessions_and_protect_other_admins(self):
+        admin, team = self.staff_accounts()
+        root = '/forum/app/admin/'
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            people = dict(db.execute('SELECT email, id FROM people'))
+        self.configure(admins=['admin@example.org', 'team@example.org'])
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        promoted = self.signed_in('team@example.org', 'Sam')
+        for person in people.values():
+            # Use the current version for that person. A stale token would mask a missing role check.
+            form = self.access_form(admin, person, 'mute')
+            form['what'] = 'pause'
+            self.assertIn(admin(root + 'access/', **form, sure='1')[0], (400, 403, 409))
+        self.assertEqual(admin(root)[0], 200)
+        self.assertEqual(promoted(root)[0], 200)
+        self.configure(admins=['admin@example.org'])
+        self.assertEqual(promoted('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(promoted(root)[0], 403)
+
+    def test_moderators_cannot_block_admins_from_either_forum_view(self):
+        admin, team = self.staff_accounts()
+        admin('/forum/ask/', title='Where are the examples?', body='Looking for a tutorial.')
+        for base in ('/forum/', '/forum/app/'):
+            at = base + '1/'
+            page = team(at)[2]
+            self.assertNotIn('value="block"', page)
+            post = self.post_id(page)
+            self.assertEqual(team(base + 'do/', what='block', post=post, seen=self.seen(team, at, post), sure='1')[0], 403)
+        self.assertEqual(admin('/forum/app/admin/')[0], 200)
+        self.assertEqual(Visitor(self.site)('/forum/1/')[0], 200)
+
+    def test_admin_backup_requires_recent_sign_in_and_stays_private(self):
+        admin, team = self.staff_accounts()
+        backups = '/forum/app/admin/backups/'
+        for copy in self.tmp.glob('backup-*.sqlite'):
+            copy.unlink()  # discard the automatic startup copy in this fixture
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            person = db.execute("SELECT id FROM people WHERE email='team@example.org'").fetchone()[0]
+        pause = self.access_form(admin, person, 'pause')
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.execute('UPDATE sessions SET started=started-601')
+        self.assertIn('Read only', admin(backups)[2])
+        self.assertNotIn('Create backup', admin(backups)[2])
+        self.assertNotIn('value="pause"', admin('/forum/app/admin/access/')[2])
+        self.assertEqual(admin('/forum/app/admin/access/', **pause, sure='1')[0], 403)
+        self.assertEqual(team('/forum/app/?view=held')[0], 200)
+        self.assertEqual(admin(backups, what='backup', sure='1')[0], 403)
+        self.assertEqual(list(self.tmp.glob('backup-*.sqlite')), [])
+        fresh = self.signed_in('admin@example.org', 'Ruth')
+        status, _, page, _ = fresh(backups, what='backup', sure='1')
+        self.assertEqual(status, 200)
+        copy, = self.tmp.glob('backup-*.sqlite')
+        with contextlib.closing(sqlite3.connect(copy)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM people').fetchone()[0], 2)
+            self.assertEqual(db.execute('SELECT count(*) FROM sessions').fetchone()[0], 0)
+        self.assertNotIn(str(self.tmp), page)
+        self.assertNotRegex(page, r'href="[^"]*\.sqlite')
+        for reader in (Visitor(self.site), team, fresh):
+            self.assertIn(reader(backups + copy.name)[0], (403, 404))
+
+    def test_admin_preserves_alert_coverage_and_can_end_staff_sessions(self):
+        admin, team = self.staff_accounts()
+        access = '/forum/app/admin/access/'
+        with contextlib.closing(sqlite3.connect(self.db)) as db:
+            people = dict(db.execute('SELECT email, id FROM people'))
+        actor, person = people['admin@example.org'], people['team@example.org']
+        pause = self.access_form(admin, person, 'pause')
+        mute = self.access_form(admin, actor, 'mute')
+        self.assertEqual(admin(access, **mute, sure='1')[0], 200)
+        self.assertEqual(admin(access, **pause, sure='1')[0], 403)
+        self.assertNotIn('value="mute"', admin(access)[2])
+        on = self.access_form(admin, actor, 'notify')
+        self.assertEqual(admin(access, **on, sure='1')[0], 200)
+        out = self.access_form(admin, person, 'signout')
+        self.assertEqual(admin(access, **out, sure='1')[0], 200)
+        self.assertEqual(team('/forum/account/')[1], '/forum/sign-in/')
+        self.assertEqual(admin(access, **out, sure='1')[0], 409)
+
+    def test_admin_sign_in_handoff_totals_are_private_and_best_effort(self):
+        admin, _ = self.staff_accounts()
+        stats = self.tmp / 'mail-stats.json'
+        self.assertEqual(stats.stat().st_mode & 0o077, 0)
+        rows = json.loads(stats.read_text()).values()
+        self.assertEqual(sum(r['sent'] for r in rows), 2)
+        for row in rows:
+            self.assertEqual(set(row), {'sent', 'failed', 'slow', 'max_ms', 'last'})
+        stats.unlink()
+        stats.mkdir()  # a failed metric write must not break sign-in
+        self.assertEqual(self.signed_in('reader@example.org', 'Reader')('/forum/account/')[0], 200)
+        self.assertEqual(admin('/forum/app/admin/')[0], 200)
+
+    def test_app_block_confirmation_and_moderated_return_to_public_view(self):
+        anna, at, _ = self.asked()
+        team = self.signed_in('team@example.org', 'Team')
+        guest, app = Visitor(self.site), '/forum/app/'
+        question = app + '1/?view=held'
+        block = dict(post='1', what='block', queue='held', seen=self.seen(team, question, '1'))
+        confirm = team(app + 'do/', **block)[2]
+        self.assertIn('Block Anna?', confirm)
+        self.assertIn('name="queue" value="held"', confirm)
+        self.assertIn('name="sure" value="1"', confirm)
+        self.assertEqual(anna(at)[0], 200)
+        self.assertEqual(team(app + 'do/', **block, sure='1')[1], app + '?view=held')
+        self.assertEqual(anna(at)[0], 404)
+        hidden = team(app + '?view=hidden')[2]
+        self.assertIn('Blocked members', hidden)
+        self.assertNotIn('anna@example.org', hidden)
+        person = re.search(r'name="person" value="(\d+)"', hidden)[1]
+        self.assertEqual(team(app + 'unblock/', person=person)[1], app + '?view=hidden')
+        self.assertEqual(guest(at)[0], 404)
+        seen = self.seen(team, app + '1/?view=hidden', '1')
+        status, url, page, _ = team(app + 'do/', what='approve', post='1', seen=seen, queue='hidden')
+        self.assertEqual((status, url), (200, app + '?view=hidden'))
+        self.assertNotIn('data-review="1"', page)
+        self.assertEqual(guest(at)[0], 200)
+
+    def test_app_shares_sessions_and_respects_review_on_refresh(self):
+        self.configure(review_all=True)
+        anna, team = self.signed_in('anna@example.org', 'Anna'), self.signed_in('team@example.org', 'Team')
+        guest = Visitor(self.site)
+        path = '/forum/app/1/'
+        status, at, page, _ = anna('/forum/app/ask/', title='Which atlas should I use?', body='An unpublished question.')
+        self.assertEqual((status, at), (200, path))
+        self.assertIn('An unpublished question.', page)
+        self.assertEqual(guest(path)[0], 404)
+        self.assertNotIn('Which atlas', guest('/forum/app/')[2])
+        self.do(team, 'approve', '/forum/1/')
+        self.assertEqual(anna(path + 'follow/', on='0')[1], path)
+        self.assertIn('name="on" value="1"', anna('/forum/1/')[2])
+        ben = self.signed_in('ben@example.org', 'Benedict')
+        status, at, page, _ = ben(path + 'answer/', body='A reply awaiting review.')
+        self.assertEqual((status, at.split('#')[0]), (200, path))
+        self.assertIn('A reply awaiting review.', page)
+        for reader in (guest, anna):
+            self.assertNotIn('A reply awaiting review.', reader(path)[2])
+            self.assertNotIn('Benedict', reader('/forum/app/')[2])
+            self.assertNotIn('data-question=', reader('/forum/app/', q='awaiting')[2])
+
+        def refresh(visitor):
+            request = urllib.request.Request(self.site + path + '?refresh=1', headers={'HX-Request': 'true'})
+            with visitor.open(request, timeout=20) as response:
+                self.assertIn('no-store', response.headers['Cache-Control'])
+                self.assertEqual(response.headers.get('X-Forum-Waiting'), '1' if visitor is team else None)
+                return response.read().decode()
+
+        self.assertNotIn('A reply awaiting review.', refresh(guest))
+        self.assertNotIn('A reply awaiting review.', refresh(anna))
+        self.assertIn('A reply awaiting review.', refresh(ben))
+        seen = int(time.time()) - 90
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            db.execute('UPDATE sessions SET seen=?', (seen,))
+        self.assertIn('A reply awaiting review.', refresh(team))
+        with contextlib.closing(sqlite3.connect(self.db)) as db, db:
+            self.assertEqual(db.execute('SELECT max(seen) FROM sessions').fetchone()[0], seen, 'polling must not extend a session')
+        self.do(team, 'approve', '/forum/1/')
+        self.assertIn('Benedict', guest('/forum/app/')[2])
+        feed = refresh(guest)
+        self.assertIn('A reply awaiting review.', feed)
+        self.assertNotIn('<textarea', feed)
+        self.assertNotIn('anna@example.org', feed)
+        self.do(team, 'hide', '/forum/1/')
+        self.assertNotIn('Benedict', guest('/forum/app/')[2])
+        self.assertNotIn('A reply awaiting review.', refresh(anna))
+
+    def test_app_preview_sign_in_and_assets(self):
+        self.doCleanups()
+        self.setUp('/dev')
+        v = Visitor(self.site)
+        app = '/dev/forum/app/'
+        page = v(app)[2]
+        self.assertIn('noindex', page)
+        self.assertIn('/dev/forum-assets/forum.webmanifest', page)
+        self.assertNotIn('site.webmanifest', page)
+        self.assertIn('/dev/forum-assets/htmx-2.0.11.min.js', page)
+        self.assertIn('action="/dev/forum/app/sign-in/"', v(app + 'sign-in/')[2])
+        other = Visitor(self.site, 'https://other.example')
+        self.assertEqual(other(app + 'sign-in/', email='anna@example.org')[0], 403)
+        self.assertFalse(self.mails())
+        self.assertEqual(v(app + 'sign-in/', email='anna@example.org')[1].split('?')[0], app + 'code/')
+        self.assertEqual(v(app + 'code/', code=self.code('anna@example.org'))[1], app + 'account/')
+        self.assertEqual(v('/dev/forum/account/')[1], '/dev/forum/account/')
+        self.assertEqual({cookie.path for cookie in v.jar}, {'/dev/forum/'})
 
     def test_preview_uses_the_configured_host_before_showing_forms(self):
         self.doCleanups()
