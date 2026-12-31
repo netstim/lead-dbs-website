@@ -61,8 +61,8 @@ document.addEventListener('submit', event => {
   if (event.defaultPrevented || !form.closest('.page--forum') ||
       !form.matches('.forum-account, :has(#email, #code, #body, button[name=again])')) return;
   if (release) { event.preventDefault(); return; }
-  const button = event.submitter || form.querySelector('button');
-  const label = button.textContent;
+  const button = event.submitter || form.querySelector('button[type="submit"], button:not([type])');
+  const label = [...button.childNodes];
   form.setAttribute('aria-busy', 'true');
   button.textContent = form.querySelector('#email, button[name=again]') ? 'Sending code…' :
     form.querySelector('#code') ? 'Checking code…' : form.matches('.forum-account') ? 'Saving…' : 'Sending…';
@@ -70,7 +70,7 @@ document.addEventListener('submit', event => {
   release = () => {
     clearTimeout(timer);
     form.removeAttribute('aria-busy');
-    button.textContent = label;
+    button.replaceChildren(...label);
     release = null;
   };
   const timer = setTimeout(release, 30000);

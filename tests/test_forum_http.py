@@ -84,12 +84,17 @@ class ForumTests(unittest.TestCase):
         self.addCleanup(log.close)
         self.addCleanup(server.wait)
         self.addCleanup(server.terminate)
-        for _ in range(100):
+        deadline = time.monotonic() + 20
+        while time.monotonic() < deadline:
+            if server.poll() is not None:
+                self.fail(f'PHP test server exited during startup (status {server.returncode})')
             try:
                 socket.create_connection(('127.0.0.1', port), 1).close()
                 break
             except OSError:
                 time.sleep(.05)
+        else:
+            self.fail('PHP test server did not start within 20 seconds')
 
     def mails(self, to=None):
         out = [p.read_text() for p in sorted((self.tmp / 'outbox').iterdir())]

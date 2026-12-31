@@ -53,6 +53,7 @@ function show(string $title, string $html, int $status = 200, string $about = ''
     if (APP_VIEW && !$workspace) {
         // The account, sign-in, moderation and other forms are the same in both views.
         $html = preg_replace('~ (href|(?:form)?action)="/forum/~', ' $1="/forum/app/', $html);
+        $html = '<div class="app-page">' . $html . '</div>';
     }
     $html = forum_markup($html);
     $hole = '<div data-forum></div>';
@@ -227,6 +228,10 @@ function ago(int $time): string
 
 function head(string $title, string $more = '', bool $back = true): string
 {
+    if (APP_VIEW) {
+        return '<header class="page-head"><a class="app-return" href="/forum/">' . tabler_icon('arrow-left') . 'Discussions</a>'
+            . '<h1>' . Text::e($title) . '</h1>' . $more . '</header>';
+    }
     return '<header class="page-head"><div class="wrap page-head__words">' . ($back ? '<nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/community/">Community</a></li><li class="breadcrumb__parent"><a href="/forum/">Forum</a></li></ol></nav>' : '')
         . '<h1>' . Text::e($title) . '</h1>' . $more . '</div></header>';
 }

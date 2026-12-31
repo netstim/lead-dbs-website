@@ -124,22 +124,37 @@ async function exercise(browser, name, width) {
   // One discussion and account in both views. Switch using htmx, with the composer outside refreshes.
   const app = base + '/forum/app/';
   const discussion = topic.replace('/forum/', '/forum/app/');
+  await guest.goto(app);
+  for (const [link, field] of [['.app-create', '#title'], ['.app-account .forum-me', '#email']]) {
+    await guest.locator(link).click();
+    await guest.locator('.app-page ' + field).waitFor();
+    assert.equal(await guest.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await guest.getByRole('link', { name: 'Discussions', exact: true }).click();
+    await guest.waitForURL(app);
+  }
   await user.goto(base + '/forum/');
   const appearance = selector => user.locator(selector).first().evaluate(element => {
-    const { backgroundColor, color, borderRadius, fontFamily } = getComputedStyle(element);
-    return { backgroundColor, color, borderRadius, fontFamily };
+    const { backgroundColor, color, fontFamily } = getComputedStyle(element);
+    return { backgroundColor, color, fontFamily };
   });
   const ask = await appearance('main a[href="/forum/ask/"]');
   await user.getByRole('link', { name: 'Open app' }).click();
   await user.locator('[data-forum-install]').waitFor();
-  // Both entry points keep the site's navigation and primary action.
+  // The compact workspace keeps the site's brand, typography and action colors.
   assert(await user.locator('.site-header .site-logo').isVisible());
   assert.deepEqual(await appearance('.app-heading a[href="/forum/app/ask/"]'), ask);
+  assert((await user.locator('.header-inner').boundingBox()).height <= 64);
   if (width < 832) {
     await user.locator('[data-menu-open]').click();
     await user.locator('#phone-menu[open]').waitFor();
     await user.locator('#phone-menu [aria-label="Close menu"]').click();
     await user.locator('#phone-menu').waitFor({ state: 'hidden' });
+  } else {
+    await user.locator('.app-toggle').click();
+    assert(await user.locator('.app-sidebar').isHidden());
+    await user.keyboard.press('/');
+    assert(await user.locator('#app-query').evaluate(el => el === document.activeElement));
+    assert.equal(await user.locator('.app-toggle').getAttribute('aria-expanded'), 'true');
   }
   assert.equal(await user.locator('link[rel=manifest]').count(), 1);
   const manifest = await (await user.request.get(await user.locator('link[rel=manifest]').evaluate(el => el.href))).json();
@@ -153,14 +168,43 @@ async function exercise(browser, name, width) {
   assert.equal(user.url(), app);
   await rows.first().click();
   await user.locator('#app-feed h1').filter({ hasText: 'DICOM' }).waitFor();
+  const reply = user.locator('#body');
+  await reply.fill('manual');
+  await reply.selectText();
+  await user.locator('[data-format="link"]').click();
+  assert.equal(await reply.inputValue(), '[manual](https://)');
+  await reply.fill('a few words');
+  await reply.selectText();
+  await reply.press('Control+b');
+  assert.equal(await reply.inputValue(), '**a few words**');
+  await reply.fill('one\ntwo');
+  await reply.selectText();
+  await user.locator('[data-format="code"]').click();
+  assert.equal(await reply.inputValue(), '```\none\ntwo\n```');
   await user.fill('#body', '/Users/example/draft');
   await user.locator('#answer .forum-wrong:visible').waitFor();
-  const backToList = async () => {
+  const backToList = async (checkSearch = false) => {
     if (width < 832) await user.locator('.app-back').click();
+    if (checkSearch) {
+      if (width < 832) {
+        await user.waitForURL(app);
+        await rows.first().waitFor();
+        assert(await rows.first().evaluate(row => document.activeElement === row));
+      }
+      assert.equal(await search.inputValue(), 'DICOM');
+      assert.equal(await rows.count(), 1);
+      await user.locator('.forum-tabs a[href$="?show=solved"]').click();
+      await user.locator('#app-results .app-empty').waitFor();
+      assert.equal(await search.inputValue(), 'DICOM');
+      assert.equal(new URL(user.url()).search, '?show=solved');
+      await user.locator('.forum-tabs a[href="/forum/app/"]').click();
+      await user.locator('.app-questions li:only-child').filter({ hasText: 'DICOM' }).waitFor();
+      assert.equal(new URL(user.url()).search, '');
+    }
     await search.fill('');
     await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().waitFor();
   };
-  await backToList();
+  await backToList(true);
   await rows.filter({ hasText: 'Where is the atlas on ' + name }).first().click();
   await user.waitForURL(discussion);
   await user.locator('.forum-post.is-answer .app-solution').waitFor();
@@ -179,7 +223,8 @@ async function exercise(browser, name, width) {
   }
   await team.goto(discussion);
   await team.fill('#body', 'Another answer from the app.');
-  await team.locator('.app-send button').click();
+  if (width >= 832) await team.locator('#body').press('Control+Enter');
+  else await team.locator('.app-send button').click();
   await team.locator('.app-message').nth(2).waitFor();
   assert.equal(await team.inputValue('#body'), '');
   await guest.locator('#app-results').dispatchEvent('forumRefresh');
@@ -208,8 +253,11 @@ async function exercise(browser, name, width) {
 }
 
 try {
-  for (let tries = 0; ; ++tries) {
-    if (server.exitCode !== null || tries > 240) throw Error('Could not start the local demo');
+  // The demo builds the site before starting PHP. Keep startup separate from interaction timeouts.
+  const deadline = Date.now() + 120_000;
+  for (;;) {
+    if (server.exitCode !== null) throw Error('Forum demo exited during startup with status ' + server.exitCode);
+    if (Date.now() > deadline) throw Error('Forum demo was not ready within two minutes');
     if (await fetch(base + '/forum/').then(r => r.ok).catch(() => false)) break;
     await pause(250);
   }
