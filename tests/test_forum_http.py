@@ -335,7 +335,7 @@ class ForumTests(unittest.TestCase):
         self.assertEqual(anna('/forum/account/')[1], '/forum/sign-in/')
         self.assertIn('Why does', self.signed_in('anna@example.org', 'Anna')(at)[2])
         with sqlite3.connect(self.db) as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 10)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 11)
 
     def test_version_9_upgrade_preserves_signed_in_members_and_their_questions(self):
         anna, at, _ = self.asked()
@@ -347,7 +347,7 @@ class ForumTests(unittest.TestCase):
         self.assertIn('data-question="1"', mine)
         self.assertNotIn('app-pictures', mine)
         with contextlib.closing(sqlite3.connect(self.db)) as db:
-            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 10)
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 11)
             self.assertEqual(db.execute('SELECT category, illustrations FROM topics WHERE id=1').fetchone(), ('', 0))
 
     def test_from_a_question_to_its_solution(self):
@@ -1029,6 +1029,8 @@ class ForumTests(unittest.TestCase):
         gone = Visitor(self.site)('/forum/account/', first='Anna', institution='Charité')
         self.assertEqual(gone[0], 403)
         self.assertIn('First name: Anna\nInstitution: Charité\nName on your posts: first and last name\nEmails about answers: no</textarea>', gone[2])
+        opted_in = Visitor(self.site)('/forum/account/', first='Anna', was_review_mail='0', review_mail='1')
+        self.assertIn('Emails about reviews: yes</textarea>', opted_in[2])
         # a name typed in one field when asking is taken apart
         cleo = self.asked('cleo@example.org', 'Another question altogether')[0]
         self.assertIn('name="first" required autocomplete="off" maxlength="60" value="Anna"', cleo('/forum/account/')[2])
@@ -1174,6 +1176,141 @@ class ForumTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT tries FROM codes').fetchone()[0], 0)
         self.assertEqual(visitor('/forum/code/', challenge=challenge, code=code)[1], '/forum/account/')
         self.assertEqual(len(self.mails(email)), 1)
+
+    def test_signed_in_unread_is_shared_and_bound_to_the_visible_publication(self):
+        team, at, _ = self.asked('team@example.org')
+        account = 'reader@example.org'
+        first = self.signed_in(account, 'Reader')
+        second = self.signed_in(account, 'Reader')
+        other = self.signed_in('other@example.org', 'Other')
+        first('/forum/app/1/follow/', on='1')
+        app = '/forum/app/'
+        def unread(v):
+            return 'data-unread' in re.search(r'<li class="app-row" data-question="1"[^>]*>', v(app)[2])[0]
+        self.assertFalse(unread(first), 'no unread backlog on joining')
+        team(at + 'answer/', body='First public reply.')
+        self.assertTrue(unread(first))
+        self.assertTrue(unread(second))
+        self.assertTrue(unread(other))
+        self.assertFalse(unread(Visitor(self.site)))
+        self.assertIn('data-view="following" data-unread', second(app + '?view=mine')[2])
+        def marker(v):
+            return re.search(r'name="serial" value="(\d+)"', v(app + '1/')[2])[1]
+        serial = marker(first)
+        self.assertEqual(second(app + '1/read/', serial=serial, who='0', background='1')[0], 403)
+        self.assertTrue(unread(first))
+        self.assertEqual(first(app + '1/read/', serial=serial, background='1')[0], 204)
+        self.assertFalse(unread(second))
+        self.assertTrue(unread(other))
+        self.assertNotIn('data-view="following" data-unread', second(app)[2])
+        self.configure(review_all=True)
+        other(at + 'answer/', body='An older reply still awaiting review.')
+        self.assertFalse(unread(second))
+        team(at + 'answer/', body='Another public reply.')
+        latest = marker(second)
+        first(app + '1/read/', serial=serial, background='1')
+        self.assertTrue(unread(second))
+        first(at + 'read/', serial=latest, background='1')
+        self.assertFalse(unread(second))
+        self.do(team, 'approve', at, n=2)
+        self.assertTrue(unread(second), 'an earlier reply approved out of order must be marked new')
+        self.do(team, 'hide', at, n=2)
+        self.assertFalse(unread(first), 'a hidden reply must not keep an unread dot')
+        self.care()
+        with sqlite3.connect(next(self.tmp.glob('backup-*.sqlite'))) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM reads').fetchone()[0], 0)
+
+    def test_private_review_feedback_and_resubmission(self):
+        self.configure(review_all=True)
+        anna, at, page = self.asked()
+        team = self.signed_in('team@example.org', 'Team')
+        other = self.signed_in('other@example.org', 'Other')
+        post = self.post_id(page)
+        app = '/forum/app/'
+        updates = app + 'updates/'
+        form = dict(post=post, what='revise', seen=self.seen(team, at, post))
+        self.assertEqual(anna(app + 'do/', **form, reason='privacy')[0], 403)
+        self.assertIn('Reason for the author', team(app + 'do/', **form)[2])
+        self.assertEqual(team(app + 'do/', **form, reason='invented')[0], 400)
+        self.assertIn('Request changes', team(at)[2])
+        team(app + 'do/', **form, reason='privacy')
+        self.assertNotIn('data-review=', team(app + '?view=held')[2])
+        self.assertNotIn('value="approve"', team(at)[2])
+        self.assertEqual(len(self.mails('anna@example.org')), 1, 'review email is opt-in')
+        self.assertIn('Changes requested', anna(at)[2])
+        self.assertIn('Remove identifying details', anna(updates)[2])
+        self.assertIn('Edit and resubmit', anna(updates)[2])
+        self.assertNotIn('Remove identifying details', other(updates)[2])
+        self.assertIn('/sign-in/', Visitor(self.site)(updates)[1])
+        self.assertIn('app-updates">1', anna(app)[2])
+        other(updates, through='1')
+        self.assertIn('app-updates">1', anna(app)[2])
+        anna(updates, through='1')
+        self.assertNotIn('app-updates">1', anna(app)[2])
+        anna('/forum/account/', first='Anna', was_review_mail='0', review_mail='1')
+        edit = app + 'edit/?post=' + post
+        self.assertIn('Resubmit for review', anna(edit)[2])
+        self.assertIn('Remove identifying details', anna(edit)[2])
+        self.assertEqual(anna(edit, title='Updated public question', body='Revised wording.', seen='2')[0], 200)
+        self.assertNotIn('Changes requested', anna(updates)[2])
+        self.assertIn('data-review=', team(app + '?view=held')[2])
+        self.assertEqual(other(at)[0], 404)
+        self.do(team, 'approve', at)
+        self.assertIn('Published', anna(updates)[2])
+        self.assertEqual(other(at)[0], 200)
+        notice = self.mails('anna@example.org')[-1]
+        self.assertIn('/forum/updates/', notice)
+        self.assertNotIn('Updated public question', notice)
+        self.assertNotIn('Revised wording', notice)
+        anna('/forum/account/', first='Anna', was_review_mail='1')
+        anna(at + 'answer/', body='A reply for review.')
+        self.do(team, 'reject', at, reason='off-topic')
+        result = anna(updates)[2]
+        self.assertIn('Declined', result)
+        self.assertIn('outside the scope', result)
+        self.assertNotIn('A reply for review.', result)
+        self.assertNotIn('outside the scope', other(updates)[2])
+        self.assertNotIn('A reply for review.', anna(at)[2])
+        self.assertEqual(len(self.mails('anna@example.org')), 2)
+        self.assertIn('A reply for review.', team(app + '?view=hidden')[2])
+
+    def test_review_request_on_reply_leaves_queue_until_author_edits(self):
+        self.configure(review_all=True)
+        team, at, _ = self.asked('team@example.org')
+        reader = self.signed_in('reader@example.org', 'Reader')
+        page = reader(at + 'answer/', body='Need clarification.')[2]
+        post = self.post_id(page)
+        before = self.seen(team, at, post)
+        self.do(team, 'revise', at, reason='clarify')
+        self.assertIn('Changes requested on your reply', reader('/forum/app/')[2])
+        self.assertNotIn('Your reply is in review', reader('/forum/app/')[2])
+        self.assertNotIn('Yours, waiting for the team', reader('/forum/')[2])
+        self.assertNotIn('data-review=', team('/forum/app/?view=held')[2])
+        self.assertNotIn('Need clarification', Visitor(self.site)(at)[2])
+        self.assertNotIn('Clarify the question', Visitor(self.site)(at)[2])
+        self.assertEqual(reader('/forum/edit/?post=' + post, seen='1', body='From a stale tab.')[0], 409)
+        self.assertIn('Clarify the question', reader('/forum/updates/')[2])
+        self.assertEqual(reader('/forum/edit/?post=' + post, seen='2', body='More detail.')[0], 200)
+        self.assertIn('Your reply is in review', reader('/forum/app/')[2])
+        team('/forum/do/', post=post, what='approve', seen=before)
+        self.assertNotIn('More detail.', Visitor(self.site)(at)[2])
+        self.do(team, 'approve', at)
+        self.assertIn('More detail.', Visitor(self.site)(at)[2])
+        self.assertIn('Published', reader('/forum/updates/')[2])
+        self.do(team, 'hide', at, n=0)
+        self.assertNotIn('Why does the import', reader('/forum/updates/')[2])
+        self.leave(reader)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM feedback').fetchone()[0], 0)
+
+    def test_upgrade_from_10_keeps_sessions_and_adds_member_updates(self):
+        anna, at, _ = self.asked()
+        with sqlite3.connect(self.db) as db:
+            db.executescript('DROP TABLE publications; DROP TABLE feedback; DROP TABLE reads; DROP TABLE review_mail; PRAGMA user_version=10;')
+        self.assertEqual(anna('/forum/app/updates/')[1], '/forum/app/updates/')
+        self.assertEqual(anna(at)[0], 200)
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 11)
 
     def test_empty_app_has_real_manual_links_under_the_preview_prefix(self):
         self.doCleanups()

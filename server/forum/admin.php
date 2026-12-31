@@ -68,7 +68,7 @@ function admin_activity(bool $short = false): string
     $html = $short ? '<h2>Recent activity<a href="' . admin_url('audit') . '">View all' . tabler_icon('chevron-right') . '</a></h2>'
         : '<h2>Staff activity</h2><p>Up to 50 recent actions from the last 30 days. Times are in UTC.</p>';
     $labels = ['sign-in' => 'Signed in', 'backup' => 'Created a backup', 'dismiss' => 'Dismissed report on post', 'approve' => 'Published post',
-        'hide' => 'Hid post', 'delete' => 'Deleted post', 'unblock' => 'Unblocked member', 'block' => 'Blocked author of post',
+        'revise' => 'Requested changes on post', 'reject' => 'Declined post', 'hide' => 'Hid post', 'delete' => 'Deleted post', 'unblock' => 'Unblocked member', 'block' => 'Blocked author of post',
         'edit' => 'Edited post', 'solve' => 'Accepted solution on post', 'unsolve' => 'Removed solution on post',
         'pause' => 'Paused access for member', 'resume' => 'Restored access for member', 'mute' => 'Muted alerts for member',
         'notify' => 'Enabled alerts for member', 'signout' => 'Signed out member'];

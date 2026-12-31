@@ -161,3 +161,31 @@ if (account) {
     else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); take(box.children[at]); }
   });
 }
+
+// Only acknowledge a discussion after the signed-in page or partial response is visible.
+// This POST does not renew the session. A stale tab can't acknowledge a later publication.
+let lastRead;
+async function markDiscussionRead() {
+  const form = document.querySelector('form[data-read]');
+  if (!form || document.hidden || !form.getClientRects().length) return;
+  const marker = [form.elements.who.value, form.dataset.read, form.elements.serial.value].join('-');
+  if (marker === lastRead) return;
+  lastRead = marker;
+  try {
+    const body = new FormData(form);
+    body.set('background', '1');
+    const response = await fetch(form.action, { method: 'POST', body, redirect: 'error' });
+    if (response.status !== 204) throw new Error();
+    if (lastRead === marker) document.dispatchEvent(new CustomEvent('forum:read', {
+      detail: { topic: form.dataset.read, following: response.headers.get('X-Forum-Following') === '1' },
+    }));
+  } catch {
+    // The next visit or refresh can retry without interrupting a reply.
+    if (lastRead === marker) lastRead = null;
+  }
+}
+function afterRender() { requestAnimationFrame(markDiscussionRead); }
+document.addEventListener('htmx:afterSwap', afterRender);
+document.addEventListener('visibilitychange', afterRender);
+addEventListener('pageshow', afterRender);
+afterRender();

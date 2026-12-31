@@ -120,7 +120,26 @@ async function exercise(browser, name, width) {
     await team.locator('[data-done="' + action + '"]').waitFor();
     assert.equal(new URL(team.url()).search, '?view=' + view);
   };
+  // Request changes, review the private feedback and send the revision back through the queue.
+  await team.goto(app + '?view=held');
+  await team.locator('.app-link').filter({ hasText: 'Where is the atlas on ' + name }).first().click();
+  await team.locator('.app-review-actions button[value=revise]').click();
+  await team.locator('input[value=details]').check();
+  assert(await team.locator('.forum-reasons').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+  await team.locator('button[value=revise]').click();
+  await team.locator('[data-done=revise]').waitFor();
+  await user.goto(app);
+  if (width < 625) await user.locator('[aria-label="Open navigation"]').click();
+  await user.locator('a[data-updates]').click();
+  await user.getByText('Changes requested', { exact: true }).waitFor();
+  await user.getByRole('link', { name: 'Edit and resubmit' }).click();
+  await user.fill('#body', 'Synthetic question with the version and steps.');
+  await user.getByRole('button', { name: 'Resubmit for review' }).click();
+  await user.locator('[data-done=review]').waitFor();
   await moderate('held', 'approve');
+  await user.goto(app + 'updates/');
+  await user.getByText('Published', { exact: true }).waitFor();
+  await user.goto(topic);
   await team.goto(topic);
   await guest.goto(base + '/forum/');
   await guest.fill('.forum-search input[type=search]', 'atlas');
@@ -253,8 +272,11 @@ async function exercise(browser, name, width) {
   assert.equal(await team.inputValue('#body'), '');
   await guest.locator('#app-results').dispatchEvent('forumRefresh');
   await guest.locator('[data-unread]').filter({ hasText: 'Where is the atlas on ' + name }).waitFor();
+  await user.bringToFront();
+  const read = user.waitForResponse(r => r.url() === discussion + 'read/' && r.status() === 204);
   await user.locator('#app-feed').dispatchEvent('forumRefresh');
   await user.locator('.app-message').filter({ hasText: 'Another answer from the app.' }).waitFor();
+  await read;
   assert.match(await user.locator('#app-status').textContent(), /New reply/);
   assert.equal(await user.inputValue('#body'), 'A draft for this question');
   assert.equal(await user.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);

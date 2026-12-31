@@ -24,6 +24,10 @@ function app_fragment(string $html): never
     header('Content-Type: text/html; charset=UTF-8');
     header('Content-Security-Policy: default-src \'none\'; frame-ancestors \'none\'; form-action \'none\'');
     header('X-Forum-Viewer: ' . ($me['id'] ?? 0));
+    if ($me) {
+        header('X-Forum-Following: ' . (int) $forum->unreadFollowing($me));
+        header('X-Forum-Updates: ' . $forum->feedbackCount($me));
+    }
     if ($me['team'] ?? false) header('X-Forum-Waiting: ' . $forum->waiting());
     echo forum_markup($html);
     exit;
@@ -65,13 +69,14 @@ function app_category(string $key): string
 
 function app_frame(string $view, string $content, bool $open = false): string
 {
-    global $me, $forum;
+    global $me, $forum, $route;
     $links = static function (array $items, array $icons) use ($view, $me, $forum): string {
         $html = '';
         foreach ($items as $key => $title) {
             $count = $key === 'held' ? '<span class="app-waiting">' . $forum->waiting() . '</span>' : '';
+            $unread = $key === 'following' && $me && $forum->unreadFollowing($me);
             $href = !$me && in_array($key, ['mine', 'following'], true) ? '/forum/app/sign-in/?next=' . $key : app_url($key);
-            $html .= '<a href="' . $href . '" data-view="' . $key . '"' . ($key === $view ? ' aria-current="page"' : '') . '>'
+            $html .= '<a href="' . $href . '" data-view="' . $key . '"' . ($unread ? ' data-unread' : '') . ($key === $view ? ' aria-current="page"' : '') . '>'
                 . tabler_icon($icons[$key] ?? 'hash') . $title . $count . '</a>';
         }
         return $html;
@@ -82,13 +87,19 @@ function app_frame(string $view, string $content, bool $open = false): string
         $staff .= '<nav aria-label="Administration"><a href="/forum/app/admin/"' . ($view === 'admin' ? ' aria-current="page"' : '') . '>'
             . tabler_icon('settings-2') . 'Administration</a></nav>';
     }
+    $updates = '';
+    if ($me) {
+        $count = $forum->feedbackCount($me);
+        $updates = '<a href="/forum/app/updates/" data-updates' . ($route === 'updates' ? ' aria-current="page"' : '') . '>'
+            . tabler_icon('circle-check') . 'Review updates<span class="app-updates">' . ($count ?: '') . '</span></a>';
+    }
     $account = $me ? app_avatar($me['name']) . '<span>' . Text::e($me['name']) . '</span>' : tabler_icon('user') . 'Sign in';
     return '<div class="forum-app" id="app-home" hx-history="false" data-viewer="' . ($me['id'] ?? 0) . '" data-view="' . $view . '"' . ($open ? ' data-open' : '') . '>'
         . '<aside class="app-sidebar" id="app-sidebar" aria-label="Community navigation">'
         . '<div class="app-brand"><a href="/forum/" title="Open the forum"><img alt="" width="26" height="19" src="' . BASE . '/forum-assets/lead.png">Lead-DBS</a>'
         . '<a class="icon-button" href="/forum/app/?search=1" data-search-discussions aria-label="Search discussions" title="Search discussions (/)">' . tabler_icon('search') . '</a>'
         . '<a href="#app-home" class="icon-button app-mobile" aria-label="Close navigation">' . tabler_icon('x') . '</a></div>'
-        . '<nav aria-label="Discussions">' . $links(APP_VIEWS, ['all' => 'messages', 'following' => 'bell', 'mine' => 'message-2']) . '</nav>'
+        . '<nav aria-label="Discussions">' . $links(APP_VIEWS, ['all' => 'messages', 'following' => 'bell', 'mine' => 'message-2']) . $updates . '</nav>'
         . '<nav class="app-topics" aria-label="Topics"><h2>Topics</h2>' . $links(Forum::CATEGORIES, []) . '</nav>' . $staff
         . '<a class="app-manual" href="/manual/">' . tabler_icon('book-2') . 'Manual' . tabler_icon('arrow-up-right') . '</a>'
         . '<div class="app-account"><a class="forum-me" href="/forum/app/' . ($me ? 'account' : 'sign-in') . '/">' . $account . tabler_icon('chevron-right') . '</a>'
@@ -131,11 +142,12 @@ function app_summary(array $row, string $url): string
     foreach ($row['participants'] as $participant) $avatars .= '<span title="' . Text::e($participant) . '">' . app_avatar($participant) . '</span>';
     $foot = $count ? '<span class="app-stack">' . $avatars . '</span><span>' . $count . ($count === 1 ? ' reply' : ' replies') . '</span>'
         . '<span>Last reply ' . app_time($row['active']) . '</span>' : '<span>No replies yet</span>';
+    if ($row['revise_reply']) $foot .= '<span>Changes requested on your reply</span>';
     if ($row['waiting']) $foot .= '<span>Your reply is in review</span>';
     if ($row['answer']) $foot .= '<span class="app-solved">' . tabler_icon('circle-check') . 'Solved</span>';
-    return '<li class="app-row" data-question="' . $row['id'] . '" data-activity="' . $row['active'] . '-' . $count . '"' . ($row['following'] ? ' data-following' : '') . '>'
+    return '<li class="app-row" data-question="' . $row['id'] . '" data-activity="' . $row['active'] . '-' . $count . '"' . ($row['following'] ? ' data-following' : '') . ($row['unread'] ? ' data-unread' : '') . '>'
         . app_avatar($name) . '<div class="app-copy"><div class="app-byline"><b>' . Text::e($name) . '</b>' . app_time($row['created']) . app_category($row['category'])
-        . ($row['state'] === 'held' ? '<span>In review</span>' : '') . '<span class="app-new"><span class="sr-only">New replies</span></span></div>'
+        . ($row['decision'] === 'revise' ? '<span>Changes requested</span>' : ($row['state'] === 'held' ? '<span>In review</span>' : '')) . '<span class="app-new"><span class="sr-only">New activity</span></span></div>'
         . '<h2><a class="app-link" href="' . $url . '" hx-get="' . $url . '" hx-target="#app-panel" hx-push-url="true" hx-sync="#app-panel:replace">' . Text::e($row['title']) . '</a></h2>'
         . '<p>' . Text::e(Text::plain($row['body'], 240)) . '</p>' . ($row['illustrations'] ? example_pictures() : '')
         . '<div class="app-replies">' . $foot . '</div></div></li>';
@@ -239,12 +251,15 @@ function app_feed(array $t, string $view): string
         if ($p['state'] !== 'live') {
             $note = $p['state'] === 'hidden' ? 'Hidden from everyone but the team.' : ($review
                 ? 'Check for identifying details before publishing.' : 'Waiting for team review. Only you and the team can see this post.');
+            if ($p['decision'] === 'revise') {
+                $note = $me['id'] === $p['person'] ? 'Changes requested. <a class="link" href="/forum/app/updates/">See review updates</a>' : 'Waiting for the author to revise.';
+            }
             $out .= '<p class="forum-state">' . $note . '</p>';
         }
         $out .= '<div class="prose">' . Text::html($p['body']) . '</div>' . (!$i && $t['illustrations'] ? example_pictures() : '')
             . ($review ? '<div class="forum-acts app-review-actions">' . $acts . '</div>' : '') . '</article>';
     }
-    return $out;
+    return $out . read_form($t);
 }
 
 function app_can_reply(array $t): bool

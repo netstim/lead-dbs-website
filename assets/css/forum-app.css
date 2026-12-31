@@ -88,7 +88,7 @@ main.page:has(.forum-app) { padding-top: var(--banner); }
 .app-sidebar nav a[aria-current] { color: var(--ink); background: var(--selected); font-weight: 500; }
 .app-sidebar nav a[aria-current] svg { color: currentColor; }
 .app-manual { margin-top: auto; flex-shrink: 0; }
-.app-manual svg:last-child, .app-waiting { margin-left: auto; font-size: var(--t-xs); }
+.app-manual svg:last-child, .app-updates, .app-waiting { margin-left: auto; font-size: var(--t-xs); }
 .app-account { margin-top: var(--s-1); }
 .app-account .forum-me { flex: 1; padding-inline: .375rem; color: var(--ink); min-width: 0; min-height: 2.625rem; }
 .app-account .forum-me svg:last-child { margin-left: auto; color: var(--quiet); width: .875rem; }
@@ -106,6 +106,7 @@ main.page:has(.forum-app) { padding-top: var(--banner); }
 .app-avatar[data-tone="3"] { background: var(--app-sky); }
 .app-avatar[data-tone="4"] { background: var(--app-land); }
 .app-avatar[data-tone="5"] { background: var(--app-rose); }
+.forum-app .forum-dot { color: var(--highlight); }
 .app-row:not([data-unread]) .app-new { display: none; }
 .app-new, .app-sidebar a[data-unread]::after {
   content: ""; width: .375rem; height: .375rem; flex: none; border-radius: 50%; background: var(--highlight);
@@ -184,7 +185,7 @@ main.page:has(.forum-app) { padding-top: var(--banner); }
 .app-message .app-review-actions { gap: var(--s-1); }
 .app-message .app-review-actions .forum-act { width: auto; }
 .app-review-actions [value="approve"] { color: var(--solved); }
-.app-review-actions :is([value="hide"], [value="delete"], [value="block"]) { color: var(--p-accent-text); }
+.app-review-actions :is([value="reject"], [value="hide"], [value="delete"], [value="block"]) { color: var(--p-accent-text); }
 #app-feed { padding-top: var(--s-5); }
 .app-message, .app-message.is-answer {
   position: relative; scroll-margin-top: var(--s-4); margin: 0; border: 0; background: transparent;

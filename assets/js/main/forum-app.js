@@ -83,11 +83,16 @@ if (panel) {
     timer = setTimeout(() => { status.hidden = true; }, 4000);
   }
 
-  // Activity markers are local to this tab and account. A list preview isn't a read.
+  // Guests have no server-side read history. Signed-in markers arrive with every list.
+  document.addEventListener('forum:read', ({ detail }) => {
+    results?.querySelector('[data-question="' + detail.topic + '"]')?.removeAttribute('data-unread');
+    app.querySelector('a[data-view="following"]').toggleAttribute('data-unread', detail.following);
+  });
   const key = 'forum:read-' + app.dataset.viewer;
   let read = {};
   try { read = JSON.parse(sessionStorage.getItem(key)) || {}; } catch { /* private window */ }
   function markActivity() {
+    if (app.dataset.viewer !== '0') return;
     const current = app.hasAttribute('data-open') && feed()?.dataset.topic;
     const newest = Math.max(0, ...Object.keys(read).map(Number));
     if (current) read[current] = panel.querySelector('#app-title').dataset.activity;
@@ -183,6 +188,11 @@ if (panel) {
     const waiting = app.querySelector('.app-waiting');
     const total = xhr.getResponseHeader('X-Forum-Waiting');
     if (waiting && total !== null) waiting.textContent = total;
+    const following = xhr.getResponseHeader('X-Forum-Following');
+    if (following !== null) app.querySelector('a[data-view="following"]').toggleAttribute('data-unread', following === '1');
+    const updates = app.querySelector('.app-updates');
+    const count = xhr.getResponseHeader('X-Forum-Updates');
+    if (updates && count !== null) updates.textContent = count === '0' ? '' : count;
     const background = requestConfig.triggeringEvent?.type === 'forumRefresh';
     if (background && (busy(target) || (target === results && query?.value) || previous.get(target) === xhr.responseText)) {
       event.preventDefault();
